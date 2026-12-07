@@ -3,24 +3,24 @@
 **Company:** Wellhead Dynamics
 **Product:** WellStrap
 **Solution and root namespace:** `WellheadDynamics.WellStrap`
-**Status:** Approved by the owner on 2026-12-07. Revised the same day: no migration from research data; demo data replaces the import.
+**Status:** Approved by the owner on 2026-12-07. Revised the same day: no migration from the research data; demo data replaces the import.
 **Domains (to be confirmed at a registrar):** wellstrap.com (product), wellheaddynamics.com (company)
 
 ## 1. Intent
 
 WellStrap is a multi-tenant web product for oil and gas operators. It covers
 well management, production gauging, and a wellbore schematic drawn live from
-data. It is a new product that replaces the existing research data application for its
-customers.
+data. It is a new product. Its design is informed by the research data: an
+existing database from an earlier application in the same field, studied to
+learn what the domain needs.
 
-No existing research data customer is migrated. WellStrap's schema is designed fresh,
-free of the legacy structure.
+No customer of that earlier application is migrated. WellStrap's schema is
+designed fresh, free of the research data's structure.
 
-The legacy research data database (the research database) is a private reference only. It shows
-what the domain needs, and its stored procedures record how tank volumes and
-well allocations are calculated. None of its rows are loaded into WellStrap,
-and none of its data is committed to the repository, which is public and
-whose data belongs to a real operator.
+The research data is a private reference only. It shows what the domain needs,
+and its stored procedures record how tank volumes and well allocations are
+calculated. None of its rows are loaded into WellStrap, and none of its data is
+committed to the repository, because that data belongs to a real operator.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -45,16 +45,16 @@ whose data belongs to a real operator.
   report entry.
 - Billing, payments, self-service sign-up.
 - Offline or weak-signal data entry.
-- Keeping the legacy research data application working against WellStrap databases.
-- Migrating existing research data customers or importing research data databases.
+- Keeping the earlier application working against WellStrap databases.
+- Migrating the earlier application's customers or importing the research data.
 
 **Anti-goals (the product has failed if any of these happen)**
 
 - One tenant can read or change another tenant's data.
 - A tank volume, battery total or well allocation is calculated by a rule that
-  is not written down. The calculations follow the legacy stored procedures'
+  is not written down. The calculations follow the research data's stored procedures'
   rules unless a different rule is decided and documented.
-- Real data from the legacy database appears in the repository.
+- Real data from the research data appears in the repository.
 - A database credential for a dedicated tenant is exposed to a browser, a log,
   or a user who is not a host administrator.
 
@@ -82,7 +82,7 @@ whose data belongs to a real operator.
 |---|---|
 | Single ASP.NET Core app with Blazor | Rejected. The owner wants React. |
 | ASP.NET Core API with a separately deployed Angular or React app | Rejected. Two deployables for no benefit at this size. |
-| Keep the research data schema and add a tenant column to its ~150 tables and ~200 procedures and views | Rejected. Same rewrite cost as a new schema, more fragile, and the legacy application breaks anyway. |
+| Keep the research data's schema and add a tenant column to its ~150 tables and ~200 procedures and views | Rejected. Same rewrite cost as a new schema, more fragile, and the earlier application breaks anyway. |
 | ABP Team licence with the official React UI, Admin Console and SaaS module | Rejected by the owner on cost. It would have supplied tiers, tenant database management and admin screens. |
 | Free ABP with Angular | Rejected. The owner wants React. |
 | **Free ABP with a custom React front end and a new schema** | **Chosen.** |
@@ -106,18 +106,18 @@ the tenant and user administration screens in React.
 - **Front end:** a Vite React app in `react/`, built into the host's static
   files. Server state through TanStack Query. Routing through TanStack Router.
 - **Calculations:** tank volume, battery production and well allocation logic
-  is written in C# in the domain layer. The legacy stored procedures are read
+  is written in C# in the domain layer. The research data's stored procedures are read
   as the specification of the rules. No historical numbers have to carry over,
-  so exact agreement with legacy output is not required; where it is wanted,
-  it is a comparison the owner runs locally against the research database.
+  so exact agreement with the earlier application's output is not required; where it is wanted,
+  it is a comparison the owner runs locally against the research data.
 - **Row-level access:** a user sees only the wells and batteries assigned to
-  them through beats, batteries, foremen and leases, as in research data.
+  them through beats, batteries, foremen and leases, as in the research data.
 - **Demo data:** a generator creates a fictional operator in a tenant. It is
   deterministic, so every run produces the same data, and it deliberately
   includes awkward cases: a well that changes battery mid-month, a tank with a
   missed gauge, a commingled zone, a shut-in well. Its proportions (wells per
   battery, lift types, tank sizes, production rates) are modelled on the shape
-  of the legacy data, never on its rows.
+  of the research data, never on its rows.
 
 ## 6. Stages
 
@@ -212,8 +212,8 @@ provides.
 ## 10. Open items
 
 - Confirm both domains at a registrar and run a trademark check on both names.
-- Stage 1B starts with a read-only study of the legacy database's structure
+- Stage 1B starts with a read-only study of the research data's structure
   (its tables, its own join table, and the joins in its procedures and views)
   to inform the new model. The owner runs an export script for this.
-- The legacy database has triggers that have not been read. They matter from
+- The research data has triggers that have not been read. They matter from
   stage 3.
