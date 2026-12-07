@@ -18,6 +18,7 @@
         <Project Path="test/WellheadDynamics.WellStrap.EntityFrameworkCore.Tests/WellheadDynamics.WellStrap.EntityFrameworkCore.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.TestBase/WellheadDynamics.WellStrap.TestBase.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.Domain.Tests/WellheadDynamics.WellStrap.Domain.Tests.csproj" />
+        <Project Path="test/WellheadDynamics.WellStrap.Tenancy.Tests/WellheadDynamics.WellStrap.Tenancy.Tests.csproj" />
         <Project Path="test/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp.csproj" />
     </Folder>
 </Solution>
