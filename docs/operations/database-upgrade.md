@@ -1,0 +1,59 @@
+# Upgrading the databases
+
+One command upgrades the central database and every dedicated tenant database.
+Run it after deploying a new version of WellStrap, before starting the site.
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+```
+
+## Where it connects
+
+The central database's connection string is `ConnectionStrings:Default` in
+`src/WellheadDynamics.WellStrap.DbMigrator/appsettings.json`. It must be the
+same database the site uses.
+
+Each dedicated tenant's connection string is read from the central database,
+where it is stored encrypted. The command needs the same
+`StringEncryption:DefaultPassPhrase` value as the site, or it cannot decrypt
+them.
+
+## What it does
+
+1. Applies pending schema changes to the central database and seeds its
+   default data. If this step fails, the command stops and no tenant database
+   is touched.
+2. For each dedicated tenant, applies pending schema changes to that tenant's
+   database and seeds its default data. If one tenant's database fails, the
+   failure is recorded and the command carries on with the next tenant.
+3. Seeds default data for each shared tenant. Shared tenants live in the
+   central database, so they have no line of their own in the output.
+
+## Reading the output
+
+The last lines of the output list one result per database:
+
+```
+OK   Host
+OK   ded1
+FAIL ded2: Cannot open database "WellStrap_ded2" requested by the login.
+```
+
+- `Host` is the central database. Every other name is a tenant.
+- `OK` means the database is at the current schema.
+- `FAIL` is followed by the reason. The full error is in
+  `Logs/logs.txt` beside the command. Passwords are masked in the output.
+
+## Exit code
+
+- `0`: every database was upgraded.
+- `1`: at least one database failed. Fix the cause and run the command again.
+  Running it again is safe; databases that are already current are left as
+  they are.
+
+## First run
+
+The first time the command runs in a project that has no `Migrations` folder,
+it asks the ABP CLI to create the initial migration instead of upgrading
+anything, and prints no result lines. Run it a second time to create the
+databases.
