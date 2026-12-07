@@ -3,7 +3,7 @@
 **Company:** Wellhead Dynamics
 **Product:** WellStrap
 **Solution and root namespace:** `WellheadDynamics.WellStrap`
-**Status:** Approved by the owner on 2026-12-07
+**Status:** Approved by the owner on 2026-12-07. Revised the same day: no migration from research data; demo data replaces the import.
 **Domains (to be confirmed at a registrar):** wellstrap.com (product), wellheaddynamics.com (company)
 
 ## 1. Intent
@@ -13,9 +13,14 @@ well management, production gauging, and a wellbore schematic drawn live from
 data. It is a new product that replaces the existing research data application for its
 customers.
 
-The legacy research data database (the research database, SQL Server, one database per customer)
-is the functional specification and the source of imported data. It is not the
-runtime schema.
+No existing research data customer is migrated. WellStrap's schema is designed fresh,
+free of the legacy structure.
+
+The legacy research data database (the research database) is a private reference only. It shows
+what the domain needs, and its stored procedures record how tank volumes and
+well allocations are calculated. None of its rows are loaded into WellStrap,
+and none of its data is committed to the repository, which is public and
+whose data belongs to a real operator.
 
 ## 2. Goals, non-goals, anti-goals
 
@@ -30,7 +35,9 @@ runtime schema.
   - **Dedicated:** its data lives in its own database.
 - Connection strings for dedicated tenants are stored in the central database
   with the tenant record.
-- A customer's research data database can be imported into a tenant.
+- A demo data generator fills a tenant with a fictional operator's leases,
+  wells, batteries and production, for development, automated tests and
+  demonstrations.
 
 **Non-goals (not in any stage planned so far)**
 
@@ -39,12 +46,15 @@ runtime schema.
 - Billing, payments, self-service sign-up.
 - Offline or weak-signal data entry.
 - Keeping the legacy research data application working against WellStrap databases.
+- Migrating existing research data customers or importing research data databases.
 
 **Anti-goals (the product has failed if any of these happen)**
 
 - One tenant can read or change another tenant's data.
-- Volumes or allocations differ from what the legacy stored procedures produce
-  for the same inputs, without a documented and agreed reason.
+- A tank volume, battery total or well allocation is calculated by a rule that
+  is not written down. The calculations follow the legacy stored procedures'
+  rules unless a different rule is decided and documented.
+- Real data from the legacy database appears in the repository.
 - A database credential for a dedicated tenant is exposed to a browser, a log,
   or a user who is not a host administrator.
 
@@ -96,12 +106,18 @@ the tenant and user administration screens in React.
 - **Front end:** a Vite React app in `react/`, built into the host's static
   files. Server state through TanStack Query. Routing through TanStack Router.
 - **Calculations:** tank volume, battery production and well allocation logic
-  is rewritten in C# in the domain layer and tested until it reproduces the
-  legacy procedures' output on the the research database copy.
+  is written in C# in the domain layer. The legacy stored procedures are read
+  as the specification of the rules. No historical numbers have to carry over,
+  so exact agreement with legacy output is not required; where it is wanted,
+  it is a comparison the owner runs locally against the research database.
 - **Row-level access:** a user sees only the wells and batteries assigned to
   them through beats, batteries, foremen and leases, as in research data.
-- **Import:** a console command loads one research data database into one tenant.
-  research data passwords are not imported. Imported users set a new password.
+- **Demo data:** a generator creates a fictional operator in a tenant. It is
+  deterministic, so every run produces the same data, and it deliberately
+  includes awkward cases: a well that changes battery mid-month, a tank with a
+  missed gauge, a commingled zone, a shut-in well. Its proportions (wells per
+  battery, lift types, tank sizes, production rates) are modelled on the shape
+  of the legacy data, never on its rows.
 
 ## 6. Stages
 
@@ -110,8 +126,8 @@ Each stage ends with working, testable software. Each gets its own plan.
 | Stage | Contents |
 |---|---|
 | **1A Foundation** | Solution, tiers, tenant database tooling, subdomain resolution, sign-in pages, React shell, tenant administration, user and role administration, tenant isolation tests |
-| **1B Wells** | Lease, well, wellbore, zone, status history, lookup lists, field organization, user assignments for row-level access, research data import for those tables, well list and well overview screens |
-| **2 Well detail and schematic** | Equipment (casing, tubing, rods), perforations, cement, hole sizes, plugs, surveys, formations, fluid levels, their import, the well detail tabs, and the schematic |
+| **1B Wells** | Lease, well, wellbore, zone, status history, lookup lists, field organization, user assignments for row-level access, the demo data generator for those records, well list and well overview screens |
+| **2 Well detail and schematic** | Equipment (casing, tubing, rods), perforations, cement, hole sizes, plugs, surveys, formations, fluid levels, demo data for them, the well detail tabs, and the schematic |
 | **3 Gauging** | Batteries, tanks, meters, gauges, readings, run tickets, well tests, the ported calculations, the gauge entry sheet |
 | **4 Production views** | Battery daily production and per-well allocation views |
 
@@ -190,13 +206,14 @@ Each stage ends with working, testable software. Each gets its own plan.
 The assistant's shell cannot reach the owner's SQL Server. The assistant writes
 the code and runs automated tests that use an in-process SQLite database.
 Steps that need the real SQL Server (creating databases, running the upgrade
-command, running the import) are run by the owner with commands the plan
+command) are run by the owner with commands the plan
 provides.
 
 ## 10. Open items
 
 - Confirm both domains at a registrar and run a trademark check on both names.
-- Stage 1B needs the column definitions of the research data organization and lookup
-  tables, which have not been read yet.
+- Stage 1B starts with a read-only study of the legacy database's structure
+  (its tables, its own join table, and the joins in its procedures and views)
+  to inform the new model. The owner runs an export script for this.
 - The legacy database has triggers that have not been read. They matter from
   stage 3.

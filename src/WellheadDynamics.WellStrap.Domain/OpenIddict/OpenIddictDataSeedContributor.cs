@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -92,6 +92,31 @@ public class OpenIddictDataSeedContributor : OpenIddictDataSeedContributorBase, 
 
 
 
+
+        // WellStrap web app (React)
+        var reactClientId = configurationSection["WellStrap_React:ClientId"];
+        if (!reactClientId.IsNullOrWhiteSpace())
+        {
+            var reactRootUrl = configurationSection["WellStrap_React:RootUrl"]?.TrimEnd('/');
+
+            await CreateOrUpdateApplicationAsync(
+                applicationType: OpenIddictConstants.ApplicationTypes.Web,
+                name: reactClientId!,
+                type: OpenIddictConstants.ClientTypes.Public,
+                consentType: OpenIddictConstants.ConsentTypes.Implicit,
+                displayName: "WellStrap web app",
+                secret: null,
+                grantTypes: new List<string>
+                {
+                    OpenIddictConstants.GrantTypes.AuthorizationCode,
+                    OpenIddictConstants.GrantTypes.RefreshToken
+                },
+                scopes: commonScopes,
+                redirectUris: new List<string> { $"{reactRootUrl}/app/auth/callback" },
+                postLogoutRedirectUris: new List<string> { $"{reactRootUrl}/app/" },
+                clientUri: $"{reactRootUrl}/app/"
+            );
+        }
 
         // Swagger Client
         var swaggerClientId = configurationSection["WellStrap_Swagger:ClientId"];

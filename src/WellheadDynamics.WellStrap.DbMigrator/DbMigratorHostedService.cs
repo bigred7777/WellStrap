@@ -33,10 +33,28 @@ public class DbMigratorHostedService : IHostedService
         {
             await application.InitializeAsync();
 
-            await application
+            var report = await application
                 .ServiceProvider
                 .GetRequiredService<WellStrapDbMigrationService>()
                 .MigrateAsync();
+
+            foreach (var result in report.Results)
+            {
+                if (result.Succeeded)
+                {
+                    Log.Information("OK   {Database}", result.Database);
+                }
+                else
+                {
+                    Log.Error("FAIL {Database}: {Error}", result.Database, result.Error);
+                }
+            }
+
+            if (report.HasFailures)
+            {
+                // A non-zero exit code lets a deployment script stop when any database failed.
+                System.Environment.ExitCode = 1;
+            }
 
             await application.ShutdownAsync();
 

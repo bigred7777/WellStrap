@@ -12,6 +12,7 @@ using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
 using WellheadDynamics.WellStrap.MultiTenancy;
 using Volo.Abp.TenantManagement;
+using WellheadDynamics.WellStrap.Tenants;
 
 namespace WellheadDynamics.WellStrap.Data;
 
@@ -38,33 +39,66 @@ public class WellStrapDbMigrationService : ITransientDependency
         Logger = NullLogger<WellStrapDbMigrationService>.Instance;
     }
 
-    public async Task MigrateAsync()
+    /// <summary>
+    /// The upgrade command's entry point. Creates the first migration if the
+    /// project has none yet, otherwise upgrades every database.
+    /// </summary>
+    public async Task<MigrationReport> MigrateAsync()
     {
         var initialMigrationAdded = AddInitialMigrationIfNotExist();
 
         if (initialMigrationAdded)
         {
-            return;
+            return new MigrationReport();
         }
+
+        return await MigrateDatabasesAsync();
+    }
+
+    /// <summary>
+    /// Upgrades the central database, then each dedicated tenant database.
+    /// A failure in the central database stops the run. A failure in one
+    /// tenant's database is recorded and the run continues with the next.
+    /// </summary>
+    public async Task<MigrationReport> MigrateDatabasesAsync()
+    {
+        var report = new MigrationReport();
 
         Logger.LogInformation("Started database migrations...");
 
-        await MigrateDatabaseSchemaAsync();
-        await SeedDataAsync();
-
-        Logger.LogInformation($"Successfully completed host database migrations.");
-
-        if (MultiTenancyConsts.IsEnabled)
+        try
         {
-            
-            var tenants = await _tenantRepository.GetListAsync(includeDetails: true);
+            await MigrateDatabaseSchemaAsync();
+            await SeedDataAsync();
+            report.Add(new MigrationResult(MigrationReport.HostDatabaseName, true, null));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "The host database migration failed. Tenant databases were not touched.");
+            report.Add(new MigrationResult(MigrationReport.HostDatabaseName, false, Describe(ex)));
+            return report;
+        }
 
-            var migratedDatabaseSchemas = new HashSet<string>();
-            foreach (var tenant in tenants)
+        Logger.LogInformation("Successfully completed host database migrations.");
+
+        if (!MultiTenancyConsts.IsEnabled)
+        {
+            return report;
+        }
+
+        var tenants = await _tenantRepository.GetListAsync(includeDetails: true);
+
+        var migratedDatabaseSchemas = new HashSet<string>();
+        foreach (var tenant in tenants.OrderBy(t => t.Name))
+        {
+            // Only a tenant with its own connection string has its own database to report on.
+            var hasOwnDatabase = tenant.ConnectionStrings.Any();
+
+            try
             {
                 using (_currentTenant.Change(tenant.Id))
                 {
-                    if (tenant.ConnectionStrings.Any())
+                    if (hasOwnDatabase)
                     {
                         var tenantConnectionStrings = tenant.ConnectionStrings
                             .Select(x => x.Value)
@@ -81,12 +115,35 @@ public class WellStrapDbMigrationService : ITransientDependency
                     await SeedDataAsync(tenant);
                 }
 
+                if (hasOwnDatabase)
+                {
+                    report.Add(new MigrationResult(tenant.Name, true, null));
+                }
+
                 Logger.LogInformation($"Successfully completed {tenant.Name} tenant database migrations.");
             }
-
-            Logger.LogInformation("Successfully completed all database migrations.");
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"The {tenant.Name} tenant database migration failed.");
+                report.Add(new MigrationResult(tenant.Name, false, Describe(ex)));
+            }
         }
-        Logger.LogInformation("You can safely end this process...");
+
+        Logger.LogInformation(report.HasFailures
+            ? "Database migrations completed with failures."
+            : "Successfully completed all database migrations.");
+
+        return report;
+    }
+
+    /// <summary>An error message that is safe to print: any password in it is masked.</summary>
+    private static string Describe(Exception ex)
+    {
+        var message = ex.GetBaseException().Message;
+        return message.Contains("password", StringComparison.OrdinalIgnoreCase)
+               || message.Contains("pwd", StringComparison.OrdinalIgnoreCase)
+            ? ConnectionStringMasker.Mask(message)
+            : message;
     }
 
     private async Task MigrateDatabaseSchemaAsync(Tenant? tenant = null)

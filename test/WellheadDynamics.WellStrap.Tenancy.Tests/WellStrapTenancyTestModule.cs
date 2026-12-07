@@ -1,0 +1,80 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Volo.Abp;
+using Volo.Abp.Data;
+using Volo.Abp.EntityFrameworkCore;
+using Volo.Abp.EntityFrameworkCore.Sqlite;
+using Volo.Abp.FeatureManagement;
+using Volo.Abp.Modularity;
+using Volo.Abp.PermissionManagement;
+using Volo.Abp.Uow;
+using WellheadDynamics.WellStrap.Data;
+using WellheadDynamics.WellStrap.EntityFrameworkCore;
+using WellheadDynamics.WellStrap.Tenants;
+
+namespace WellheadDynamics.WellStrap.Tenancy;
+
+[DependsOn(
+    typeof(WellStrapApplicationModule),
+    typeof(WellStrapEntityFrameworkCoreModule),
+    typeof(AbpEntityFrameworkCoreSqliteModule),
+    typeof(WellStrapTestBaseModule)
+)]
+public class WellStrapTenancyTestModule : AbpModule
+{
+    private TestDatabases? _databases;
+
+    public override void PreConfigureServices(ServiceConfigurationContext context)
+    {
+        PreConfigure<AbpSqliteOptions>(x => x.BusyTimeout = null);
+    }
+
+    public override void ConfigureServices(ServiceConfigurationContext context)
+    {
+        Configure<FeatureManagementOptions>(options =>
+        {
+            options.SaveStaticFeaturesToDatabase = false;
+            options.IsDynamicFeatureStoreEnabled = false;
+        });
+        Configure<PermissionManagementOptions>(options =>
+        {
+            options.SaveStaticPermissionsToDatabase = false;
+            options.IsDynamicPermissionStoreEnabled = false;
+        });
+        context.Services.AddAlwaysDisableUnitOfWorkTransaction();
+
+        _databases = new TestDatabases();
+        context.Services.AddSingleton(_databases);
+        context.Services.AddSingleton<TestMigrationFaults>();
+
+        context.Services.RemoveAll<IWellStrapDbSchemaMigrator>();
+        context.Services.AddTransient<IWellStrapDbSchemaMigrator, TestSchemaMigrator>();
+
+        context.Services.RemoveAll<ITenantDatabaseConnectionTester>();
+        context.Services.AddTransient<ITenantDatabaseConnectionTester, FakeConnectionTester>();
+
+        Configure<AbpDbConnectionOptions>(options =>
+        {
+            options.ConnectionStrings.Default = _databases.HostConnectionString;
+        });
+        Configure<AbpDbContextOptions>(options =>
+        {
+            options.Configure(c => c.UseSqlite());
+        });
+
+        // The host tables must exist before WellStrapTestBaseModule seeds on startup.
+        using var hostContext = new WellStrapDbContext(
+            new DbContextOptionsBuilder<WellStrapDbContext>()
+                .UseSqlite(_databases.HostConnectionString)
+                .Options);
+        hostContext.GetService<IRelationalDatabaseCreator>().CreateTables();
+    }
+
+    public override void OnApplicationShutdown(ApplicationShutdownContext context)
+    {
+        _databases?.Dispose();
+    }
+}

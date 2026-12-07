@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -39,6 +39,12 @@ using Volo.Abp.OpenIddict;
 using Volo.Abp.Swashbuckle;
 using Volo.Abp.Studio.Client.AspNetCore;
 using Volo.Abp.Security.Claims;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.AspNetCore.Mvc.Libs;
+using Volo.Abp.ExceptionHandling;
+using Volo.Abp.OpenIddict.WildcardDomains;
+using Microsoft.AspNetCore.Http;
+using WellheadDynamics.WellStrap.Tenancy;
 
 namespace WellheadDynamics.WellStrap;
 
@@ -70,6 +76,18 @@ public class WellStrapHttpApiHostModule : AbpModule
                 options.UseAspNetCore();
             });
         });
+
+        // Each tenant signs in on its own subdomain, so the sign-in client's
+        // redirect addresses are accepted on any subdomain of the product domain.
+        var tenantDomainFormat = configuration["App:TenantDomainFormat"];
+        if (!tenantDomainFormat.IsNullOrWhiteSpace())
+        {
+            PreConfigure<AbpOpenIddictWildcardDomainOptions>(options =>
+            {
+                options.EnableWildcardDomainSupport = true;
+                options.WildcardDomainsFormat.Add("https://" + tenantDomainFormat);
+            });
+        }
 
         if (!hostingEnvironment.IsDevelopment())
         {
@@ -121,6 +139,7 @@ public class WellStrapHttpApiHostModule : AbpModule
         }
 
         ConfigureStudio(hostingEnvironment);
+        ConfigureMultiTenancy(configuration);
         ConfigureAuthentication(context);
         ConfigureUrls(configuration);
         ConfigureBundles(hostingEnvironment);
@@ -141,6 +160,52 @@ public class WellStrapHttpApiHostModule : AbpModule
             });
         }
     }
+
+    private void ConfigureMultiTenancy(IConfiguration configuration)
+    {
+        // WellStrap serves its own pages and does not ship the theme's client libraries.
+        Configure<AbpMvcLibsOptions>(options =>
+        {
+            options.CheckLibs = false;
+        });
+
+        Configure<AbpTenantResolveOptions>(options =>
+        {
+            // A tenant is chosen by the signed-in user or by the subdomain, and
+            // by nothing else. ABP's query string, route, header and cookie
+            // resolvers are removed so a request cannot pick a tenant for itself.
+            options.TenantResolvers.Clear();
+            options.TenantResolvers.Add(new CurrentUserTenantResolveContributor());
+
+            var tenantDomainFormat = configuration["App:TenantDomainFormat"];
+            if (!tenantDomainFormat.IsNullOrWhiteSpace())
+            {
+                options.AddDomainTenantResolver(tenantDomainFormat!);
+            }
+        });
+
+        Configure<AbpAspNetCoreMultiTenancyOptions>(options =>
+        {
+            options.MultiTenancyMiddlewareErrorPageBuilder = async (httpContext, exception) =>
+            {
+                // ABP reports an inactive tenant with this error code. Anything
+                // else here means the subdomain matched no tenant.
+                var isInactive = exception is IHasErrorCode { Code: InactiveTenantErrorCode };
+
+                httpContext.Response.StatusCode = isInactive
+                    ? StatusCodes.Status403Forbidden
+                    : StatusCodes.Status404NotFound;
+                httpContext.Response.ContentType = "text/html; charset=utf-8";
+                await httpContext.Response.WriteAsync(isInactive
+                    ? TenantErrorPages.TenantDeactivated
+                    : TenantErrorPages.TenantNotFound);
+
+                return true;
+            };
+        });
+    }
+
+    private const string InactiveTenantErrorCode = "Volo.AbpIo.MultiTenancy:010002";
 
     private void ConfigureAuthentication(ServiceConfigurationContext context)
     {
