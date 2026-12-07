@@ -53,7 +53,4 @@ FAIL ded2: Cannot open database "WellStrap_ded2" requested by the login.
 
 ## First run
 
-The first time the command runs in a project that has no `Migrations` folder,
-it asks the ABP CLI to create the initial migration instead of upgrading
-anything, and prints no result lines. Run it a second time to create the
-databases.
+The first run creates the central database. See `first-run.md`.

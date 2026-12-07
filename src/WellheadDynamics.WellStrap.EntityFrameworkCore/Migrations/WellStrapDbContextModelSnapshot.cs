@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207064400_Initial";
+    public override string LastMigrationId => "20261207113921_AddTenantProfiles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1992,6 +1992,34 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("TenantId", "Name");
 
                 b.ToTable("AbpTenantConnectionStrings");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Tenants.TenantProfile", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<int>("Tier")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.ToTable("WsTenantProfiles");
             });
 
         modelBuilder.Entity("Volo.Abp.AuditLogging.AuditLogAction", b =>
