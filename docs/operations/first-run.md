@@ -141,8 +141,8 @@ Note the step and what you saw instead. The site's log is
 ## Before anyone else uses it: secrets
 
 The values below are in `appsettings.json` so that development works out of the
-box. They are in the repository's history, and for a few hours that repository
-was public. Treat them as known to others, and never use them in production.
+box. They are in the repository, and the repository is public. Treat them as
+known to everyone, and never use them in production.
 
 | Setting | What it protects |
 |---|---|
