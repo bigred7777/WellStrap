@@ -1,6 +1,6 @@
 # WellStrap Stage 1B: Wells
 
-**Status:** Draft for the owner's approval, 2026-12-07.
+**Status:** Approved by the owner on 2026-12-07.
 **Parent design:** `2026-12-07-wellstrap-design.md`. This document refines its
 stage 1B. Where the two disagree, this one wins.
 
