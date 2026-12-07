@@ -1,0 +1,83 @@
+@page
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.Account.Localization
+@using Volo.Abp.Identity
+@model Volo.Abp.Account.Web.Pages.Account.LoginModel
+@inject IHtmlLocalizer<AccountResource> L
+@{
+    ViewData["Title"] = L["Login"].Value;
+}
+@* WellStrap's sign-in page. It keeps ABP's page model and field names, so the sign-in logic is unchanged. *@
+<div data-ws-page="login">
+    <h1 class="mb-6 text-xl font-semibold">@L["Login"]</h1>
+
+    @if (Model.ShowRequireMigrateSeedMessage)
+    {
+        <div class="ws-error" role="alert" data-ws-error>
+            <strong>@L["RequireMigrateSeedTitle"]</strong>
+            @L["RequireMigrateSeedMessage"]
+        </div>
+    }
+
+    @if (Model.EnableLocalLogin)
+    {
+        <form method="post">
+            <div class="ws-field">
+                <label asp-for="LoginInput.UserNameOrEmailAddress" class="ws-label"></label>
+                <input asp-for="LoginInput.UserNameOrEmailAddress" class="ws-input" autocomplete="username" autofocus />
+                <span asp-validation-for="LoginInput.UserNameOrEmailAddress" class="ws-field-error"></span>
+            </div>
+
+            <div class="ws-field">
+                <label asp-for="LoginInput.Password" class="ws-label"></label>
+                <input asp-for="LoginInput.Password" type="password" class="ws-input" autocomplete="current-password"
+                       maxlength="@IdentityUserConsts.MaxPasswordLength" />
+                <span asp-validation-for="LoginInput.Password" class="ws-field-error"></span>
+            </div>
+
+            <div class="mb-6 flex items-center justify-between">
+                <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input asp-for="LoginInput.RememberMe" class="size-4 rounded border-slate-300" />
+                    @L["RememberMe"]
+                </label>
+                <a class="ws-link"
+                   href="@Url.Page("./ForgotPassword", new { returnUrl = Model.ReturnUrl, returnUrlHash = Model.ReturnUrlHash })">
+                    @L["ForgotPassword"]
+                </a>
+            </div>
+
+            <button type="submit" name="Action" value="Login" class="ws-button">@L["Login"]</button>
+            @if (Model.ShowCancelButton)
+            {
+                <button type="submit" name="Action" value="Cancel" formnovalidate class="ws-button-secondary mt-3">
+                    @L["Cancel"]
+                </button>
+            }
+        </form>
+    }
+
+    @if (Model.VisibleExternalProviders.Any())
+    {
+        <div class="mt-6 border-t border-slate-200 pt-6">
+            <p class="ws-note">@L["OrLoginWith"]</p>
+            <form asp-page="./Login" asp-page-handler="ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl"
+                  asp-route-returnUrlHash="@Model.ReturnUrlHash" method="post">
+                @foreach (var provider in Model.VisibleExternalProviders)
+                {
+                    <button type="submit" class="ws-button-secondary mb-2" name="provider"
+                            value="@provider.AuthenticationScheme">
+                        @provider.DisplayName
+                    </button>
+                }
+            </form>
+        </div>
+    }
+
+    @if (!Model.EnableLocalLogin && !Model.VisibleExternalProviders.Any())
+    {
+        <div class="ws-error" role="alert" data-ws-error>
+            <strong>@L["InvalidLoginRequest"]</strong>
+            @L["ThereAreNoLoginSchemesConfiguredForThisClient"]
+        </div>
+    }
+</div>
