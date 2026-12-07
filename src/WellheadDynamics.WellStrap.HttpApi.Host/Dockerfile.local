@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/sdk:11.0  AS base
+USER $APP_UID
+EXPOSE 8080
+EXPOSE 8081
+
+COPY bin/Release/net11.0/publish/ app/
+WORKDIR /app
+
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /src
+RUN dotnet dev-certs https -v -ep openiddict.pfx -p 76c41e44-344d-4a1b-ad95-58adb37b5663
+RUN chmod 644 openiddict.pfx
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /src .
+
+ENTRYPOINT ["dotnet", "WellheadDynamics.WellStrap.HttpApi.Host.dll"]

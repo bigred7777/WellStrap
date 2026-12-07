@@ -1,0 +1,6 @@
+  FROM mcr.microsoft.com/dotnet/sdk:11.0
+  USER $APP_UID
+
+  COPY bin/Release/net11.0/publish/ app/
+  WORKDIR /app
+  ENTRYPOINT ["dotnet", "WellheadDynamics.WellStrap.DbMigrator.dll"]

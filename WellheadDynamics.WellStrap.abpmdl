@@ -1,0 +1,114 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.BasicTheme": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.Account": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.OpenIddict": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.Identity": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.TenantManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    },
+    "Volo.Abp.BlobStoring.Database": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/07/2026 06:43:12 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "WellheadDynamics.WellStrap.Application": {
+      "path": "src/WellheadDynamics.WellStrap.Application/WellheadDynamics.WellStrap.Application.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.Application.Tests": {
+      "path": "test/WellheadDynamics.WellStrap.Application.Tests/WellheadDynamics.WellStrap.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "WellheadDynamics.WellStrap.Domain.Shared": {
+      "path": "src/WellheadDynamics.WellStrap.Domain.Shared/WellheadDynamics.WellStrap.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.Application.Contracts": {
+      "path": "src/WellheadDynamics.WellStrap.Application.Contracts/WellheadDynamics.WellStrap.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.HttpApi": {
+      "path": "src/WellheadDynamics.WellStrap.HttpApi/WellheadDynamics.WellStrap.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.HttpApi.Client": {
+      "path": "src/WellheadDynamics.WellStrap.HttpApi.Client/WellheadDynamics.WellStrap.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.EntityFrameworkCore.Tests": {
+      "path": "test/WellheadDynamics.WellStrap.EntityFrameworkCore.Tests/WellheadDynamics.WellStrap.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "WellheadDynamics.WellStrap.EntityFrameworkCore": {
+      "path": "src/WellheadDynamics.WellStrap.EntityFrameworkCore/WellheadDynamics.WellStrap.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.TestBase": {
+      "path": "test/WellheadDynamics.WellStrap.TestBase/WellheadDynamics.WellStrap.TestBase.abppkg",
+      "folder": "test"
+    },
+    "WellheadDynamics.WellStrap.Domain.Tests": {
+      "path": "test/WellheadDynamics.WellStrap.Domain.Tests/WellheadDynamics.WellStrap.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp/WellheadDynamics.WellStrap.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "WellheadDynamics.WellStrap.DbMigrator": {
+      "path": "src/WellheadDynamics.WellStrap.DbMigrator/WellheadDynamics.WellStrap.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.HttpApi.Host": {
+      "path": "src/WellheadDynamics.WellStrap.HttpApi.Host/WellheadDynamics.WellStrap.HttpApi.Host.abppkg",
+      "folder": "src"
+    },
+    "WellheadDynamics.WellStrap.Domain": {
+      "path": "src/WellheadDynamics.WellStrap.Domain/WellheadDynamics.WellStrap.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}
