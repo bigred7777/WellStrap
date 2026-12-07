@@ -110,8 +110,9 @@ the tenant and user administration screens in React.
   as the specification of the rules. No historical numbers have to carry over,
   so exact agreement with the earlier application's output is not required; where it is wanted,
   it is a comparison the owner runs locally against the research data.
-- **Row-level access:** a user sees only the wells and batteries assigned to
-  them through beats, batteries, foremen and leases, as in the research data.
+- **Row-level access:** from stage 5, a user sees only the wells and batteries
+  assigned to them through routes, batteries, foremen and leases, as in the
+  research data. Until then every user in a tenant sees all of its wells.
 - **Demo data:** a generator creates a fictional operator in a tenant. It is
   deterministic, so every run produces the same data, and it deliberately
   includes awkward cases: a well that changes battery mid-month, a tank with a
@@ -126,10 +127,11 @@ Each stage ends with working, testable software. Each gets its own plan.
 | Stage | Contents |
 |---|---|
 | **1A Foundation** | Solution, tiers, tenant database tooling, subdomain resolution, sign-in pages, React shell, tenant administration, user and role administration, tenant isolation tests |
-| **1B Wells** | Lease, well, wellbore, zone, status history, lookup lists, field organization, user assignments for row-level access, the demo data generator for those records, well list and well overview screens |
+| **1B Wells** | Operator, lease, well, wellbore, completion, dated status and assignment history, lists, a minimal battery, the demo data generator for those records, well list and well overview screens. Detailed in `2026-12-07-wellstrap-stage-1b-wells-design.md` |
 | **2 Well detail and schematic** | Equipment (casing, tubing, rods), perforations, cement, hole sizes, plugs, surveys, formations, fluid levels, demo data for them, the well detail tabs, and the schematic |
 | **3 Gauging** | Batteries, tanks, meters, gauges, readings, run tickets, well tests, the ported calculations, the gauge entry sheet |
 | **4 Production views** | Battery daily production and per-well allocation views |
+| **5 Access restrictions** | Limiting a user to some of a tenant's wells and batteries through routes, batteries, foremen and leases |
 
 ## 7. Stage 1A requirements
 
@@ -181,8 +183,8 @@ Each stage ends with working, testable software. Each gets its own plan.
 
 - List, create, edit, deactivate users. Assign roles.
 - List, create, edit roles. Grant and revoke permissions for a role.
-- Assignment of users to beats, batteries, foremen and leases belongs to
-  stage 1B, because those records do not exist until then.
+- Assignment of users to routes, batteries, foremen and leases belongs to
+  stage 5.
 
 **Tests**
 
@@ -212,8 +214,8 @@ provides.
 ## 10. Open items
 
 - Confirm both domains at a registrar and run a trademark check on both names.
-- Stage 1B starts with a read-only study of the research data's structure
-  (its tables, its own join table, and the joins in its procedures and views)
-  to inform the new model. The owner runs an export script for this.
+- The read-only study of the research data's structure for stage 1B is done,
+  through a restricted read-only connection. Later stages repeat it for their
+  own areas.
 - The research data has triggers that have not been read. They matter from
   stage 3.
