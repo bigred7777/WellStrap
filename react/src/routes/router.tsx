@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { TenantsPage } from '@/features/tenants/TenantsPage'
+import { UsersPage } from '@/features/users/UsersPage'
 import { RequireAuth } from '@/lib/auth/RequireAuth'
 import { AuthCallback } from './AuthCallback'
 import { Home } from './Home'
@@ -36,7 +37,7 @@ const tenantsRoute = createRoute({
 const usersRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/users',
-  component: () => <PagePlaceholder title="Users" />,
+  component: UsersPage,
 })
 
 const rolesRoute = createRoute({
