@@ -45,6 +45,7 @@ using Volo.Abp.ExceptionHandling;
 using Volo.Abp.OpenIddict.WildcardDomains;
 using Microsoft.AspNetCore.Http;
 using WellheadDynamics.WellStrap.Tenancy;
+using WellheadDynamics.WellStrap.Spa;
 
 namespace WellheadDynamics.WellStrap;
 
@@ -338,6 +339,8 @@ public class WellStrapHttpApiHostModule : AbpModule
             app.UseErrorPage();
         }
 
+        // The React app's files are built after the site, so they are served from disk.
+        app.UseStaticFiles();
         app.UseRouting();
         app.MapAbpStaticAssets();
         app.UseAbpStudioLink();
@@ -365,6 +368,6 @@ public class WellStrapHttpApiHostModule : AbpModule
         });
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
-        app.UseConfiguredEndpoints();
+        app.UseConfiguredEndpoints(endpoints => endpoints.MapWellStrapSpa());
     }
 }
