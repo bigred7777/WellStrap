@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <Import Project="..\..\common.props" />
 
@@ -55,5 +55,27 @@
     <EmbeddedResource Remove="Logs\**" />
     <None Remove="Logs\**" />
   </ItemGroup>
+
+  <!--
+    The account pages' stylesheet is built by Tailwind from the .cshtml files and committed,
+    so the site builds without Node. When Node is installed, this target rebuilds it whenever
+    a page or the stylesheet source is newer than the built file. A failure here is a warning,
+    not an error; run "npm install" then "npm run build:account-css" in the react folder to fix it.
+  -->
+  <ItemGroup>
+    <AccountCssInput Include="Pages\**\*.cshtml;Themes\**\*.cshtml;..\..\react\src\styles\account.css" />
+  </ItemGroup>
+  <Target Name="BuildAccountCss" BeforeTargets="BeforeBuild" Inputs="@(AccountCssInput)" Outputs="wwwroot\css\account.css" Condition="Exists('..\..\react\node_modules')">
+    <Exec Command="npm run build:account-css" WorkingDirectory="..\..\react" ContinueOnError="true" />
+  </Target>
+
+  <!--
+    Publishing builds the React app into wwwroot/app first, so a published site always carries
+    the current web app. Day to day, run "npm run dev" in the react folder instead.
+  -->
+  <Target Name="BuildReactApp" BeforeTargets="BeforeBuild" Condition="'$(_IsPublishing)' == 'true'">
+    <Exec Command="npm ci" WorkingDirectory="..\..\react" />
+    <Exec Command="npm run build" WorkingDirectory="..\..\react" />
+  </Target>
 
 </Project>

@@ -1,0 +1,8 @@
+/** The main navigation. An item is shown only to a user who holds its permission. */
+export const navItems = [
+  { label: 'Tenants', to: '/tenants', permission: 'WellStrap.Tenants' },
+  { label: 'Users', to: '/users', permission: 'AbpIdentity.Users' },
+  { label: 'Roles', to: '/roles', permission: 'AbpIdentity.Roles' },
+] as const
+
+export type NavItem = (typeof navItems)[number]

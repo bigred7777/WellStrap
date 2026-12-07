@@ -1,0 +1,91 @@
+/*
+ * Styles for the server-rendered account pages (sign in, forgot password,
+ * reset password). Built by `npm run build:account-css` into the host's
+ * wwwroot/css/account.css.
+ */
+@import "tailwindcss";
+
+@source "../../../src/WellheadDynamics.WellStrap.HttpApi.Host/Pages/**/*.cshtml";
+@source "../../../src/WellheadDynamics.WellStrap.HttpApi.Host/Themes/**/*.cshtml";
+
+@theme {
+  --color-brand-50: oklch(0.97 0.02 250);
+  --color-brand-600: oklch(0.5 0.16 255);
+  --color-brand-700: oklch(0.43 0.15 257);
+}
+
+@layer components {
+  .ws-field {
+    @apply mb-4;
+  }
+
+  .ws-label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+
+  .ws-input {
+    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm
+      placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30;
+  }
+
+  .ws-button {
+    @apply inline-flex w-full items-center justify-center rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold
+      text-white shadow-sm hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-600/40;
+  }
+
+  .ws-button-secondary {
+    @apply inline-flex w-full items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2.5
+      text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50;
+  }
+
+  .ws-link {
+    @apply text-sm font-medium text-brand-600 hover:text-brand-700 hover:underline;
+  }
+
+  .ws-error {
+    @apply mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800;
+  }
+
+  .ws-field-error {
+    @apply mt-1 block text-sm text-red-700;
+  }
+
+  .ws-note {
+    @apply mb-4 text-sm leading-relaxed text-slate-600;
+  }
+
+  /*
+   * Account pages WellStrap has not rewritten still come from ABP and use
+   * Bootstrap class names. These rules give those names a matching look so
+   * no page is left unstyled.
+   */
+  .form-label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+
+  .form-control {
+    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm
+      focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30;
+  }
+
+  .btn {
+    @apply mt-2 inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2.5
+      text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50;
+  }
+
+  .btn-primary {
+    @apply border-transparent bg-brand-600 text-white hover:bg-brand-700;
+  }
+
+  .alert {
+    @apply mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800;
+  }
+
+  .text-danger {
+    @apply mt-1 block text-sm text-red-700;
+  }
+
+  .card-body h4 {
+    @apply mb-4 text-xl font-semibold text-slate-900;
+  }
+}
