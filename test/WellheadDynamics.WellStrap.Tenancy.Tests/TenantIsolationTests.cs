@@ -121,7 +121,7 @@ public class TenantIsolationTests : WellStrapTenancyTestBase
         }
     }
 
-    [Fact(Skip = "enabled in Task 8")] // Review Focus 5
+    [Fact] // Review Focus 5
     public async Task Dedicated_tenant_database_has_the_react_sign_in_client()
     {
         var d = await CreateAsync("oidc-d", TenantTier.Dedicated);
