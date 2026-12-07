@@ -13,6 +13,7 @@ using Volo.Abp.PermissionManagement;
 using Volo.Abp.Uow;
 using WellheadDynamics.WellStrap.Data;
 using WellheadDynamics.WellStrap.EntityFrameworkCore;
+using WellheadDynamics.WellStrap.Tenants;
 
 namespace WellheadDynamics.WellStrap.Tenancy;
 
@@ -51,6 +52,9 @@ public class WellStrapTenancyTestModule : AbpModule
 
         context.Services.RemoveAll<IWellStrapDbSchemaMigrator>();
         context.Services.AddTransient<IWellStrapDbSchemaMigrator, TestSchemaMigrator>();
+
+        context.Services.RemoveAll<ITenantDatabaseConnectionTester>();
+        context.Services.AddTransient<ITenantDatabaseConnectionTester, FakeConnectionTester>();
 
         Configure<AbpDbConnectionOptions>(options =>
         {

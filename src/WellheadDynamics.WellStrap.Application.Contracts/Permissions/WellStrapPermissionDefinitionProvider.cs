@@ -1,4 +1,4 @@
-using WellheadDynamics.WellStrap.Localization;
+﻿using WellheadDynamics.WellStrap.Localization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
 using Volo.Abp.MultiTenancy;
@@ -11,8 +11,14 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
     {
         var myGroup = context.AddGroup(WellStrapPermissions.GroupName);
 
-        //Define your own permissions here. Example:
-        //myGroup.AddPermission(WellStrapPermissions.MyPermission1, L("Permission:MyPermission1"));
+        var tenants = myGroup.AddPermission(
+            WellStrapPermissions.Tenants.Default,
+            L("Permission:Tenants"),
+            multiTenancySide: MultiTenancySides.Host);
+        tenants.AddChild(
+            WellStrapPermissions.Tenants.Manage,
+            L("Permission:Tenants.Manage"),
+            multiTenancySide: MultiTenancySides.Host);
     }
 
     private static LocalizableString L(string name)
