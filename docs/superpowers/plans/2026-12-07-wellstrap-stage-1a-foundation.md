@@ -900,4 +900,4 @@ Report any step whose result differs. The stage is complete when steps 5 to 10 m
 
 ## Stage 1B, not in this plan
 
-The new well data model, the field organization, user assignments for row-level access, the demo data generator, and the well screens get their own plan. There is no research data import: the design was revised so that no existing customer is migrated.
+Wells, the field organization, user assignments for row-level access, the research data import, and the well screens get their own plan. That plan needs the column definitions of the research data organization and lookup tables, which have not been read yet.
