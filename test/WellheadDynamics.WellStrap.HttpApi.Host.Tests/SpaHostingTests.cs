@@ -96,4 +96,21 @@ public class SpaHostingTests : WellStrapHostTestBase, IDisposable
 
         html.ShouldContain("ws-spa");
     }
+
+    [Fact]
+    public async Task Built_app_files_are_served_when_the_app_has_been_built()
+    {
+        var assets = Path.Combine(HostProject.FindDirectory(), "wwwroot", "app", "assets");
+        if (!Directory.Exists(assets))
+        {
+            return; // The app has not been built on this machine; the stand-in index has no files.
+        }
+
+        var script = Path.GetFileName(Directory.GetFiles(assets, "*.js")[0]);
+
+        var res = await ClientFor("wellstrap.test").GetAsync($"/app/assets/{script}");
+
+        res.StatusCode.ShouldBe(HttpStatusCode.OK);
+        res.Content.Headers.ContentType!.MediaType!.ShouldEndWith("javascript");
+    }
 }

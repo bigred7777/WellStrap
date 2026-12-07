@@ -69,4 +69,13 @@
     <Exec Command="npm run build:account-css" WorkingDirectory="..\..\react" ContinueOnError="true" />
   </Target>
 
+  <!--
+    Publishing builds the React app into wwwroot/app first, so a published site always carries
+    the current web app. Day to day, run "npm run dev" in the react folder instead.
+  -->
+  <Target Name="BuildReactApp" BeforeTargets="BeforeBuild" Condition="'$(_IsPublishing)' == 'true'">
+    <Exec Command="npm ci" WorkingDirectory="..\..\react" />
+    <Exec Command="npm run build" WorkingDirectory="..\..\react" />
+  </Target>
+
 </Project>

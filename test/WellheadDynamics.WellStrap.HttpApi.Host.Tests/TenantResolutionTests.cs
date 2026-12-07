@@ -114,7 +114,7 @@ public class TenantResolutionTests : WellStrapHostTestBase
     public async Task React_client_can_start_sign_in_from_the_host_and_from_a_tenant_subdomain(string host)
     {
         await CreateAsync("acme2", TenantTier.Shared);
-        var url = "/connect/authorize?client_id=WellStrap_React&response_type=code&scope=openid%20WellStrap"
+        var url = "/connect/authorize?client_id=WellStrap_React&response_type=code&scope=openid%20profile%20email%20roles%20offline_access%20WellStrap"
                   + $"&redirect_uri=https%3A%2F%2F{host}%2Fapp%2Fauth%2Fcallback"
                   + "&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=x";
 
@@ -141,7 +141,7 @@ public class TenantResolutionTests : WellStrapHostTestBase
     public async Task React_client_can_start_sign_in_on_a_dedicated_tenant_subdomain()
     {
         await CreateAsync("ded5", TenantTier.Dedicated);
-        var url = "/connect/authorize?client_id=WellStrap_React&response_type=code&scope=openid%20WellStrap"
+        var url = "/connect/authorize?client_id=WellStrap_React&response_type=code&scope=openid%20profile%20email%20roles%20offline_access%20WellStrap"
                   + "&redirect_uri=https%3A%2F%2Fded5.wellstrap.test%2Fapp%2Fauth%2Fcallback"
                   + "&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=x";
 

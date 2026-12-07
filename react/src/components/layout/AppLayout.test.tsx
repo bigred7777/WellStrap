@@ -1,0 +1,47 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { renderWithProviders } from '@/test/render'
+import { AppLayout } from './AppLayout'
+
+describe('AppLayout', () => {
+  it('shows only navigation the user is granted', async () => {
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'AbpIdentity.Users': true } })
+
+    expect(await screen.findByRole('link', { name: 'Users' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Tenants' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Roles' })).not.toBeInTheDocument()
+  })
+
+  it('shows every item to a user granted all of them', async () => {
+    renderWithProviders(<AppLayout />, {
+      grantedPolicies: { 'WellStrap.Tenants': true, 'AbpIdentity.Users': true, 'AbpIdentity.Roles': true },
+    })
+
+    expect(await screen.findByRole('link', { name: 'Tenants' })).toHaveAttribute('href', '/tenants')
+    expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/users')
+    expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute('href', '/roles')
+  })
+
+  it('shows the tenant name', async () => {
+    renderWithProviders(<AppLayout />, { tenant: { name: 'acme', isAvailable: true } })
+
+    expect(await screen.findByText('acme')).toBeInTheDocument()
+  })
+
+  it('shows Host when there is no tenant', async () => {
+    renderWithProviders(<AppLayout />)
+
+    expect(await screen.findByText('Host')).toBeInTheDocument()
+  })
+
+  it('shows who is signed in and signs them out', async () => {
+    const signOut = vi.fn()
+    renderWithProviders(<AppLayout />, { auth: { isAuthenticated: true, signOut } })
+
+    expect(await screen.findByText('admin')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+})
