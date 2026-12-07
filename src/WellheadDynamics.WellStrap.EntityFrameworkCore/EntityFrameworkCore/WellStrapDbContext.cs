@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
@@ -13,6 +13,7 @@ using Volo.Abp.PermissionManagement.EntityFrameworkCore;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
+using WellheadDynamics.WellStrap.Tenants;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
 namespace WellheadDynamics.WellStrap.EntityFrameworkCore;
@@ -26,6 +27,7 @@ public class WellStrapDbContext :
     IIdentityDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
+    public DbSet<TenantProfile> TenantProfiles { get; set; }
 
 
     #region Entities from the modules
@@ -80,6 +82,12 @@ public class WellStrapDbContext :
         builder.ConfigureBlobStoring();
 
         /* Configure your own tables/entities inside here */
+
+        builder.Entity<TenantProfile>(b =>
+        {
+            b.ToTable("WsTenantProfiles", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+        });
 
         //builder.Entity<YourEntity>(b =>
         //{
