@@ -50,6 +50,10 @@ public class WellStrapTenancyTestModule : AbpModule
         context.Services.AddSingleton(_databases);
         context.Services.AddSingleton<TestMigrationFaults>();
 
+        context.Services.AddSingleton<TestPermissions>();
+        context.Services.RemoveAll<Volo.Abp.Authorization.IMethodInvocationAuthorizationService>();
+        context.Services.AddTransient<Volo.Abp.Authorization.IMethodInvocationAuthorizationService, TestMethodAuthorization>();
+
         context.Services.RemoveAll<IWellStrapDbSchemaMigrator>();
         context.Services.AddTransient<IWellStrapDbSchemaMigrator, TestSchemaMigrator>();
 

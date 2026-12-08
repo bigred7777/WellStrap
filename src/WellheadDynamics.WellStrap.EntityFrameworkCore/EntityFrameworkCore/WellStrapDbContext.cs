@@ -15,6 +15,7 @@ using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using WellheadDynamics.WellStrap.Tenants;
 using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Operators;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
 namespace WellheadDynamics.WellStrap.EntityFrameworkCore;
@@ -35,6 +36,11 @@ public class WellStrapDbContext :
     public DbSet<CompletionStatus> CompletionStatuses { get; set; }
     public DbSet<CompletionClass> CompletionClasses { get; set; }
     public DbSet<LiftType> LiftTypes { get; set; }
+
+    // Operators
+    public DbSet<Operator> Operators { get; set; }
+    public DbSet<Lease> Leases { get; set; }
+    public DbSet<Battery> Batteries { get; set; }
 
 
     #region Entities from the modules
@@ -65,6 +71,9 @@ public class WellStrapDbContext :
     public DbSet<TenantConnectionString> TenantConnectionStrings { get; set; }
 
     #endregion
+
+    /// <summary>Lets a soft-deleted record's name or number be used again.</summary>
+    private const string NotDeleted = "[IsDeleted] = 0";
 
     public WellStrapDbContext(DbContextOptions<WellStrapDbContext> options)
         : base(options)
@@ -129,6 +138,40 @@ public class WellStrapDbContext :
             b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
             b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
             b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<Operator>(b =>
+        {
+            b.ToTable("WsOperators", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
+            b.Property(x => x.LeaseIdLabel).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.Property(x => x.WellIdLabel).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.Property(x => x.AuxId1Label).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.Property(x => x.AuxId2Label).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Lease>(b =>
+        {
+            b.ToTable("WsLeases", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
+            b.Property(x => x.OfficialName).HasMaxLength(OperatorConsts.MaxOfficialNameLength);
+            b.Property(x => x.RegulatoryId).HasMaxLength(OperatorConsts.MaxRegulatoryIdLength);
+            b.Property(x => x.CompanyLeaseId).HasMaxLength(OperatorConsts.MaxCompanyIdLength);
+            b.Property(x => x.Comments).HasMaxLength(OperatorConsts.MaxCommentsLength);
+            b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.OperatorId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Battery>(b =>
+        {
+            b.ToTable("WsBatteries", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
+            b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter(NotDeleted);
         });
 
         //builder.Entity<YourEntity>(b =>

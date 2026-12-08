@@ -10,6 +10,8 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
 {
     private ITenantAdminAppService TenantAdmin => GetRequiredService<ITenantAdminAppService>();
 
+    protected TestPermissions Permissions => GetRequiredService<TestPermissions>();
+
     protected async Task<Guid> NewTenantAsync(string name, TenantTier tier = TenantTier.Shared)
     {
         var tenant = await TenantAdmin.CreateAsync(new CreateTenantDto
