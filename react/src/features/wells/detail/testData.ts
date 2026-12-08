@@ -113,6 +113,21 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
         },
       ],
       plugs: [
+        // Shallowest first, as the server sends them.
+        {
+          id: 'plug-2',
+          wellboreId: 'wb-1',
+          plugTypeId: 'pt-cement',
+          plugType: ref('pt-cement', 'Cement plug'),
+          top: 4000,
+          bottom: 4100,
+          diameter: null,
+          blocksWellbore: true,
+          setDate: '2014-12-01',
+          removedDate: '2015-01-05',
+          isInHole: false,
+          comments: 'Drilled out.',
+        },
         {
           id: 'plug-1',
           wellboreId: 'wb-1',
@@ -201,4 +216,38 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
 /** Answers the detail request for well-1. */
 export function answerWellDetail(detail: WellDetail = wellDetail()) {
   server.use(http.get('*/api/app/well-detail/well-1', () => HttpResponse.json(detail)))
+}
+
+export interface SentChange {
+  method: string
+  path: string
+  body: unknown
+}
+
+/** Records every change a tab sends for well-1, answering each with `answer` (the well as it was, unless given). */
+export function recordChanges(answer: WellDetail = wellDetail()): SentChange[] {
+  const sent: SentChange[] = []
+  const record = async ({ request }: { request: Request }) => {
+    const url = new URL(request.url)
+    const text = await request.text()
+    sent.push({
+      method: request.method,
+      path: url.pathname.replace('/api/app/well-detail/well-1/', '') + url.search,
+      body: text ? JSON.parse(text) : undefined,
+    })
+    return HttpResponse.json(answer)
+  }
+  server.use(
+    http.post('*/api/app/well-detail/well-1/*', record),
+    http.put('*/api/app/well-detail/well-1/*', record),
+    http.delete('*/api/app/well-detail/well-1/*', record),
+  )
+  return sent
+}
+
+/** The fixture well with one part of it emptied or replaced. */
+export function wellDetailWith(change: (detail: WellDetail) => void): WellDetail {
+  const detail = wellDetail()
+  change(detail)
+  return detail
 }
