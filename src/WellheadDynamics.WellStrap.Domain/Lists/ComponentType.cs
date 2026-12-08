@@ -19,6 +19,9 @@ public class ComponentType : AuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>True for the pipe or rod that makes up most of a string.</summary>
     public bool IsMainPipe { get; set; }
 
+    /// <summary>How the schematic draws it.</summary>
+    public ComponentSymbol Symbol { get; set; }
+
     public bool IsActive { get; set; }
 
     public int SortOrder { get; set; }

@@ -101,6 +101,7 @@ public class ComponentTypeDto : EntityDto<Guid>
     public string Name { get; set; } = null!;
     public WellheadDynamics.WellStrap.Wells.StringKind Kind { get; set; }
     public bool IsMainPipe { get; set; }
+    public WellheadDynamics.WellStrap.Wells.ComponentSymbol Symbol { get; set; }
     public bool IsActive { get; set; }
     public int SortOrder { get; set; }
 }
@@ -116,6 +117,10 @@ public class SaveComponentTypeDto
     public WellheadDynamics.WellStrap.Wells.StringKind Kind { get; set; }
 
     public bool IsMainPipe { get; set; }
+
+    /// <summary>How the schematic draws it. Left out, it is a plain box.</summary>
+    [EnumDataType(typeof(WellheadDynamics.WellStrap.Wells.ComponentSymbol))]
+    public WellheadDynamics.WellStrap.Wells.ComponentSymbol Symbol { get; set; }
 
     public bool IsActive { get; set; } = true;
 
@@ -139,4 +144,16 @@ public class SaveSimpleEntryDto
     public bool IsActive { get; set; } = true;
 
     public int SortOrder { get; set; }
+}
+
+public class PlugTypeDto : SimpleEntryDto
+{
+    public WellheadDynamics.WellStrap.Wells.PlugSymbol Symbol { get; set; }
+}
+
+public class SavePlugTypeDto : SaveSimpleEntryDto
+{
+    /// <summary>How the schematic draws it. Left out, it is a plain box.</summary>
+    [EnumDataType(typeof(WellheadDynamics.WellStrap.Wells.PlugSymbol))]
+    public WellheadDynamics.WellStrap.Wells.PlugSymbol Symbol { get; set; }
 }

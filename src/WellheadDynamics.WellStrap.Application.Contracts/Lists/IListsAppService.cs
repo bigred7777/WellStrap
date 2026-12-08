@@ -38,9 +38,9 @@ public interface IListsAppService : IApplicationService
     Task<ComponentTypeDto> UpdateComponentTypeAsync(Guid id, SaveComponentTypeDto input);
     Task DeleteComponentTypeAsync(Guid id);
 
-    Task<ListResultDto<SimpleEntryDto>> GetPlugTypesAsync(bool includeInactive = false);
-    Task<SimpleEntryDto> CreatePlugTypeAsync(SaveSimpleEntryDto input);
-    Task<SimpleEntryDto> UpdatePlugTypeAsync(Guid id, SaveSimpleEntryDto input);
+    Task<ListResultDto<PlugTypeDto>> GetPlugTypesAsync(bool includeInactive = false);
+    Task<PlugTypeDto> CreatePlugTypeAsync(SavePlugTypeDto input);
+    Task<PlugTypeDto> UpdatePlugTypeAsync(Guid id, SavePlugTypeDto input);
     Task DeletePlugTypeAsync(Guid id);
 
     Task<ListResultDto<SimpleEntryDto>> GetCementTopMethodsAsync(bool includeInactive = false);

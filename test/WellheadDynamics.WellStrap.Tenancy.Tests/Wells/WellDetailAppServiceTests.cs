@@ -96,6 +96,21 @@ public class WellDetailAppServiceTests : WellDetailTestBase
     }
 
     [Fact]
+    public async Task The_detail_returns_each_component_and_plug_symbol()
+    {
+        var tenant = await NewTenantAsync("wd-symbols");
+        await InTenantAsync(tenant, async () =>
+        {
+            var d = await SeedDetailAsync();
+            var bore = (await FillAsync(d)).Wellbores[0];
+
+            bore.Strings.Single().Components.Select(x => x.Symbol).ShouldBe(new[] { ComponentSymbol.Pipe, ComponentSymbol.Shoe });
+            bore.Completions[0].Strings.Single().Components.Single().Symbol.ShouldBe(ComponentSymbol.Pipe);
+            bore.Plugs.Single().Symbol.ShouldBe(PlugSymbol.BridgePlug);
+        });
+    }
+
+    [Fact]
     public async Task Components_come_back_in_order_with_computed_depths()
     {
         var tenant = await NewTenantAsync("wd-depths");
@@ -232,7 +247,7 @@ public class WellDetailAppServiceTests : WellDetailTestBase
         {
             var d = await SeedDetailAsync();
             await FillAsync(d);
-            await Lists.UpdatePlugTypeAsync(d.BridgePlug, new SaveSimpleEntryDto { Name = "Bridge plug (old)", IsActive = false });
+            await Lists.UpdatePlugTypeAsync(d.BridgePlug, new SavePlugTypeDto { Name = "Bridge plug (old)", IsActive = false });
 
             var plugType = (await Service.GetAsync(d.Well.Id)).Wellbores[0].Plugs.Single().PlugType;
             plugType.Name.ShouldBe("Bridge plug (old)");

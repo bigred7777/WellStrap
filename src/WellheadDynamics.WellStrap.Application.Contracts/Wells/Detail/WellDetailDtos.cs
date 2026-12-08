@@ -127,6 +127,9 @@ public class ComponentDto : ComponentFieldsDto
     public NamedRef ComponentType { get; set; } = null!;
     public bool IsMainPipe { get; set; }
 
+    /// <summary>How the schematic draws it, from the component type.</summary>
+    public ComponentSymbol Symbol { get; set; }
+
     /// <summary>Computed from the string's top depth and the lengths above.</summary>
     public decimal Top { get; set; }
 
@@ -307,6 +310,9 @@ public class PlugDto : SavePlugDto
 {
     public Guid Id { get; set; }
     public NamedRef PlugType { get; set; } = null!;
+
+    /// <summary>How the schematic draws it, from the plug type.</summary>
+    public PlugSymbol Symbol { get; set; }
 
     /// <summary>In the hole on the detail's as-of date.</summary>
     public bool IsInHole { get; set; }
