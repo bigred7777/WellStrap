@@ -61,4 +61,10 @@ public static class WellStrapDomainErrorCodes
         public const string WrongListKind = "WellStrap:Completions:WrongListKind";
         public const string InterestOutOfRange = "WellStrap:Completions:InterestOutOfRange";
     }
+
+    public static class DemoData
+    {
+        public const string TenantNotEmpty = "WellStrap:DemoData:TenantNotEmpty";
+        public const string AlreadyRunning = "WellStrap:DemoData:AlreadyRunning";
+    }
 }
