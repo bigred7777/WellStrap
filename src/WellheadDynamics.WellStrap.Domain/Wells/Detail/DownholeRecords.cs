@@ -52,12 +52,6 @@ public class HoleSection : AuditedAggregateRoot<Guid>, IMultiTenant
     public bool Overlaps(decimal top, decimal bottom) => top < Bottom && Top < bottom;
 }
 
-public enum CementStageKind
-{
-    Lead = 1,
-    Tail = 2
-}
-
 public record CementStageValues(
     CementStageKind Kind,
     int? Sacks = null,
@@ -358,15 +352,6 @@ public class FormationTop : AuditedAggregateRoot<Guid>, IMultiTenant
         Top = top;
         Bottom = bottom;
     }
-}
-
-public enum FluidLevelKind
-{
-    /// <summary>Measured while the well was producing.</summary>
-    Producing = 1,
-
-    /// <summary>Measured with the well shut in.</summary>
-    Static = 2
 }
 
 public record FluidLevelValues(DateOnly Date, decimal Depth, FluidLevelKind Kind, bool IsStable = true, string? Comments = null);

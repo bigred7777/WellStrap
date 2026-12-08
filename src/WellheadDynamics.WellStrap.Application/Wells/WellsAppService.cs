@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
@@ -56,6 +57,8 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         _completionManager = completionManager;
     }
 
+    private WellDetailCleaner Cleaner => LazyServiceProvider.GetRequiredService<WellDetailCleaner>();
+
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> CreateAsync(CreateWellDto input)
     {
@@ -94,7 +97,8 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     public async Task DeleteAsync(Guid id)
     {
         var well = await _wells.GetAsync(id);
-        var completions = await _completions.GetListAsync(x => x.WellId == id);
+        var completions = await _completions.GetListAsync(x => x.WellId == id, includeDetails: false);
+        await Cleaner.DeleteForWellAsync(id, completions.Select(x => x.Id));
         await _completions.DeleteManyAsync(completions, autoSave: true);
         await _wellbores.DeleteManyAsync(well.Wellbores.ToList(), autoSave: true);
         await _wells.DeleteAsync(well, autoSave: true);
@@ -125,7 +129,8 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var well = await _wells.GetAsync(id);
         var wellbore = well.GetWellbore(wellboreId);
         well.RemoveWellbore(wellboreId);
-        var completions = await _completions.GetListAsync(x => x.WellboreId == wellboreId);
+        var completions = await _completions.GetListAsync(x => x.WellboreId == wellboreId, includeDetails: false);
+        await Cleaner.DeleteForWellboreAsync(wellboreId, completions.Select(x => x.Id));
         await _completions.DeleteManyAsync(completions, autoSave: true);
         await _wellbores.DeleteAsync(wellbore, autoSave: true);
         return await BuildAsync(well);
@@ -160,8 +165,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     public async Task<WellOverviewDto> DeleteCompletionAsync(Guid id, Guid completionId)
     {
         var (well, completion) = await GetPairAsync(id, completionId);
-        await _completionManager.DeleteAsync(completion);
-        await CurrentUnitOfWork!.SaveChangesAsync();
+        await _completionManager.CheckCanDeleteAsync(completion);
+        await Cleaner.DeleteForCompletionAsync(completionId);
+        await _completions.DeleteAsync(completionId, autoSave: true);
         return await BuildAsync(well);
     }
 

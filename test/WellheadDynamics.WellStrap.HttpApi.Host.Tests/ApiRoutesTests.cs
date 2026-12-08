@@ -44,6 +44,21 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "PUT /api/app/wells/{id}/completion/{completionId}", "DELETE /api/app/wells/{id}/completion/{completionId}",
             "POST /api/app/wells/{id}/record-change/{completionId}",
             "POST /api/app/wells/{id}/correct-assignment", "DELETE /api/app/wells/{id}/assignment",
+            "GET /api/app/lists/string-types", "POST /api/app/lists/string-type", "PUT /api/app/lists/{id}/string-type", "DELETE /api/app/lists/{id}/string-type",
+            "GET /api/app/lists/component-types", "POST /api/app/lists/component-type", "PUT /api/app/lists/{id}/component-type", "DELETE /api/app/lists/{id}/component-type",
+            "GET /api/app/lists/plug-types", "POST /api/app/lists/plug-type", "PUT /api/app/lists/{id}/plug-type", "DELETE /api/app/lists/{id}/plug-type",
+            "GET /api/app/lists/cement-top-methods", "POST /api/app/lists/cement-top-method", "PUT /api/app/lists/{id}/cement-top-method", "DELETE /api/app/lists/{id}/cement-top-method",
+            "GET /api/app/well-detail/{id}",
+            "POST /api/app/well-detail/{id}/run-string", "PUT /api/app/well-detail/{id}/string/{stringId}",
+            "POST /api/app/well-detail/{id}/pull-string/{stringId}", "DELETE /api/app/well-detail/{id}/string/{stringId}",
+            "POST /api/app/well-detail/{id}/component/{stringId}", "PUT /api/app/well-detail/{id}/component",
+            "POST /api/app/well-detail/{id}/move-component", "DELETE /api/app/well-detail/{id}/component",
+            "POST /api/app/well-detail/{id}/hole-section", "PUT /api/app/well-detail/{id}/hole-section/{holeSectionId}", "DELETE /api/app/well-detail/{id}/hole-section/{holeSectionId}",
+            "POST /api/app/well-detail/{id}/cement-job", "PUT /api/app/well-detail/{id}/cement-job/{cementJobId}", "DELETE /api/app/well-detail/{id}/cement-job/{cementJobId}",
+            "POST /api/app/well-detail/{id}/perforation", "PUT /api/app/well-detail/{id}/perforation/{perforationId}", "DELETE /api/app/well-detail/{id}/perforation/{perforationId}",
+            "POST /api/app/well-detail/{id}/plug", "PUT /api/app/well-detail/{id}/plug/{plugId}", "DELETE /api/app/well-detail/{id}/plug/{plugId}",
+            "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
+            "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
             "GET /api/app/demo-data/status", "POST /api/app/demo-data/load"
         };
 

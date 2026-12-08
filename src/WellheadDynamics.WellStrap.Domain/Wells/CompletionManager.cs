@@ -88,12 +88,17 @@ public class CompletionManager : DomainService
 
     public async Task DeleteAsync(Completion completion)
     {
+        await CheckCanDeleteAsync(completion);
+        await _completions.DeleteAsync(completion);
+    }
+
+    /// <summary>A wellbore keeps at least one completion.</summary>
+    public async Task CheckCanDeleteAsync(Completion completion)
+    {
         if (await _completions.CountAsync(x => x.WellboreId == completion.WellboreId) <= 1)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Completions.LastCompletion);
         }
-
-        await _completions.DeleteAsync(completion);
     }
 
     private async Task ValidateAsync(AssignmentValues values, AssignmentValues? before)
