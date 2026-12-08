@@ -157,6 +157,66 @@ public class DemoDetailPlanBuilderTests
         }
     }
 
+    // The wells plan depends on the day it is built, and a tenant may add the detail long after it
+    // loaded the wells. Whatever the day, nothing may be dated in the future or out of order.
+    [Theory]
+    [InlineData(2023, 1, 1)]
+    [InlineData(2026, 1, 15)]
+    [InlineData(2026, 6, 1)]
+    [InlineData(2026, 12, 8)]
+    [InlineData(2027, 3, 31)]
+    [InlineData(2028, 2, 29)]
+    [InlineData(2031, 7, 4)]
+    public void The_dates_hold_together_whatever_day_the_data_is_built(int year, int month, int day)
+    {
+        var today = new DateOnly(year, month, day);
+        var wells = DemoDataPlanBuilder.Build(today);
+        var detail = DemoDetailPlanBuilder.Build(wells, today);
+
+        foreach (var well in detail.Wells)
+        {
+            var label = $"{well.LeaseName} {well.WellNumber}";
+            foreach (var bore in well.Wellbores)
+            {
+                var owners = new List<List<DemoString>> { bore.Strings };
+                owners.AddRange(bore.Completions.Select(x => x.Strings));
+                foreach (var byType in owners.SelectMany(x => x.GroupBy(s => s.TypeCode)))
+                {
+                    var ordered = byType.OrderBy(x => x.RunDate).ToList();
+                    for (var i = 0; i < ordered.Count; i++)
+                    {
+                        ordered[i].RunDate.ShouldBeLessThanOrEqualTo(today, label);
+                        (ordered[i].PulledDate ?? today).ShouldBeGreaterThanOrEqualTo(ordered[i].RunDate, label);
+                        (ordered[i].PulledDate ?? today).ShouldBeLessThanOrEqualTo(today, label);
+                        if (i > 0)
+                        {
+                            ordered[i - 1].PulledDate.ShouldNotBeNull(label);
+                            ordered[i - 1].PulledDate!.Value.ShouldBeLessThanOrEqualTo(ordered[i].RunDate, label);
+                        }
+                    }
+                }
+
+                bore.CementJobs.All(x => x.JobDate <= today).ShouldBeTrue(label);
+                bore.Plugs.All(x => (x.SetDate ?? today) <= today && (x.RemovedDate ?? today) >= (x.SetDate ?? today)).ShouldBeTrue(label);
+                foreach (var completion in bore.Completions)
+                {
+                    completion.Perforations.All(x => (x.OpenedDate ?? today) <= today && (x.ClosedDate ?? today) <= today).ShouldBeTrue(label);
+                    completion.Perforations.All(x => x.ClosedDate == null || x.ClosedDate >= x.OpenedDate).ShouldBeTrue(label);
+                    completion.FluidLevels.All(x => x.Date <= today).ShouldBeTrue(label);
+                    completion.FluidLevels.Select(x => (x.Date, x.Kind)).Distinct().Count().ShouldBe(completion.FluidLevels.Count, label);
+                }
+            }
+        }
+
+        // The named cases are there whatever the day.
+        var cases = detail.Wells.Where(x => x.LeaseName == "Mesa Verde Unit").ToDictionary(x => x.WellNumber);
+        cases["9"].Wellbores[0].Strings.ShouldContain(x => x.TypeCode == "LINER");
+        cases["10"].Wellbores[0].Plugs.Count.ShouldBe(3);
+        cases["10"].Wellbores[0].Completions[0].Strings.All(x => x.PulledDate != null).ShouldBeTrue();
+        cases["11"].Wellbores[0].Completions[0].Strings.Count(x => x.TypeCode == "TBG").ShouldBe(4);
+        cases["12"].Wellbores[0].Completions[0].Perforations.Count(x => x.ClosedDate != null).ShouldBe(1);
+    }
+
     [Fact]
     public void Every_other_record_uses_the_default_lists_and_sensible_depths()
     {

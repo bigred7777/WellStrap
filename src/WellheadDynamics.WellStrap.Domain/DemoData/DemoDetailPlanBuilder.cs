@@ -129,8 +129,22 @@ public static class DemoDetailPlanBuilder
         public decimal PerforationBottom { get; }
         public decimal FluidAbove { get; }
         public bool Plugged => LastStatus == "PA";
+
+        /// <summary>
+        /// A date part of the way from a month after completion to a month before today, so workovers
+        /// land inside the well's life whenever it was completed and whenever the data is loaded.
+        /// </summary>
+        public DateOnly Between(double fraction)
+        {
+            var from = Completed.AddDays(30);
+            var span = Math.Max(0, Today.AddDays(-30).DayNumber - from.DayNumber);
+            var date = from.AddDays((int)(span * fraction));
+            return date > Today ? Today : date;
+        }
         public string State => Well.State;
     }
+
+    private static DateOnly Earlier(DateOnly a, DateOnly b) => a < b ? a : b;
 
     private static DemoComponent Pipe(string name, decimal length, (decimal Od, decimal Id, decimal Weight, string Grade) size, bool withSizes = true)
     {
@@ -272,15 +286,18 @@ public static class DemoDetailPlanBuilder
         var cement = Cement(s, productionShoe);
         var plugs = new List<DemoPlug>();
         var perforations = new List<DemoPerforation> { new(s.PerforationTop, s.PerforationBottom, s.Completed, null, false, null) };
-        var pulled = s.Plugged ? s.LastDate : (DateOnly?)null;
-        var tubingRun = s.Completed.AddDays(3);
+        // Well 10 is shown plugged whatever its history says, so the case is always there to look at.
+        var plugged = s.Plugged || caseNumber == "10";
+        var pulled = plugged ? s.LastDate : (DateOnly?)null;
+        var latest = pulled ?? s.Today;
+        var tubingRun = Earlier(s.Completed.AddDays(3), latest);
         var completionStrings = new List<DemoString> { Tubing(s, tubingRun, pulled) };
         if (s.FirstLift == "ROD")
         {
-            completionStrings.Add(Rods(s, tubingRun.AddDays(1), pulled));
+            completionStrings.Add(Rods(s, Earlier(tubingRun.AddDays(1), latest), pulled));
         }
 
-        if (s.Plugged)
+        if (plugged)
         {
             plugs.AddRange(AbandonmentPlugs(s, s.LastDate));
         }
@@ -308,20 +325,10 @@ public static class DemoDetailPlanBuilder
                     new List<CementStageValues> { new(CementStageKind.Tail, 180, "H", 15.6m, 1.18m) }));
                 break;
             }
-            case "10":
-            {
-                // Plugged: shown by AbandonmentPlugs above when the wells plan says so; make sure of it either way.
-                if (plugs.Count == 0)
-                {
-                    plugs.AddRange(AbandonmentPlugs(s, s.LastDate));
-                }
-
-                break;
-            }
             case "11":
             {
                 // Pulled and re-run three times, twice on the same day and once two days later.
-                var dates = new[] { (new DateOnly(2003, 8, 12), 0), (new DateOnly(2014, 2, 20), 2), (new DateOnly(2022, 11, 3), 0) };
+                var dates = new[] { (s.Between(0.25), 0), (s.Between(0.5), 2), (s.Between(0.75), 0) };
                 completionStrings = new List<DemoString>();
                 var run = tubingRun;
                 foreach (var (pulledOn, daysOut) in dates)
@@ -338,12 +345,13 @@ public static class DemoDetailPlanBuilder
             case "12":
             {
                 // The original perforations were squeezed and the well recompleted uphole.
+                var squeezed = s.Between(0.6);
                 perforations = new List<DemoPerforation>
                 {
-                    new(s.PerforationTop, s.PerforationBottom, s.Completed, new DateOnly(2018, 6, 14), false, "Squeezed with 75 sacks."),
-                    new(s.PerforationTop - 300, s.PerforationTop - 240, new DateOnly(2018, 6, 20), null, false, null)
+                    new(s.PerforationTop, s.PerforationBottom, s.Completed, squeezed, false, "Squeezed with 75 sacks."),
+                    new(s.PerforationTop - 300, s.PerforationTop - 240, squeezed.AddDays(6), null, false, null)
                 };
-                plugs.Add(new DemoPlug("Cement retainer", s.PerforationTop - 10, s.PerforationTop - 8, 4.75m, new DateOnly(2018, 6, 14), null,
+                plugs.Add(new DemoPlug("Cement retainer", s.PerforationTop - 10, s.PerforationTop - 8, 4.75m, squeezed, null,
                     "Left in place after the squeeze."));
                 break;
             }

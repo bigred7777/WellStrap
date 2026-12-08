@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/client'
 import type { StringKind } from '@/features/setup/api'
-import type { NamedRef } from '../api'
+import { downholeKey, type NamedRef } from '../api'
 
 /*
  * WellStrap's well detail API, as listed by the site's Swagger page. Every call answers with the
@@ -234,8 +234,6 @@ export interface UpdateStringInput {
 
 const base = '/api/app/well-detail'
 
-/** Kept beside the overview under the well's key, so deleting a well drops both. */
-const downholeKey = (wellId: string) => ['wells', 'downhole', wellId] as const
 
 /** A well's downhole records, with the "in the hole" flags as of today or of the date given. */
 export function useWellDetail(wellId: string, asOf?: string) {

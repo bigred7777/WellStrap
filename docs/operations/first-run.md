@@ -183,6 +183,66 @@ stored in its own database: in SQL Server Management Studio,
 `SELECT COUNT(*) FROM WsWells` returns 300 in `WellStrap_ded1` and does not
 change in `WellStrap` when you load into `ded1`.
 
+## 10. Well detail (stage 2A)
+
+This stage adds what is in the hole: casing, liners, tubing and rods with
+their components, hole sections, cement, perforations, plugs, formation tops
+and fluid levels. Stop the site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds the well detail tables to the central database and
+to every dedicated tenant's database, and gives each tenant its starting
+lists (string types, component types, plug types, cement-top methods).
+Expected: `OK   Host` and `OK   ded1`.
+
+Then, signed in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator:
+
+1. Open **Setup**, then **Lists**. Expected: the list of lists now ends with
+   Formations, String types, Component types, Plug types and Cement top
+   methods. Choose **Component types**. Expected: a **Kind** filter, and
+   "Casing" marked as main pipe.
+2. Open **Setup**, then **Demo data**.
+   - If you loaded demo data in step 9, the page offers **Add demo well
+     detail**. Choose it. It can take up to a minute and touches only the
+     demo wells.
+   - If the tenant has no wells yet, choose **Load demo data** instead. It now
+     loads the wells and their detail together and can take a minute or two.
+3. Choose the link the page shows when it finishes, or open
+   **Mesa Verde Unit # 9** from the well list and choose the **Strings** tab.
+   Expected: three strings under "Wellbore 1": surface casing, production
+   casing, and a production liner whose depths start several thousand feet
+   down, not at 0. The liner's first component is a liner hanger, and each
+   component shows a top and a bottom depth.
+4. Open **Mesa Verde Unit # 11**, **Strings** tab, and tick **Show pulled
+   strings**. Expected: four tubing strings, three of them marked "Pulled".
+5. Open **Mesa Verde Unit # 15**. Expected: a yellow box at the top saying
+   there is 1 thing to check (casing deeper than the total depth), and a
+   count of 1 on the **Strings** tab. Wells 13, 16, 17 and 18 each show one
+   warning of a different kind; the other wells on that lease show none.
+6. Open **Mesa Verde Unit # 12**, **Perforations** tab. Expected: one row
+   under "Open" and one under "Closed". On the **Plugs and junk** tab: a
+   cement retainer.
+7. On any well's **Strings** tab, choose **Pull string** on its tubing, give
+   today's date, and save. Then choose **Run a string**, pick "Tubing", and in
+   **Copy components from** pick the string you just pulled. Expected: a new
+   tubing string with the same components, and the old one hidden until
+   "Show pulled strings" is ticked.
+8. Go back to **Setup**, then **Demo data**. Expected: no button.
+
+Repeat steps 2 and 3 on `https://ded1.dev.localhost:44355`. In SQL Server
+Management Studio, `SELECT COUNT(*) FROM WsStrings` is above zero in
+`WellStrap_ded1` and does not change in `WellStrap` when you load into
+`ded1`.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
