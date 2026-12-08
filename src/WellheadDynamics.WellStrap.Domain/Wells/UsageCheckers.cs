@@ -88,11 +88,26 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
 public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
 {
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
+    private readonly IRepository<Tank, Guid> _tanks;
+    private readonly IRepository<Meter, Guid> _meters;
+    private readonly IRepository<DirectEntry, Guid> _directs;
 
-    public BatteryUsageChecker(IRepository<CompletionAssignment, Guid> assignments)
+    public BatteryUsageChecker(
+        IRepository<CompletionAssignment, Guid> assignments,
+        IRepository<Tank, Guid> tanks,
+        IRepository<Meter, Guid> meters,
+        IRepository<DirectEntry, Guid> directs)
     {
         _assignments = assignments;
+        _tanks = tanks;
+        _meters = meters;
+        _directs = directs;
     }
 
-    public Task<bool> IsInUseAsync(Guid batteryId) => _assignments.AnyAsync(x => x.BatteryId == batteryId);
+    /// <summary>A battery is in use while a completion points at it, or it has a tank, a meter or a direct entry.</summary>
+    public async Task<bool> IsInUseAsync(Guid batteryId) =>
+        await _assignments.AnyAsync(x => x.BatteryId == batteryId)
+        || await _tanks.AnyAsync(x => x.BatteryId == batteryId)
+        || await _meters.AnyAsync(x => x.BatteryId == batteryId)
+        || await _directs.AnyAsync(x => x.BatteryId == batteryId);
 }

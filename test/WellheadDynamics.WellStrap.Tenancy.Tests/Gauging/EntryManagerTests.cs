@@ -233,6 +233,53 @@ public class EntryManagerTests : GaugingTestBase
     }
 
     [Fact]
+    public async Task What_is_stored_is_rounded_as_the_database_keeps_it_and_kept_within_what_it_can_hold()
+    {
+        var tenant = await NewTenantAsync("entry-rounding");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var battery = await BatteryAsync(b.BatteryId);
+            var tank = await TankAsync((await AddTankAsync(b.BatteryId, "1")).Id);
+
+            // The database keeps these to two places and one place. Rounding here means what was just saved
+            // and what is read back later are the same numbers.
+            var ticket = await Entries.SetTicketAsync(battery, tank, Day(1), null, new TicketValues(
+                "T1", Barrels: 10, BsAndW: 0.345m, Gravity: 38.456m, Temperature: 62.04m), false);
+            (ticket.BsAndW, ticket.Gravity, ticket.Temperature).ShouldBe((0.35m, 38.46m, 62.0m));
+
+            foreach (var values in new[]
+                     {
+                         new TicketValues("T2", Barrels: 10, Gravity: 1000),
+                         new TicketValues("T2", Barrels: 10, Gravity: -1),
+                         new TicketValues("T2", Barrels: 10, Temperature: 10000),
+                         new TicketValues("T2", Barrels: 10_000_000_000m)
+                     })
+            {
+                (await CodeAsync(() => Entries.SetTicketAsync(battery, tank, Day(1), null, values, false)))
+                    .ShouldBe("WellStrap:Gauging:OutOfRange");
+            }
+
+            var meter = await MeterAsync((await AddMeterAsync(b.BatteryId, "Gas sales")).Id);
+            (await CodeAsync(() => Entries.SetReadingAsync(battery, meter, Day(1), new ReadingValues(100_000_000_000_000m), false)))
+                .ShouldBe("WellStrap:Gauging:OutOfRange");
+            (await CodeAsync(() => Entries.SetDirectAsync(battery, Day(1), new DirectValues(10_000_000_000m, 0, 0), false)))
+                .ShouldBe("WellStrap:Gauging:OutOfRange");
+
+            // A strap row and a tank's factor are rounded the same way.
+            await Equipment.UpdateTankAsync(b.BatteryId, tank.Id, new SaveTankDto { Name = "1", BarrelsPerInch = 1.666666m, NominalCapacity = 500.004m });
+            var table = (await Equipment.SaveStrapTableAsync(b.BatteryId, tank.Id, new SaveStrapTableDto
+            {
+                EffectiveDate = Day(30),
+                Rows = { new StrapRowDto { Height = 12, Barrels = 19.996m, BarrelsPerInch = 1.666666m } }
+            })).Tanks.Single();
+            table.BarrelsPerInch.ShouldBe(1.6667m);
+            table.NominalCapacity.ShouldBe(500);
+            (table.StrapTables.Single().Rows.Single().Barrels, table.StrapTables.Single().Rows.Single().BarrelsPerInch).ShouldBe((20.00m, 1.6667m));
+        });
+    }
+
+    [Fact]
     public async Task Two_tickets_on_a_tank_and_day_cannot_share_a_number()
     {
         var tenant = await NewTenantAsync("entry-ticketno");

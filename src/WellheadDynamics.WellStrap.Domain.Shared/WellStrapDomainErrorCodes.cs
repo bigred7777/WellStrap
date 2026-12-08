@@ -44,6 +44,7 @@ public static class WellStrapDomainErrorCodes
         public const string InvalidFactor = "WellStrap:Gauging:InvalidFactor";
         public const string InvalidHeight = "WellStrap:Gauging:InvalidHeight";
         public const string NegativeValue = "WellStrap:Gauging:NegativeValue";
+        public const string OutOfRange = "WellStrap:Gauging:OutOfRange";
         public const string StrapRowsOutOfOrder = "WellStrap:Gauging:StrapRowsOutOfOrder";
         public const string StrapTableEmpty = "WellStrap:Gauging:StrapTableEmpty";
         public const string TankHasEntries = "WellStrap:Gauging:TankHasEntries";

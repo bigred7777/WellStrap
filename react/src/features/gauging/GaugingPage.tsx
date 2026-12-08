@@ -51,9 +51,10 @@ export function GaugingPage() {
   const batteries = useGaugingBatteries(date)
   const canSetup = usePermission('WellStrap.Setup')
 
-  function show(next: GaugingSearch) {
+  /** Shows another day, route or filter. Typing in the filter replaces the address, so Back does not step through letters. */
+  function show(next: GaugingSearch, replace = false) {
     const clean = { ...next, date: next.date && next.date < today ? next.date : undefined }
-    void navigate({ to: '/gauging', search: clean as never })
+    void navigate({ to: '/gauging', search: clean as never, replace })
   }
 
   // Left and right arrows move a day, unless the user is typing somewhere.
@@ -149,7 +150,7 @@ export function GaugingPage() {
             id="gauging-filter"
             placeholder="Name"
             value={search.filter ?? ''}
-            onChange={(e) => show({ ...search, filter: e.target.value || undefined })}
+            onChange={(e) => show({ ...search, filter: e.target.value || undefined }, true)}
           />
         </div>
         {shown.length > 0 && (

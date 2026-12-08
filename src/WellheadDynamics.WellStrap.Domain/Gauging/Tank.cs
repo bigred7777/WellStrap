@@ -57,9 +57,16 @@ public class Tank : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public void Apply(TankValues values)
     {
-        if (values.BarrelsPerInch <= 0)
+        // Kept to four places, as the database keeps it, so a volume is the same before and after a reload.
+        var barrelsPerInch = Math.Round(values.BarrelsPerInch, 4, MidpointRounding.AwayFromZero);
+        if (barrelsPerInch <= 0 || barrelsPerInch > GaugingConsts.MaxBarrelsPerInch)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Gauging.InvalidFactor);
+        }
+
+        if (values.NominalCapacity > GaugingConsts.MaxVolume)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Gauging.OutOfRange).WithData("Field", "Capacity");
         }
 
         if (values.NominalCapacity < 0)
@@ -69,8 +76,8 @@ public class Tank : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
         Name = Check.NotNullOrWhiteSpace(values.Name, nameof(values.Name), GaugingConsts.MaxNameLength).Trim();
         Product = values.Product;
-        BarrelsPerInch = values.BarrelsPerInch;
-        NominalCapacity = values.NominalCapacity;
+        BarrelsPerInch = barrelsPerInch;
+        NominalCapacity = values.NominalCapacity == null ? null : GaugingMath.Round(values.NominalCapacity.Value);
         UsesStrapTable = values.UsesStrapTable;
         IsActive = values.IsActive;
         SortOrder = values.SortOrder;

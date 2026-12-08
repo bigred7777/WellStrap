@@ -39,7 +39,10 @@ public class StrapTable : AuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>Replaces the rows. Heights must go up from row to row.</summary>
     public void SetRows(IEnumerable<StrapRow> rows, Func<Guid> newId)
     {
-        var list = rows.ToList();
+        // Kept as the database keeps them: barrels to the hundredth, barrels per inch to four places.
+        var list = rows
+            .Select(x => new StrapRow(x.Height, GaugingMath.Round(x.Barrels), Math.Round(x.BarrelsPerInch, 4, MidpointRounding.AwayFromZero)))
+            .ToList();
         if (list.Count == 0)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Gauging.StrapTableEmpty);
@@ -53,7 +56,7 @@ public class StrapTable : AuditedAggregateRoot<Guid>, IMultiTenant
                 throw new BusinessException(WellStrapDomainErrorCodes.Gauging.InvalidHeight);
             }
 
-            if (row.BarrelsPerInch <= 0)
+            if (row.BarrelsPerInch <= 0 || row.BarrelsPerInch > GaugingConsts.MaxBarrelsPerInch)
             {
                 throw new BusinessException(WellStrapDomainErrorCodes.Gauging.InvalidFactor);
             }
@@ -61,6 +64,11 @@ public class StrapTable : AuditedAggregateRoot<Guid>, IMultiTenant
             if (row.Barrels < 0)
             {
                 throw new BusinessException(WellStrapDomainErrorCodes.Gauging.NegativeValue).WithData("Field", "Barrels");
+            }
+
+            if (row.Barrels > GaugingConsts.MaxVolume)
+            {
+                throw new BusinessException(WellStrapDomainErrorCodes.Gauging.OutOfRange).WithData("Field", "Barrels");
             }
 
             if (i > 0 && row.Height <= list[i - 1].Height)

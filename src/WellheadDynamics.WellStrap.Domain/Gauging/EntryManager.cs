@@ -115,6 +115,9 @@ public class EntryManager : DomainService
             throw Negative("A meter reading");
         }
 
+        CheckRange(values.Reading, GaugingConsts.MaxReading, "The reading");
+        CheckRange(values.Adjustment, GaugingConsts.MaxReading, "The adjustment");
+
         var reading = await _readings.FirstOrDefaultAsync(x => x.MeterId == meter.Id && x.Date == date);
         var isNew = reading == null;
         if (isNew)
@@ -187,6 +190,14 @@ public class EntryManager : DomainService
             throw new BusinessException(WellStrapDomainErrorCodes.Gauging.BsAndWOutOfRange);
         }
 
+        CheckRange(values.Barrels ?? 0, GaugingConsts.MaxVolume, "Barrels");
+        if (values.Gravity is < 0 or >= 1000)
+        {
+            throw OutOfRange("Gravity");
+        }
+
+        CheckRange(values.Temperature ?? 0, 999, "Temperature");
+
         RunTicket? ticket = null;
         if (ticketId != null)
         {
@@ -222,9 +233,10 @@ public class EntryManager : DomainService
         ticket.Barrels = values.Barrels == null ? null : GaugingMath.Round(values.Barrels.Value);
         ticket.DispositionId = values.DispositionId;
         ticket.PurchaserTransporterId = values.PurchaserTransporterId;
-        ticket.BsAndW = values.BsAndW;
-        ticket.Gravity = values.Gravity;
-        ticket.Temperature = values.Temperature;
+        // Rounded as the database keeps them, so what was just saved and what is read back are the same.
+        ticket.BsAndW = values.BsAndW == null ? null : GaugingMath.Round(values.BsAndW.Value);
+        ticket.Gravity = values.Gravity == null ? null : GaugingMath.Round(values.Gravity.Value);
+        ticket.Temperature = values.Temperature == null ? null : Math.Round(values.Temperature.Value, 1, MidpointRounding.AwayFromZero);
         ticket.SealOff = Text(values.SealOff);
         ticket.SealOn = Text(values.SealOn);
         ticket.Time = values.Time;
@@ -244,6 +256,9 @@ public class EntryManager : DomainService
     public async Task<DirectEntry> SetDirectAsync(Battery battery, DateOnly date, DirectValues values, bool mayChangeClosed, bool autoSave = true)
     {
         CheckDay(battery, date, mayChangeClosed);
+        CheckRange(values.Oil, GaugingConsts.MaxVolume, "Oil");
+        CheckRange(values.Water, GaugingConsts.MaxVolume, "Water");
+        CheckRange(values.Gas, GaugingConsts.MaxVolume, "Gas");
         var entry = await _directs.FirstOrDefaultAsync(x => x.BatteryId == battery.Id && x.Date == date);
         var isNew = entry == null;
         entry ??= new DirectEntry(GuidGenerator.Create(), battery.Id, date, CurrentTenant.Id);
@@ -307,6 +322,17 @@ public class EntryManager : DomainService
             throw new BusinessException(WellStrapDomainErrorCodes.Gauging.InvalidHeight);
         }
     }
+
+    private static void CheckRange(decimal value, decimal most, string field)
+    {
+        if (Math.Abs(value) > most)
+        {
+            throw OutOfRange(field);
+        }
+    }
+
+    private static BusinessException OutOfRange(string field) =>
+        new BusinessException(WellStrapDomainErrorCodes.Gauging.OutOfRange).WithData("Field", field);
 
     private static BusinessException Negative(string field) =>
         new BusinessException(WellStrapDomainErrorCodes.Gauging.NegativeValue).WithData("Field", field);
