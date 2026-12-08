@@ -27,6 +27,46 @@ describe('apiFetch', () => {
     expect(authorization).toBe('Bearer token-123')
   })
 
+  it('sends the anti-forgery token from its cookie on a request that changes something', async () => {
+    document.cookie = 'XSRF-TOKEN=abc%2B123; path=/'
+    const seen: Record<string, string | null> = {}
+    server.use(
+      http.post('*/api/thing', ({ request }) => {
+        seen.post = request.headers.get('requestverificationtoken')
+        return HttpResponse.json({})
+      }),
+      http.delete('*/api/thing', ({ request }) => {
+        seen.delete = request.headers.get('requestverificationtoken')
+        return HttpResponse.json({})
+      }),
+      http.get('*/api/thing', ({ request }) => {
+        seen.get = request.headers.get('requestverificationtoken')
+        return HttpResponse.json({})
+      }),
+    )
+
+    await apiFetch('/api/thing', { method: 'POST', body: {} })
+    await apiFetch('/api/thing', { method: 'DELETE' })
+    await apiFetch('/api/thing')
+    document.cookie = 'XSRF-TOKEN=; path=/; max-age=0'
+
+    expect(seen).toEqual({ post: 'abc+123', delete: 'abc+123', get: null })
+  })
+
+  it('sends no anti-forgery header when there is no such cookie', async () => {
+    let header: string | null = 'unset'
+    server.use(
+      http.post('*/api/thing', ({ request }) => {
+        header = request.headers.get('requestverificationtoken')
+        return HttpResponse.json({})
+      }),
+    )
+
+    await apiFetch('/api/thing', { method: 'POST', body: {} })
+
+    expect(header).toBeNull()
+  })
+
   it('sends a JSON body with the right content type', async () => {
     let received: { contentType: string | null; body: unknown } | undefined
     server.use(

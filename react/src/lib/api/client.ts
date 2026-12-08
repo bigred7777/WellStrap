@@ -34,12 +34,27 @@ export function setAccessTokenSource(source: () => string | undefined) {
 }
 
 /**
+ * The server's anti-forgery token, which it hands out in a cookie with the application
+ * configuration. The sign-in pages share this site, so a signed-in browser sends the sign-in
+ * cookie with every call, and the server then refuses anything that changes data unless this
+ * token comes back in a header.
+ */
+function antiForgeryToken(): string | undefined {
+  const entry = document.cookie.split('; ').find((part) => part.startsWith('XSRF-TOKEN='))
+  return entry ? decodeURIComponent(entry.slice('XSRF-TOKEN='.length)) : undefined
+}
+
+const readOnlyMethods = ['GET', 'HEAD', 'OPTIONS']
+
+/**
  * Calls the API on this site and returns the JSON response. The API is always
  * on the same origin as the app, so `path` starts with "/api/".
  */
 export async function apiFetch<T = void>(path: string, request: ApiRequest = {}): Promise<T> {
   const { body, headers, ...rest } = request
   const token = accessTokenSource()
+  const changesData = !readOnlyMethods.includes((rest.method ?? 'GET').toUpperCase())
+  const antiForgery = changesData ? antiForgeryToken() : undefined
 
   const response = await fetch(new URL(path, window.location.origin), {
     ...rest,
@@ -49,6 +64,7 @@ export async function apiFetch<T = void>(path: string, request: ApiRequest = {})
       'X-Requested-With': 'XMLHttpRequest',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(antiForgery ? { RequestVerificationToken: antiForgery } : {}),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
