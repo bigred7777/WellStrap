@@ -74,7 +74,7 @@ export function StrapTableDialog({ batteryId, batteryName, tank, onClose }: Prop
                     onClick={() => choose(table.effectiveDate)}
                   >
                     From {formatDate(table.effectiveDate)}
-                    <span className="float-right font-normal text-slate-500">{table.rows.length} rows</span>
+                    <span className="float-right font-normal text-slate-500">{table.rows.length === 1 ? '1 row' : `${table.rows.length} rows`}</span>
                   </button>
                 </li>
               ))}

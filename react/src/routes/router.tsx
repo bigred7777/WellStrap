@@ -1,6 +1,9 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
+import { GaugingPage } from '@/features/gauging/GaugingPage'
+import { parseGaugingSearch } from '@/features/gauging/search'
+import { SheetPage } from '@/features/gauging/SheetPage'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
@@ -101,6 +104,19 @@ const wellRoutes = [
   wellFluidLevelsRoute,
 ]
 
+const gaugingRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/gauging',
+  component: GaugingPage,
+  // The day, route and filter live in the address, so the list can be bookmarked and survives Back.
+  validateSearch: parseGaugingSearch,
+})
+const sheetRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/gauging/$batteryId/$date',
+  component: SheetPage,
+})
+
 const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup', component: SetupLayout })
 const operatorsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/operators', component: OperatorsPage })
 const leasesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/leases', component: LeasesPage })
@@ -126,6 +142,8 @@ const routeTree = rootRoute.addChildren([
     wellsRoute,
     newWellRoute,
     wellRoute.addChildren(wellRoutes),
+    gaugingRoute,
+    sheetRoute,
     setupRoute.addChildren(setupRoutes),
   ]),
 ])
