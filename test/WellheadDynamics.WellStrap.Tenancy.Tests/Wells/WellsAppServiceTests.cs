@@ -227,6 +227,37 @@ public class WellsAppServiceTests : WellsTestBase
     }
 
     [Fact]
+    public async Task Deleting_a_sidetrack_removes_it_and_its_completions_but_the_last_wellbore_stays()
+    {
+        var tenant = await NewTenantAsync("was-delbore");
+        Guid wellId = default, sidetrackId = default, originalId = default;
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var well = await Wells.CreateAsync(NewWell(b, "2H"));
+            wellId = well.Id;
+            originalId = well.Wellbores[0].Id;
+            sidetrackId = (await Wells.AddWellboreAsync(wellId, new SaveWellboreDto { Name = "ST1" })).Wellbores[1].Id;
+            await Wells.AddCompletionAsync(wellId, sidetrackId, new SaveCompletionDto
+            {
+                FirstAssignment = new SaveAssignmentDto { EffectiveDate = new DateOnly(2025, 2, 1), StatusId = b.Active }
+            });
+        });
+        await InTenantAsync(tenant, async () =>
+        {
+            var after = await Wells.DeleteWellboreAsync(wellId, sidetrackId);
+            after.Wellbores.Select(x => x.Number).ShouldBe(new[] { 1 });
+        });
+        await InTenantAsync(tenant, async () =>
+        {
+            (await Wells.GetAsync(wellId)).Wellbores.Single().Completions.Count.ShouldBe(1);
+            (await CompletionRepository.GetCountAsync()).ShouldBe(1);
+            (await Should.ThrowAsync<BusinessException>(() => Wells.DeleteWellboreAsync(wellId, originalId)))
+                .Code.ShouldBe("WellStrap:Wells:LastWellbore");
+        });
+    }
+
+    [Fact]
     public async Task Correcting_and_deleting_history_entries()
     {
         var tenant = await NewTenantAsync("was-correct");

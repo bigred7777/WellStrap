@@ -136,7 +136,7 @@ public class EfCoreWellListQuery : IWellListQuery, ITransientDependency
             from cl in classes.DefaultIfEmpty()
             join lt in db.LiftTypes on a.LiftTypeId equals lt.Id into lifts
             from lt in lifts.DefaultIfEmpty()
-            join bt in db.Batteries.IgnoreQueryFilters() on a.BatteryId equals bt.Id into batteries
+            join bt in db.Batteries on a.BatteryId equals bt.Id into batteries
             from bt in batteries.DefaultIfEmpty()
             join r in db.ListItems on a.RouteId equals r.Id into routes
             from r in routes.DefaultIfEmpty()

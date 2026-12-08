@@ -201,6 +201,26 @@ public class WellListTests : WellsTestBase
     }
 
     [Fact]
+    public async Task A_deleted_completion_is_neither_counted_nor_shown()
+    {
+        var tenant = await NewTenantAsync("wl-delcomp");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var (well, first) = await AddWellAsync(b, "1", new AssignmentValues(b.ShutIn));
+            var second = await Completions.CreateAsync(well, first.WellboreId, null, new DateOnly(2025, 1, 1),
+                new AssignmentValues(b.Active));
+            await CompletionRepository.InsertAsync(second, autoSave: true);
+            await Wells.DeleteCompletionAsync(well.Id, first.Id);
+
+            var row = (await ListAsync()).Single();
+            row.CompletionCount.ShouldBe(1);
+            row.StatusCode.ShouldBe("A");
+            (await ListAsync(new WellListInput { StatusId = b.ShutIn })).ShouldBeEmpty();
+        });
+    }
+
+    [Fact]
     public async Task Deleted_wells_are_not_listed()
     {
         var tenant = await NewTenantAsync("wl-deleted");
