@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: editing in stage 3A</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3A. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="gauging-list.html">Gauging</a> <a class="on" href="battery-equipment.html">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin</span></header>
+<main>
+  <h1>Editing</h1>
+  <p class="sub" style="margin:4px 0 20px">Every dialog that changes something in stage 3A, laid side by side. In the app each opens over the page it belongs to, one at a time. A star marks a field that must be filled.</p>
+
+  <h2>Setup, a battery</h2>
+  <div class="dialogs">
+
+    <div>
+      <div class="dialog">
+        <h3>Edit battery</h3><p class="desc">Mesa Verde Central</p>
+        <div class="field"><label class="req" for="b1">Name</label><input id="b1" value="Mesa Verde Central"></div>
+        <div class="row2">
+          <div class="field"><label class="req" for="b2">Operator</label><select id="b2"><option>Caprock Ridge Energy</option></select></div>
+          <div class="field"><label for="b3">Route</label><select id="b3"><option>North route</option><option>South route</option><option>(none)</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="b4">Latitude</label><input id="b4" class="num" value="32.512400"></div>
+          <div class="field"><label for="b5">Longitude</label><input id="b5" class="num" value="-103.254100"></div>
+        </div>
+        <div class="field"><label for="b6">Comments</label><textarea id="b6" rows="2">Gate code is kept at the field office.</textarea></div>
+        <label class="check"><input type="checkbox" checked> Active</label>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">From "Edit battery". The same dialog, empty, adds a battery from the list.</p>
+    </div>
+
+    <div>
+      <div class="dialog">
+        <h3>Edit tank 1</h3><p class="desc">Mesa Verde Central</p>
+        <div class="row2">
+          <div class="field"><label class="req" for="t1">Name</label><input id="t1" value="1"></div>
+          <div class="field"><label class="req" for="t2">Holds</label><select id="t2"><option>Oil</option><option>Water</option><option>Other (counts toward nothing)</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="t3">Capacity (bbl)</label><input id="t3" class="num" value="500"></div>
+          <div class="field"><label class="req" for="t4">Barrels per inch</label><input id="t4" class="num" value="1.67"></div>
+        </div>
+        <label class="check"><input type="checkbox" checked> Use the strap table when one is in force</label>
+        <div class="row2">
+          <div class="field"><label for="t5">Order on the sheet</label><input id="t5" class="num" value="10"></div>
+          <div></div>
+        </div>
+        <div class="field"><label for="t6">Comments</label><textarea id="t6" rows="2"></textarea></div>
+        <label class="check"><input type="checkbox" checked> Active <span class="muted">(an inactive tank is left off new sheets)</span></label>
+        <p class="hint">Changing barrels per inch recalculates this tank's days that are not closed.</p>
+        <div class="actions"><button class="btn danger left">Delete</button><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">From "Edit" on a tank row, or "Add a tank" (no Delete then).</p>
+    </div>
+
+    <div>
+      <div class="dialog">
+        <h3>Edit tank 2</h3><p class="desc">Mesa Verde Central</p>
+        <div class="alert">This tank has gauges or run tickets and cannot be deleted. Make it inactive instead.</div>
+        <div class="row2">
+          <div class="field"><label class="req" for="u1">Name</label><input id="u1" value="1" class="bad"><div class="err">This battery already has a tank named '1'.</div></div>
+          <div class="field"><label class="req" for="u2">Holds</label><select id="u2"><option>Oil</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="u3">Capacity (bbl)</label><input id="u3" class="num" value="500"></div>
+          <div class="field"><label class="req" for="u4">Barrels per inch</label><input id="u4" class="num bad" value="0"><div class="err">Barrels per inch must be above zero.</div></div>
+        </div>
+        <div class="actions"><button class="btn danger left">Delete</button><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">What a refusal looks like: the sentence sits by the field it is about, or at the top when it is about the whole record. Nothing is saved until it is put right. (Three refusals shown at once only to show them; one appears at a time.)</p>
+    </div>
+
+    <div>
+      <div class="dialog">
+        <h3>Add a meter</h3><p class="desc">Mesa Verde Central</p>
+        <div class="field"><label class="req" for="m1">Name</label><input id="m1" value="Gas sales"></div>
+        <div class="row2">
+          <div class="field"><label class="req" for="m2">Measures</label><select id="m2"><option>Gas</option><option>Oil</option><option>Water</option><option>Other</option></select></div>
+          <div class="field"><label for="m3">Type</label><select id="m3"><option>Orifice</option><option>Turbine</option><option>(none)</option></select></div>
+        </div>
+        <div class="field"><label class="req" for="m4">Toward the battery's production</label>
+          <select id="m4"><option>Counted (added)</option><option>Deducted (taken away)</option><option>Not counted</option></select>
+          <p class="hint">A sales meter is counted. A meter on fuel or water brought in from elsewhere is deducted. A check meter is not counted.</p></div>
+        <div class="row2">
+          <div class="field"><label for="m5">Order on the sheet</label><input id="m5" class="num" value="10"></div>
+          <div></div>
+        </div>
+        <div class="field"><label for="m6">Comments</label><textarea id="m6" rows="2"></textarea></div>
+        <label class="check"><input type="checkbox" checked> Active</label>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">From "Add a meter". "Edit" on a meter row opens it filled in, with Delete.</p>
+    </div>
+
+    <div class="dialog wide">
+      <h3>Strap table for tank 1</h3><p class="desc">Mesa Verde Central · a tank strapped again gets a new table, and earlier days keep the old one</p>
+      <div style="display:grid; grid-template-columns: 260px 1fr 1fr; gap:24px">
+        <div>
+          <label>Tables</label>
+          <table>
+            <tbody>
+              <tr><td>From Jan 1, 2026</td><td class="r muted">5 rows</td></tr>
+              <tr style="background:#eff6ff"><td><b>From Oct 24, 2026</b></td><td class="r muted">5 rows</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:10px"><button class="btn small">New table from a date</button></p>
+          <div class="field" style="margin-top:14px"><label class="req" for="s1">In force from</label><input id="s1" type="date" value="2026-10-24"></div>
+          <p class="hint">Saving recalculates this tank from that date, leaving closed days alone.</p>
+        </div>
+        <div>
+          <label for="s2">Paste rows from a spreadsheet, or type them</label>
+          <textarea id="s2" rows="9" style="font: 12px ui-monospace, monospace">1-0	19.80	1.65
+4-0	79.60	1.66
+8-0	159.90	1.67
+6-0	119.70	1.67
+12-0	240.30	1.68
+16-0	320.60	1.67</textarea>
+          <p class="hint">Three columns: height (feet-inches, or inches), barrels, barrels per inch. Tabs or commas.</p>
+        </div>
+        <div>
+          <label>As understood</label>
+          <table>
+            <thead><tr><th>Height</th><th class="r">Barrels</th><th class="r">Barrels per inch</th></tr></thead>
+            <tbody>
+              <tr><td>1' 0"</td><td class="r">19.80</td><td class="r">1.65</td></tr>
+              <tr><td>4' 0"</td><td class="r">79.60</td><td class="r">1.66</td></tr>
+              <tr><td>8' 0"</td><td class="r">159.90</td><td class="r">1.67</td></tr>
+              <tr class="bad"><td>6' 0"</td><td class="r">119.70</td><td class="r">1.67</td></tr>
+              <tr><td>12' 0"</td><td class="r">240.30</td><td class="r">1.68</td></tr>
+              <tr><td>16' 0"</td><td class="r">320.60</td><td class="r">1.67</td></tr>
+            </tbody>
+          </table>
+          <div class="err">Row 4 is lower than the row before it. Heights must go up from row to row.</div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn danger left">Delete this table</button><button class="btn">Close</button><button class="btn primary" disabled style="opacity:.5">Save table</button></div>
+    </div>
+    <p class="caption" style="grid-column:1/-1; margin-top:-12px">From "Strap tables" on a tank row. Rows are read as they are typed and shown back; Save stays off until every row is good.</p>
+
+    <div>
+      <div class="dialog">
+        <h3>Edit list entry</h3><p class="desc">Run-ticket dispositions</p>
+        <div class="field"><label class="req" for="l1">Name</label><input id="l1" value="Sale"></div>
+        <div class="row2">
+          <div class="field"><label for="l2">Order</label><input id="l2" class="num" value="10"></div>
+          <div></div>
+        </div>
+        <label class="check"><input type="checkbox" checked> Active</label>
+        <div class="actions"><button class="btn danger left">Delete</button><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">Setup, Lists gains three lists that edit like the existing ones: meter types, purchasers and transporters, run-ticket dispositions.</p>
+    </div>
+
+    <div>
+      <div class="dialog">
+        <h3>Close through November 30, 2026?</h3>
+        <p class="desc" style="margin-bottom:0">Entries for Mesa Verde Central on or before that date will no longer change without the "close periods" permission. You can move the date back later.</p>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Close the period</button></div>
+      </div>
+      <p class="caption">From Save in the Closing section of a battery. "Recalculate this battery" asks in the same way and then reports how many days changed (none, when all is well).</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:28px">Gauging, the entry sheet</h2>
+  <p class="sub" style="margin:-6px 0 14px">Entries are not edited in dialogs: the sheet itself is the edit screen. To change a gauge, open the battery on that day, type over the cell and Save. These are the states around that.</p>
+  <div class="dialogs">
+
+    <div class="dialog wide" style="box-shadow:none">
+      <h3>Changing a day already entered</h3><p class="desc">Mesa Verde Central · Dec 7, 2026. Saved values are plain; a cell typed over turns blue until saved; an emptied cell removes that entry.</p>
+      <table>
+        <thead><tr><th>Tank</th><th>Yesterday</th><th class="r">Barrels</th><th style="width:190px">Today</th><th class="r">Barrels</th><th style="width:120px">Water in oil (bbl)</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><b>1</b> <span class="muted">Oil</span></td><td>9' 4"</td><td class="r">187.04</td><td><input value="10 2"><div class="hint">10' 2"</div></td><td class="r">203.74</td><td><input class="num"></td><td><input></td><td></td></tr>
+          <tr><td><b>2</b> <span class="muted">Oil</span></td><td>7' 1"</td><td class="r">141.95</td><td><input class="changed" value="8 0.5"><div class="hint">8' 0 1/2" · was 8' 0 1/4"</div></td><td class="r">161.16</td><td><input class="num changed" value="2"></td><td><input class="changed" value="Regauged after settling"></td><td><button class="btn small">Undo</button></td></tr>
+          <tr><td><b>Water</b> <span class="muted">Water</span></td><td>4' 2"</td><td class="r">83.50</td><td><input class="changed" value="" placeholder="(removed)"><div class="hint">was 5' 0" · this gauge will be deleted</div></td><td class="r muted">—</td><td class="muted">—</td><td><input></td><td><button class="btn small">Undo</button></td></tr>
+          <tr><td><b>3</b> <span class="muted">Oil</span></td><td class="muted">—</td><td class="r muted">—</td><td><input class="bad" value="12 13"><div class="err">Not a height. Try 12 6, 12-6.5 or 150.</div></td><td class="r muted">—</td><td><input class="num"></td><td><input></td><td></td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex; align-items:center; gap:12px; margin-top:14px">
+        <span class="muted">3 changes not saved · 1 cell to fix</span>
+        <span style="margin-left:auto"></span><button class="btn">Discard changes</button><button class="btn primary" disabled style="opacity:.5">Save</button>
+      </div>
+      <p class="hint">Changing Dec 7 also moves Dec 8's figure, because Dec 8's production starts from Dec 7's stock. The sheet says so after saving: "Saved. Dec 8 was recalculated."</p>
+    </div>
+
+    <div>
+      <div class="dialog">
+        <h3>Run ticket</h3><p class="desc">Opens from "Add a run ticket" on a phone, where a row is too wide. On a desk the same fields are a row on the sheet.</p>
+        <div class="row2">
+          <div class="field"><label class="req" for="r1">Tank</label><select id="r1"><option>2</option></select></div>
+          <div class="field"><label class="req" for="r2">Ticket no.</label><input id="r2" value="RT-20418"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="r3">Opening</label><input id="r3" value="8 0.25"><div class="hint">8' 0 1/4"</div></div>
+          <div class="field"><label for="r4">Closing</label><input id="r4" value="3 9"><div class="hint">3' 9"</div></div>
+          <div class="field"><label for="r5">or Barrels</label><input id="r5" class="num" placeholder="85.59" disabled></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r6">Hauled by</label><select id="r6"><option>Plains Transport</option></select></div>
+          <div class="field"><label for="r7">Disposition</label><select id="r7"><option>Sale</option></select></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="r8">BS&amp;W %</label><input id="r8" class="num" value="0.3"></div>
+          <div class="field"><label for="r9">Gravity</label><input id="r9" class="num" value="38.4"></div>
+          <div class="field"><label for="r10">Temp °F</label><input id="r10" class="num" value="62"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="r11">Seal off</label><input id="r11" value="48211"></div>
+          <div class="field"><label for="r12">Seal on</label><input id="r12" value="48367"></div>
+          <div class="field"><label for="r13">Time</label><input id="r13" type="time" value="07:40"></div>
+        </div>
+        <div class="field"><label for="r14">Comment</label><input id="r14"></div>
+        <div class="actions"><button class="btn danger left">Remove</button><button class="btn">Cancel</button><button class="btn primary">Done</button></div>
+      </div>
+      <p class="caption">"Done" puts the ticket on the sheet; it is saved with the sheet's Save. Give gauges or barrels, not both.</p>
+    </div>
+
+    <div>
+      <div class="dialog">
+        <h3>Leave without saving?</h3>
+        <p class="desc" style="margin-bottom:0">Mesa Verde Central for Dec 8 has 4 changes that are not saved.</p>
+        <div class="actions"><button class="btn left">Leave and discard</button><button class="btn">Stay</button><button class="btn primary">Save and go</button></div>
+      </div>
+      <p class="caption">On leaving the sheet, changing the day, or closing the tab with changes typed.</p>
+
+      <div class="dialog" style="margin-top:20px">
+        <h3>This sheet was changed by someone else</h3>
+        <p class="desc" style="margin-bottom:0">Dana Ortiz saved Mesa Verde Central for Dec 8 while you were typing. Nothing of yours was saved. Reload to see her entries; what you typed is kept in the cells so you can check it against hers.</p>
+        <div class="actions"><button class="btn primary">Reload the sheet</button></div>
+      </div>
+      <p class="caption">Two people on one battery and day: the second Save is refused rather than writing over the first.</p>
+
+      <div class="info" style="margin-top:20px"><b>Closed.</b> Mesa Verde Central is closed through Nov 30, 2026. This day can be read but not changed.</div>
+      <p class="caption">On a closed day every cell is read-only and Save is gone. A user with the "close periods" permission sees "Closed through Nov 30, 2026. You may still change it." and the sheet stays editable.</p>
+    </div>
+  </div>
+</main>
+</body></html>

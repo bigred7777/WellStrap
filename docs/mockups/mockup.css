@@ -49,3 +49,23 @@ td input { min-width: 0; }
 .phone .card { padding: 14px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+/* Dialogs, drawn side by side on a page rather than over a dimmed screen. */
+.dialogs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.dialog { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, .12); padding: 20px; }
+.dialog.wide { grid-column: 1 / -1; }
+.dialog h3 { font-size: 16px; margin: 0; }
+.dialog .desc { color: #64748b; font-size: 13px; margin: 2px 0 14px; }
+.dialog .field { margin-bottom: 12px; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.dialog .actions .left { margin-right: auto; }
+.caption { font-size: 12px; color: #475569; margin: 6px 2px 0; }
+textarea { font: inherit; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; width: 100%; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 12px; }
+.check input { width: auto; }
+.req::after { content: " *"; color: #b91c1c; }
+.err { color: #b91c1c; font-size: 12px; margin-top: 3px; }
+input.bad, tr.bad td { border-color: #f87171; background: #fef2f2; }
+.alert { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+.info { background: #eef2ff; border: 1px solid #c7d2fe; color: #3730a3; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.btn.danger { color: #b91c1c; border-color: #fecaca; }
+input[disabled], select[disabled] { background: #f1f5f9; color: #475569; }
