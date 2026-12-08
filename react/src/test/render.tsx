@@ -81,11 +81,14 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
     history: createMemoryHistory({ initialEntries: [options.route ?? '/'] }),
   })
 
-  return render(
+  const result = render(
     <Providers options={options}>
       <RouterProvider router={router as never} />
     </Providers>,
   )
+
+  // The router is handed back so a test can check where the page went.
+  return { ...result, router }
 }
 
 /** Runs a hook with the same providers as `renderWithProviders`, without a router. */

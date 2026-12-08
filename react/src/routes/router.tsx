@@ -8,6 +8,10 @@ import { OperatorsPage } from '@/features/setup/OperatorsPage'
 import { SetupLayout } from '@/features/setup/SetupLayout'
 import { TenantsPage } from '@/features/tenants/TenantsPage'
 import { UsersPage } from '@/features/users/UsersPage'
+import { NewWellPage } from '@/features/wells/NewWellPage'
+import { parseWellSearch } from '@/features/wells/search'
+import { WellOverviewPage } from '@/features/wells/WellOverviewPage'
+import { WellsPage } from '@/features/wells/WellsPage'
 import { RequireAuth } from '@/lib/auth/RequireAuth'
 import { AuthCallback } from './AuthCallback'
 import { Home } from './Home'
@@ -51,6 +55,16 @@ const rolesRoute = createRoute({
   component: RolesPage,
 })
 
+const wellsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/wells',
+  component: WellsPage,
+  // What the list shows lives in the address, so it can be bookmarked and survives Back.
+  validateSearch: parseWellSearch,
+})
+const newWellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/new', component: NewWellPage })
+const wellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/$wellId', component: WellOverviewPage })
+
 const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup', component: SetupLayout })
 const operatorsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/operators', component: OperatorsPage })
 const leasesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/leases', component: LeasesPage })
@@ -61,7 +75,16 @@ const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, listsRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,
-  signedInRoute.addChildren([homeRoute, tenantsRoute, usersRoute, rolesRoute, setupRoute.addChildren(setupRoutes)]),
+  signedInRoute.addChildren([
+    homeRoute,
+    tenantsRoute,
+    usersRoute,
+    rolesRoute,
+    wellsRoute,
+    newWellRoute,
+    wellRoute,
+    setupRoute.addChildren(setupRoutes),
+  ]),
 ])
 
 export const router = createRouter({ routeTree, basepath: '/app' })

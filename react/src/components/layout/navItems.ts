@@ -1,5 +1,6 @@
 /** The main navigation. An item is shown only to a user who holds its permission. */
 export const navItems = [
+  { label: 'Wells', to: '/wells', permission: 'WellStrap.Wells' },
   { label: 'Setup', to: '/setup/operators', permission: 'WellStrap.Setup' },
   { label: 'Tenants', to: '/tenants', permission: 'WellStrap.Tenants' },
   { label: 'Users', to: '/users', permission: 'AbpIdentity.Users' },
