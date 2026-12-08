@@ -14,7 +14,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-slate-200 bg-white print:hidden">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
           <Link to="/" className="text-lg font-bold tracking-tight text-brand-700">
             WellStrap

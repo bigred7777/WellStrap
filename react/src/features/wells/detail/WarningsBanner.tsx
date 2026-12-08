@@ -15,7 +15,7 @@ export function WarningsBanner({ wellId, warnings }: { wellId: string; warnings:
   }
 
   return (
-    <section aria-label="Warnings" className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+    <section aria-label="Warnings" className="rounded-xl border border-amber-300 bg-amber-50 p-4 print:hidden">
       <h2 className="text-sm font-semibold text-amber-900">
         {warnings.length === 1 ? '1 thing to check' : `${warnings.length} things to check`}
       </h2>

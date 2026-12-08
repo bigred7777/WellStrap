@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import type { WellDetail } from '../detail/api'
@@ -215,17 +215,21 @@ describe('SchematicTab', () => {
     expect(screen.getByLabelText('From (ft)')).toHaveValue(null)
   })
 
-  it('zooms about the pointer with the wheel', async () => {
+  it('zooms about the pointer with Ctrl and the wheel, and leaves the plain wheel to scroll the page', async () => {
     answer()
     const view = show()
     const svg = await drawing()
 
+    // The plain wheel does nothing here, and is not stopped from scrolling the page.
+    expect(fireEvent.wheel(svg, { deltaY: -100 })).toBe(true)
+    expect(searchOf(view)).toEqual({})
+
     // In the test page the drawing has no size, so the middle is taken: 4,300 ft of 8,600.
-    fireEvent.wheel(svg, { deltaY: -100 })
+    expect(fireEvent.wheel(svg, { deltaY: -100, ctrlKey: true })).toBe(false)
     await waitFor(() => expect(searchOf(view)).toEqual({ from: 860, to: 7740 }))
 
-    fireEvent.wheel(svg, { deltaY: 100 })
-    fireEvent.wheel(svg, { deltaY: 100 })
+    fireEvent.wheel(svg, { deltaY: 100, ctrlKey: true })
+    fireEvent.wheel(svg, { deltaY: 100, ctrlKey: true })
     await waitFor(() => expect(searchOf(view)).toEqual({}))
   })
 
@@ -372,5 +376,54 @@ describe('SchematicTab', () => {
     // A wellbore that is not in this well falls back to the first.
     show('?wellbore=not-here')
     expect(await screen.findByRole('group', { name: 'Schematic of Wellbore 1 · Original hole' })).toBeInTheDocument()
+  })
+
+  it('offers Print and Download SVG and starts a download named for the well', async () => {
+    answer(wellDetailWith((detail) => (detail.asOf = '2026-12-08')))
+    const printed = vi.spyOn(window, 'print').mockImplementation(() => {})
+    const files: Blob[] = []
+    URL.createObjectURL = vi.fn((blob: Blob) => (files.push(blob), 'blob:test'))
+    URL.revokeObjectURL = vi.fn()
+    const saved: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push(this.download)
+    })
+    show()
+    await drawing()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download SVG' })).toBeEnabled())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Print' }))
+    expect(printed).toHaveBeenCalledTimes(1)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Download SVG' }))
+    expect(saved).toEqual(['Arroyo State 14H schematic 2026-12-08.svg'])
+    expect(files[0].type).toBe('image/svg+xml')
+    const text = await files[0].text()
+    expect(text).toContain('<title>Arroyo State # 14H, Wellbore 1 · Original hole, as of 2026-12-08</title>')
+    expect(text).toContain('Production casing 5 1/2 in 17 lb/ft at 8,400 ft')
+    expect(text).not.toContain('tabindex')
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test')
+
+    // The list has no picture to save.
+    await userEvent.click(screen.getByLabelText('Show as a list'))
+    expect(screen.getByRole('button', { name: 'Download SVG' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled()
+    click.mockRestore()
+    printed.mockRestore()
+  })
+
+  it('shows the well header only in the print layout', async () => {
+    answer(wellDetailWith((detail) => (detail.asOf = '2019-05-06')))
+    show('?asOf=2019-05-06')
+    await drawing()
+
+    const header = screen.getByTestId('print-header')
+    expect(header).toHaveClass('hidden', 'print:block')
+    expect(header).toHaveTextContent('Wellbore 1 · Original hole')
+    expect(header).toHaveTextContent('Shown as of May 6, 2019')
+    // The controls and the details panel stay off the paper.
+    expect(screen.getByLabelText('As of').closest('.print\\:hidden')).not.toBeNull()
+    expect(screen.getByRole('region', { name: 'Details' })).toHaveClass('print:hidden')
+    expect(screen.getByRole('status')).toHaveClass('print:hidden')
   })
 })

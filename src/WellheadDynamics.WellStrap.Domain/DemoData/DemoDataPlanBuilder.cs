@@ -248,7 +248,12 @@ public static class DemoDataPlanBuilder
                 // The sidetrack leaves the original hole about seven tenths of the way down.
                 var kickOff = Math.Round((original.TotalDepth ?? 7000) * 0.7m / 100) * 100;
                 return (CommentPrefix + " Sidetracked: the original hole and a horizontal sidetrack.",
-                    new List<DemoWellbore> { original, sidetrack with { ParentNumber = 1, KickOffPoint = kickOff } }, api, group);
+                    new List<DemoWellbore>
+                    {
+                        original,
+                        // The lateral is plugged back just short of its own total depth, not the original hole's.
+                        sidetrack with { ParentNumber = 1, KickOffPoint = kickOff, PlugBackDepth = sidetrack.TotalDepth - 100 }
+                    }, api, group);
             }
 
             case "3":

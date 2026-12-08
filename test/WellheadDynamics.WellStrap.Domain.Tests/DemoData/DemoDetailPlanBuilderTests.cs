@@ -39,10 +39,24 @@ public class DemoDetailPlanBuilderTests
         (only.Name, only.WellNumber, only.Index, only.Bore.ParentNumber).ShouldBe(("Mesa Verde Unit", "2H", 1, 1));
         only.Bore.KickOffPoint.ShouldBe(Math.Round(Wells.Leases[0].Wells.Single(x => x.WellNumber == "2H").Wellbores[0].TotalDepth!.Value * 0.7m / 100) * 100);
 
-        // With the two new members taken back out, the plan is the one stage 1B shipped.
-        var before = JsonSerializer.Serialize(Wells)
-            .Replace($",\"ParentNumber\":1,\"KickOffPoint\":{JsonSerializer.Serialize(only.Bore.KickOffPoint)}", "")
-            .Replace(",\"ParentNumber\":null,\"KickOffPoint\":null", "");
+        only.Bore.PlugBackDepth.ShouldBe(only.Bore.TotalDepth - 100);
+
+        // With the sidetrack put back as stage 1B had it and the two new members taken out, the plan is
+        // the one stage 1B shipped: nothing else moved.
+        var original = Wells.Leases[0].Wells.Single(x => x.WellNumber == "2H").Wellbores[0];
+        var restored = Wells with
+        {
+            Leases = Wells.Leases.Select(l => l with
+            {
+                Wells = l.Wells.Select(w => w with
+                {
+                    Wellbores = w.Wellbores.Select(b => b.ParentNumber == null
+                        ? b
+                        : b with { ParentNumber = null, KickOffPoint = null, PlugBackDepth = original.PlugBackDepth }).ToList()
+                }).ToList()
+            }).ToList()
+        };
+        var before = JsonSerializer.Serialize(restored).Replace(",\"ParentNumber\":null,\"KickOffPoint\":null", "");
         Hash(before).ShouldBe("3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930");
     }
 

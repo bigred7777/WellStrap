@@ -1,4 +1,4 @@
-import { forwardRef, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import type { ComponentSymbol, PlugSymbol } from '@/features/setup/api'
 import { num } from '../detail/format'
 import type { SchematicItem, SchematicLayout } from './layout'
@@ -124,14 +124,31 @@ export const SchematicDrawing = forwardRef<SVGSVGElement, Props>(function Schema
     }
   }
 
-  function wheel(event: WheelEvent<SVGSVGElement>) {
-    if (!onZoom || event.deltaY === 0) {
+  const element = useRef<SVGSVGElement>(null)
+  useImperativeHandle(ref, () => element.current!, [])
+
+  // Ctrl and the wheel (or a pinch on a trackpad, which arrives the same way) zoom about the pointer.
+  // The plain wheel is left alone so the page still scrolls past a drawing taller than the window.
+  // The listener is attached by hand because only then may it stop the browser zooming the page.
+  const zoom = useRef(onZoom)
+  zoom.current = onZoom
+  useEffect(() => {
+    const svg = element.current
+    if (!svg) {
       return
     }
-    const box = event.currentTarget.getBoundingClientRect()
-    const at = box.height > 0 ? Math.min(1, Math.max(0, (event.clientY - box.top) / box.height)) : 0.5
-    onZoom(event.deltaY < 0 ? 0.8 : 1.25, at)
-  }
+    const wheel = (event: WheelEvent) => {
+      if (!zoom.current || !(event.ctrlKey || event.metaKey) || event.deltaY === 0) {
+        return
+      }
+      event.preventDefault()
+      const box = svg.getBoundingClientRect()
+      const at = box.height > 0 ? Math.min(1, Math.max(0, (event.clientY - box.top) / box.height)) : 0.5
+      zoom.current(event.deltaY < 0 ? 0.8 : 1.25, at)
+    }
+    svg.addEventListener('wheel', wheel, { passive: false })
+    return () => svg.removeEventListener('wheel', wheel)
+  }, [])
 
   // Dragging the drawing up or down moves the view; a small movement is a click, not a drag.
   const dragFrom = useRef<number | null>(null)
@@ -149,13 +166,12 @@ export const SchematicDrawing = forwardRef<SVGSVGElement, Props>(function Schema
 
   return (
     <svg
-      ref={ref}
+      ref={element}
       role="group"
       aria-label={`Schematic of ${title}`}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       className="schematic h-auto w-full touch-none select-none bg-white"
       fontFamily="ui-sans-serif, system-ui, sans-serif"
-      onWheel={wheel}
       onPointerDown={down}
       onPointerUp={up}
     >

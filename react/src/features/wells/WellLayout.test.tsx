@@ -69,6 +69,18 @@ describe('WellLayout', () => {
     expect(links.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Schematic'])
   })
 
+  it('keeps the well name on paper and leaves the menus off it', async () => {
+    wellReturns(overview())
+    answerWellDetail()
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1/schematic' })
+
+    const heading = await screen.findByRole('heading', { level: 1 })
+    expect(heading.closest('.print\\:hidden')).toBeNull()
+    expect(screen.getByRole('navigation', { name: 'Well' })).toHaveClass('print:hidden')
+    expect(screen.getByRole('link', { name: '← Wells' })).toHaveClass('print:hidden')
+    expect(screen.getByRole('region', { name: 'Warnings' })).toHaveClass('print:hidden')
+  })
+
   it('shows the warnings with a count on the tab each concerns', async () => {
     wellReturns(overview())
     answerWellDetail(

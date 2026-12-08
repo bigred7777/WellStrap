@@ -6,8 +6,9 @@ import { depthReferences, useWell } from '../api'
 import { useWellDetail, type WellboreDetail } from '../detail/api'
 import { feet, ownerTitle } from '../detail/format'
 import { TabState } from '../detail/Section'
-import { formatApiNumber, formatDate, todayIso } from '../format'
+import { formatDate, todayIso } from '../format'
 import { DetailsPanel } from './DetailsPanel'
+import { downloadText, schematicFileName, serializeSvg } from './exportSvg'
 import { ItemList } from './ItemList'
 import { layoutSchematic } from './layout'
 import { depthRange, resolveWindow } from './scale'
@@ -40,7 +41,7 @@ export function SchematicTab() {
   const [toText, setToText] = useState<string | null>(null)
   const svg = useRef<SVGSVGElement>(null)
 
-  /** The view lives in the address, so it can be linked to and the Back button undoes a zoom. */
+  /** The view lives in the address, so it can be bookmarked or sent to someone. */
   function go(change: Partial<SchematicSearch>) {
     const next: SchematicSearch = { ...search, ...change }
     for (const key of Object.keys(next) as (keyof SchematicSearch)[]) {
@@ -106,12 +107,9 @@ export function SchematicTab() {
 
   return (
     <div className="space-y-4">
-      {/* Only on paper: who and what the drawing is of. */}
+      {/* Only on paper, under the well's name: which wellbore, as of when. */}
       <div className="hidden print:block" data-testid="print-header">
-        <p className="text-lg font-semibold">{wellName}</p>
-        <p className="text-sm">
-          {[well.data?.operator.name, well.data?.apiNumber ? `API ${formatApiNumber(well.data.apiNumber)}` : null, title].filter(Boolean).join(' · ')}
-        </p>
+        <p className="text-sm font-semibold">{title}</p>
         <p className="text-sm">
           Shown as of {formatDate(detail.asOf)} · Printed {formatDate(today)}
         </p>
@@ -187,6 +185,26 @@ export function SchematicTab() {
         </div>
         <div className="pb-2">
           <CheckField label="Show as a list" checked={asList} onChange={setAsList} />
+        </div>
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" disabled={!hasRecords(bore)} onClick={() => window.print()}>
+            Print
+          </Button>
+          <Button
+            variant="outline"
+            disabled={!hasRecords(bore) || asList || !well.data}
+            onClick={() => {
+              if (svg.current && well.data) {
+                downloadText(
+                  schematicFileName(well.data.lease.name, well.data.wellNumber, detail.asOf),
+                  serializeSvg(svg.current, `${wellName}, ${title}, as of ${detail.asOf}`),
+                  'image/svg+xml',
+                )
+              }
+            }}
+          >
+            Download SVG
+          </Button>
         </div>
       </div>
 
