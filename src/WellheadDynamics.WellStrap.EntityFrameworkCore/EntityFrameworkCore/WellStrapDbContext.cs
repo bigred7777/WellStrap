@@ -70,6 +70,10 @@ public class WellStrapDbContext :
     public DbSet<StrapTable> StrapTables { get; set; }
     public DbSet<StrapTableRow> StrapTableRows { get; set; }
     public DbSet<Meter> Meters { get; set; }
+    public DbSet<TankGauge> TankGauges { get; set; }
+    public DbSet<MeterReading> MeterReadings { get; set; }
+    public DbSet<RunTicket> RunTickets { get; set; }
+    public DbSet<DirectEntry> DirectEntries { get; set; }
 
 
     #region Entities from the modules
@@ -505,6 +509,68 @@ builder.Entity<StringType>(b =>
             b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.MeterTypeId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.BatteryId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<TankGauge>(b =>
+        {
+            b.ToTable("WsTankGauges", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Height).HasPrecision(7, 2);
+            b.Property(x => x.WaterInOil).HasPrecision(12, 2);
+            b.Property(x => x.SealOff).HasMaxLength(GaugingConsts.MaxSealLength);
+            b.Property(x => x.SealOn).HasMaxLength(GaugingConsts.MaxSealLength);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Tank>().WithMany().HasForeignKey(x => x.TankId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.TankId, x.Date }).IsUnique();
+            b.HasIndex(x => new { x.BatteryId, x.Date });
+        });
+
+        builder.Entity<MeterReading>(b =>
+        {
+            b.ToTable("WsMeterReadings", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Reading).HasPrecision(16, 2);
+            b.Property(x => x.Adjustment).HasPrecision(16, 2);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Meter>().WithMany().HasForeignKey(x => x.MeterId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.MeterId, x.Date }).IsUnique();
+            b.HasIndex(x => new { x.BatteryId, x.Date });
+        });
+
+        builder.Entity<RunTicket>(b =>
+        {
+            b.ToTable("WsRunTickets", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.TicketNumber).IsRequired().HasMaxLength(GaugingConsts.MaxTicketNumberLength);
+            b.Property(x => x.OpeningHeight).HasPrecision(7, 2);
+            b.Property(x => x.ClosingHeight).HasPrecision(7, 2);
+            b.Property(x => x.Barrels).HasPrecision(12, 2);
+            b.Property(x => x.BsAndW).HasPrecision(5, 2);
+            b.Property(x => x.Gravity).HasPrecision(5, 2);
+            b.Property(x => x.Temperature).HasPrecision(5, 1);
+            b.Property(x => x.SealOff).HasMaxLength(GaugingConsts.MaxSealLength);
+            b.Property(x => x.SealOn).HasMaxLength(GaugingConsts.MaxSealLength);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Tank>().WithMany().HasForeignKey(x => x.TankId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.DispositionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.PurchaserTransporterId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.TankId, x.Date, x.TicketNumber }).IsUnique();
+            b.HasIndex(x => new { x.BatteryId, x.Date });
+        });
+
+        builder.Entity<DirectEntry>(b =>
+        {
+            b.ToTable("WsDirectEntries", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Oil).HasPrecision(12, 2);
+            b.Property(x => x.Water).HasPrecision(12, 2);
+            b.Property(x => x.Gas).HasPrecision(12, 2);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.BatteryId, x.Date }).IsUnique();
         });
 
         //builder.Entity<YourEntity>(b =>

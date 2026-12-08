@@ -17,13 +17,22 @@ public class EquipmentManager : DomainService
     private readonly IRepository<StrapTable, Guid> _strapTables;
     private readonly IRepository<Meter, Guid> _meters;
     private readonly IRepository<ListItem, Guid> _items;
+    private readonly IRepository<TankGauge, Guid> _gauges;
+    private readonly IRepository<RunTicket, Guid> _tickets;
+    private readonly IRepository<MeterReading, Guid> _readings;
 
     public EquipmentManager(
         IRepository<Tank, Guid> tanks,
         IRepository<StrapTable, Guid> strapTables,
         IRepository<Meter, Guid> meters,
-        IRepository<ListItem, Guid> items)
+        IRepository<ListItem, Guid> items,
+        IRepository<TankGauge, Guid> gauges,
+        IRepository<RunTicket, Guid> tickets,
+        IRepository<MeterReading, Guid> readings)
     {
+        _gauges = gauges;
+        _tickets = tickets;
+        _readings = readings;
         _tanks = tanks;
         _strapTables = strapTables;
         _meters = meters;
@@ -46,8 +55,14 @@ public class EquipmentManager : DomainService
         await _tanks.UpdateAsync(tank, autoSave: true);
     }
 
+    /// <summary>Refused once the tank has a gauge or a run ticket; it is made inactive instead.</summary>
     public async Task RemoveTankAsync(Tank tank)
     {
+        if (await _gauges.AnyAsync(x => x.TankId == tank.Id) || await _tickets.AnyAsync(x => x.TankId == tank.Id))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Gauging.TankHasEntries);
+        }
+
         await _strapTables.DeleteAsync(x => x.TankId == tank.Id, autoSave: true);
         await _tanks.DeleteAsync(tank, autoSave: true);
     }
@@ -98,7 +113,16 @@ public class EquipmentManager : DomainService
         await _meters.UpdateAsync(meter, autoSave: true);
     }
 
-    public Task RemoveMeterAsync(Meter meter) => _meters.DeleteAsync(meter, autoSave: true);
+    /// <summary>Refused once the meter has a reading; it is made inactive instead.</summary>
+    public async Task RemoveMeterAsync(Meter meter)
+    {
+        if (await _readings.AnyAsync(x => x.MeterId == meter.Id))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Gauging.MeterHasEntries);
+        }
+
+        await _meters.DeleteAsync(meter, autoSave: true);
+    }
 
     private async Task CheckMeterAsync(Guid batteryId, MeterValues values, Meter? before)
     {

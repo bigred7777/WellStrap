@@ -49,6 +49,16 @@ public static class WellStrapDomainErrorCodes
         public const string TankHasEntries = "WellStrap:Gauging:TankHasEntries";
         public const string MeterHasEntries = "WellStrap:Gauging:MeterHasEntries";
         public const string NotInThisBattery = "WellStrap:Gauging:NotInThisBattery";
+        public const string FutureDate = "WellStrap:Gauging:FutureDate";
+        public const string PeriodClosed = "WellStrap:Gauging:PeriodClosed";
+        public const string WaterInOilNotOilTank = "WellStrap:Gauging:WaterInOilNotOilTank";
+        public const string WaterInOilAboveVolume = "WellStrap:Gauging:WaterInOilAboveVolume";
+        public const string TicketNeedsHeightsOrBarrels = "WellStrap:Gauging:TicketNeedsHeightsOrBarrels";
+        public const string TicketClosingAboveOpening = "WellStrap:Gauging:TicketClosingAboveOpening";
+        public const string TicketNumberInUse = "WellStrap:Gauging:TicketNumberInUse";
+        public const string BsAndWOutOfRange = "WellStrap:Gauging:BsAndWOutOfRange";
+        public const string InactiveEquipment = "WellStrap:Gauging:InactiveEquipment";
+        public const string NotOnThisDay = "WellStrap:Gauging:NotOnThisDay";
         public const string UnknownReference = "WellStrap:Gauging:UnknownReference";
         public const string InactiveReference = "WellStrap:Gauging:InactiveReference";
     }

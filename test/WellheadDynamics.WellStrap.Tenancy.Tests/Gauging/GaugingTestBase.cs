@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Gauging;
+using WellheadDynamics.WellStrap.Operators;
 
 namespace WellheadDynamics.WellStrap.Tenancy.Gauging;
 
@@ -9,6 +11,19 @@ namespace WellheadDynamics.WellStrap.Tenancy.Gauging;
 public abstract class GaugingTestBase : WellsTestBase
 {
     protected IBatteryEquipmentAppService Equipment => GetRequiredService<IBatteryEquipmentAppService>();
+
+    protected EntryManager Entries => GetRequiredService<EntryManager>();
+
+    protected static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+
+    /// <summary>A day counted back from today, so no test date is ever in the future.</summary>
+    protected static DateOnly Day(int daysAgo) => Today.AddDays(-daysAgo);
+
+    protected Task<Battery> BatteryAsync(Guid id) => GetRequiredService<IRepository<Battery, Guid>>().GetAsync(id);
+
+    protected Task<Tank> TankAsync(Guid id) => GetRequiredService<IRepository<Tank, Guid>>().GetAsync(id);
+
+    protected Task<Meter> MeterAsync(Guid id) => GetRequiredService<IRepository<Meter, Guid>>().GetAsync(id);
 
     protected async Task<TankDto> AddTankAsync(
         Guid batteryId, string name, TankProduct product = TankProduct.Oil, decimal barrelsPerInch = 1.67m)

@@ -73,6 +73,23 @@ public class StrapTable : AuditedAggregateRoot<Guid>, IMultiTenant
         _rows.AddRange(list.Select(x => new StrapTableRow(newId(), Id, x, TenantId)));
     }
 
+    /// <summary>
+    /// The rows that give the tank's barrels on a date: those of the latest table in force on or before it,
+    /// or none when the tank does not use strap tables or none has started yet.
+    /// </summary>
+    public static IReadOnlyList<StrapRow>? RowsInForce(Tank tank, IEnumerable<StrapTable> tablesOfTheTank, DateOnly date)
+    {
+        if (!tank.UsesStrapTable)
+        {
+            return null;
+        }
+
+        return tablesOfTheTank
+            .Where(x => x.TankId == tank.Id && x.EffectiveDate <= date)
+            .OrderByDescending(x => x.EffectiveDate)
+            .FirstOrDefault()?.ToRows();
+    }
+
     /// <summary>The rows in height order, as the volume arithmetic takes them.</summary>
     public IReadOnlyList<StrapRow> ToRows() =>
         _rows.OrderBy(x => x.Height).Select(x => new StrapRow(x.Height, x.Barrels, x.BarrelsPerInch)).ToList();
