@@ -109,6 +109,8 @@ public static class WellStrapDomainErrorCodes
         public const string AlreadyRunning = "WellStrap:DemoData:AlreadyRunning";
         public const string NoDemoWells = "WellStrap:DemoData:NoDemoWells";
         public const string DetailAlreadyLoaded = "WellStrap:DemoData:DetailAlreadyLoaded";
+        public const string NoDemoBatteries = "WellStrap:DemoData:NoDemoBatteries";
+        public const string GaugingAlreadyLoaded = "WellStrap:DemoData:GaugingAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>

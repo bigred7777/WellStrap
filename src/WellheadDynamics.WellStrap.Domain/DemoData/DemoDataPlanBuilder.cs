@@ -58,6 +58,9 @@ public static class DemoDataPlanBuilder
 
     private static readonly string[] WellGroups = { "Core", "Waterflood", "Non-operated candidates", "Workover queue", "Divestiture review" };
 
+    /// <summary>The demo batteries, in the order the gauging cases are named by.</summary>
+    public static IReadOnlyList<string> BatteryNames => Batteries;
+
     private static readonly string[] Batteries =
     {
         "Mesa Verde Central", "Cottonwood North", "Cottonwood South", "Red Bluff Battery", "Antelope Flat Battery",
