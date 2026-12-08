@@ -101,9 +101,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
-    public async Task<WellOverviewDto> AddWellboreAsync(Guid wellId, SaveWellboreDto input)
+    public async Task<WellOverviewDto> AddWellboreAsync(Guid id, SaveWellboreDto input)
     {
-        var well = await _wells.GetAsync(wellId);
+        var well = await _wells.GetAsync(id);
         var wellbore = well.AddWellbore(GuidGenerator.Create());
         Apply(wellbore, input);
         await _wellbores.InsertAsync(wellbore, autoSave: true);
@@ -111,18 +111,18 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
-    public async Task<WellOverviewDto> UpdateWellboreAsync(Guid wellId, Guid wellboreId, SaveWellboreDto input)
+    public async Task<WellOverviewDto> UpdateWellboreAsync(Guid id, Guid wellboreId, SaveWellboreDto input)
     {
-        var well = await _wells.GetAsync(wellId);
+        var well = await _wells.GetAsync(id);
         Apply(well.GetWellbore(wellboreId), input);
         await _wells.UpdateAsync(well, autoSave: true);
         return await BuildAsync(well);
     }
 
     [Authorize(WellStrapPermissions.Wells.Delete)]
-    public async Task<WellOverviewDto> DeleteWellboreAsync(Guid wellId, Guid wellboreId)
+    public async Task<WellOverviewDto> DeleteWellboreAsync(Guid id, Guid wellboreId)
     {
-        var well = await _wells.GetAsync(wellId);
+        var well = await _wells.GetAsync(id);
         var wellbore = well.GetWellbore(wellboreId);
         well.RemoveWellbore(wellboreId);
         var completions = await _completions.GetListAsync(x => x.WellboreId == wellboreId);
@@ -132,9 +132,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
-    public async Task<WellOverviewDto> AddCompletionAsync(Guid wellId, Guid wellboreId, SaveCompletionDto input)
+    public async Task<WellOverviewDto> AddCompletionAsync(Guid id, Guid wellboreId, SaveCompletionDto input)
     {
-        var well = await _wells.GetAsync(wellId);
+        var well = await _wells.GetAsync(id);
         if (input.FirstAssignment == null)
         {
             throw new UserFriendlyException(L["WellStrap:Completions:FirstAssignmentRequired"]);
@@ -148,27 +148,27 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
-    public async Task<WellOverviewDto> UpdateCompletionAsync(Guid wellId, Guid completionId, SaveCompletionDto input)
+    public async Task<WellOverviewDto> UpdateCompletionAsync(Guid id, Guid completionId, SaveCompletionDto input)
     {
-        var (well, completion) = await GetPairAsync(wellId, completionId);
+        var (well, completion) = await GetPairAsync(id, completionId);
         await ApplyAsync(completion, input);
         await _completions.UpdateAsync(completion, autoSave: true);
         return await BuildAsync(well);
     }
 
     [Authorize(WellStrapPermissions.Wells.Delete)]
-    public async Task<WellOverviewDto> DeleteCompletionAsync(Guid wellId, Guid completionId)
+    public async Task<WellOverviewDto> DeleteCompletionAsync(Guid id, Guid completionId)
     {
-        var (well, completion) = await GetPairAsync(wellId, completionId);
+        var (well, completion) = await GetPairAsync(id, completionId);
         await _completionManager.DeleteAsync(completion);
         await CurrentUnitOfWork!.SaveChangesAsync();
         return await BuildAsync(well);
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
-    public async Task<WellOverviewDto> RecordChangeAsync(Guid wellId, Guid completionId, SaveAssignmentDto input)
+    public async Task<WellOverviewDto> RecordChangeAsync(Guid id, Guid completionId, SaveAssignmentDto input)
     {
-        var (well, completion) = await GetPairAsync(wellId, completionId);
+        var (well, completion) = await GetPairAsync(id, completionId);
         await _completionManager.RecordChangeAsync(completion, input.EffectiveDate, ToValues(input));
         await _completions.UpdateAsync(completion, autoSave: true);
         return await BuildAsync(well);
@@ -176,18 +176,18 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> CorrectAssignmentAsync(
-        Guid wellId, Guid completionId, Guid assignmentId, SaveAssignmentDto input)
+        Guid id, Guid completionId, Guid assignmentId, SaveAssignmentDto input)
     {
-        var (well, completion) = await GetPairAsync(wellId, completionId);
+        var (well, completion) = await GetPairAsync(id, completionId);
         await _completionManager.CorrectAsync(completion, assignmentId, input.EffectiveDate, ToValues(input));
         await _completions.UpdateAsync(completion, autoSave: true);
         return await BuildAsync(well);
     }
 
     [Authorize(WellStrapPermissions.Wells.Delete)]
-    public async Task<WellOverviewDto> DeleteAssignmentAsync(Guid wellId, Guid completionId, Guid assignmentId)
+    public async Task<WellOverviewDto> DeleteAssignmentAsync(Guid id, Guid completionId, Guid assignmentId)
     {
-        var (well, completion) = await GetPairAsync(wellId, completionId);
+        var (well, completion) = await GetPairAsync(id, completionId);
         completion.RemoveAssignment(assignmentId);
         await _completions.UpdateAsync(completion, autoSave: true);
         return await BuildAsync(well);

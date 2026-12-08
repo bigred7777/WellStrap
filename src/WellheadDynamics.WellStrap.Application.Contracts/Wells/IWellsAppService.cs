@@ -20,23 +20,23 @@ public interface IWellsAppService : IApplicationService
     /// <summary>Deletes the well with its wellbores and completions.</summary>
     Task DeleteAsync(Guid id);
 
-    Task<WellOverviewDto> AddWellboreAsync(Guid wellId, SaveWellboreDto input);
+    Task<WellOverviewDto> AddWellboreAsync(Guid id, SaveWellboreDto input);
 
-    Task<WellOverviewDto> UpdateWellboreAsync(Guid wellId, Guid wellboreId, SaveWellboreDto input);
+    Task<WellOverviewDto> UpdateWellboreAsync(Guid id, Guid wellboreId, SaveWellboreDto input);
 
-    Task<WellOverviewDto> DeleteWellboreAsync(Guid wellId, Guid wellboreId);
+    Task<WellOverviewDto> DeleteWellboreAsync(Guid id, Guid wellboreId);
 
-    Task<WellOverviewDto> AddCompletionAsync(Guid wellId, Guid wellboreId, SaveCompletionDto input);
+    Task<WellOverviewDto> AddCompletionAsync(Guid id, Guid wellboreId, SaveCompletionDto input);
 
-    Task<WellOverviewDto> UpdateCompletionAsync(Guid wellId, Guid completionId, SaveCompletionDto input);
+    Task<WellOverviewDto> UpdateCompletionAsync(Guid id, Guid completionId, SaveCompletionDto input);
 
-    Task<WellOverviewDto> DeleteCompletionAsync(Guid wellId, Guid completionId);
+    Task<WellOverviewDto> DeleteCompletionAsync(Guid id, Guid completionId);
 
     /// <summary>Adds an entry to the completion's history with a new effective date.</summary>
-    Task<WellOverviewDto> RecordChangeAsync(Guid wellId, Guid completionId, SaveAssignmentDto input);
+    Task<WellOverviewDto> RecordChangeAsync(Guid id, Guid completionId, SaveAssignmentDto input);
 
     /// <summary>Changes an existing entry of the completion's history.</summary>
-    Task<WellOverviewDto> CorrectAssignmentAsync(Guid wellId, Guid completionId, Guid assignmentId, SaveAssignmentDto input);
+    Task<WellOverviewDto> CorrectAssignmentAsync(Guid id, Guid completionId, Guid assignmentId, SaveAssignmentDto input);
 
-    Task<WellOverviewDto> DeleteAssignmentAsync(Guid wellId, Guid completionId, Guid assignmentId);
+    Task<WellOverviewDto> DeleteAssignmentAsync(Guid id, Guid completionId, Guid assignmentId);
 }

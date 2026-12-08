@@ -68,7 +68,11 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
   // Whatever the address, the component under test is what is shown. Links
   // inside it need real routes to point at, so the app's paths are declared.
   const rootRoute = createRootRoute({ component: () => ui })
-  const paths = ['/', '/tenants', '/users', '/roles', '/auth/callback']
+  const paths = [
+    '/', '/tenants', '/users', '/roles', '/auth/callback',
+    '/wells', '/wells/new', '/wells/$wellId',
+    '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/lists', '/setup/demo-data',
+  ]
   const routeTree = rootRoute.addChildren(
     paths.map((path) => createRoute({ getParentRoute: () => rootRoute, path, component: () => null })),
   )
