@@ -1,6 +1,6 @@
 # WellStrap Stage 2B: Wellbore schematic
 
-**Status:** Draft for the owner's approval, 2026-12-08.
+**Status:** Approved by the owner on 2026-12-08.
 **Parent design:** `2026-12-07-wellstrap-design.md`. This document refines the
 second half of its stage 2. Where the two disagree, this one wins.
 **Builds on:** stage 2A (`2026-12-07-wellstrap-stage-2a-well-detail-design.md`).
