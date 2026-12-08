@@ -9,4 +9,11 @@ public static class WellStrapDomainErrorCodes
         public const string ConnectionFailed = "WellStrap:Tenant:ConnectionFailed";
         public const string ProvisioningFailed = "WellStrap:Tenant:ProvisioningFailed";
     }
+
+    public static class Lists
+    {
+        public const string DuplicateName = "WellStrap:Lists:DuplicateName";
+        public const string DuplicateCode = "WellStrap:Lists:DuplicateCode";
+        public const string InUse = "WellStrap:Lists:InUse";
+    }
 }

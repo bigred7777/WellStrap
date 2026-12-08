@@ -19,6 +19,27 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             WellStrapPermissions.Tenants.Manage,
             L("Permission:Tenants.Manage"),
             multiTenancySide: MultiTenancySides.Host);
+
+        var wells = myGroup.AddPermission(
+            WellStrapPermissions.Wells.Default,
+            L("Permission:Wells"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        wells.AddChild(
+            WellStrapPermissions.Wells.Edit,
+            L("Permission:Wells.Edit"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        wells.AddChild(
+            WellStrapPermissions.Wells.Delete,
+            L("Permission:Wells.Delete"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        myGroup.AddPermission(
+            WellStrapPermissions.Setup,
+            L("Permission:Setup"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        myGroup.AddPermission(
+            WellStrapPermissions.DemoData,
+            L("Permission:DemoData"),
+            multiTenancySide: MultiTenancySides.Tenant);
     }
 
     private static LocalizableString L(string name)

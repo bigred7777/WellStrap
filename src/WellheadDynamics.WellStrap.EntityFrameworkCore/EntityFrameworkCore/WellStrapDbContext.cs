@@ -14,6 +14,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using WellheadDynamics.WellStrap.Tenants;
+using WellheadDynamics.WellStrap.Lists;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
 namespace WellheadDynamics.WellStrap.EntityFrameworkCore;
@@ -28,6 +29,12 @@ public class WellStrapDbContext :
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
     public DbSet<TenantProfile> TenantProfiles { get; set; }
+
+    // Lists
+    public DbSet<ListItem> ListItems { get; set; }
+    public DbSet<CompletionStatus> CompletionStatuses { get; set; }
+    public DbSet<CompletionClass> CompletionClasses { get; set; }
+    public DbSet<LiftType> LiftTypes { get; set; }
 
 
     #region Entities from the modules
@@ -87,6 +94,41 @@ public class WellStrapDbContext :
         {
             b.ToTable("WsTenantProfiles", WellStrapConsts.DbSchema);
             b.ConfigureByConvention();
+        });
+
+        builder.Entity<ListItem>(b =>
+        {
+            b.ToTable("WsListItems", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Kind, x.Name }).IsUnique();
+        });
+
+        builder.Entity<CompletionStatus>(b =>
+        {
+            b.ToTable("WsCompletionStatuses", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<CompletionClass>(b =>
+        {
+            b.ToTable("WsCompletionClasses", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<LiftType>(b =>
+        {
+            b.ToTable("WsLiftTypes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
         });
 
         //builder.Entity<YourEntity>(b =>
