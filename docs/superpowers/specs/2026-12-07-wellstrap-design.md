@@ -130,7 +130,8 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **1B Wells** | Operator, lease, well, wellbore, completion, dated status and assignment history, lists, a minimal battery, the demo data generator for those records, well list and well overview screens. Detailed in `2026-12-07-wellstrap-stage-1b-wells-design.md` |
 | **2A Well detail** | Strings (casing, liners, tubing, rods) and their components, hole sections, cement, perforations, plugs and junk, formation tops, fluid levels, demo data for them, and the well detail tabs. Detailed in `2026-12-07-wellstrap-stage-2a-well-detail-design.md` |
 | **2B Schematic** | The wellbore schematic, drawn from the 2A records for today or any earlier date |
-| **3 Gauging** | Batteries, tanks, meters, gauges, readings, run tickets, well tests, the ported calculations, the gauge entry sheet |
+| **3A Battery gauging** | Tanks, strap tables, meters, daily gauges, meter readings, run tickets and direct entry, the stored daily volumes and their calculations, closing a period, the gauging list and the entry sheet. Detailed in `2026-12-08-wellstrap-stage-3a-gauging-design.md` |
+| **3B Well tests and injection** | Well tests and injection readings |
 | **4 Production views** | Battery daily production and per-well allocation views |
 | **5 Access restrictions** | Limiting a user to some of a tenant's wells and batteries through routes, batteries, foremen and leases |
 | **6 Surveys and trajectory** | Directional surveys, the calculated well path, and a schematic that follows it |
@@ -219,5 +220,7 @@ provides.
 - The read-only study of the research data's structure for stage 1B is done,
   through a restricted read-only connection. Later stages repeat it for their
   own areas.
-- The research data has triggers that have not been read. They matter from
-  stage 3.
+- The research data's triggers around gauging were read for stage 3A: they
+  refresh summary tables, which WellStrap replaces with a domain service that
+  recalculates stored daily volumes in the save that changes an entry. Those
+  around well tests and injection are still to be read, for stage 3B.

@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api/client'
  *   GET  /api/app/demo-data/status
  *   POST /api/app/demo-data/load
  *   POST /api/app/demo-data/detail
+ *   POST /api/app/demo-data/gauging
  */
 export interface DemoDataStatus {
   /** True while the tenant has no wells. */
@@ -13,6 +14,8 @@ export interface DemoDataStatus {
   wellCount: number
   /** True when the tenant has demo wells and none of them has downhole records yet. */
   canAddDetail: boolean
+  /** True when the tenant has demo batteries and none of them has tanks, meters or entries yet. */
+  canAddGauging?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -35,6 +38,15 @@ export function useAddDemoDetail() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/detail', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds tanks, meters and ninety days of gauging to demo batteries that were loaded before gauging existed. */
+export function useAddDemoGauging() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/gauging', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }
