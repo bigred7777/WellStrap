@@ -13,4 +13,12 @@ public interface IListUsageChecker
     Task<bool> IsClassInUseAsync(Guid id);
 
     Task<bool> IsLiftTypeInUseAsync(Guid id);
+
+    Task<bool> IsStringTypeInUseAsync(Guid id);
+
+    Task<bool> IsComponentTypeInUseAsync(Guid id);
+
+    Task<bool> IsPlugTypeInUseAsync(Guid id);
+
+    Task<bool> IsCementTopMethodInUseAsync(Guid id);
 }

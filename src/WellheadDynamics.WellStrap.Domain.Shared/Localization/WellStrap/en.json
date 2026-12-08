@@ -15,6 +15,8 @@
     "WellStrap:Lists:DuplicateName": "This list already has an entry named '{Name}'.",
     "WellStrap:Lists:DuplicateCode": "The code '{Code}' is already used.",
     "WellStrap:Lists:InUse": "This entry is in use and cannot be deleted. Make it inactive instead.",
+    "WellStrap:Lists:KindNotAllowed": "A component type is for casing, tubing or rods. Liners use the casing types.",
+    "WellStrap:Lists:KindInUse": "The kind cannot be changed while this entry is in use.",
     "WellStrap:Operators:DuplicateName": "There is already an operator named '{Name}'.",
     "WellStrap:Operators:HasLeasesOrBatteries": "This operator has leases or batteries and cannot be deleted.",
     "WellStrap:Leases:DuplicateName": "This operator already has a lease named '{Name}'.",

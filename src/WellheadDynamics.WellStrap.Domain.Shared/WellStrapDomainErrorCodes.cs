@@ -15,6 +15,8 @@ public static class WellStrapDomainErrorCodes
         public const string DuplicateName = "WellStrap:Lists:DuplicateName";
         public const string DuplicateCode = "WellStrap:Lists:DuplicateCode";
         public const string InUse = "WellStrap:Lists:InUse";
+        public const string KindNotAllowed = "WellStrap:Lists:KindNotAllowed";
+        public const string KindInUse = "WellStrap:Lists:KindInUse";
     }
 
     public static class Operators

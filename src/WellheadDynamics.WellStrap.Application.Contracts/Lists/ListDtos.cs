@@ -83,3 +83,60 @@ public class LiftTypeDto : CodedEntryDto
 public class SaveLiftTypeDto : SaveCodedEntryDto
 {
 }
+
+public class StringTypeDto : CodedEntryDto
+{
+    public WellheadDynamics.WellStrap.Wells.StringKind Kind { get; set; }
+}
+
+public class SaveStringTypeDto : SaveCodedEntryDto
+{
+    [Required]
+    [EnumDataType(typeof(WellheadDynamics.WellStrap.Wells.StringKind))]
+    public WellheadDynamics.WellStrap.Wells.StringKind Kind { get; set; }
+}
+
+public class ComponentTypeDto : EntityDto<Guid>
+{
+    public string Name { get; set; } = null!;
+    public WellheadDynamics.WellStrap.Wells.StringKind Kind { get; set; }
+    public bool IsMainPipe { get; set; }
+    public bool IsActive { get; set; }
+    public int SortOrder { get; set; }
+}
+
+public class SaveComponentTypeDto
+{
+    [Required]
+    [StringLength(ListConsts.MaxNameLength)]
+    public string Name { get; set; } = null!;
+
+    [Required]
+    [EnumDataType(typeof(WellheadDynamics.WellStrap.Wells.StringKind))]
+    public WellheadDynamics.WellStrap.Wells.StringKind Kind { get; set; }
+
+    public bool IsMainPipe { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public int SortOrder { get; set; }
+}
+
+/// <summary>An entry of a list that has only a name: plug types and cement-top methods.</summary>
+public class SimpleEntryDto : EntityDto<Guid>
+{
+    public string Name { get; set; } = null!;
+    public bool IsActive { get; set; }
+    public int SortOrder { get; set; }
+}
+
+public class SaveSimpleEntryDto
+{
+    [Required]
+    [StringLength(ListConsts.MaxNameLength)]
+    public string Name { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
+
+    public int SortOrder { get; set; }
+}

@@ -37,6 +37,10 @@ public class WellStrapDbContext :
     public DbSet<CompletionStatus> CompletionStatuses { get; set; }
     public DbSet<CompletionClass> CompletionClasses { get; set; }
     public DbSet<LiftType> LiftTypes { get; set; }
+    public DbSet<StringType> StringTypes { get; set; }
+    public DbSet<ComponentType> ComponentTypes { get; set; }
+    public DbSet<PlugType> PlugTypes { get; set; }
+    public DbSet<CementTopMethod> CementTopMethods { get; set; }
 
     // Operators
     public DbSet<Operator> Operators { get; set; }
@@ -145,6 +149,39 @@ public class WellStrapDbContext :
             b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
             b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
             b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+builder.Entity<StringType>(b =>
+        {
+            b.ToTable("WsStringTypes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<ComponentType>(b =>
+        {
+            b.ToTable("WsComponentTypes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Kind, x.Name }).IsUnique();
+        });
+
+        builder.Entity<PlugType>(b =>
+        {
+            b.ToTable("WsPlugTypes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique();
+        });
+
+        builder.Entity<CementTopMethod>(b =>
+        {
+            b.ToTable("WsCementTopMethods", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique();
         });
 
         builder.Entity<Operator>(b =>

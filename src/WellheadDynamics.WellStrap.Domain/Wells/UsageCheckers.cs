@@ -43,6 +43,14 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
     public Task<bool> IsClassInUseAsync(Guid id) => _assignments.AnyAsync(x => x.ClassId == id);
 
     public Task<bool> IsLiftTypeInUseAsync(Guid id) => _assignments.AnyAsync(x => x.LiftTypeId == id);
+
+    public virtual Task<bool> IsStringTypeInUseAsync(Guid id) => Task.FromResult(false);
+
+    public virtual Task<bool> IsComponentTypeInUseAsync(Guid id) => Task.FromResult(false);
+
+    public virtual Task<bool> IsPlugTypeInUseAsync(Guid id) => Task.FromResult(false);
+
+    public virtual Task<bool> IsCementTopMethodInUseAsync(Guid id) => Task.FromResult(false);
 }
 
 public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
