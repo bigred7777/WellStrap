@@ -68,6 +68,8 @@ public static class WellStrapDomainErrorCodes
     {
         public const string TenantNotEmpty = "WellStrap:DemoData:TenantNotEmpty";
         public const string AlreadyRunning = "WellStrap:DemoData:AlreadyRunning";
+        public const string NoDemoWells = "WellStrap:DemoData:NoDemoWells";
+        public const string DetailAlreadyLoaded = "WellStrap:DemoData:DetailAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>

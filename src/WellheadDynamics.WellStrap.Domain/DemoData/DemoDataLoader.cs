@@ -25,6 +25,7 @@ public class DemoDataLoader : DomainService
     private readonly WellManager _wellManager;
     private readonly CompletionManager _completionManager;
     private readonly Volo.Abp.Uow.IUnitOfWorkManager _unitOfWorkManager;
+    private readonly ILoadSession _session;
 
     public DemoDataLoader(
         IRepository<Operator, Guid> operators,
@@ -38,8 +39,10 @@ public class DemoDataLoader : DomainService
         IRepository<Completion, Guid> completions,
         WellManager wellManager,
         CompletionManager completionManager,
-        Volo.Abp.Uow.IUnitOfWorkManager unitOfWorkManager)
+        Volo.Abp.Uow.IUnitOfWorkManager unitOfWorkManager,
+        ILoadSession session)
     {
+        _session = session;
         _unitOfWorkManager = unitOfWorkManager;
         _operators = operators;
         _leases = leases;
@@ -58,8 +61,9 @@ public class DemoDataLoader : DomainService
     {
         var tenantId = CurrentTenant.Id;
 
-        var op = await _operators.FirstOrDefaultAsync(x => x.Name == plan.OperatorName)
-                 ?? await _operators.InsertAsync(new Operator(GuidGenerator.Create(), plan.OperatorName, tenantId), autoSave: true);
+        var foundOperator = await _operators.FirstOrDefaultAsync(x => x.Name == plan.OperatorName)
+                            ?? await _operators.InsertAsync(new Operator(GuidGenerator.Create(), plan.OperatorName, tenantId), autoSave: true);
+        var operatorId = foundOperator.Id;
 
         async Task<Dictionary<string, Guid>> ItemsAsync(ListKind kind, List<string> names)
         {
@@ -91,7 +95,7 @@ public class DemoDataLoader : DomainService
         var batteries = (await _batteries.GetListAsync()).ToDictionary(x => x.Name, x => x.Id, StringComparer.OrdinalIgnoreCase);
         foreach (var name in plan.Batteries.Where(x => !batteries.ContainsKey(x)))
         {
-            var battery = new Battery(GuidGenerator.Create(), op.Id, name, tenantId);
+            var battery = new Battery(GuidGenerator.Create(), operatorId, name, tenantId);
             await _batteries.InsertAsync(battery);
             batteries[name] = battery.Id;
         }
@@ -118,7 +122,9 @@ public class DemoDataLoader : DomainService
 
         foreach (var planLease in plan.Leases)
         {
-            var lease = new Lease(GuidGenerator.Create(), op.Id, planLease.Name, tenantId);
+            // Only identifiers are carried from one lease to the next, so the lease before can be let go.
+            await _session.SaveAndReleaseAsync();
+            var lease = new Lease(GuidGenerator.Create(), operatorId, planLease.Name, tenantId);
             await _leases.InsertAsync(lease, autoSave: true);
 
             foreach (var planWell in planLease.Wells)

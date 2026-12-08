@@ -59,7 +59,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/plug", "PUT /api/app/well-detail/{id}/plug/{plugId}", "DELETE /api/app/well-detail/{id}/plug/{plugId}",
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
-            "GET /api/app/demo-data/status", "POST /api/app/demo-data/load"
+            "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/add-detail"
         };
 
         var missing = expected.Where(x => !actual.Contains(x)).ToList();

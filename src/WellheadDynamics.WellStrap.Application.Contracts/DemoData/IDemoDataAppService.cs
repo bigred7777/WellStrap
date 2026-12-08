@@ -9,6 +9,9 @@ public class DemoDataStatusDto
     public bool CanLoad { get; set; }
 
     public long WellCount { get; set; }
+
+    /// <summary>True when the tenant has demo wells and none of them has a string or a hole section yet.</summary>
+    public bool CanAddDetail { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -17,4 +20,7 @@ public interface IDemoDataAppService : IApplicationService
 
     /// <summary>Fills an empty tenant with a fictional operator's records. Refused once the tenant has a well.</summary>
     Task LoadAsync();
+
+    /// <summary>Adds downhole records to demo wells loaded before well detail existed. Refused once they have any.</summary>
+    Task AddDetailAsync();
 }
