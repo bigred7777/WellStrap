@@ -49,4 +49,16 @@ public static class WellStrapDomainErrorCodes
         public const string UnknownSortField = "WellStrap:Wells:UnknownSortField";
         public const string UnknownWellGroup = "WellStrap:Wells:UnknownWellGroup";
     }
+
+    public static class Completions
+    {
+        public const string DuplicateEffectiveDate = "WellStrap:Completions:DuplicateEffectiveDate";
+        public const string FutureEffectiveDate = "WellStrap:Completions:FutureEffectiveDate";
+        public const string LastAssignment = "WellStrap:Completions:LastAssignment";
+        public const string LastCompletion = "WellStrap:Completions:LastCompletion";
+        public const string UnknownReference = "WellStrap:Completions:UnknownReference";
+        public const string InactiveReference = "WellStrap:Completions:InactiveReference";
+        public const string WrongListKind = "WellStrap:Completions:WrongListKind";
+        public const string InterestOutOfRange = "WellStrap:Completions:InterestOutOfRange";
+    }
 }

@@ -46,6 +46,8 @@ public class WellStrapDbContext :
     // Wells
     public DbSet<Well> Wells { get; set; }
     public DbSet<Wellbore> Wellbores { get; set; }
+    public DbSet<Completion> Completions { get; set; }
+    public DbSet<CompletionAssignment> CompletionAssignments { get; set; }
 
 
     #region Entities from the modules
@@ -224,6 +226,51 @@ public class WellStrapDbContext :
             b.Property(x => x.EndOfCurve).HasPrecision(9, 2);
             b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
             b.HasIndex(x => new { x.WellId, x.Number }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Completion>(b =>
+        {
+            b.ToTable("WsCompletions", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).HasMaxLength(WellConsts.MaxNameLength);
+            b.Property(x => x.RegulatoryId).HasMaxLength(WellConsts.MaxRegulatoryIdLength);
+            b.Property(x => x.RegulatoryLeaseName).HasMaxLength(WellConsts.MaxNameLength);
+            b.Property(x => x.RegulatoryWellNumber).HasMaxLength(WellConsts.MaxOfficialWellNumberLength);
+            b.Property(x => x.WorkingInterest).HasPrecision(9, 8);
+            b.Property(x => x.NetOilInterest).HasPrecision(9, 8);
+            b.Property(x => x.NetGasInterest).HasPrecision(9, 8);
+            b.Property(x => x.OilGravity).HasPrecision(5, 2);
+            b.Property(x => x.WaterSpecificGravity).HasPrecision(6, 4);
+            b.Property(x => x.GasSpecificGravity).HasPrecision(6, 4);
+            b.Property(x => x.AuxId1).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.AuxId2).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.Ignore(x => x.Current);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.FieldId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Assignments).WithOne().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Assignments).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => new { x.WellboreId, x.Number }).IsUnique().HasFilter(NotDeleted);
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<CompletionAssignment>(b =>
+        {
+            b.ToTable("WsCompletionAssignments", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<CompletionStatus>().WithMany().HasForeignKey(x => x.StatusId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<CompletionClass>().WithMany().HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<LiftType>().WithMany().HasForeignKey(x => x.LiftTypeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.AreaOfficeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.SuperintendentId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.ForemanId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.EngineerId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.RouteId).OnDelete(DeleteBehavior.Restrict);
+            // The latest entry per completion is the current state; this index finds it.
+            b.HasIndex(x => new { x.CompletionId, x.EffectiveDate }).IsUnique().IsDescending(false, true);
         });
 
         //builder.Entity<YourEntity>(b =>

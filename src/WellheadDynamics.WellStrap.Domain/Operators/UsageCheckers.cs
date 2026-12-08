@@ -16,9 +16,3 @@ public interface ILeaseWellCounter
 {
     Task<Dictionary<Guid, int>> CountAsync(IEnumerable<Guid> leaseIds);
 }
-
-/// <summary>Nothing refers to batteries yet.</summary>
-public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
-{
-    public virtual Task<bool> IsInUseAsync(Guid batteryId) => Task.FromResult(false);
-}

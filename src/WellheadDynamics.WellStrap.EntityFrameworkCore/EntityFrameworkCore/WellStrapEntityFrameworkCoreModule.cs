@@ -48,6 +48,8 @@ public class WellStrapEntityFrameworkCoreModule : AbpModule
             options.AddDefaultRepositories(includeAllEntities: true);
             options.Entity<WellheadDynamics.WellStrap.Wells.Well>(o =>
                 o.DefaultWithDetailsFunc = q => q.Include(x => x.Wellbores));
+            options.Entity<WellheadDynamics.WellStrap.Wells.Completion>(o =>
+                o.DefaultWithDetailsFunc = q => q.Include(x => x.Assignments));
         });
 
         if (AbpStudioAnalyzeHelper.IsInAnalyzeMode)
