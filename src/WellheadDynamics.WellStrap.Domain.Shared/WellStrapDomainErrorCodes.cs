@@ -34,4 +34,19 @@ public static class WellStrapDomainErrorCodes
         public const string DuplicateName = "WellStrap:Batteries:DuplicateName";
         public const string InUse = "WellStrap:Batteries:InUse";
     }
+
+    public static class Wells
+    {
+        public const string InvalidApiNumber = "WellStrap:Wells:InvalidApiNumber";
+        public const string InvalidState = "WellStrap:Wells:InvalidState";
+        public const string DuplicateWellNumber = "WellStrap:Wells:DuplicateWellNumber";
+        public const string DuplicateApiNumber = "WellStrap:Wells:DuplicateApiNumber";
+        public const string LeaseNotFound = "WellStrap:Wells:LeaseNotFound";
+        public const string LastWellbore = "WellStrap:Wells:LastWellbore";
+        public const string CoordinatesIncomplete = "WellStrap:Wells:CoordinatesIncomplete";
+        public const string CoordinatesOutOfRange = "WellStrap:Wells:CoordinatesOutOfRange";
+        public const string PlugBackBelowTotalDepth = "WellStrap:Wells:PlugBackBelowTotalDepth";
+        public const string UnknownSortField = "WellStrap:Wells:UnknownSortField";
+        public const string UnknownWellGroup = "WellStrap:Wells:UnknownWellGroup";
+    }
 }

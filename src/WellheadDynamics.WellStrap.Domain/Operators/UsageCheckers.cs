@@ -22,10 +22,3 @@ public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
 {
     public virtual Task<bool> IsInUseAsync(Guid batteryId) => Task.FromResult(false);
 }
-
-/// <summary>There are no wells yet.</summary>
-public class LeaseWellCounter : ILeaseWellCounter, ITransientDependency
-{
-    public virtual Task<Dictionary<Guid, int>> CountAsync(IEnumerable<Guid> leaseIds) =>
-        Task.FromResult(new Dictionary<Guid, int>());
-}
