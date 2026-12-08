@@ -248,8 +248,8 @@ public async Task Perforation_is_open_from_its_opened_date_until_the_day_before_
 ```
 
 - [ ] **Step 2: Run** `dotnet test test/WellheadDynamics.WellStrap.Tenancy.Tests --filter WellDetail`. Expected: FAIL to compile.
-- [ ] **Step 3: Implement.** Because 2A records are hard-deleted with their owner (strings soft-deleted), a deleted well's records stop counting as "in use"; make the 1B assignment rows of a deleted completion stop counting too, so the rule is the same everywhere.
-- [ ] **Step 4: Add the migration** `dotnet ef migrations add AddWellDetail --project src/WellheadDynamics.WellStrap.EntityFrameworkCore --startup-project src/WellheadDynamics.WellStrap.DbMigrator`. Expected: creates the fourteen tables from Tasks 1 to 4 and changes no other table. Read it.
+- [ ] **Step 3: Implement.** Because 2A records are hard-deleted with their owner (strings soft-deleted), a deleted well's records stop counting as "in use"; delete the 1B assignment rows of a deleted completion as well (they are unreachable once it is deleted), so the rule is the same everywhere. This replaces the stage 1B behaviour in which such rows kept list entries in use.
+- [ ] **Step 4: Add the migration** `dotnet ef migrations add AddWellDetail --project src/WellheadDynamics.WellStrap.EntityFrameworkCore --startup-project src/WellheadDynamics.WellStrap.DbMigrator`. Expected: creates the thirteen tables from Tasks 1 to 4 and changes no other table. Read it.
 - [ ] **Step 5: Extend `ApiRoutesTests`** with every route above and the four list routes of Task 1, then run `dotnet test`. Expected: PASS, all projects.
 - [ ] **Step 6: Commit** `feat: add the well detail service and migration`.
 
