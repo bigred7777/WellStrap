@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { BatteriesPage } from './BatteriesPage'
-import { battery, operator, setupGranted } from './testData'
+import { answerLists, battery, operator, setupGranted } from './testData'
 
 describe('BatteriesPage', () => {
   it('adds a battery and marks one inactive', async () => {
     let list = [battery(1)]
     const posted: unknown[] = []
     const put: unknown[] = []
+    answerLists()
     server.use(
       http.get('*/api/app/operators', () => HttpResponse.json({ items: [operator(1)] })),
       http.get('*/api/app/batteries', () => HttpResponse.json({ items: list })),
@@ -34,9 +35,15 @@ describe('BatteriesPage', () => {
     let dialog = await screen.findByRole('dialog')
     await userEvent.selectOptions(within(dialog).getByLabelText('Operator'), 'Operator 1')
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Bluff North')
+    await userEvent.selectOptions(within(dialog).getByLabelText('Route'), 'Route B')
+    await userEvent.type(within(dialog).getByLabelText('Latitude'), '32.5')
+    await userEvent.type(within(dialog).getByLabelText('Longitude'), '-103.25')
+    await userEvent.type(within(dialog).getByLabelText('Comments'), ' Gate code at the office ')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('row', { name: /Bluff North/ })).toBeInTheDocument()
-    expect(posted).toEqual([{ operatorId: 'op-1', name: 'Bluff North', isActive: true }])
+    expect(posted).toEqual([
+      { operatorId: 'op-1', name: 'Bluff North', isActive: true, routeId: 'item-6-2', latitude: 32.5, longitude: -103.25, comments: 'Gate code at the office' },
+    ])
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit Battery 1' }))
     dialog = await screen.findByRole('dialog')
@@ -46,7 +53,10 @@ describe('BatteriesPage', () => {
     // Inactive batteries drop out of the list until asked for.
     await screen.findByRole('row', { name: /Bluff North/ })
     expect(screen.queryByRole('row', { name: /Battery 1/ })).not.toBeInTheDocument()
-    expect(put).toEqual([{ operatorId: 'op-1', name: 'Battery 1', isActive: false }])
+    expect(put).toEqual([{ operatorId: 'op-1', name: 'Battery 1', isActive: false, routeId: null, latitude: null, longitude: null, comments: null }])
+
+    // The name opens the battery's tanks and meters.
+    expect(screen.getByRole('link', { name: 'Bluff North' })).toHaveAttribute('href', '/setup/batteries/bat-2')
 
     await userEvent.click(screen.getByLabelText('Show inactive'))
     expect(within(screen.getByRole('row', { name: /Battery 1/ })).getByText('Inactive')).toBeInTheDocument()

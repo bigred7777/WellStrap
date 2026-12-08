@@ -3,6 +3,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
+import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
 import { ListsPage } from '@/features/setup/ListsPage'
 import { OperatorsPage } from '@/features/setup/OperatorsPage'
@@ -104,11 +105,16 @@ const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup
 const operatorsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/operators', component: OperatorsPage })
 const leasesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/leases', component: LeasesPage })
 const batteriesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/batteries', component: BatteriesPage })
+const batteryEquipmentRoute = createRoute({
+  getParentRoute: () => setupRoute,
+  path: '/setup/batteries/$batteryId',
+  component: BatteryEquipmentPage,
+})
 const listsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/lists', component: ListsPage })
 
 const demoDataRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/demo-data', component: DemoDataPage })
 
-const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, listsRoute, demoDataRoute]
+const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

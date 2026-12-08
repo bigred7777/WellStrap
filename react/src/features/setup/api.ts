@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api/client'
  *   PUT /api/app/operators/{id}        DELETE /api/app/operators/{id}
  *   GET /api/app/leases?operatorId=    POST, PUT /{id}, DELETE /{id} as above
  *   GET /api/app/batteries?includeInactive=   POST, PUT /{id}, DELETE /{id} as above
+ *   (a battery's tanks and meters are in features/gauging/api.ts)
  *   GET /api/app/lists/items?kind=&includeInactive=
  *   POST /api/app/lists/item           PUT, DELETE /api/app/lists/{id}/item
  *   GET /api/app/lists/statuses        POST /api/app/lists/status       PUT, DELETE /api/app/lists/{id}/status
@@ -46,6 +47,13 @@ export interface Battery {
   operatorName: string
   name: string
   isActive: boolean
+  /** The pumper's route the battery is gauged on. */
+  routeId: string | null
+  routeName: string | null
+  closedThrough: string | null
+  latitude: number | null
+  longitude: number | null
+  comments: string | null
 }
 
 /** The name-only lists. The numbers are the server's. */
@@ -58,6 +66,9 @@ export const listKinds = {
   route: 6,
   wellGroup: 7,
   formation: 8,
+  meterType: 9,
+  purchaserTransporter: 10,
+  runTicketDisposition: 11,
 } as const
 
 export type ListKind = (typeof listKinds)[keyof typeof listKinds]
@@ -208,6 +219,7 @@ function useSetupMutation<TInput>(mutationFn: (input: TInput) => Promise<unknown
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: setupKey })
       await queryClient.invalidateQueries({ queryKey: ['wells'] })
+      await queryClient.invalidateQueries({ queryKey: ['gauging'] })
     },
   })
 }
@@ -260,7 +272,7 @@ export function useBatteries() {
 }
 
 export function useSaveBattery() {
-  return useSetupMutation(save<Omit<Battery, 'operatorName'>>('/api/app/batteries'))
+  return useSetupMutation(save<Omit<Battery, 'operatorName' | 'routeName' | 'closedThrough'>>('/api/app/batteries'))
 }
 
 export function useDeleteBattery() {
