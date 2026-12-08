@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import {
   componentKinds,
+  componentSymbolLabels,
+  plugSymbolLabels,
   stringKindLabels,
   stringKinds,
   useSaveCodedEntry,
@@ -14,12 +16,14 @@ import {
   type CompletionClass,
   type CompletionStatus,
   type ListItem,
+  type ComponentSymbol,
+  type PlugSymbol,
   type StringKind,
 } from './api'
 import type { ListDefinition } from './lists'
 
 export type ListEntry = Partial<CompletionStatus & CompletionClass> &
-  Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder'> & { kind?: StringKind; isMainPipe?: boolean }
+  Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder'> & { kind?: StringKind; isMainPipe?: boolean; symbol?: number }
 
 const allStringKinds: StringKind[] = [stringKinds.casing, stringKinds.liner, stringKinds.tubing, stringKinds.rods]
 
@@ -54,6 +58,9 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
   const [isInjection, setIsInjection] = useState(entry?.isInjection ?? false)
   const [kind, setKind] = useState(String(entry?.kind ?? stringKinds.casing))
   const [isMainPipe, setIsMainPipe] = useState(entry?.isMainPipe ?? false)
+  const [symbol, setSymbol] = useState(String(entry?.symbol ?? 0))
+  const symbolLabels: Record<number, string> | null =
+    list.detail === 'component-type' ? componentSymbolLabels : list.detail === 'plug-type' ? plugSymbolLabels : null
 
   const endpoint = list.coded ?? list.detail
   const hasCode = list.coded !== undefined || list.detail === 'string-type'
@@ -76,7 +83,9 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
     } else if (list.detail === 'string-type') {
       saveCoded.mutate({ ...common, code: code.trim(), kind: Number(kind) as StringKind }, options)
     } else if (list.detail === 'component-type') {
-      saveCoded.mutate({ ...common, kind: Number(kind) as StringKind, isMainPipe }, options)
+      saveCoded.mutate({ ...common, kind: Number(kind) as StringKind, isMainPipe, symbol: Number(symbol) as ComponentSymbol }, options)
+    } else if (list.detail === 'plug-type') {
+      saveCoded.mutate({ ...common, symbol: Number(symbol) as PlugSymbol }, options)
     } else if (list.detail) {
       saveCoded.mutate(common, options)
     } else {
@@ -114,6 +123,19 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
                 ))}
               </Select>
               <FieldError error={save.error} field="kind" />
+            </div>
+          )}
+          {symbolLabels && (
+            <div>
+              <Label htmlFor="entry-symbol">Drawn as</Label>
+              <Select id="entry-symbol" value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+                {Object.entries(symbolLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              <p className="mt-1 text-xs text-slate-500">How the schematic draws it.</p>
             </div>
           )}
           <div>

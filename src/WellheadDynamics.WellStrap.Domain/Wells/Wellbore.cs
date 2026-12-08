@@ -47,6 +47,12 @@ public class Wellbore : FullAuditedEntity<Guid>, IMultiTenant
 
     public decimal? KickOffPoint { get; set; }
 
+    /// <summary>
+    /// The wellbore this one was sidetracked from, at <see cref="KickOffPoint"/>. Set through
+    /// <see cref="Well.SetWellboreParent"/>, which keeps it inside the well and free of loops.
+    /// </summary>
+    public Guid? ParentWellboreId { get; internal set; }
+
     public decimal? EndOfCurve { get; set; }
 
     public bool IsHorizontal { get; set; }

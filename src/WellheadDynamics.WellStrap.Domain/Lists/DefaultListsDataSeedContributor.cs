@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -159,6 +160,49 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         "Cement plug", "Cast iron bridge plug", "Retrievable bridge plug", "Cement retainer", "Packer", "Fish", "Junk", "Fill", "Sand", "Other"
     };
 
+    /// <summary>How the schematic draws each default component type. Anything not listed is a plain box.</summary>
+    public static readonly IReadOnlyDictionary<(StringKind Kind, string Name), ComponentSymbol> DefaultComponentSymbols =
+        new Dictionary<(StringKind, string), ComponentSymbol>
+        {
+            [(StringKind.Casing, "Casing")] = ComponentSymbol.Pipe,
+            [(StringKind.Casing, "Float collar")] = ComponentSymbol.Collar,
+            [(StringKind.Casing, "Float shoe")] = ComponentSymbol.Shoe,
+            [(StringKind.Casing, "Guide shoe")] = ComponentSymbol.Shoe,
+            [(StringKind.Casing, "Stage tool")] = ComponentSymbol.Collar,
+            [(StringKind.Casing, "Liner hanger")] = ComponentSymbol.Hanger,
+            [(StringKind.Casing, "Crossover")] = ComponentSymbol.Crossover,
+            [(StringKind.Tubing, "Tubing")] = ComponentSymbol.Pipe,
+            [(StringKind.Tubing, "Seating nipple")] = ComponentSymbol.Nipple,
+            [(StringKind.Tubing, "Tubing anchor")] = ComponentSymbol.Anchor,
+            [(StringKind.Tubing, "Packer")] = ComponentSymbol.Packer,
+            [(StringKind.Tubing, "Mud anchor")] = ComponentSymbol.Pipe,
+            [(StringKind.Tubing, "Perforated nipple")] = ComponentSymbol.Nipple,
+            [(StringKind.Tubing, "Crossover")] = ComponentSymbol.Crossover,
+            [(StringKind.Tubing, "Pump barrel")] = ComponentSymbol.Pump,
+            [(StringKind.Tubing, "ESP pump")] = ComponentSymbol.EspPump,
+            [(StringKind.Tubing, "ESP motor")] = ComponentSymbol.EspMotor,
+            [(StringKind.Tubing, "ESP gas separator")] = ComponentSymbol.GasSeparator,
+            [(StringKind.Rods, "Rods")] = ComponentSymbol.Pipe,
+            [(StringKind.Rods, "Pony rods")] = ComponentSymbol.Pipe,
+            [(StringKind.Rods, "Polished rod")] = ComponentSymbol.PolishedRod,
+            [(StringKind.Rods, "Sinker bars")] = ComponentSymbol.SinkerBar,
+            [(StringKind.Rods, "Insert pump")] = ComponentSymbol.Pump
+        };
+
+    /// <summary>How the schematic draws each default plug type.</summary>
+    public static readonly IReadOnlyDictionary<string, PlugSymbol> DefaultPlugSymbols = new Dictionary<string, PlugSymbol>
+    {
+        ["Cement plug"] = PlugSymbol.CementPlug,
+        ["Cast iron bridge plug"] = PlugSymbol.BridgePlug,
+        ["Retrievable bridge plug"] = PlugSymbol.BridgePlug,
+        ["Cement retainer"] = PlugSymbol.Retainer,
+        ["Packer"] = PlugSymbol.Packer,
+        ["Fish"] = PlugSymbol.Fish,
+        ["Junk"] = PlugSymbol.Fish,
+        ["Fill"] = PlugSymbol.Fill,
+        ["Sand"] = PlugSymbol.Fill
+    };
+
     public static readonly string[] DefaultCementTopMethods =
     {
         "Circulated", "Calculated", "Cement bond log", "Temperature survey", "Estimated"
@@ -186,6 +230,26 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             }
         }
 
+        // An entry that still has its default name and no symbol gets one. This is how tenants created
+        // before the schematic existed pick theirs up; a symbol the tenant chose is never overwritten.
+        foreach (var existing in await _componentTypes.GetListAsync(x => x.Symbol == ComponentSymbol.Generic))
+        {
+            if (DefaultComponentSymbols.TryGetValue((existing.Kind, existing.Name), out var symbol))
+            {
+                existing.Symbol = symbol;
+                await _componentTypes.UpdateAsync(existing);
+            }
+        }
+
+        foreach (var existing in await _plugTypes.GetListAsync(x => x.Symbol == PlugSymbol.Generic))
+        {
+            if (DefaultPlugSymbols.TryGetValue(existing.Name, out var symbol))
+            {
+                existing.Symbol = symbol;
+                await _plugTypes.UpdateAsync(existing);
+            }
+        }
+
         var components = (await _componentTypes.GetListAsync()).Select(x => (x.Kind, x.Name)).ToHashSet();
         foreach (var (kind, names) in DefaultComponentTypes)
         {
@@ -198,6 +262,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
                     await _componentTypes.InsertAsync(new ComponentType(_guids.Create(), name, kind, tenantId)
                     {
                         IsMainPipe = order == 10,
+                        Symbol = DefaultComponentSymbols.GetValueOrDefault((kind, name)),
                         SortOrder = order
                     });
                 }
@@ -211,7 +276,11 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             order += 10;
             if (!plugs.Contains(name))
             {
-                await _plugTypes.InsertAsync(new PlugType(_guids.Create(), name, tenantId) { SortOrder = order });
+                await _plugTypes.InsertAsync(new PlugType(_guids.Create(), name, tenantId)
+                {
+                    Symbol = DefaultPlugSymbols.GetValueOrDefault(name),
+                    SortOrder = order
+                });
             }
         }
 

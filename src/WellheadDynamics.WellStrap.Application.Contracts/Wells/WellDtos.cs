@@ -104,6 +104,9 @@ public class SaveWellboreDto
     [Range(0, 60000)]
     public decimal? KickOffPoint { get; set; }
 
+    /// <summary>The wellbore of the same well this one was sidetracked from, at the kick-off point.</summary>
+    public Guid? ParentWellboreId { get; set; }
+
     [Range(0, 60000)]
     public decimal? EndOfCurve { get; set; }
 

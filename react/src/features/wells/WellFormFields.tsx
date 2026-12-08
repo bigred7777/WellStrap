@@ -131,6 +131,7 @@ export interface WellboreForm {
   totalDepth: string
   plugBackDepth: string
   kickOffPoint: string
+  parentWellboreId: string
   endOfCurve: string
   isHorizontal: boolean
   comments: string
@@ -155,6 +156,7 @@ export function wellboreToForm(bore?: Partial<WellboreFields>): WellboreForm {
     totalDepth: text(bore?.totalDepth),
     plugBackDepth: text(bore?.plugBackDepth),
     kickOffPoint: text(bore?.kickOffPoint),
+    parentWellboreId: bore?.parentWellboreId ?? '',
     endOfCurve: text(bore?.endOfCurve),
     isHorizontal: bore?.isHorizontal ?? false,
     comments: text(bore?.comments),
@@ -178,6 +180,7 @@ export function formToWellbore(form: WellboreForm): WellboreFields {
     totalDepth: numberOrNull(form.totalDepth),
     plugBackDepth: numberOrNull(form.plugBackDepth),
     kickOffPoint: numberOrNull(form.kickOffPoint),
+    parentWellboreId: form.parentWellboreId || null,
     endOfCurve: numberOrNull(form.endOfCurve),
     isHorizontal: form.isHorizontal,
     comments: textOrNull(form.comments),

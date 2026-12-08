@@ -143,6 +143,8 @@ export interface WellboreFields {
   totalDepth: number | null
   plugBackDepth: number | null
   kickOffPoint: number | null
+  /** The wellbore of the same well this one was sidetracked from, at the kick-off point. */
+  parentWellboreId: string | null
   endOfCurve: number | null
   isHorizontal: boolean
   comments: string | null

@@ -82,6 +82,7 @@ public partial class ListsAppService
         var entity = new ComponentType(GuidGenerator.Create(), input.Name, input.Kind, CurrentTenant.Id)
         {
             IsMainPipe = input.IsMainPipe,
+            Symbol = input.Symbol,
             IsActive = input.IsActive,
             SortOrder = input.SortOrder
         };
@@ -103,6 +104,7 @@ public partial class ListsAppService
         entity.SetName(input.Name);
         await CheckComponentNameAsync(entity.Kind, entity.Name, id);
         entity.IsMainPipe = input.IsMainPipe;
+        entity.Symbol = input.Symbol;
         entity.IsActive = input.IsActive;
         entity.SortOrder = input.SortOrder;
         await ComponentTypes.UpdateAsync(entity);
@@ -127,32 +129,37 @@ public partial class ListsAppService
 
     // Plug types
 
-    public async Task<ListResultDto<SimpleEntryDto>> GetPlugTypesAsync(bool includeInactive = false)
+    public async Task<ListResultDto<PlugTypeDto>> GetPlugTypesAsync(bool includeInactive = false)
     {
         var list = await PlugTypes.GetListAsync(x => includeInactive || x.IsActive);
-        return new ListResultDto<SimpleEntryDto>(list.OrderBy(x => x.SortOrder).ThenBy(x => x.Name)
-            .Select(x => new SimpleEntryDto { Id = x.Id, Name = x.Name, IsActive = x.IsActive, SortOrder = x.SortOrder }).ToList());
+        return new ListResultDto<PlugTypeDto>(list.OrderBy(x => x.SortOrder).ThenBy(x => x.Name).Select(Map).ToList());
     }
 
     [Authorize(WellStrapPermissions.Setup)]
-    public async Task<SimpleEntryDto> CreatePlugTypeAsync(SaveSimpleEntryDto input)
+    public async Task<PlugTypeDto> CreatePlugTypeAsync(SavePlugTypeDto input)
     {
         await CheckSimpleNameAsync((await PlugTypes.GetListAsync()).Select(x => (x.Id, x.Name)), input.Name, null);
-        var entity = new PlugType(GuidGenerator.Create(), input.Name, CurrentTenant.Id) { IsActive = input.IsActive, SortOrder = input.SortOrder };
+        var entity = new PlugType(GuidGenerator.Create(), input.Name, CurrentTenant.Id)
+        {
+            Symbol = input.Symbol,
+            IsActive = input.IsActive,
+            SortOrder = input.SortOrder
+        };
         await PlugTypes.InsertAsync(entity);
-        return new SimpleEntryDto { Id = entity.Id, Name = entity.Name, IsActive = entity.IsActive, SortOrder = entity.SortOrder };
+        return Map(entity);
     }
 
     [Authorize(WellStrapPermissions.Setup)]
-    public async Task<SimpleEntryDto> UpdatePlugTypeAsync(Guid id, SaveSimpleEntryDto input)
+    public async Task<PlugTypeDto> UpdatePlugTypeAsync(Guid id, SavePlugTypeDto input)
     {
         var entity = await PlugTypes.GetAsync(id);
         await CheckSimpleNameAsync((await PlugTypes.GetListAsync()).Select(x => (x.Id, x.Name)), input.Name, id);
         entity.SetName(input.Name);
+        entity.Symbol = input.Symbol;
         entity.IsActive = input.IsActive;
         entity.SortOrder = input.SortOrder;
         await PlugTypes.UpdateAsync(entity);
-        return new SimpleEntryDto { Id = entity.Id, Name = entity.Name, IsActive = entity.IsActive, SortOrder = entity.SortOrder };
+        return Map(entity);
     }
 
     [Authorize(WellStrapPermissions.Setup)]
@@ -215,8 +222,14 @@ public partial class ListsAppService
         Id = x.Id, Code = x.Code, Name = x.Name, Kind = x.Kind, IsActive = x.IsActive, SortOrder = x.SortOrder
     };
 
+    private static PlugTypeDto Map(PlugType x) => new()
+    {
+        Id = x.Id, Name = x.Name, Symbol = x.Symbol, IsActive = x.IsActive, SortOrder = x.SortOrder
+    };
+
     private static ComponentTypeDto Map(ComponentType x) => new()
     {
-        Id = x.Id, Name = x.Name, Kind = x.Kind, IsMainPipe = x.IsMainPipe, IsActive = x.IsActive, SortOrder = x.SortOrder
+        Id = x.Id, Name = x.Name, Kind = x.Kind, IsMainPipe = x.IsMainPipe, Symbol = x.Symbol, IsActive = x.IsActive,
+        SortOrder = x.SortOrder
     };
 }

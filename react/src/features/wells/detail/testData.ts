@@ -11,6 +11,7 @@ export const component = (n: number, overrides: Partial<StringComponent> = {}): 
   componentTypeId: 'ct-casing',
   componentType: ref('ct-casing', 'Casing'),
   isMainPipe: true,
+  symbol: 1,
   quantity: 1,
   length: 100,
   outsideDiameter: null,
@@ -64,6 +65,11 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
       number: 1,
       name: 'Original hole',
       totalDepth: 8600,
+      plugBackDepth: 8550,
+      kickOffPoint: null,
+      parentWellboreId: null,
+      kellyBushingHeight: 14,
+      depthReference: 1,
       strings: [
         tubular('str-surf', {
           stringType: ref('sty-surf', 'Surface casing'),
@@ -74,7 +80,7 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
               id: 'c-surf-1', quantity: 16, length: 498.5, outsideDiameter: 8.625, insideDiameter: 8.097, weight: 24, grade: 'J-55', top: 0, bottom: 498.5,
             }),
             component(2, {
-              id: 'c-surf-2', componentTypeId: 'ct-shoe', componentType: ref('ct-shoe', 'Float shoe'), isMainPipe: false, length: 1.5, outsideDiameter: 8.625, top: 498.5, bottom: 500,
+              id: 'c-surf-2', componentTypeId: 'ct-shoe', componentType: ref('ct-shoe', 'Float shoe'), isMainPipe: false, symbol: 0, length: 1.5, outsideDiameter: 8.625, top: 498.5, bottom: 500,
             }),
           ],
         }),
@@ -85,7 +91,7 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
               id: 'c-prod-1', quantity: 271, length: 8398.5, outsideDiameter: 5.5, insideDiameter: 4.892, weight: 17, grade: 'N-80', top: 0, bottom: 8398.5,
             }),
             component(2, {
-              id: 'c-prod-2', componentTypeId: 'ct-shoe', componentType: ref('ct-shoe', 'Float shoe'), isMainPipe: false, length: 1.5, outsideDiameter: 5.5, top: 8398.5, bottom: 8400,
+              id: 'c-prod-2', componentTypeId: 'ct-shoe', componentType: ref('ct-shoe', 'Float shoe'), isMainPipe: false, symbol: 0, length: 1.5, outsideDiameter: 5.5, top: 8398.5, bottom: 8400,
             }),
           ],
         }),
@@ -126,6 +132,7 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
           setDate: '2014-12-01',
           removedDate: '2015-01-05',
           isInHole: false,
+          symbol: 1,
           comments: 'Drilled out.',
         },
         {
@@ -140,6 +147,7 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
           setDate: '2018-06-14',
           removedDate: null,
           isInHole: true,
+          symbol: 2,
           comments: 'Set above the old perforations.',
         },
       ],
@@ -177,7 +185,7 @@ export const wellDetail = (overrides: Partial<WellDetail> = {}): WellDetail => (
                   id: 'c-tbg-1', componentTypeId: 'ct-tubing', componentType: ref('ct-tubing', 'Tubing'), quantity: 261, length: 8100, outsideDiameter: 2.875, insideDiameter: 2.441, weight: 6.5, grade: 'J-55', top: 0, bottom: 8100,
                 }),
                 component(2, {
-                  id: 'c-tbg-2', componentTypeId: 'ct-packer', componentType: ref('ct-packer', 'Packer'), isMainPipe: false, length: 7.2, outsideDiameter: 4.625, top: 8100, bottom: 8107.2, manufacturer: 'Baker', model: 'AS-1X',
+                  id: 'c-tbg-2', componentTypeId: 'ct-packer', componentType: ref('ct-packer', 'Packer'), isMainPipe: false, symbol: 0, length: 7.2, outsideDiameter: 4.625, top: 8100, bottom: 8107.2, manufacturer: 'Baker', model: 'AS-1X',
                 }),
               ],
             }),

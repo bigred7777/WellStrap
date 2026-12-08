@@ -117,7 +117,7 @@ public class DownholeRecordsTests : WellDetailTestBase
 
             var plug = await Downhole.AddPlugAsync(d.Well, d.WellboreId, new PlugValues(d.CementPlug, 8500, 8600));
             await GetRequiredService<IRepository<Plug, Guid>>().InsertAsync(plug, autoSave: true);
-            await Lists.UpdatePlugTypeAsync(d.CementPlug, new SaveSimpleEntryDto { Name = "Cement plug", IsActive = false });
+            await Lists.UpdatePlugTypeAsync(d.CementPlug, new SavePlugTypeDto { Name = "Cement plug", IsActive = false });
 
             await ShouldRefuseAsync(
                 () => Downhole.AddPlugAsync(d.Well, d.WellboreId, new PlugValues(d.CementPlug, 100)),

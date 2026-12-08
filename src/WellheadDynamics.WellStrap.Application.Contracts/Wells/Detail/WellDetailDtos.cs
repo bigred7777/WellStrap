@@ -37,6 +37,17 @@ public class WellboreDetailDto
     public int Number { get; set; }
     public string? Name { get; set; }
     public decimal? TotalDepth { get; set; }
+    public decimal? PlugBackDepth { get; set; }
+
+    /// <summary>Where this wellbore leaves the one it was sidetracked from.</summary>
+    public decimal? KickOffPoint { get; set; }
+
+    public Guid? ParentWellboreId { get; set; }
+
+    /// <summary>Shown with the depths; never added to or taken from them.</summary>
+    public decimal? KellyBushingHeight { get; set; }
+
+    public DepthReference? DepthReference { get; set; }
 
     /// <summary>Casing and liner strings.</summary>
     public List<StringDto> Strings { get; set; } = new();
@@ -126,6 +137,9 @@ public class ComponentDto : ComponentFieldsDto
     public int Sequence { get; set; }
     public NamedRef ComponentType { get; set; } = null!;
     public bool IsMainPipe { get; set; }
+
+    /// <summary>How the schematic draws it, from the component type.</summary>
+    public ComponentSymbol Symbol { get; set; }
 
     /// <summary>Computed from the string's top depth and the lengths above.</summary>
     public decimal Top { get; set; }
@@ -307,6 +321,9 @@ public class PlugDto : SavePlugDto
 {
     public Guid Id { get; set; }
     public NamedRef PlugType { get; set; } = null!;
+
+    /// <summary>How the schematic draws it, from the plug type.</summary>
+    public PlugSymbol Symbol { get; set; }
 
     /// <summary>In the hole on the detail's as-of date.</summary>
     public bool IsInHole { get; set; }

@@ -5,3 +5,18 @@
   --color-brand-600: oklch(0.5 0.16 255);
   --color-brand-700: oklch(0.43 0.15 257);
 }
+
+/* A schematic on paper: one page, the drawing as tall as the page allows. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  .schematic {
+    width: auto;
+    max-width: 100%;
+    max-height: 235mm;
+    margin: 0 auto;
+    display: block;
+  }
+}

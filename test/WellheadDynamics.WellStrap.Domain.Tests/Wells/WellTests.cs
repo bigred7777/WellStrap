@@ -62,4 +62,69 @@ public class WellTests
             .Code.ShouldBe("WellStrap:Wells:InvalidState");
         Should.Throw<BusinessException>(() => well.SetState("T1"));
     }
+
+    [Fact]
+    public void A_wellbore_can_name_another_wellbore_of_the_same_well_as_its_parent()
+    {
+        var well = NewWell();
+        var first = well.Wellbores.Single();
+        var second = well.AddWellbore(Guid.NewGuid());
+
+        well.SetWellboreParent(second.Id, first.Id);
+        second.ParentWellboreId.ShouldBe(first.Id);
+
+        well.SetWellboreParent(second.Id, null);
+        second.ParentWellboreId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_wellbore_cannot_be_its_own_parent()
+    {
+        var well = NewWell();
+        var id = well.Wellbores.Single().Id;
+        Should.Throw<BusinessException>(() => well.SetWellboreParent(id, id)).Code.ShouldBe("WellStrap:Wellbores:ParentIsItself");
+    }
+
+    [Fact]
+    public void A_parent_from_another_well_is_refused()
+    {
+        var well = NewWell();
+        var other = NewWell();
+        Should.Throw<BusinessException>(() => well.SetWellboreParent(well.Wellbores.Single().Id, other.Wellbores.Single().Id))
+            .Code.ShouldBe("WellStrap:Wellbores:ParentNotInThisWell");
+    }
+
+    [Fact]
+    public void A_parent_chain_that_loops_is_refused()
+    {
+        var well = NewWell();
+        var first = well.Wellbores.Single();
+        var second = well.AddWellbore(Guid.NewGuid());
+        var third = well.AddWellbore(Guid.NewGuid());
+        well.SetWellboreParent(second.Id, first.Id);
+        well.SetWellboreParent(third.Id, second.Id);
+
+        Should.Throw<BusinessException>(() => well.SetWellboreParent(first.Id, second.Id)).Code.ShouldBe("WellStrap:Wellbores:ParentLoop");
+        Should.Throw<BusinessException>(() => well.SetWellboreParent(first.Id, third.Id)).Code.ShouldBe("WellStrap:Wellbores:ParentLoop");
+        first.ParentWellboreId.ShouldBeNull();
+
+        // A second sidetrack off the same parent is not a loop.
+        var fourth = well.AddWellbore(Guid.NewGuid());
+        well.SetWellboreParent(fourth.Id, first.Id);
+        fourth.ParentWellboreId.ShouldBe(first.Id);
+    }
+
+    [Fact]
+    public void Removing_a_wellbore_that_others_are_sidetracked_from_is_refused()
+    {
+        var well = NewWell();
+        var first = well.Wellbores.Single();
+        var second = well.AddWellbore(Guid.NewGuid());
+        well.SetWellboreParent(second.Id, first.Id);
+
+        Should.Throw<BusinessException>(() => well.RemoveWellbore(first.Id)).Code.ShouldBe("WellStrap:Wellbores:HasSidetracks");
+
+        well.RemoveWellbore(second.Id);
+        well.Wellbores.Single().ShouldBe(first);
+    }
 }

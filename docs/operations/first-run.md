@@ -243,6 +243,70 @@ Management Studio, `SELECT COUNT(*) FROM WsStrings` is above zero in
 `WellStrap_ded1` and does not change in `WellStrap` when you load into
 `ded1`.
 
+## 11. Wellbore schematic (stage 2B)
+
+This stage draws each wellbore from the records of step 10. Stop the site,
+then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds three columns (no new tables) and tells each
+tenant's default component types and plug types how they are drawn. Expected:
+`OK   Host` and `OK   ded1`.
+
+Then, signed in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator:
+
+1. Open **Setup**, then **Lists**, and choose **Component types**. Expected:
+   a **Drawn as** column; "Packer" is drawn as Packer and "Float shoe" as
+   Shoe.
+2. Open **Mesa Verde Unit # 9** and choose the **Schematic** tab (second,
+   after Overview). Expected: a drawing from 0 ft to total depth with a depth
+   scale on the left, formation names on the left, and labels on the right.
+   The production casing stops well above total depth, and a liner hangs
+   inside it from a liner hanger down to total depth. Tubing and rods run
+   inside the casing; a blue line marks the fluid level.
+3. Click the liner hanger on the drawing. Expected: its details appear beside
+   the drawing with a link **Open on the Strings tab**.
+4. Type a depth 500 ft above total depth in **From (ft)** and press Enter.
+   Expected: the drawing shows only the bottom of the well, larger. Choose
+   **Fit** to go back. Holding Ctrl and turning the mouse wheel over the
+   drawing zooms too.
+5. Open **Mesa Verde Unit # 10**, **Schematic**. Expected: no tubing; a
+   bridge plug with hatched cement on top of it above the perforations, and
+   a cement plug at surface.
+6. Open **Mesa Verde Unit # 11**, **Schematic**. Click the tubing and note
+   its "Run" date. Set **As of** to a date ten years ago. Expected: a note
+   "Showing the well as of" that date, and the tubing's "Run" date is now an
+   earlier one. Choose **Back to today**.
+7. Open **Mesa Verde Unit # 12**, **Schematic**. Expected: red perforation
+   marks above grey, crossed ones. Clear **Show closed perforations** and the
+   grey ones go.
+8. Open **Mesa Verde Unit # 16**, **Schematic**. Expected: small yellow
+   warning triangles on the production casing; clicking it shows the warning
+   that the casing is larger than the hole.
+9. Open **Mesa Verde Unit # 2H**. If you loaded demo data before this stage,
+   first go to **Overview**, choose **Edit** on wellbore 2, set
+   **Sidetracked from** to "Wellbore 1 · Original hole" and **Kick-off point**
+   to 5000, and save. Then on **Schematic** choose **Wellbore 2 · Sidetrack
+   1**. Expected: the original hole's casing in grey from surface to the
+   kick-off point, a dashed "Sidetrack window" line there, and below it the
+   sidetrack's liner and perforations in full colour.
+10. Tick **Show as a list**. Expected: the same items as a table, shallowest
+    first.
+11. Choose **Print**. Expected in the preview: one page with the well's name,
+    operator, wellbore and date at the top and the drawing below, without the
+    site's menus or buttons. Cancel, then choose **Download SVG**. Expected: a file
+    named like `Mesa Verde Unit 2H schematic 2026-12-08.svg` that opens in a
+    browser as the same drawing.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

@@ -17,6 +17,8 @@ import { HoleCementTab } from '@/features/wells/detail/HoleCementTab'
 import { PerforationsTab } from '@/features/wells/detail/PerforationsTab'
 import { PlugsTab } from '@/features/wells/detail/PlugsTab'
 import { StringsTab } from '@/features/wells/detail/StringsTab'
+import { SchematicTab } from '@/features/wells/schematic/SchematicTab'
+import { parseSchematicSearch } from '@/features/wells/schematic/search'
 import { WellLayout } from '@/features/wells/WellLayout'
 import { WellOverviewPage } from '@/features/wells/WellOverviewPage'
 import { WellsPage } from '@/features/wells/WellsPage'
@@ -73,6 +75,12 @@ const wellsRoute = createRoute({
 const newWellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/new', component: NewWellPage })
 const wellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/$wellId', component: WellLayout })
 const wellOverviewRoute = createRoute({ getParentRoute: () => wellRoute, path: '/', component: WellOverviewPage })
+const wellSchematicRoute = createRoute({
+  getParentRoute: () => wellRoute,
+  path: 'schematic',
+  component: SchematicTab,
+  validateSearch: parseSchematicSearch,
+})
 const wellStringsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'strings', component: StringsTab })
 
 const wellHoleRoute = createRoute({ getParentRoute: () => wellRoute, path: 'hole', component: HoleCementTab })
@@ -83,6 +91,7 @@ const wellFluidLevelsRoute = createRoute({ getParentRoute: () => wellRoute, path
 
 const wellRoutes = [
   wellOverviewRoute,
+  wellSchematicRoute,
   wellStringsRoute,
   wellHoleRoute,
   wellPerforationsRoute,

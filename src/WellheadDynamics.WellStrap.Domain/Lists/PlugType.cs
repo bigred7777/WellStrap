@@ -11,6 +11,9 @@ public class PlugType : AuditedAggregateRoot<Guid>, IMultiTenant
 
     public string Name { get; private set; } = null!;
 
+    /// <summary>How the schematic draws it.</summary>
+    public WellheadDynamics.WellStrap.Wells.PlugSymbol Symbol { get; set; }
+
     public bool IsActive { get; set; }
 
     public int SortOrder { get; set; }

@@ -41,7 +41,9 @@ public record DemoWellbore(
     decimal? TotalDepth,
     decimal? PlugBackDepth,
     bool IsHorizontal,
-    List<DemoCompletion> Completions);
+    List<DemoCompletion> Completions,
+    int? ParentNumber = null,
+    decimal? KickOffPoint = null);
 
 public record DemoCompletion(
     string? Name,

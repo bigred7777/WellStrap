@@ -8,6 +8,8 @@ import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   componentKinds,
+  componentSymbolLabels,
+  plugSymbolLabels,
   listKinds,
   stringKindLabels,
   useCementTopMethods,
@@ -20,6 +22,8 @@ import {
   usePlugTypes,
   useStatuses,
   useStringTypes,
+  type ComponentSymbol,
+  type PlugSymbol,
 } from './api'
 import { ListEntryDialog, type ListEntry } from './ListEntryDialog'
 import { listDefinitions } from './lists'
@@ -67,6 +71,7 @@ export function ListsPage() {
   const isClass = list.coded === 'class'
   const isStringType = list.detail === 'string-type'
   const isComponentType = list.detail === 'component-type'
+  const hasSymbol = isComponentType || list.detail === 'plug-type'
   const hasCode = list.coded !== undefined || isStringType
   const entries = ((query.data ?? []) as ListEntry[])
     .filter((x) => showInactive || x.isActive)
@@ -126,6 +131,7 @@ export function ListsPage() {
               <TableHead>Name</TableHead>
               {(isStringType || isComponentType) && <TableHead>Kind</TableHead>}
               {isComponentType && <TableHead>Main pipe</TableHead>}
+              {hasSymbol && <TableHead>Drawn as</TableHead>}
               {(isStatus || isClass) && <TableHead>Producing</TableHead>}
               {isStatus && <TableHead>In allocation</TableHead>}
               {isStatus && <TableHead>Injection reporting</TableHead>}
@@ -141,6 +147,13 @@ export function ListsPage() {
                 <TableCell className="font-medium">{entry.name}</TableCell>
                 {(isStringType || isComponentType) && <TableCell>{entry.kind ? stringKindLabels[entry.kind] : ''}</TableCell>}
                 {isComponentType && <TableCell>{yesNo(entry.isMainPipe)}</TableCell>}
+                {hasSymbol && (
+                  <TableCell>
+                    {isComponentType
+                      ? componentSymbolLabels[(entry.symbol ?? 0) as ComponentSymbol]
+                      : plugSymbolLabels[(entry.symbol ?? 0) as PlugSymbol]}
+                  </TableCell>
+                )}
                 {(isStatus || isClass) && <TableCell>{yesNo(entry.isProducing)}</TableCell>}
                 {isStatus && <TableCell>{yesNo(entry.includeInAllocation)}</TableCell>}
                 {isStatus && <TableCell>{yesNo(entry.injectionReportingRequired)}</TableCell>}

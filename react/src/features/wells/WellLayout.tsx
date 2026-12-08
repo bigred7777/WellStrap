@@ -10,6 +10,7 @@ import { StatusBadge } from './StatusBadge'
 
 const tabs: { label: string; to: string; exact?: boolean; warnings?: WarningTab }[] = [
   { label: 'Overview', to: '/wells/$wellId', exact: true },
+  { label: 'Schematic', to: '/wells/$wellId/schematic' },
   { label: 'Strings', to: '/wells/$wellId/strings', warnings: 'strings' },
   { label: 'Hole and cement', to: '/wells/$wellId/hole', warnings: 'hole' },
   { label: 'Perforations', to: '/wells/$wellId/perforations', warnings: 'perforations' },
@@ -48,7 +49,7 @@ export function WellLayout() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/wells" className="text-sm text-brand-700 hover:underline">
+        <Link to="/wells" className="text-sm text-brand-700 hover:underline print:hidden">
           ← Wells
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -61,7 +62,7 @@ export function WellLayout() {
 
       <WarningsBanner wellId={wellId} warnings={warnings} />
 
-      <nav aria-label="Well" className="flex flex-wrap gap-1 border-b border-slate-200 pb-2">
+      <nav aria-label="Well" className="flex flex-wrap gap-1 border-b border-slate-200 pb-2 print:hidden">
         {tabs.map((tab) => {
           const count = tab.warnings ? warnings.filter((x) => x.tab === tab.warnings).length : 0
           return (

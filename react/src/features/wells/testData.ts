@@ -86,6 +86,7 @@ export const wellbore = (n: number, completions: object[], overrides: object = {
   totalDepth: 9000,
   plugBackDepth: null,
   kickOffPoint: null,
+  parentWellboreId: null,
   endOfCurve: null,
   isHorizontal: false,
   comments: null,

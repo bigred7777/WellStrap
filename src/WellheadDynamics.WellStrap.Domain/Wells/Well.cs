@@ -107,9 +107,45 @@ public class Well : FullAuditedAggregateRoot<Guid>, IMultiTenant
                ?? throw new Volo.Abp.Domain.Entities.EntityNotFoundException(typeof(Wellbore), wellboreId);
     }
 
+    /// <summary>Says which wellbore of this well another was sidetracked from, or clears it with null.</summary>
+    public void SetWellboreParent(Guid wellboreId, Guid? parentWellboreId)
+    {
+        var wellbore = GetWellbore(wellboreId);
+        if (parentWellboreId == null)
+        {
+            wellbore.ParentWellboreId = null;
+            return;
+        }
+
+        if (parentWellboreId == wellboreId)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Wellbores.ParentIsItself);
+        }
+
+        var parent = _wellbores.FirstOrDefault(x => x.Id == parentWellboreId)
+                     ?? throw new BusinessException(WellStrapDomainErrorCodes.Wellbores.ParentNotInThisWell);
+
+        // Walk up from the proposed parent; arriving back at this wellbore would close a loop.
+        var seen = new HashSet<Guid> { wellboreId };
+        for (var current = parent; current != null; current = _wellbores.FirstOrDefault(x => x.Id == current.ParentWellboreId))
+        {
+            if (!seen.Add(current.Id))
+            {
+                throw new BusinessException(WellStrapDomainErrorCodes.Wellbores.ParentLoop);
+            }
+        }
+
+        wellbore.ParentWellboreId = parentWellboreId;
+    }
+
     public void RemoveWellbore(Guid wellboreId)
     {
         var wellbore = GetWellbore(wellboreId);
+        if (_wellbores.Any(x => x.ParentWellboreId == wellboreId))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Wellbores.HasSidetracks);
+        }
+
         if (_wellbores.Count == 1)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Wells.LastWellbore);

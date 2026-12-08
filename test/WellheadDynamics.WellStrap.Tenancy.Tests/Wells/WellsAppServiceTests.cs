@@ -227,6 +227,63 @@ public class WellsAppServiceTests : WellsTestBase
     }
 
     [Fact]
+    public async Task Saving_a_wellbore_sets_and_clears_its_parent()
+    {
+        var tenant = await NewTenantAsync("was-parent");
+        Guid wellId = default, otherBore = default;
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var well = await Wells.CreateAsync(NewWell(b, "2H"));
+            var other = await Wells.CreateAsync(NewWell(b, "3"));
+            wellId = well.Id;
+            otherBore = other.Wellbores[0].Id;
+            var first = well.Wellbores[0].Id;
+
+            var added = await Wells.AddWellboreAsync(well.Id, new SaveWellboreDto { Name = "ST1", ParentWellboreId = first, KickOffPoint = 5200 });
+            var sidetrack = added.Wellbores[1];
+            sidetrack.ParentWellboreId.ShouldBe(first);
+            sidetrack.KickOffPoint.ShouldBe(5200);
+
+            (await Should.ThrowAsync<BusinessException>(() => Wells.DeleteWellboreAsync(well.Id, first)))
+                .Code.ShouldBe("WellStrap:Wellbores:HasSidetracks");
+            (await Should.ThrowAsync<BusinessException>(() =>
+                    Wells.UpdateWellboreAsync(well.Id, first, new SaveWellboreDto { ParentWellboreId = sidetrack.Id })))
+                .Code.ShouldBe("WellStrap:Wellbores:ParentLoop");
+            (await Should.ThrowAsync<BusinessException>(() =>
+                    Wells.UpdateWellboreAsync(well.Id, sidetrack.Id, new SaveWellboreDto { ParentWellboreId = otherBore })))
+                .Code.ShouldBe("WellStrap:Wellbores:ParentNotInThisWell");
+        });
+
+        await InTenantAsync(tenant, async () =>
+        {
+            // The refusals left what was saved alone.
+            var well = await Wells.GetAsync(wellId);
+            well.Wellbores[1].ParentWellboreId.ShouldBe(well.Wellbores[0].Id);
+
+            var cleared = await Wells.UpdateWellboreAsync(wellId, well.Wellbores[1].Id, new SaveWellboreDto { Name = "ST1" });
+            cleared.Wellbores[1].ParentWellboreId.ShouldBeNull();
+            (await Wells.DeleteWellboreAsync(wellId, well.Wellbores[0].Id)).Wellbores.Single().Name.ShouldBe("ST1");
+        });
+    }
+
+    [Fact]
+    public async Task A_well_with_a_sidetrack_that_names_its_parent_can_be_deleted()
+    {
+        var tenant = await NewTenantAsync("was-delparent");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var well = await Wells.CreateAsync(NewWell(b, "2H"));
+            await Wells.AddWellboreAsync(well.Id, new SaveWellboreDto { Name = "ST1", ParentWellboreId = well.Wellbores[0].Id });
+
+            await Wells.DeleteAsync(well.Id);
+
+            (await Wells.GetListAsync(new WellListInput())).TotalCount.ShouldBe(0);
+        });
+    }
+
+    [Fact]
     public async Task Deleting_a_sidetrack_removes_it_and_its_completions_but_the_last_wellbore_stays()
     {
         var tenant = await NewTenantAsync("was-delbore");

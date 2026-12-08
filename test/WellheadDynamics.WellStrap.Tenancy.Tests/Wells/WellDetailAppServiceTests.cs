@@ -96,6 +96,44 @@ public class WellDetailAppServiceTests : WellDetailTestBase
     }
 
     [Fact]
+    public async Task The_detail_returns_each_component_and_plug_symbol()
+    {
+        var tenant = await NewTenantAsync("wd-symbols");
+        await InTenantAsync(tenant, async () =>
+        {
+            var d = await SeedDetailAsync();
+            var bore = (await FillAsync(d)).Wellbores[0];
+
+            bore.Strings.Single().Components.Select(x => x.Symbol).ShouldBe(new[] { ComponentSymbol.Pipe, ComponentSymbol.Shoe });
+            bore.Completions[0].Strings.Single().Components.Single().Symbol.ShouldBe(ComponentSymbol.Pipe);
+            bore.Plugs.Single().Symbol.ShouldBe(PlugSymbol.BridgePlug);
+        });
+    }
+
+    [Fact]
+    public async Task The_detail_returns_plug_back_depth_kick_off_point_parent_and_depth_reference()
+    {
+        var tenant = await NewTenantAsync("wd-borefields");
+        await InTenantAsync(tenant, async () =>
+        {
+            var d = await SeedDetailAsync();
+            var wells = GetRequiredService<IWellsAppService>();
+            await wells.UpdateWellboreAsync(d.Well.Id, d.WellboreId, new SaveWellboreDto
+            {
+                TotalDepth = 9000, PlugBackDepth = 8950, KellyBushingHeight = 14, DepthReference = DepthReference.KellyBushing
+            });
+            await wells.AddWellboreAsync(d.Well.Id, new SaveWellboreDto { Name = "ST1", ParentWellboreId = d.WellboreId, KickOffPoint = 6100 });
+
+            var detail = await Service.GetAsync(d.Well.Id);
+
+            var first = detail.Wellbores[0];
+            (first.TotalDepth, first.PlugBackDepth, first.KellyBushingHeight, first.DepthReference, first.ParentWellboreId, first.KickOffPoint)
+                .ShouldBe((9000m, 8950m, 14m, DepthReference.KellyBushing, null, null));
+            (detail.Wellbores[1].ParentWellboreId, detail.Wellbores[1].KickOffPoint).ShouldBe((d.WellboreId, 6100m));
+        });
+    }
+
+    [Fact]
     public async Task Components_come_back_in_order_with_computed_depths()
     {
         var tenant = await NewTenantAsync("wd-depths");
@@ -232,7 +270,7 @@ public class WellDetailAppServiceTests : WellDetailTestBase
         {
             var d = await SeedDetailAsync();
             await FillAsync(d);
-            await Lists.UpdatePlugTypeAsync(d.BridgePlug, new SaveSimpleEntryDto { Name = "Bridge plug (old)", IsActive = false });
+            await Lists.UpdatePlugTypeAsync(d.BridgePlug, new SavePlugTypeDto { Name = "Bridge plug (old)", IsActive = false });
 
             var plugType = (await Service.GetAsync(d.Well.Id)).Wellbores[0].Plugs.Single().PlugType;
             plugType.Name.ShouldBe("Bridge plug (old)");

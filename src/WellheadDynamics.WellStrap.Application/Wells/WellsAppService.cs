@@ -110,6 +110,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var well = await _wells.GetAsync(id);
         var wellbore = well.AddWellbore(GuidGenerator.Create());
         Apply(wellbore, input);
+        well.SetWellboreParent(wellbore.Id, input.ParentWellboreId);
         await _wellbores.InsertAsync(wellbore, autoSave: true);
         return await BuildAsync(well);
     }
@@ -119,6 +120,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     {
         var well = await _wells.GetAsync(id);
         Apply(well.GetWellbore(wellboreId), input);
+        well.SetWellboreParent(wellboreId, input.ParentWellboreId);
         await _wells.UpdateAsync(well, autoSave: true);
         return await BuildAsync(well);
     }
@@ -386,6 +388,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
                 TotalDepth = b.TotalDepth,
                 PlugBackDepth = b.PlugBackDepth,
                 KickOffPoint = b.KickOffPoint,
+                ParentWellboreId = b.ParentWellboreId,
                 EndOfCurve = b.EndOfCurve,
                 IsHorizontal = b.IsHorizontal,
                 Comments = b.Comments,
