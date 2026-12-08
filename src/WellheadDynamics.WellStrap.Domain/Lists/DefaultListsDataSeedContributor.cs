@@ -24,6 +24,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly IRepository<ComponentType, Guid> _componentTypes;
     private readonly IRepository<PlugType, Guid> _plugTypes;
     private readonly IRepository<CementTopMethod, Guid> _cementTopMethods;
+    private readonly IRepository<ListItem, Guid> _items;
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _currentTenant;
 
@@ -35,6 +36,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         IRepository<ComponentType, Guid> componentTypes,
         IRepository<PlugType, Guid> plugTypes,
         IRepository<CementTopMethod, Guid> cementTopMethods,
+        IRepository<ListItem, Guid> items,
         IGuidGenerator guids,
         ICurrentTenant currentTenant)
     {
@@ -45,6 +47,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         _componentTypes = componentTypes;
         _plugTypes = plugTypes;
         _cementTopMethods = cementTopMethods;
+        _items = items;
         _guids = guids;
         _currentTenant = currentTenant;
     }
@@ -133,6 +136,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             }
 
             await SeedDetailListsAsync(context.TenantId);
+            await SeedGaugingListsAsync(context.TenantId);
         }
     }
 
@@ -207,6 +211,23 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     {
         "Circulated", "Calculated", "Cement bond log", "Temperature survey", "Estimated"
     };
+
+    /// <summary>What can happen to a load hauled from a tank.</summary>
+    public static readonly string[] DefaultRunTicketDispositions = { "Sale", "Transfer", "Skim", "Disposal", "Other" };
+
+    private async Task SeedGaugingListsAsync(Guid? tenantId)
+    {
+        var existing = (await _items.GetListAsync(x => x.Kind == ListKind.RunTicketDisposition)).Select(x => x.Name).ToHashSet();
+        var order = 0;
+        foreach (var name in DefaultRunTicketDispositions)
+        {
+            order += 10;
+            if (!existing.Contains(name))
+            {
+                await _items.InsertAsync(new ListItem(_guids.Create(), ListKind.RunTicketDisposition, name, tenantId) { SortOrder = order });
+            }
+        }
+    }
 
     private async Task SeedDetailListsAsync(Guid? tenantId)
     {

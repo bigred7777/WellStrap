@@ -37,6 +37,22 @@ public static class WellStrapDomainErrorCodes
         public const string InUse = "WellStrap:Batteries:InUse";
     }
 
+    public static class Gauging
+    {
+        public const string TankNameInUse = "WellStrap:Gauging:TankNameInUse";
+        public const string MeterNameInUse = "WellStrap:Gauging:MeterNameInUse";
+        public const string InvalidFactor = "WellStrap:Gauging:InvalidFactor";
+        public const string InvalidHeight = "WellStrap:Gauging:InvalidHeight";
+        public const string NegativeValue = "WellStrap:Gauging:NegativeValue";
+        public const string StrapRowsOutOfOrder = "WellStrap:Gauging:StrapRowsOutOfOrder";
+        public const string StrapTableEmpty = "WellStrap:Gauging:StrapTableEmpty";
+        public const string TankHasEntries = "WellStrap:Gauging:TankHasEntries";
+        public const string MeterHasEntries = "WellStrap:Gauging:MeterHasEntries";
+        public const string NotInThisBattery = "WellStrap:Gauging:NotInThisBattery";
+        public const string UnknownReference = "WellStrap:Gauging:UnknownReference";
+        public const string InactiveReference = "WellStrap:Gauging:InactiveReference";
+    }
+
     public static class Wellbores
     {
         public const string ParentNotInThisWell = "WellStrap:Wellbores:ParentNotInThisWell";

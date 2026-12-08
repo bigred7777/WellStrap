@@ -14,6 +14,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using WellheadDynamics.WellStrap.Tenants;
+using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Wells;
@@ -63,6 +64,12 @@ public class WellStrapDbContext :
     public DbSet<Plug> Plugs { get; set; }
     public DbSet<FormationTop> FormationTops { get; set; }
     public DbSet<FluidLevel> FluidLevels { get; set; }
+
+    // Gauging
+    public DbSet<Tank> Tanks { get; set; }
+    public DbSet<StrapTable> StrapTables { get; set; }
+    public DbSet<StrapTableRow> StrapTableRows { get; set; }
+    public DbSet<Meter> Meters { get; set; }
 
 
     #region Entities from the modules
@@ -226,6 +233,10 @@ builder.Entity<StringType>(b =>
             b.ConfigureByConvention();
             b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
             b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
+            b.Property(x => x.Latitude).HasPrecision(9, 6);
+            b.Property(x => x.Longitude).HasPrecision(9, 6);
+            b.Property(x => x.Comments).HasMaxLength(OperatorConsts.MaxCommentsLength);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.RouteId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter(NotDeleted);
         });
 
@@ -452,6 +463,48 @@ builder.Entity<StringType>(b =>
             b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.CompletionId, x.Date, x.Kind }).IsUnique();
             b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<Tank>(b =>
+        {
+            b.ToTable("WsTanks", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(GaugingConsts.MaxNameLength);
+            b.Property(x => x.NominalCapacity).HasPrecision(12, 2);
+            b.Property(x => x.BarrelsPerInch).HasPrecision(9, 4);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.BatteryId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<StrapTable>(b =>
+        {
+            b.ToTable("WsStrapTables", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.HasOne<Tank>().WithMany().HasForeignKey(x => x.TankId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Rows).WithOne().HasForeignKey(x => x.StrapTableId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Rows).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => new { x.TankId, x.EffectiveDate }).IsUnique();
+        });
+
+        builder.Entity<StrapTableRow>(b =>
+        {
+            b.ToTable("WsStrapTableRows", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Height).HasPrecision(7, 2);
+            b.Property(x => x.Barrels).HasPrecision(12, 2);
+            b.Property(x => x.BarrelsPerInch).HasPrecision(9, 4);
+        });
+
+        builder.Entity<Meter>(b =>
+        {
+            b.ToTable("WsMeters", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(GaugingConsts.MaxNameLength);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.MeterTypeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.BatteryId, x.Name }).IsUnique().HasFilter(NotDeleted);
         });
 
         //builder.Entity<YourEntity>(b =>

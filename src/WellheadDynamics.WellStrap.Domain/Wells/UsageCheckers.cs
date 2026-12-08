@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
+using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 
@@ -17,6 +18,8 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
     private readonly IRepository<Plug, Guid> _plugs;
     private readonly IRepository<CementJob, Guid> _cementJobs;
     private readonly IRepository<FormationTop, Guid> _formationTops;
+    private readonly IRepository<Battery, Guid> _batteries;
+    private readonly IRepository<Meter, Guid> _meters;
 
     public ListUsageChecker(
         IRepository<CompletionAssignment, Guid> assignments,
@@ -26,8 +29,12 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
         IRepository<StringComponent, Guid> components,
         IRepository<Plug, Guid> plugs,
         IRepository<CementJob, Guid> cementJobs,
-        IRepository<FormationTop, Guid> formationTops)
+        IRepository<FormationTop, Guid> formationTops,
+        IRepository<Battery, Guid> batteries,
+        IRepository<Meter, Guid> meters)
     {
+        _batteries = batteries;
+        _meters = meters;
         _plugs = plugs;
         _cementJobs = cementJobs;
         _formationTops = formationTops;
@@ -38,9 +45,9 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
         _wells = wells;
     }
 
-    public Task<bool> IsInUseAsync(ListKind kind, Guid id)
+    public async Task<bool> IsInUseAsync(ListKind kind, Guid id)
     {
-        return kind switch
+        return await (kind switch
         {
             ListKind.Field => _completions.AnyAsync(x => x.FieldId == id),
             ListKind.WellGroup => _wells.AnyAsync(x => x.WellGroupId == id),
@@ -48,11 +55,15 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
             ListKind.Superintendent => _assignments.AnyAsync(x => x.SuperintendentId == id),
             ListKind.Foreman => _assignments.AnyAsync(x => x.ForemanId == id),
             ListKind.Engineer => _assignments.AnyAsync(x => x.EngineerId == id),
-            ListKind.Route => _assignments.AnyAsync(x => x.RouteId == id),
+            ListKind.Route => RouteInUseAsync(id),
+            ListKind.MeterType => _meters.AnyAsync(x => x.MeterTypeId == id),
             ListKind.Formation => _formationTops.AnyAsync(x => x.FormationId == id),
             _ => Task.FromResult(false)
-        };
+        });
     }
+
+    private async Task<bool> RouteInUseAsync(Guid id) =>
+        await _assignments.AnyAsync(x => x.RouteId == id) || await _batteries.AnyAsync(x => x.RouteId == id);
 
     public Task<bool> IsStatusInUseAsync(Guid id) => _assignments.AnyAsync(x => x.StatusId == id);
 

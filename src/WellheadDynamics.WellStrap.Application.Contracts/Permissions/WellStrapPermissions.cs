@@ -22,6 +22,19 @@ public static class WellStrapPermissions
     /// <summary>Tenant side. Manage operators, leases, batteries and lists.</summary>
     public const string Setup = GroupName + ".Setup";
 
+    /// <summary>Tenant side. Daily tank gauges, meter readings and run tickets.</summary>
+    public static class Gauging
+    {
+        /// <summary>See the battery list and the entry sheets.</summary>
+        public const string Default = GroupName + ".Gauging";
+
+        /// <summary>Add, change and delete entries on days that are not closed.</summary>
+        public const string Enter = Default + ".Enter";
+
+        /// <summary>Close a period, change entries on closed days, and recalculate a battery.</summary>
+        public const string Close = Default + ".Close";
+    }
+
     /// <summary>Tenant side. Load demo data into the tenant.</summary>
     public const string DemoData = GroupName + ".DemoData";
 }
