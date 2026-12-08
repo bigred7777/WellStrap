@@ -20,7 +20,7 @@
 - The Schematic tab changes no data and needs only `WellStrap.Wells`.
 - Business refusals use `WellStrap:<Area>:<Rule>` codes with an `en.json` sentence.
 - Every route the React app calls is pinned in `ApiRoutesTests`.
-- The stage 1B wells plan stays byte-identical except for 2H's parent (update the pinned hash once, in Task 2).
+- The stage 1B wells plan changes only by 2H's sidetrack parent (Task 2 proves it against the old hash).
 - User-facing text: plain words, depths with thousands separators and "ft".
 
 ## Review Focus
@@ -99,7 +99,7 @@ The_sidetrack_on_Mesa_Verde_2H_names_the_original_hole()     // after LoadAsync
 
 - [ ] **Step 2: Run** `dotnet test --filter "WellTests|WellsAppService|WellDetailAppService|DemoData"`. Expected: FAIL.
 - [ ] **Step 3: Implement.** Foreign key `ParentWellboreId -> WsWellbores(Id)` with `DeleteBehavior.Restrict`. `ReadWellsAsync` fills `ParentNumber`. Add the migration: `dotnet ef migrations add AddSchematic` from the EntityFrameworkCore project; it must add exactly three columns, one index and one foreign key.
-- [ ] **Step 4: Update the pinned wells-plan hash** in `The_wells_plan_is_unchanged_by_this_stage` to the new value and rename the test `The_wells_plan_changes_only_by_the_sidetrack_parent`; assert in it that serialising the plan with every `ParentNumber` nulled gives `3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930`... if record layout makes that impossible, assert instead that wells, depths and dates equal a build with parents ignored.
+- [ ] **Step 4: Update the pinned wells-plan hash.** The new member changes the serialised plan for every wellbore, so replace the hash in `The_wells_plan_is_unchanged_by_this_stage` with the new value, rename the test `The_wells_plan_changes_only_by_the_sidetrack_parent`, and assert in it that exactly one wellbore in the plan has a `ParentNumber` (2H's second, value 1) and that serialising the plan with that one nulled and the `"ParentNumber":null` members removed still hashes to `3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930`.
 - [ ] **Step 5: Run** `dotnet test`. Expected: all PASS.
 - [ ] **Step 6: Commit** `feat: add sidetrack parents, schematic detail fields and the migration`.
 
@@ -270,7 +270,7 @@ it('draws a sidetrack alone when it has no parent or no kick-off point')
 
 **Files:**
 - Create: `react/src/features/wells/schematic/{SchematicTab.tsx,SchematicDrawing.tsx,symbols.tsx,DetailsPanel.tsx,ItemList.tsx,search.ts,SchematicTab.test.tsx}`
-- Modify: `react/src/features/wells/WellLayout.tsx` (tab second after Overview), `WellLayout.test.tsx`, `react/src/routes/router.tsx`, `react/src/test/render.tsx`, `react/src/features/wells/detail/WarningsBanner.tsx` (no change to tabs of warnings)
+- Modify: `react/src/features/wells/WellLayout.tsx` (tab second after Overview), `WellLayout.test.tsx`, `react/src/routes/router.tsx`, `react/src/test/render.tsx`
 
 **Interfaces:**
 - Consumes: `layoutSchematic`, `useWellDetail(wellId, asOf)`, `useWell(wellId)`.
