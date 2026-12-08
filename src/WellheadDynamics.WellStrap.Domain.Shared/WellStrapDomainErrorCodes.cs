@@ -69,4 +69,31 @@ public static class WellStrapDomainErrorCodes
         public const string TenantNotEmpty = "WellStrap:DemoData:TenantNotEmpty";
         public const string AlreadyRunning = "WellStrap:DemoData:AlreadyRunning";
     }
+
+    /// <summary>Refusals shared by every downhole record.</summary>
+    public static class Detail
+    {
+        public const string InvalidDepth = "WellStrap:Detail:InvalidDepth";
+        public const string InvalidDiameter = "WellStrap:Detail:InvalidDiameter";
+        public const string FutureDate = "WellStrap:Detail:FutureDate";
+        public const string UnknownReference = "WellStrap:Detail:UnknownReference";
+        public const string InactiveReference = "WellStrap:Detail:InactiveReference";
+        public const string NotInThisWell = "WellStrap:Detail:NotInThisWell";
+    }
+
+    public static class Strings
+    {
+        public const string CompletionRequired = "WellStrap:Strings:CompletionRequired";
+        public const string CompletionNotAllowed = "WellStrap:Strings:CompletionNotAllowed";
+        public const string CompletionNotInWellbore = "WellStrap:Strings:CompletionNotInWellbore";
+        public const string OverlapsAnotherString = "WellStrap:Strings:OverlapsAnotherString";
+        public const string PulledBeforeRun = "WellStrap:Strings:PulledBeforeRun";
+        public const string KindMismatch = "WellStrap:Strings:KindMismatch";
+        public const string KindChangeWithComponents = "WellStrap:Strings:KindChangeWithComponents";
+        public const string InsideDiameterNotSmaller = "WellStrap:Strings:InsideDiameterNotSmaller";
+        public const string InvalidQuantity = "WellStrap:Strings:InvalidQuantity";
+        public const string InvalidLength = "WellStrap:Strings:InvalidLength";
+        public const string InvalidWeight = "WellStrap:Strings:InvalidWeight";
+        public const string InvalidSequence = "WellStrap:Strings:InvalidSequence";
+    }
 }

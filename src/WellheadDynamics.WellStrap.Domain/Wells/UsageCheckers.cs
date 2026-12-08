@@ -12,12 +12,18 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
     private readonly IRepository<Completion, Guid> _completions;
     private readonly IRepository<Well, Guid> _wells;
+    private readonly IRepository<TubularString, Guid> _strings;
+    private readonly IRepository<StringComponent, Guid> _components;
 
     public ListUsageChecker(
         IRepository<CompletionAssignment, Guid> assignments,
         IRepository<Completion, Guid> completions,
-        IRepository<Well, Guid> wells)
+        IRepository<Well, Guid> wells,
+        IRepository<TubularString, Guid> strings,
+        IRepository<StringComponent, Guid> components)
     {
+        _strings = strings;
+        _components = components;
         _assignments = assignments;
         _completions = completions;
         _wells = wells;
@@ -44,9 +50,9 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
 
     public Task<bool> IsLiftTypeInUseAsync(Guid id) => _assignments.AnyAsync(x => x.LiftTypeId == id);
 
-    public virtual Task<bool> IsStringTypeInUseAsync(Guid id) => Task.FromResult(false);
+    public virtual Task<bool> IsStringTypeInUseAsync(Guid id) => _strings.AnyAsync(x => x.StringTypeId == id);
 
-    public virtual Task<bool> IsComponentTypeInUseAsync(Guid id) => Task.FromResult(false);
+    public virtual Task<bool> IsComponentTypeInUseAsync(Guid id) => _components.AnyAsync(x => x.ComponentTypeId == id);
 
     public virtual Task<bool> IsPlugTypeInUseAsync(Guid id) => Task.FromResult(false);
 

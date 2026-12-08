@@ -53,6 +53,10 @@ public class WellStrapDbContext :
     public DbSet<Completion> Completions { get; set; }
     public DbSet<CompletionAssignment> CompletionAssignments { get; set; }
 
+    // Well detail
+    public DbSet<TubularString> Strings { get; set; }
+    public DbSet<StringComponent> StringComponents { get; set; }
+
 
     #region Entities from the modules
 
@@ -308,6 +312,43 @@ builder.Entity<StringType>(b =>
             b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.RouteId).OnDelete(DeleteBehavior.Restrict);
             // The latest entry per completion is the current state; this index finds it.
             b.HasIndex(x => new { x.CompletionId, x.EffectiveDate }).IsUnique().IsDescending(false, true);
+        });
+
+        builder.Entity<TubularString>(b =>
+        {
+            b.ToTable("WsStrings", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.TopDepth).HasPrecision(9, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.Ignore(x => x.BottomDepth);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<StringType>().WithMany().HasForeignKey(x => x.StringTypeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Components).WithOne().HasForeignKey(x => x.StringId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Components).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => x.WellId);
+            b.HasIndex(x => new { x.WellboreId, x.CompletionId, x.StringTypeId, x.RunDate });
+        });
+
+        builder.Entity<StringComponent>(b =>
+        {
+            b.ToTable("WsStringComponents", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Length).HasPrecision(9, 2);
+            b.Property(x => x.OutsideDiameter).HasPrecision(7, 3);
+            b.Property(x => x.InsideDiameter).HasPrecision(7, 3);
+            b.Property(x => x.Weight).HasPrecision(7, 2);
+            b.Property(x => x.Grade).HasMaxLength(32);
+            b.Property(x => x.Connection).HasMaxLength(32);
+            b.Property(x => x.Coating).HasMaxLength(32);
+            b.Property(x => x.Manufacturer).HasMaxLength(64);
+            b.Property(x => x.Model).HasMaxLength(64);
+            b.Property(x => x.SerialNumber).HasMaxLength(64);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<ComponentType>().WithMany().HasForeignKey(x => x.ComponentTypeId).OnDelete(DeleteBehavior.Restrict);
+            // Not unique: reordering renumbers several rows in one save.
+            b.HasIndex(x => new { x.StringId, x.Sequence });
         });
 
         //builder.Entity<YourEntity>(b =>
