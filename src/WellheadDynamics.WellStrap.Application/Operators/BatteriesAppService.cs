@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Repositories;
+using WellheadDynamics.WellStrap.Gauging;
+using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Permissions;
 
 namespace WellheadDynamics.WellStrap.Operators;
@@ -16,12 +18,18 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
     private readonly IRepository<Battery, Guid> _batteries;
     private readonly IRepository<Operator, Guid> _operators;
     private readonly IBatteryUsageChecker _usage;
+    private readonly IRepository<ListItem, Guid> _items;
+    private readonly EquipmentManager _equipment;
 
     public BatteriesAppService(
         IRepository<Battery, Guid> batteries,
         IRepository<Operator, Guid> operators,
-        IBatteryUsageChecker usage)
+        IBatteryUsageChecker usage,
+        IRepository<ListItem, Guid> items,
+        EquipmentManager equipment)
     {
+        _items = items;
+        _equipment = equipment;
         _batteries = batteries;
         _operators = operators;
         _usage = usage;
@@ -47,6 +55,7 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
         {
             IsActive = input.IsActive
         };
+        await ApplyAsync(entity, input);
         await _batteries.InsertAsync(entity);
         return (await MapAsync(new[] { entity })).Single();
     }
@@ -60,6 +69,7 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
         entity.OperatorId = input.OperatorId;
         entity.SetName(input.Name);
         entity.IsActive = input.IsActive;
+        await ApplyAsync(entity, input);
         await _batteries.UpdateAsync(entity);
         return (await MapAsync(new[] { entity })).Single();
     }
@@ -73,6 +83,14 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
         }
 
         await _batteries.DeleteAsync(id);
+    }
+
+    private async Task ApplyAsync(Battery entity, SaveBatteryDto input)
+    {
+        await _equipment.CheckItemAsync(input.RouteId, ListKind.Route, "route", entity.RouteId);
+        entity.RouteId = input.RouteId;
+        entity.SetLocation(input.Latitude, input.Longitude);
+        entity.Comments = input.Comments.IsNullOrWhiteSpace() ? null : input.Comments!.Trim();
     }
 
     private async Task CheckNameAsync(string name, Guid? exceptId)
@@ -89,13 +107,21 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
     {
         var operatorIds = batteries.Select(x => x.OperatorId).Distinct().ToList();
         var names = (await _operators.GetListAsync(x => operatorIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
+        var routeIds = batteries.Select(x => x.RouteId).Where(x => x != null).Distinct().ToList();
+        var routes = (await _items.GetListAsync(x => routeIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
         return batteries.Select(x => new BatteryDto
         {
             Id = x.Id,
             OperatorId = x.OperatorId,
             OperatorName = names.GetValueOrDefault(x.OperatorId) ?? "",
             Name = x.Name,
-            IsActive = x.IsActive
+            IsActive = x.IsActive,
+            RouteId = x.RouteId,
+            RouteName = x.RouteId == null ? null : routes.GetValueOrDefault(x.RouteId.Value),
+            ClosedThrough = x.ClosedThrough,
+            Latitude = x.Latitude,
+            Longitude = x.Longitude,
+            Comments = x.Comments
         }).ToList();
     }
 }

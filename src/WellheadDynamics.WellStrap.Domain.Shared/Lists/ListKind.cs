@@ -10,5 +10,10 @@ public enum ListKind
     Engineer = 5,
     Route = 6,
     WellGroup = 7,
-    Formation = 8
+    Formation = 8,
+    MeterType = 9,
+
+    /// <summary>Companies that buy or haul what a battery produces.</summary>
+    PurchaserTransporter = 10,
+    RunTicketDisposition = 11
 }

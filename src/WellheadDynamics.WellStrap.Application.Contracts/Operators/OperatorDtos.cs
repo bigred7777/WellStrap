@@ -75,6 +75,12 @@ public class BatteryDto : EntityDto<Guid>
     public string OperatorName { get; set; } = null!;
     public string Name { get; set; } = null!;
     public bool IsActive { get; set; }
+    public Guid? RouteId { get; set; }
+    public string? RouteName { get; set; }
+    public DateOnly? ClosedThrough { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
+    public string? Comments { get; set; }
 }
 
 public class SaveBatteryDto
@@ -87,4 +93,14 @@ public class SaveBatteryDto
     public string Name { get; set; } = null!;
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>The pumper's route the battery is gauged on, from the routes list.</summary>
+    public Guid? RouteId { get; set; }
+
+    public decimal? Latitude { get; set; }
+
+    public decimal? Longitude { get; set; }
+
+    [StringLength(OperatorConsts.MaxCommentsLength)]
+    public string? Comments { get; set; }
 }

@@ -36,6 +36,18 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             WellStrapPermissions.Setup,
             L("Permission:Setup"),
             multiTenancySide: MultiTenancySides.Tenant);
+        var gauging = myGroup.AddPermission(
+            WellStrapPermissions.Gauging.Default,
+            L("Permission:Gauging"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        gauging.AddChild(
+            WellStrapPermissions.Gauging.Enter,
+            L("Permission:Gauging.Enter"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        gauging.AddChild(
+            WellStrapPermissions.Gauging.Close,
+            L("Permission:Gauging.Close"),
+            multiTenancySide: MultiTenancySides.Tenant);
         myGroup.AddPermission(
             WellStrapPermissions.DemoData,
             L("Permission:DemoData"),
