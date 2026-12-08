@@ -69,7 +69,35 @@ export const itemsByKind: Record<number, object[]> = {
   5: [listItem(5, 1, 'Ada Park')],
   6: [listItem(6, 1, 'Route A'), listItem(6, 2, 'Route B')],
   7: [listItem(7, 1, 'Core')],
+  8: [listItem(8, 1, 'San Andres'), listItem(8, 2, 'Wolfcamp')],
 }
+
+export const stringTypes = [
+  { id: 'sty-surf', code: 'SURF', name: 'Surface casing', kind: 1, isActive: true, sortOrder: 20 },
+  { id: 'sty-prod', code: 'PROD', name: 'Production casing', kind: 1, isActive: true, sortOrder: 40 },
+  { id: 'sty-liner', code: 'LINER', name: 'Production liner', kind: 2, isActive: true, sortOrder: 50 },
+  { id: 'sty-tbg', code: 'TBG', name: 'Tubing', kind: 3, isActive: true, sortOrder: 60 },
+  { id: 'sty-rods', code: 'RODS', name: 'Rods', kind: 4, isActive: true, sortOrder: 70 },
+]
+
+export const componentTypes = [
+  { id: 'ct-casing', name: 'Casing', kind: 1, isMainPipe: true, isActive: true, sortOrder: 10 },
+  { id: 'ct-shoe', name: 'Float shoe', kind: 1, isMainPipe: false, isActive: true, sortOrder: 30 },
+  { id: 'ct-tubing', name: 'Tubing', kind: 3, isMainPipe: true, isActive: true, sortOrder: 10 },
+  { id: 'ct-packer', name: 'Packer', kind: 3, isMainPipe: false, isActive: true, sortOrder: 40 },
+  { id: 'ct-rods', name: 'Rods', kind: 4, isMainPipe: true, isActive: true, sortOrder: 10 },
+  { id: 'ct-pump', name: 'Insert pump', kind: 4, isMainPipe: false, isActive: true, sortOrder: 60 },
+]
+
+export const plugTypes = [
+  { id: 'pt-cement', name: 'Cement plug', isActive: true, sortOrder: 10 },
+  { id: 'pt-cibp', name: 'Cast iron bridge plug', isActive: true, sortOrder: 20 },
+]
+
+export const cementTopMethods = [
+  { id: 'ctm-circ', name: 'Circulated', isActive: true, sortOrder: 10 },
+  { id: 'ctm-cbl', name: 'Cement bond log', isActive: true, sortOrder: 30 },
+]
 
 /** Answers every list request, so a form that offers the lists can render. */
 export function answerLists() {
@@ -77,6 +105,13 @@ export function answerLists() {
     http.get('*/api/app/lists/statuses', () => HttpResponse.json({ items: statuses })),
     http.get('*/api/app/lists/classes', () => HttpResponse.json({ items: classes })),
     http.get('*/api/app/lists/lift-types', () => HttpResponse.json({ items: liftTypes })),
+    http.get('*/api/app/lists/string-types', () => HttpResponse.json({ items: stringTypes })),
+    http.get('*/api/app/lists/component-types', ({ request }) => {
+      const kind = new URL(request.url).searchParams.get('kind')
+      return HttpResponse.json({ items: componentTypes.filter((x) => !kind || String(x.kind) === kind) })
+    }),
+    http.get('*/api/app/lists/plug-types', () => HttpResponse.json({ items: plugTypes })),
+    http.get('*/api/app/lists/cement-top-methods', () => HttpResponse.json({ items: cementTopMethods })),
     http.get('*/api/app/lists/items', ({ request }) => {
       const kind = Number(new URL(request.url).searchParams.get('kind'))
       return HttpResponse.json({ items: itemsByKind[kind] ?? [] })

@@ -7,13 +7,19 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
+  componentKinds,
   listKinds,
+  stringKindLabels,
+  useCementTopMethods,
   useClasses,
+  useComponentTypes,
   useDeleteCodedEntry,
   useDeleteListItem,
   useLiftTypes,
   useListItems,
+  usePlugTypes,
   useStatuses,
+  useStringTypes,
 } from './api'
 import { ListEntryDialog, type ListEntry } from './ListEntryDialog'
 import { listDefinitions } from './lists'
@@ -28,6 +34,7 @@ export function ListsPage() {
   const [showInactive, setShowInactive] = useState(false)
   const [editing, setEditing] = useState<ListEntry | 'new' | null>(null)
   const [deleting, setDeleting] = useState<ListEntry | null>(null)
+  const [kindFilter, setKindFilter] = useState('')
 
   const list = listDefinitions.find((x) => x.key === listKey)!
 
@@ -36,16 +43,34 @@ export function ListsPage() {
   const classes = useClasses(list.coded === 'class')
   const liftTypes = useLiftTypes(list.coded === 'lift-type')
   const items = useListItems(list.kind ?? listKinds.field, list.kind !== undefined)
-  const query =
-    list.coded === 'status' ? statuses : list.coded === 'class' ? classes : list.coded === 'lift-type' ? liftTypes : items
+  const stringTypes = useStringTypes(list.detail === 'string-type')
+  const componentTypes = useComponentTypes(undefined, list.detail === 'component-type')
+  const plugTypes = usePlugTypes(list.detail === 'plug-type')
+  const topMethods = useCementTopMethods(list.detail === 'cement-top-method')
+  const queries = {
+    status: statuses,
+    class: classes,
+    'lift-type': liftTypes,
+    'string-type': stringTypes,
+    'component-type': componentTypes,
+    'plug-type': plugTypes,
+    'cement-top-method': topMethods,
+  }
+  const endpoint = list.coded ?? list.detail
+  const query = endpoint ? queries[endpoint] : items
 
   const removeItem = useDeleteListItem()
-  const removeCoded = useDeleteCodedEntry(list.coded ?? 'status')
-  const remove = list.coded ? removeCoded : removeItem
+  const removeCoded = useDeleteCodedEntry(endpoint ?? 'status')
+  const remove = endpoint ? removeCoded : removeItem
 
-  const entries = ((query.data ?? []) as ListEntry[]).filter((x) => showInactive || x.isActive)
   const isStatus = list.coded === 'status'
   const isClass = list.coded === 'class'
+  const isStringType = list.detail === 'string-type'
+  const isComponentType = list.detail === 'component-type'
+  const hasCode = list.coded !== undefined || isStringType
+  const entries = ((query.data ?? []) as ListEntry[])
+    .filter((x) => showInactive || x.isActive)
+    .filter((x) => !isComponentType || kindFilter === '' || String(x.kind) === kindFilter)
 
   return (
     <div>
@@ -65,6 +90,19 @@ export function ListsPage() {
             ))}
           </Select>
         </div>
+        {isComponentType && (
+          <div className="w-40">
+            <Label htmlFor="kind-filter">Kind</Label>
+            <Select id="kind-filter" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)}>
+              <option value="">All kinds</option>
+              {componentKinds.map((kind) => (
+                <option key={kind} value={kind}>
+                  {stringKindLabels[kind]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
         <label className="flex h-9 items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
@@ -84,8 +122,10 @@ export function ListsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              {list.coded && <TableHead>Code</TableHead>}
+              {hasCode && <TableHead>Code</TableHead>}
               <TableHead>Name</TableHead>
+              {(isStringType || isComponentType) && <TableHead>Kind</TableHead>}
+              {isComponentType && <TableHead>Main pipe</TableHead>}
               {(isStatus || isClass) && <TableHead>Producing</TableHead>}
               {isStatus && <TableHead>In allocation</TableHead>}
               {isStatus && <TableHead>Injection reporting</TableHead>}
@@ -97,8 +137,10 @@ export function ListsPage() {
           <TableBody>
             {entries.map((entry) => (
               <TableRow key={entry.id}>
-                {list.coded && <TableCell className="font-mono text-xs">{entry.code}</TableCell>}
+                {hasCode && <TableCell className="font-mono text-xs">{entry.code}</TableCell>}
                 <TableCell className="font-medium">{entry.name}</TableCell>
+                {(isStringType || isComponentType) && <TableCell>{entry.kind ? stringKindLabels[entry.kind] : ''}</TableCell>}
+                {isComponentType && <TableCell>{yesNo(entry.isMainPipe)}</TableCell>}
                 {(isStatus || isClass) && <TableCell>{yesNo(entry.isProducing)}</TableCell>}
                 {isStatus && <TableCell>{yesNo(entry.includeInAllocation)}</TableCell>}
                 {isStatus && <TableCell>{yesNo(entry.injectionReportingRequired)}</TableCell>}

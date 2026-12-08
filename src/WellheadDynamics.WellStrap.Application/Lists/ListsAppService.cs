@@ -10,7 +10,7 @@ using WellheadDynamics.WellStrap.Permissions;
 namespace WellheadDynamics.WellStrap.Lists;
 
 [Authorize(WellStrapPermissions.Wells.Default)]
-public class ListsAppService : WellStrapAppService, IListsAppService
+public partial class ListsAppService : WellStrapAppService, IListsAppService
 {
     private readonly IRepository<ListItem, Guid> _items;
     private readonly IRepository<CompletionStatus, Guid> _statuses;
@@ -226,7 +226,7 @@ public class ListsAppService : WellStrapAppService, IListsAppService
         }
     }
 
-    private static void ThrowIfInUse(bool inUse)
+    internal static void ThrowIfInUse(bool inUse)
     {
         if (inUse)
         {

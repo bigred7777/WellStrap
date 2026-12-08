@@ -71,6 +71,8 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
   const paths = [
     '/', '/tenants', '/users', '/roles', '/auth/callback',
     '/wells', '/wells/new', '/wells/$wellId',
+    '/wells/$wellId/strings', '/wells/$wellId/hole', '/wells/$wellId/perforations', '/wells/$wellId/plugs',
+    '/wells/$wellId/formations', '/wells/$wellId/fluid-levels',
     '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/lists', '/setup/demo-data',
   ]
   const routeTree = rootRoute.addChildren(

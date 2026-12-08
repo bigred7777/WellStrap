@@ -1,0 +1,88 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Domain.Services;
+
+namespace WellheadDynamics.WellStrap.Wells;
+
+/// <summary>
+/// Removes the records that hang off a well, a wellbore or a completion when it is deleted, so
+/// nothing unreachable is left behind holding list entries "in use".
+/// </summary>
+public class WellDetailCleaner : DomainService
+{
+    private readonly IRepository<TubularString, Guid> _strings;
+    private readonly IRepository<HoleSection, Guid> _holeSections;
+    private readonly IRepository<CementJob, Guid> _cementJobs;
+    private readonly IRepository<Perforation, Guid> _perforations;
+    private readonly IRepository<Plug, Guid> _plugs;
+    private readonly IRepository<FormationTop, Guid> _formationTops;
+    private readonly IRepository<FluidLevel, Guid> _fluidLevels;
+    private readonly IRepository<CompletionAssignment, Guid> _assignments;
+
+    public WellDetailCleaner(
+        IRepository<TubularString, Guid> strings,
+        IRepository<HoleSection, Guid> holeSections,
+        IRepository<CementJob, Guid> cementJobs,
+        IRepository<Perforation, Guid> perforations,
+        IRepository<Plug, Guid> plugs,
+        IRepository<FormationTop, Guid> formationTops,
+        IRepository<FluidLevel, Guid> fluidLevels,
+        IRepository<CompletionAssignment, Guid> assignments)
+    {
+        _strings = strings;
+        _holeSections = holeSections;
+        _cementJobs = cementJobs;
+        _perforations = perforations;
+        _plugs = plugs;
+        _formationTops = formationTops;
+        _fluidLevels = fluidLevels;
+        _assignments = assignments;
+    }
+
+    public async Task DeleteForWellAsync(Guid wellId, IEnumerable<Guid> completionIds)
+    {
+        // Cement jobs go first: they may point at a string.
+        await _cementJobs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _strings.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _holeSections.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _perforations.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _plugs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _formationTops.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await DeleteAssignmentsAsync(completionIds);
+    }
+
+    public async Task DeleteForWellboreAsync(Guid wellboreId, IEnumerable<Guid> completionIds)
+    {
+        var ids = completionIds.ToList();
+        await _cementJobs.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
+        await _strings.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
+        await _holeSections.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
+        await _perforations.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
+        await _plugs.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
+        await _formationTops.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
+        await _fluidLevels.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+        await DeleteAssignmentsAsync(ids);
+    }
+
+    public async Task DeleteForCompletionAsync(Guid completionId)
+    {
+        await _strings.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
+        await _perforations.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
+        await _fluidLevels.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
+        await DeleteAssignmentsAsync(new[] { completionId });
+    }
+
+    /// <summary>A deleted completion's history can no longer be reached, so it goes too.</summary>
+    private async Task DeleteAssignmentsAsync(IEnumerable<Guid> completionIds)
+    {
+        var ids = completionIds.ToList();
+        if (ids.Count > 0)
+        {
+            await _assignments.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+        }
+    }
+}

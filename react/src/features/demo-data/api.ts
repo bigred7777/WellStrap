@@ -5,11 +5,14 @@ import { apiFetch } from '@/lib/api/client'
  * As listed by the site's Swagger page:
  *   GET  /api/app/demo-data/status
  *   POST /api/app/demo-data/load
+ *   POST /api/app/demo-data/detail
  */
 export interface DemoDataStatus {
   /** True while the tenant has no wells. */
   canLoad: boolean
   wellCount: number
+  /** True when the tenant has demo wells and none of them has downhole records yet. */
+  canAddDetail: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -24,5 +27,31 @@ export function useLoadDemoData() {
     mutationFn: () => apiFetch('/api/app/demo-data/load', { method: 'POST' }),
     // Loading adds operators, leases, batteries, list entries and wells, so everything is read again.
     onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds downhole records to demo wells that were loaded before well detail existed. */
+export function useAddDemoDetail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/detail', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** The demo lease whose wells each show one particular case, and the well on it with a liner. */
+export const showcase = { lease: 'Mesa Verde Unit', wellNumber: '9' } as const
+
+/** The showcase well's id, so the page can link straight to it. Null when the tenant no longer has it. */
+export function useShowcaseWell(enabled: boolean) {
+  return useQuery({
+    queryKey: ['demo-data', 'showcase'],
+    enabled,
+    queryFn: async () => {
+      const page = await apiFetch<{ items: { id: string; leaseName: string; wellNumber: string }[] }>(
+        `/api/app/wells?filter=${encodeURIComponent(showcase.lease)}&maxResultCount=100`,
+      )
+      return page.items.find((x) => x.leaseName === showcase.lease && x.wellNumber === showcase.wellNumber)?.id ?? null
+    },
   })
 }

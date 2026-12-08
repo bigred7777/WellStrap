@@ -20,6 +20,22 @@ const fieldByCode: Record<string, string> = {
   'WellStrap:Completions:DuplicateEffectiveDate': 'effectiveDate',
   'WellStrap:Completions:FutureEffectiveDate': 'effectiveDate',
   'WellStrap:Completions:InterestOutOfRange': 'workingInterest',
+  'WellStrap:Strings:PulledBeforeRun': 'pulledDate',
+  'WellStrap:Strings:InsideDiameterNotSmaller': 'insideDiameter',
+  'WellStrap:Strings:InvalidQuantity': 'quantity',
+  'WellStrap:Strings:InvalidLength': 'length',
+  'WellStrap:Strings:InvalidWeight': 'weight',
+  'WellStrap:Hole:BottomNotBelowTop': 'bottom',
+  'WellStrap:Hole:Overlap': 'top',
+  'WellStrap:Cement:BottomNotBelowTop': 'bottom',
+  'WellStrap:Cement:StringNotCasing': 'stringId',
+  'WellStrap:Perforations:BottomAboveTop': 'bottom',
+  'WellStrap:Perforations:ClosedBeforeOpened': 'closedDate',
+  'WellStrap:Plugs:BottomAboveTop': 'bottom',
+  'WellStrap:Plugs:RemovedBeforeSet': 'removedDate',
+  'WellStrap:Formations:Duplicate': 'formationId',
+  'WellStrap:Formations:BottomAboveTop': 'bottom',
+  'WellStrap:FluidLevels:Duplicate': 'date',
 }
 
 export function errorField(error: unknown): string | undefined {

@@ -15,6 +15,8 @@ public static class WellStrapDomainErrorCodes
         public const string DuplicateName = "WellStrap:Lists:DuplicateName";
         public const string DuplicateCode = "WellStrap:Lists:DuplicateCode";
         public const string InUse = "WellStrap:Lists:InUse";
+        public const string KindNotAllowed = "WellStrap:Lists:KindNotAllowed";
+        public const string KindInUse = "WellStrap:Lists:KindInUse";
     }
 
     public static class Operators
@@ -66,5 +68,71 @@ public static class WellStrapDomainErrorCodes
     {
         public const string TenantNotEmpty = "WellStrap:DemoData:TenantNotEmpty";
         public const string AlreadyRunning = "WellStrap:DemoData:AlreadyRunning";
+        public const string NoDemoWells = "WellStrap:DemoData:NoDemoWells";
+        public const string DetailAlreadyLoaded = "WellStrap:DemoData:DetailAlreadyLoaded";
+    }
+
+    /// <summary>Refusals shared by every downhole record.</summary>
+    public static class Detail
+    {
+        public const string InvalidDepth = "WellStrap:Detail:InvalidDepth";
+        public const string InvalidDiameter = "WellStrap:Detail:InvalidDiameter";
+        public const string FutureDate = "WellStrap:Detail:FutureDate";
+        public const string UnknownReference = "WellStrap:Detail:UnknownReference";
+        public const string InactiveReference = "WellStrap:Detail:InactiveReference";
+        public const string NotInThisWell = "WellStrap:Detail:NotInThisWell";
+    }
+
+    public static class Strings
+    {
+        public const string CompletionRequired = "WellStrap:Strings:CompletionRequired";
+        public const string CompletionNotAllowed = "WellStrap:Strings:CompletionNotAllowed";
+        public const string CompletionNotInWellbore = "WellStrap:Strings:CompletionNotInWellbore";
+        public const string OverlapsAnotherString = "WellStrap:Strings:OverlapsAnotherString";
+        public const string PulledBeforeRun = "WellStrap:Strings:PulledBeforeRun";
+        public const string KindMismatch = "WellStrap:Strings:KindMismatch";
+        public const string KindChangeWithComponents = "WellStrap:Strings:KindChangeWithComponents";
+        public const string InsideDiameterNotSmaller = "WellStrap:Strings:InsideDiameterNotSmaller";
+        public const string InvalidQuantity = "WellStrap:Strings:InvalidQuantity";
+        public const string InvalidLength = "WellStrap:Strings:InvalidLength";
+        public const string InvalidWeight = "WellStrap:Strings:InvalidWeight";
+        public const string InvalidSequence = "WellStrap:Strings:InvalidSequence";
+    }
+
+    public static class Hole
+    {
+        public const string BottomNotBelowTop = "WellStrap:Hole:BottomNotBelowTop";
+        public const string Overlap = "WellStrap:Hole:Overlap";
+    }
+
+    public static class Cement
+    {
+        public const string BottomNotBelowTop = "WellStrap:Cement:BottomNotBelowTop";
+        public const string StringNotCasing = "WellStrap:Cement:StringNotCasing";
+        public const string InvalidStage = "WellStrap:Cement:InvalidStage";
+    }
+
+    public static class Perforations
+    {
+        public const string BottomAboveTop = "WellStrap:Perforations:BottomAboveTop";
+        public const string ClosedBeforeOpened = "WellStrap:Perforations:ClosedBeforeOpened";
+        public const string InvalidShots = "WellStrap:Perforations:InvalidShots";
+    }
+
+    public static class Plugs
+    {
+        public const string BottomAboveTop = "WellStrap:Plugs:BottomAboveTop";
+        public const string RemovedBeforeSet = "WellStrap:Plugs:RemovedBeforeSet";
+    }
+
+    public static class Formations
+    {
+        public const string Duplicate = "WellStrap:Formations:Duplicate";
+        public const string BottomAboveTop = "WellStrap:Formations:BottomAboveTop";
+    }
+
+    public static class FluidLevels
+    {
+        public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
     }
 }

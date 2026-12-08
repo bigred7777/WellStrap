@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208010010_AddWells";
+    public override string LastMigrationId => "20261208042316_AddWellDetail";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1994,6 +1994,63 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AbpTenantConnectionStrings");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.CementTopMethod", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Name")
+                    .IsUnique()
+                    .HasFilter("[TenantId] IS NOT NULL");
+
+                b.ToTable("WsCementTopMethods");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.CompletionClass", b =>
             {
                 b.Property<Guid>("Id")
@@ -2133,6 +2190,69 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsCompletionStatuses");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.ComponentType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<bool>("IsMainPipe")
+                    .HasColumnType("bit");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Kind", "Name")
+                    .IsUnique()
+                    .HasFilter("[TenantId] IS NOT NULL");
+
+                b.ToTable("WsComponentTypes");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.LiftType", b =>
             {
                 b.Property<Guid>("Id")
@@ -2253,6 +2373,128 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[TenantId] IS NOT NULL");
 
                 b.ToTable("WsListItems");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.PlugType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Name")
+                    .IsUnique()
+                    .HasFilter("[TenantId] IS NOT NULL");
+
+                b.ToTable("WsPlugTypes");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.StringType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("nvarchar(8)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Code")
+                    .IsUnique()
+                    .HasFilter("[TenantId] IS NOT NULL");
+
+                b.ToTable("WsStringTypes");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Operators.Battery", b =>
@@ -2524,6 +2766,143 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsTenantProfiles");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CementJob", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Bottom")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateOnly?>("JobDate")
+                    .HasColumnType("date");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("StringId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Top")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<Guid?>("TopMethodId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("StringId");
+
+                b.HasIndex("TopMethodId");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId");
+
+                b.ToTable("WsCementJobs");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CementStage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("CementClass")
+                    .HasMaxLength(16)
+                    .HasColumnType("nvarchar(16)");
+
+                b.Property<Guid>("CementJobId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<int?>("Sacks")
+                    .HasColumnType("int");
+
+                b.Property<int>("Sequence")
+                    .HasColumnType("int");
+
+                b.Property<decimal?>("SlurryWeight")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal?>("Yield")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CementJobId");
+
+                b.ToTable("WsCementStages");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Completion", b =>
             {
                 b.Property<Guid>("Id")
@@ -2739,6 +3118,561 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsDescending(false, true);
 
                 b.ToTable("WsCompletionAssignments");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.FluidLevel", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<decimal>("Depth")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsStable")
+                    .HasColumnType("bit");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("CompletionId", "Date", "Kind")
+                    .IsUnique();
+
+                b.ToTable("WsFluidLevels");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.FormationTop", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Bottom")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<Guid>("FormationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Top")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FormationId");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId", "FormationId")
+                    .IsUnique();
+
+                b.ToTable("WsFormationTops");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.HoleSection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Bottom")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<decimal>("Diameter")
+                    .HasPrecision(7, 3)
+                    .HasColumnType("decimal(7,3)");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Top")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId");
+
+                b.ToTable("WsHoleSections");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Perforation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Bottom")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<DateOnly?>("ClosedDate")
+                    .HasColumnType("date");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<string>("GunType")
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<decimal?>("HoleDiameter")
+                    .HasPrecision(7, 3)
+                    .HasColumnType("decimal(7,3)");
+
+                b.Property<bool>("IsOpenHole")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<DateOnly?>("OpenedDate")
+                    .HasColumnType("date");
+
+                b.Property<int?>("ShotsPerFoot")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Top")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<int?>("TotalShots")
+                    .HasColumnType("int");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompletionId");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId");
+
+                b.ToTable("WsPerforations");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Plug", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("BlocksWellbore")
+                    .HasColumnType("bit");
+
+                b.Property<decimal?>("Bottom")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<decimal?>("Diameter")
+                    .HasPrecision(7, 3)
+                    .HasColumnType("decimal(7,3)");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid>("PlugTypeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly?>("RemovedDate")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("SetDate")
+                    .HasColumnType("date");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Top")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlugTypeId");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId");
+
+                b.ToTable("WsPlugs");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.StringComponent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Coating")
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("ComponentTypeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Connection")
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("Grade")
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<decimal?>("InsideDiameter")
+                    .HasPrecision(7, 3)
+                    .HasColumnType("decimal(7,3)");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<decimal>("Length")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<string>("Manufacturer")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<string>("Model")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<decimal?>("OutsideDiameter")
+                    .HasPrecision(7, 3)
+                    .HasColumnType("decimal(7,3)");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<int>("Sequence")
+                    .HasColumnType("int");
+
+                b.Property<string>("SerialNumber")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.Property<Guid>("StringId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal?>("Weight")
+                    .HasPrecision(7, 2)
+                    .HasColumnType("decimal(7,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ComponentTypeId");
+
+                b.HasIndex("StringId", "Sequence");
+
+                b.ToTable("WsStringComponents");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.TubularString", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid?>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<DateOnly?>("PulledDate")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("RunDate")
+                    .HasColumnType("date");
+
+                b.Property<Guid>("StringTypeId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("TopDepth")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompletionId");
+
+                b.HasIndex("StringTypeId");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId", "CompletionId", "StringTypeId", "RunDate");
+
+                b.ToTable("WsStrings");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Well", b =>
@@ -3209,6 +4143,40 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CementJob", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.TubularString", null)
+                    .WithMany()
+                    .HasForeignKey("StringId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Lists.CementTopMethod", null)
+                    .WithMany()
+                    .HasForeignKey("TopMethodId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CementStage", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.CementJob", null)
+                    .WithMany("Stages")
+                    .HasForeignKey("CementJobId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Completion", b =>
             {
                 b.HasOne("WellheadDynamics.WellStrap.Lists.ListItem", null)
@@ -3284,6 +4252,140 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.FluidLevel", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.FormationTop", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Lists.ListItem", null)
+                    .WithMany()
+                    .HasForeignKey("FormationId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.HoleSection", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Perforation", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Plug", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Lists.PlugType", null)
+                    .WithMany()
+                    .HasForeignKey("PlugTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.StringComponent", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Lists.ComponentType", null)
+                    .WithMany()
+                    .HasForeignKey("ComponentTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.TubularString", null)
+                    .WithMany("Components")
+                    .HasForeignKey("StringId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.TubularString", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Lists.StringType", null)
+                    .WithMany()
+                    .HasForeignKey("StringTypeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Well", b =>
             {
                 b.HasOne("WellheadDynamics.WellStrap.Operators.Lease", null)
@@ -3351,9 +4453,19 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ConnectionStrings");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.CementJob", b =>
+            {
+                b.Navigation("Stages");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Completion", b =>
             {
                 b.Navigation("Assignments");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.TubularString", b =>
+            {
+                b.Navigation("Components");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Well", b =>

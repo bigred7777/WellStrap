@@ -6,6 +6,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
+using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.Lists;
 
@@ -18,6 +19,10 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly IRepository<CompletionStatus, Guid> _statuses;
     private readonly IRepository<CompletionClass, Guid> _classes;
     private readonly IRepository<LiftType, Guid> _liftTypes;
+    private readonly IRepository<StringType, Guid> _stringTypes;
+    private readonly IRepository<ComponentType, Guid> _componentTypes;
+    private readonly IRepository<PlugType, Guid> _plugTypes;
+    private readonly IRepository<CementTopMethod, Guid> _cementTopMethods;
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _currentTenant;
 
@@ -25,12 +30,20 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         IRepository<CompletionStatus, Guid> statuses,
         IRepository<CompletionClass, Guid> classes,
         IRepository<LiftType, Guid> liftTypes,
+        IRepository<StringType, Guid> stringTypes,
+        IRepository<ComponentType, Guid> componentTypes,
+        IRepository<PlugType, Guid> plugTypes,
+        IRepository<CementTopMethod, Guid> cementTopMethods,
         IGuidGenerator guids,
         ICurrentTenant currentTenant)
     {
         _statuses = statuses;
         _classes = classes;
         _liftTypes = liftTypes;
+        _stringTypes = stringTypes;
+        _componentTypes = componentTypes;
+        _plugTypes = plugTypes;
+        _cementTopMethods = cementTopMethods;
         _guids = guids;
         _currentTenant = currentTenant;
     }
@@ -116,6 +129,100 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
                 {
                     SortOrder = order
                 });
+            }
+
+            await SeedDetailListsAsync(context.TenantId);
+        }
+    }
+
+    /// <summary>The names offered for each kind of string. The first of each kind is the main pipe or rod.</summary>
+    public static readonly (StringKind Kind, string[] Names)[] DefaultComponentTypes =
+    {
+        (StringKind.Casing, new[]
+        {
+            "Casing", "Float collar", "Float shoe", "Guide shoe", "Stage tool", "Liner hanger", "Crossover", "Casing patch", "Other"
+        }),
+        (StringKind.Tubing, new[]
+        {
+            "Tubing", "Seating nipple", "Tubing anchor", "Packer", "Mud anchor", "Perforated nipple", "Bull plug", "On-off tool",
+            "Crossover", "Pump barrel", "ESP pump", "ESP motor", "ESP seal", "ESP gas separator", "Gas lift valve", "Other"
+        }),
+        (StringKind.Rods, new[]
+        {
+            "Rods", "Pony rods", "Polished rod", "Polished rod liner", "Sinker bars", "Insert pump", "Plunger", "Rod guide",
+            "Shear tool", "On-off tool", "Other"
+        })
+    };
+
+    public static readonly string[] DefaultPlugTypes =
+    {
+        "Cement plug", "Cast iron bridge plug", "Retrievable bridge plug", "Cement retainer", "Packer", "Fish", "Junk", "Fill", "Sand", "Other"
+    };
+
+    public static readonly string[] DefaultCementTopMethods =
+    {
+        "Circulated", "Calculated", "Cement bond log", "Temperature survey", "Estimated"
+    };
+
+    private async Task SeedDetailListsAsync(Guid? tenantId)
+    {
+        var stringCodes = (await _stringTypes.GetListAsync()).Select(x => x.Code).ToHashSet();
+        var order = 0;
+        foreach (var (code, name, kind) in new[]
+                 {
+                     ("COND", "Conductor casing", StringKind.Casing),
+                     ("SURF", "Surface casing", StringKind.Casing),
+                     ("INT", "Intermediate casing", StringKind.Casing),
+                     ("PROD", "Production casing", StringKind.Casing),
+                     ("LINER", "Production liner", StringKind.Liner),
+                     ("TBG", "Tubing", StringKind.Tubing),
+                     ("RODS", "Rods", StringKind.Rods)
+                 })
+        {
+            order += 10;
+            if (!stringCodes.Contains(code))
+            {
+                await _stringTypes.InsertAsync(new StringType(_guids.Create(), code, name, kind, tenantId) { SortOrder = order });
+            }
+        }
+
+        var components = (await _componentTypes.GetListAsync()).Select(x => (x.Kind, x.Name)).ToHashSet();
+        foreach (var (kind, names) in DefaultComponentTypes)
+        {
+            order = 0;
+            foreach (var name in names)
+            {
+                order += 10;
+                if (!components.Contains((kind, name)))
+                {
+                    await _componentTypes.InsertAsync(new ComponentType(_guids.Create(), name, kind, tenantId)
+                    {
+                        IsMainPipe = order == 10,
+                        SortOrder = order
+                    });
+                }
+            }
+        }
+
+        var plugs = (await _plugTypes.GetListAsync()).Select(x => x.Name).ToHashSet();
+        order = 0;
+        foreach (var name in DefaultPlugTypes)
+        {
+            order += 10;
+            if (!plugs.Contains(name))
+            {
+                await _plugTypes.InsertAsync(new PlugType(_guids.Create(), name, tenantId) { SortOrder = order });
+            }
+        }
+
+        var methods = (await _cementTopMethods.GetListAsync()).Select(x => x.Name).ToHashSet();
+        order = 0;
+        foreach (var name in DefaultCementTopMethods)
+        {
+            order += 10;
+            if (!methods.Contains(name))
+            {
+                await _cementTopMethods.InsertAsync(new CementTopMethod(_guids.Create(), name, tenantId) { SortOrder = order });
             }
         }
     }

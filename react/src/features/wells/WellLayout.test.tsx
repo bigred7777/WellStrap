@@ -1,0 +1,119 @@
+import { screen, within } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { renderWithProviders } from '@/test/render'
+import { server } from '@/test/server'
+import { answerWellDetail, wellDetail } from './detail/testData'
+import { overview, viewOnly } from './testData'
+import { WellLayout } from './WellLayout'
+
+function wellReturns(well: object) {
+  server.use(http.get('*/api/app/wells/well-1', () => HttpResponse.json(well)))
+}
+
+const warning = (id: string, tab: string, message: string) => ({
+  kind: 1,
+  recordType: 'String',
+  recordId: id,
+  wellboreId: 'wb-1',
+  message,
+  tab: tab as 'strings',
+})
+
+describe('WellLayout', () => {
+  it('heads the page with lease, well number, API number and current status', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Arroyo State # 14H' })).toBeInTheDocument()
+    const header = screen.getByRole('heading', { level: 1 }).parentElement!
+    expect(within(header).getByText('Shut-in')).toBeInTheDocument()
+    expect(within(header).getByText('API 30-015-91234')).toBeInTheDocument()
+    expect(screen.getByText('Juniper Basin Oil')).toBeInTheDocument()
+  })
+
+  it('shows the seven tabs and marks the current one', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    const view = renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1/strings' })
+
+    const nav = await screen.findByRole('navigation', { name: 'Well' })
+    const links = within(nav).getAllByRole('link')
+    expect(links.map((x) => x.textContent)).toEqual([
+      'Overview', 'Strings', 'Hole and cement', 'Perforations', 'Plugs and junk', 'Formations', 'Fluid levels',
+    ])
+    expect(links.map((x) => x.getAttribute('href'))).toEqual([
+      '/wells/well-1', '/wells/well-1/strings', '/wells/well-1/hole', '/wells/well-1/perforations', '/wells/well-1/plugs',
+      '/wells/well-1/formations', '/wells/well-1/fluid-levels',
+    ])
+    expect(links.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Strings'])
+    view.unmount()
+
+    // The overview is current only at the well's own address, not on every tab beneath it.
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
+    const again = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
+    expect(again.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Overview'])
+  })
+
+  it('shows the warnings with a count on the tab each concerns', async () => {
+    wellReturns(overview())
+    answerWellDetail(
+      wellDetail({
+        warnings: [
+          warning('s-1', 'strings', 'Production casing ends at 8,660 ft, below the total depth of 8,600 ft.'),
+          warning('s-2', 'strings', 'Casing has no outside diameter.'),
+          warning('p-1', 'perforations', 'Perforations at 8,450 to 8,500 ft are outside the casing.'),
+        ],
+      }),
+    )
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
+
+    const banner = await screen.findByRole('region', { name: 'Warnings' })
+    expect(within(banner).getByRole('heading', { name: '3 things to check' })).toBeInTheDocument()
+    const items = within(banner).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('Production casing ends at 8,660 ft, below the total depth of 8,600 ft.')
+    expect(within(items[2]).getByRole('link', { name: 'Perforations' })).toHaveAttribute('href', '/wells/well-1/perforations')
+
+    const nav = screen.getByRole('navigation', { name: 'Well' })
+    expect(within(within(nav).getByRole('link', { name: /^Strings/ })).getByLabelText('2 warnings')).toHaveTextContent('2')
+    expect(within(within(nav).getByRole('link', { name: /^Perforations/ })).getByLabelText('1 warning')).toHaveTextContent('1')
+    expect(within(within(nav).getByRole('link', { name: /^Hole and cement/ })).queryByLabelText(/warning/)).not.toBeInTheDocument()
+  })
+
+  it('shows no banner when there are no warnings', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
+
+    await screen.findByRole('navigation', { name: 'Well' })
+    expect(screen.queryByRole('region', { name: 'Warnings' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/warning/)).not.toBeInTheDocument()
+  })
+
+  it('still shows the well when its warnings cannot be read', async () => {
+    wellReturns(overview())
+    server.use(http.get('*/api/app/well-detail/well-1', () => HttpResponse.json({ error: { message: 'No.' } }, { status: 500 })))
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Arroyo State # 14H' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Well' })).toBeInTheDocument()
+  })
+
+  it('shows "Well not found" for an unknown id', async () => {
+    server.use(
+      http.get('*/api/app/wells/well-1', () =>
+        HttpResponse.json({ error: { message: 'There is no entity Well with id = well-1.' } }, { status: 404 }),
+      ),
+      http.get('*/api/app/well-detail/well-1', () => HttpResponse.json({ error: { message: 'Not found.' } }, { status: 404 })),
+    )
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
+
+    expect(await screen.findByRole('heading', { name: 'Well not found' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to wells' })).toHaveAttribute('href', '/wells')
+    expect(screen.queryByRole('navigation', { name: 'Well' })).not.toBeInTheDocument()
+  })
+})

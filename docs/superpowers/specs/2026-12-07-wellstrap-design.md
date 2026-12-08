@@ -128,10 +128,12 @@ Each stage ends with working, testable software. Each gets its own plan.
 |---|---|
 | **1A Foundation** | Solution, tiers, tenant database tooling, subdomain resolution, sign-in pages, React shell, tenant administration, user and role administration, tenant isolation tests |
 | **1B Wells** | Operator, lease, well, wellbore, completion, dated status and assignment history, lists, a minimal battery, the demo data generator for those records, well list and well overview screens. Detailed in `2026-12-07-wellstrap-stage-1b-wells-design.md` |
-| **2 Well detail and schematic** | Equipment (casing, tubing, rods), perforations, cement, hole sizes, plugs, surveys, formations, fluid levels, demo data for them, the well detail tabs, and the schematic |
+| **2A Well detail** | Strings (casing, liners, tubing, rods) and their components, hole sections, cement, perforations, plugs and junk, formation tops, fluid levels, demo data for them, and the well detail tabs. Detailed in `2026-12-07-wellstrap-stage-2a-well-detail-design.md` |
+| **2B Schematic** | The wellbore schematic, drawn from the 2A records for today or any earlier date |
 | **3 Gauging** | Batteries, tanks, meters, gauges, readings, run tickets, well tests, the ported calculations, the gauge entry sheet |
 | **4 Production views** | Battery daily production and per-well allocation views |
 | **5 Access restrictions** | Limiting a user to some of a tenant's wells and batteries through routes, batteries, foremen and leases |
+| **6 Surveys and trajectory** | Directional surveys, the calculated well path, and a schematic that follows it |
 
 ## 7. Stage 1A requirements
 

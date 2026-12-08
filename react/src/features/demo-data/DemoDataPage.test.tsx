@@ -9,9 +9,14 @@ import { DemoDataPage } from './DemoDataPage'
 
 const granted = { grantedPolicies: { 'WellStrap.Setup': true, 'WellStrap.DemoData': true } }
 
-function statusReturns(canLoad: boolean, wellCount: number) {
-  server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount })))
+function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false) {
+  server.use(
+    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail })),
+    http.get('*/api/app/wells', () => HttpResponse.json({ totalCount: 0, items: [] })),
+  )
 }
+
+const demoWell = (id: string, leaseName: string, wellNumber: string) => ({ id, leaseName, wellNumber })
 
 describe('DemoDataPage', () => {
   it('offers "Load demo data" when the tenant has no wells', async () => {
@@ -46,7 +51,7 @@ describe('DemoDataPage', () => {
 
     const busy = await screen.findByRole('button', { name: 'Loading demo data…' })
     expect(busy).toBeDisabled()
-    expect(screen.getByText(/Creating 300 wells/)).toBeInTheDocument()
+    expect(screen.getByText(/Creating 300 wells and their downhole records/)).toBeInTheDocument()
     await userEvent.click(busy)
     await screen.findByText('Demo data is loaded.')
     expect(calls).toBe(1)
@@ -88,5 +93,84 @@ describe('DemoDataPage', () => {
 
     renderWithProviders(<SetupLayout />, granted)
     expect(await screen.findByRole('link', { name: 'Demo data' })).toHaveAttribute('href', '/setup/demo-data')
+  })
+
+  it('offers "Add demo well detail" when the tenant has demo wells without it', async () => {
+    statusReturns(false, 300, true)
+    renderWithProviders(<DemoDataPage />, granted)
+
+    expect(await screen.findByRole('button', { name: 'Add demo well detail' })).toBeEnabled()
+    expect(screen.getByText(/Only the demo wells are touched/)).toBeInTheDocument()
+    expect(screen.getByText(/already has 300 wells/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Load demo data/ })).not.toBeInTheDocument()
+  })
+
+  it('offers nothing more once the detail is loaded', async () => {
+    statusReturns(false, 300, false)
+    renderWithProviders(<DemoDataPage />, granted)
+
+    expect(await screen.findByText(/already has 300 wells/)).toBeInTheDocument()
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it("shows progress and then links to a well's strings tab", async () => {
+    statusReturns(false, 300, true)
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/detail', async () => {
+        calls++
+        await delay(200)
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.get('*/api/app/wells', ({ request }) => {
+        const filter = new URL(request.url).searchParams.get('filter')
+        return HttpResponse.json({
+          totalCount: 3,
+          items:
+            filter === 'Mesa Verde Unit'
+              ? [demoWell('w-19', 'Mesa Verde Unit', '19'), demoWell('w-9', 'Mesa Verde Unit', '9'), demoWell('w-x', 'Mesa Verde Unit North', '9')]
+              : [],
+        })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo well detail' }))
+    const busy = await screen.findByRole('button', { name: 'Adding demo well detail…' })
+    expect(busy).toBeDisabled()
+    expect(screen.getByText(/Adding downhole records to the demo wells/)).toBeInTheDocument()
+    await userEvent.click(busy)
+
+    expect(await screen.findByText('The demo wells now have downhole records.')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Open Mesa Verde Unit # 9 on its Strings tab' })).toHaveAttribute('href', '/wells/w-9/strings')
+    expect(screen.queryByRole('button', { name: /Add demo well detail/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('links to the well list instead when the showcase well is gone', async () => {
+    statusReturns(false, 300, true)
+    server.use(http.post('*/api/app/demo-data/detail', () => new HttpResponse(null, { status: 204 })))
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo well detail' }))
+
+    expect(await screen.findByRole('link', { name: 'Open the well list' })).toHaveAttribute('href', '/wells')
+  })
+
+  it('shows the refusal when the detail was already added', async () => {
+    statusReturns(false, 300, true)
+    server.use(
+      http.post('*/api/app/demo-data/detail', () =>
+        HttpResponse.json(
+          { error: { code: 'WellStrap:DemoData:DetailAlreadyLoaded', message: 'The demo wells already have downhole records.' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo well detail' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The demo wells already have downhole records.')
   })
 })

@@ -1,10 +1,9 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { ApiError } from '@/lib/api/client'
 import { usePermission } from '@/lib/permissions'
 import { terms } from '@/lib/terms'
 import {
@@ -213,44 +212,16 @@ export function WellOverviewPage() {
     return <p role="status" className="text-sm text-slate-500">Loading well…</p>
   }
 
+  // In the app the frame around this page has already shown a missing well; this covers a later failure.
   if (query.error || !query.data) {
-    const notFound = query.error instanceof ApiError && query.error.status === 404
-    return (
-      <div className="space-y-4">
-        {notFound ? <h1 className="text-2xl font-semibold">Well not found</h1> : <ErrorMessage error={query.error} />}
-        {notFound && <p className="text-sm text-slate-600">It may have been deleted, or the link may be wrong.</p>}
-        <Button asChild variant="outline">
-          <Link to="/wells">Back to wells</Link>
-        </Button>
-      </div>
-    )
+    return <ErrorMessage error={query.error} />
   }
 
   const well = query.data
   const name = wellName(well.lease.name, well.wellNumber)
-  const first = well.wellbores[0]?.completions[0]
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link to="/wells" className="text-sm text-brand-700 hover:underline">
-          ← Wells
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">{name}</h1>
-            {first && <StatusBadge code={first.current.status.code} name={first.current.status.name} />}
-            {well.apiNumber && <span className="text-sm text-slate-600 tabular-nums">API {formatApiNumber(well.apiNumber)}</span>}
-          </div>
-          {canDelete && (
-            <Button variant="outline" onClick={() => setOpen({ kind: 'delete-well' })}>
-              Delete well
-            </Button>
-          )}
-        </div>
-        <p className="mt-1 text-sm text-slate-600">{well.operator.name}</p>
-      </div>
-
       <Card
         title="Identification"
         actions={
@@ -346,6 +317,14 @@ export function WellOverviewPage() {
             onOpen={setOpen}
           />
         )),
+      )}
+
+      {canDelete && (
+        <div className="border-t border-slate-200 pt-6">
+          <Button variant="outline" onClick={() => setOpen({ kind: 'delete-well' })}>
+            Delete well
+          </Button>
+        </div>
       )}
 
       {open?.kind === 'identification' && <IdentificationDialog well={well} onClose={close} />}

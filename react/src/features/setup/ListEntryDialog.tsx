@@ -4,10 +4,24 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FieldError, FormError } from '@/components/ui/field-error'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useSaveCodedEntry, useSaveListItem, type CompletionClass, type CompletionStatus, type ListItem } from './api'
+import { Select } from '@/components/ui/select'
+import {
+  componentKinds,
+  stringKindLabels,
+  stringKinds,
+  useSaveCodedEntry,
+  useSaveListItem,
+  type CompletionClass,
+  type CompletionStatus,
+  type ListItem,
+  type StringKind,
+} from './api'
 import type { ListDefinition } from './lists'
 
-export type ListEntry = Partial<CompletionStatus & CompletionClass> & Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder'>
+export type ListEntry = Partial<CompletionStatus & CompletionClass> &
+  Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder'> & { kind?: StringKind; isMainPipe?: boolean }
+
+const allStringKinds: StringKind[] = [stringKinds.casing, stringKinds.liner, stringKinds.tubing, stringKinds.rods]
 
 interface Props {
   list: ListDefinition
@@ -38,10 +52,15 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
   const [includeInAllocation, setIncludeInAllocation] = useState(entry?.includeInAllocation ?? false)
   const [injectionReportingRequired, setInjectionReportingRequired] = useState(entry?.injectionReportingRequired ?? false)
   const [isInjection, setIsInjection] = useState(entry?.isInjection ?? false)
+  const [kind, setKind] = useState(String(entry?.kind ?? stringKinds.casing))
+  const [isMainPipe, setIsMainPipe] = useState(entry?.isMainPipe ?? false)
 
+  const endpoint = list.coded ?? list.detail
+  const hasCode = list.coded !== undefined || list.detail === 'string-type'
+  const hasKind = list.detail === 'string-type' || list.detail === 'component-type'
   const saveItem = useSaveListItem()
-  const saveCoded = useSaveCodedEntry(list.coded ?? 'status')
-  const save = list.coded ? saveCoded : saveItem
+  const saveCoded = useSaveCodedEntry(endpoint ?? 'status')
+  const save = endpoint ? saveCoded : saveItem
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -54,6 +73,12 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
       saveCoded.mutate({ ...common, code: code.trim(), isProducing, includeInAllocation, injectionReportingRequired }, options)
     } else if (list.coded === 'class') {
       saveCoded.mutate({ ...common, code: code.trim(), isProducing, isInjection }, options)
+    } else if (list.detail === 'string-type') {
+      saveCoded.mutate({ ...common, code: code.trim(), kind: Number(kind) as StringKind }, options)
+    } else if (list.detail === 'component-type') {
+      saveCoded.mutate({ ...common, kind: Number(kind) as StringKind, isMainPipe }, options)
+    } else if (list.detail) {
+      saveCoded.mutate(common, options)
     } else {
       saveCoded.mutate({ ...common, code: code.trim() }, options)
     }
@@ -66,7 +91,7 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
           <DialogTitle>{entry ? `Edit ${entry.name}` : `New ${list.singular}`}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
-          {list.coded && (
+          {hasCode && (
             <div>
               <Label htmlFor="entry-code">Code</Label>
               <Input id="entry-code" required maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
@@ -78,6 +103,19 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
             <Input id="entry-name" required maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
             <FieldError error={save.error} field="name" />
           </div>
+          {hasKind && (
+            <div>
+              <Label htmlFor="entry-kind">Kind</Label>
+              <Select id="entry-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
+                {(list.detail === 'string-type' ? allStringKinds : componentKinds).map((x) => (
+                  <option key={x} value={x}>
+                    {stringKindLabels[x]}
+                  </option>
+                ))}
+              </Select>
+              <FieldError error={save.error} field="kind" />
+            </div>
+          )}
           <div>
             <Label htmlFor="entry-sort">Sort order</Label>
             <Input id="entry-sort" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
@@ -96,8 +134,11 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
             </>
           )}
           {list.coded === 'class' && <Flag label="Injection" checked={isInjection} onChange={setIsInjection} />}
+          {list.detail === 'component-type' && (
+            <Flag label="Main pipe or rod" checked={isMainPipe} onChange={setIsMainPipe} />
+          )}
           <Flag label="Active" checked={isActive} onChange={setIsActive} />
-          <FormError error={save.error} fields={['name', 'code']} />
+          <FormError error={save.error} fields={['name', 'code', 'kind']} />
           <DialogFooter>
             <Button variant="outline" onClick={onClose}>
               Cancel

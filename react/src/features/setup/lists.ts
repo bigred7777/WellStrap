@@ -1,6 +1,6 @@
-import { listKinds, type CodedList, type ListKind } from './api'
+import { listKinds, type CodedList, type DetailList, type ListKind } from './api'
 
-/** One of the ten lists a tenant manages, as the setup screen shows it. */
+/** One of the fifteen lists a tenant manages, as the setup screen shows it. */
 export interface ListDefinition {
   key: string
   label: string
@@ -8,8 +8,10 @@ export interface ListDefinition {
   singular: string
   /** Set for the three lists whose entries carry a code. */
   coded?: CodedList
-  /** Set for the seven name-only lists. */
+  /** Set for the eight name-only lists. */
   kind?: ListKind
+  /** Set for the four lists that describe what is run in a well. */
+  detail?: DetailList
 }
 
 export const listDefinitions: ListDefinition[] = [
@@ -23,4 +25,9 @@ export const listDefinitions: ListDefinition[] = [
   { key: 'engineer', label: 'Engineers', singular: 'engineer', kind: listKinds.engineer },
   { key: 'route', label: 'Routes', singular: 'route', kind: listKinds.route },
   { key: 'well-group', label: 'Well groups', singular: 'well group', kind: listKinds.wellGroup },
+  { key: 'formation', label: 'Formations', singular: 'formation', kind: listKinds.formation },
+  { key: 'string-type', label: 'String types', singular: 'string type', detail: 'string-type' },
+  { key: 'component-type', label: 'Component types', singular: 'component type', detail: 'component-type' },
+  { key: 'plug-type', label: 'Plug types', singular: 'plug type', detail: 'plug-type' },
+  { key: 'cement-top-method', label: 'Cement top methods', singular: 'cement top method', detail: 'cement-top-method' },
 ]

@@ -186,6 +186,9 @@ export interface CreateWellInput extends WellFields {
 const wellsKey = ['wells'] as const
 const detailKey = (id: string) => [...wellsKey, 'detail', id] as const
 
+/** Where a well's downhole records are kept. The hooks that read them are in detail/api.ts. */
+export const downholeKey = (id: string) => [...wellsKey, 'downhole', id] as const
+
 export function useWells(query: WellQuery) {
   return useQuery({
     queryKey: [...wellsKey, 'list', query],
@@ -221,6 +224,8 @@ function useWellMutation<TInput>(mutationFn: (input: TInput) => Promise<WellOver
     mutationFn,
     onSuccess: async (well) => {
       queryClient.setQueryData(detailKey(well.id), well)
+      // Wellbores and completions carry the downhole records, so adding or deleting one changes those too.
+      await queryClient.invalidateQueries({ queryKey: downholeKey(well.id) })
       await queryClient.invalidateQueries({ queryKey: [...wellsKey, 'list'] })
       await queryClient.invalidateQueries({ queryKey: ['setup', 'leases'] })
     },
@@ -241,6 +246,7 @@ export function useDeleteWell() {
     mutationFn: (id: string) => apiFetch(`${base}/${id}`, { method: 'DELETE' }),
     onSuccess: async (_, id) => {
       queryClient.removeQueries({ queryKey: detailKey(id) })
+      queryClient.removeQueries({ queryKey: downholeKey(id) })
       await queryClient.invalidateQueries({ queryKey: [...wellsKey, 'list'] })
       await queryClient.invalidateQueries({ queryKey: ['setup', 'leases'] })
     },

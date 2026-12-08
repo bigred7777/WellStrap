@@ -9,5 +9,6 @@ public enum ListKind
     Foreman = 4,
     Engineer = 5,
     Route = 6,
-    WellGroup = 7
+    WellGroup = 7,
+    Formation = 8
 }
