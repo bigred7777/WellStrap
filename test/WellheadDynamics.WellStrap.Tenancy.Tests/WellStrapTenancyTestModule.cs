@@ -54,6 +54,9 @@ public class WellStrapTenancyTestModule : AbpModule
         context.Services.RemoveAll<Volo.Abp.Authorization.IMethodInvocationAuthorizationService>();
         context.Services.AddTransient<Volo.Abp.Authorization.IMethodInvocationAuthorizationService, TestMethodAuthorization>();
 
+        context.Services.RemoveAll<Volo.Abp.Authorization.Permissions.IPermissionChecker>();
+        context.Services.AddTransient<Volo.Abp.Authorization.Permissions.IPermissionChecker, TestPermissionChecker>();
+
         context.Services.RemoveAll<IWellStrapDbSchemaMigrator>();
         context.Services.AddTransient<IWellStrapDbSchemaMigrator, TestSchemaMigrator>();
 

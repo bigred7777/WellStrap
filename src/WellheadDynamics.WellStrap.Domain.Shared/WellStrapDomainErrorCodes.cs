@@ -59,6 +59,11 @@ public static class WellStrapDomainErrorCodes
         public const string BsAndWOutOfRange = "WellStrap:Gauging:BsAndWOutOfRange";
         public const string InactiveEquipment = "WellStrap:Gauging:InactiveEquipment";
         public const string NotOnThisDay = "WellStrap:Gauging:NotOnThisDay";
+        public const string TicketNumberMissing = "WellStrap:Gauging:TicketNumberMissing";
+        public const string ReadingMissing = "WellStrap:Gauging:ReadingMissing";
+        public const string DuplicateRow = "WellStrap:Gauging:DuplicateRow";
+        public const string SheetChanged = "WellStrap:Gauging:SheetChanged";
+        public const string CloseAfterToday = "WellStrap:Gauging:CloseAfterToday";
         public const string UnknownReference = "WellStrap:Gauging:UnknownReference";
         public const string InactiveReference = "WellStrap:Gauging:InactiveReference";
     }

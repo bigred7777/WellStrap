@@ -25,6 +25,33 @@ public abstract class GaugingTestBase : WellsTestBase
 
     protected Task<Meter> MeterAsync(Guid id) => GetRequiredService<IRepository<Meter, Guid>>().GetAsync(id);
 
+    protected IGaugingAppService Gauging => GetRequiredService<IGaugingAppService>();
+
+    protected Task<SheetDto> SheetAsync(Guid batteryId, int daysAgo) =>
+        Gauging.GetSheetAsync(batteryId, new GetSheetInput { Date = Day(daysAgo) });
+
+    /// <summary>Reads the sheet for its version, lets the test fill in what changed, and saves it.</summary>
+    protected async Task<SheetDto> SaveAsync(Guid batteryId, int daysAgo, Action<SaveSheetDto> fill)
+    {
+        var input = new SaveSheetDto { Date = Day(daysAgo), Version = (await SheetAsync(batteryId, daysAgo)).Version };
+        fill(input);
+        return await Gauging.SaveSheetAsync(batteryId, input);
+    }
+
+    /// <summary>
+    /// Runs one call the way a web request does: in its own unit of work, inside an audit scope that the
+    /// pipeline owns. Called bare, an application service opens its own audit scope, and on the way out
+    /// that scope saves whatever the unit of work still holds, even after a refusal; the other tests lean
+    /// on that between calls. A request does not, so this is how to see what a refused call leaves behind.
+    /// </summary>
+    protected async Task AsARequestAsync(Guid tenantId, Func<Task> call)
+    {
+        using (GetRequiredService<Volo.Abp.Auditing.IAuditingManager>().BeginScope())
+        {
+            await InTenantAsync(tenantId, call);
+        }
+    }
+
     protected GaugingCalculator Calculator => GetRequiredService<GaugingCalculator>();
 
     /// <summary>Saves a gauge the way the sheet does: the entry, then the calculator.</summary>

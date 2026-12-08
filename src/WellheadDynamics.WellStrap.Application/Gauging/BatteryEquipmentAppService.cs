@@ -21,6 +21,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     private readonly IRepository<Meter, Guid> _meters;
     private readonly IRepository<ListItem, Guid> _items;
     private readonly EquipmentManager _equipment;
+    private readonly GaugingCalculator _calculator;
 
     public BatteryEquipmentAppService(
         IRepository<Battery, Guid> batteries,
@@ -29,8 +30,10 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
         IRepository<StrapTable, Guid> strapTables,
         IRepository<Meter, Guid> meters,
         IRepository<ListItem, Guid> items,
-        EquipmentManager equipment)
+        EquipmentManager equipment,
+        GaugingCalculator calculator)
     {
+        _calculator = calculator;
         _batteries = batteries;
         _operators = operators;
         _tanks = tanks;
@@ -57,7 +60,15 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     public async Task<BatteryEquipmentDto> UpdateTankAsync(Guid id, Guid tankId, SaveTankDto input)
     {
         var battery = await _batteries.GetAsync(id);
-        await _equipment.ChangeTankAsync(await GetTankAsync(battery, tankId), Values(input));
+        var tank = await GetTankAsync(battery, tankId);
+        var before = (tank.BarrelsPerInch, tank.UsesStrapTable, tank.Product);
+        await _equipment.ChangeTankAsync(tank, Values(input));
+        if (before != (tank.BarrelsPerInch, tank.UsesStrapTable, tank.Product))
+        {
+            // What its gauges are worth changed: days that are not closed are worked out again.
+            await _calculator.TankTableChangedAsync(tank.Id, null);
+        }
+
         return await MapAsync(battery);
     }
 
@@ -76,6 +87,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
         var tank = await GetTankAsync(battery, tankId);
         await _equipment.SetStrapTableAsync(
             tank, input.EffectiveDate, input.Rows.Select(x => new StrapRow(x.Height, x.Barrels, x.BarrelsPerInch)));
+        await _calculator.TankTableChangedAsync(tank.Id, input.EffectiveDate);
         return await MapAsync(battery);
     }
 
@@ -86,6 +98,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
         var table = await _strapTables.GetAsync(strapTableId);
         await GetTankAsync(battery, table.TankId);
         await _equipment.RemoveStrapTableAsync(table);
+        await _calculator.TankTableChangedAsync(table.TankId, table.EffectiveDate);
         return await MapAsync(battery);
     }
 
@@ -101,7 +114,14 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     public async Task<BatteryEquipmentDto> UpdateMeterAsync(Guid id, Guid meterId, SaveMeterDto input)
     {
         var battery = await _batteries.GetAsync(id);
-        await _equipment.ChangeMeterAsync(await GetMeterAsync(battery, meterId), Values(input));
+        var meter = await GetMeterAsync(battery, meterId);
+        var before = (meter.Product, meter.Counts);
+        await _equipment.ChangeMeterAsync(meter, Values(input));
+        if (before != (meter.Product, meter.Counts))
+        {
+            await _calculator.MeterSettingsChangedAsync(meter.Id);
+        }
+
         return await MapAsync(battery);
     }
 

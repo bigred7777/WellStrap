@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Authorization;
+using Volo.Abp.Authorization.Permissions;
 
 namespace WellheadDynamics.WellStrap.Tenancy;
 
@@ -74,4 +76,32 @@ public class TestMethodAuthorization : IMethodInvocationAuthorizationService
 
         return Task.CompletedTask;
     }
+}
+
+/// <summary>Answers permission questions asked in code from the same list of denied permissions.</summary>
+public class TestPermissionChecker : IPermissionChecker
+{
+    private readonly TestPermissions _permissions;
+
+    public TestPermissionChecker(TestPermissions permissions)
+    {
+        _permissions = permissions;
+    }
+
+    public Task<bool> IsGrantedAsync(string name) => Task.FromResult(!_permissions.Denied.Contains(name));
+
+    public Task<bool> IsGrantedAsync(ClaimsPrincipal? claimsPrincipal, string name) => IsGrantedAsync(name);
+
+    public Task<MultiplePermissionGrantResult> IsGrantedAsync(string[] names)
+    {
+        var result = new MultiplePermissionGrantResult();
+        foreach (var name in names)
+        {
+            result.Result[name] = _permissions.Denied.Contains(name) ? PermissionGrantResult.Prohibited : PermissionGrantResult.Granted;
+        }
+
+        return Task.FromResult(result);
+    }
+
+    public Task<MultiplePermissionGrantResult> IsGrantedAsync(ClaimsPrincipal? claimsPrincipal, string[] names) => IsGrantedAsync(names);
 }

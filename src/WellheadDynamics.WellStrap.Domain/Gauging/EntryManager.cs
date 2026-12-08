@@ -14,6 +14,10 @@ namespace WellheadDynamics.WellStrap.Gauging;
 /// Saves and removes what is typed for a battery day (gauges, meter readings, run tickets, direct volumes)
 /// and keeps the rules of each. It does not touch the stored daily volumes; the caller tells the
 /// calculator what changed.
+///
+/// Each change is saved at once unless the caller passes <c>autoSave: false</c>. A sheet does that so
+/// its rows are saved together or not at all; it must then touch a tank, a meter or a ticket only once
+/// before saving, because a change not yet saved is not seen by the checks of the next.
 /// </summary>
 public class EntryManager : DomainService
 {
@@ -44,7 +48,7 @@ public class EntryManager : DomainService
 
     // Tank gauges
 
-    public async Task<TankGauge> SetGaugeAsync(Battery battery, Tank tank, DateOnly date, GaugeValues values, bool mayChangeClosed)
+    public async Task<TankGauge> SetGaugeAsync(Battery battery, Tank tank, DateOnly date, GaugeValues values, bool mayChangeClosed, bool autoSave = true)
     {
         CheckOwner(battery, tank.BatteryId);
         CheckDay(battery, date, mayChangeClosed);
@@ -82,11 +86,11 @@ public class EntryManager : DomainService
         gauge.SealOff = Text(values.SealOff);
         gauge.SealOn = Text(values.SealOn);
         gauge.Comments = Text(values.Comments);
-        return isNew ? await _gauges.InsertAsync(gauge, autoSave: true) : await _gauges.UpdateAsync(gauge, autoSave: true);
+        return isNew ? await _gauges.InsertAsync(gauge, autoSave: autoSave) : await _gauges.UpdateAsync(gauge, autoSave: autoSave);
     }
 
     /// <summary>True when there was a gauge to remove.</summary>
-    public async Task<bool> RemoveGaugeAsync(Battery battery, Tank tank, DateOnly date, bool mayChangeClosed)
+    public async Task<bool> RemoveGaugeAsync(Battery battery, Tank tank, DateOnly date, bool mayChangeClosed, bool autoSave = true)
     {
         CheckOwner(battery, tank.BatteryId);
         CheckDay(battery, date, mayChangeClosed);
@@ -96,13 +100,13 @@ public class EntryManager : DomainService
             return false;
         }
 
-        await _gauges.DeleteAsync(gauge, autoSave: true);
+        await _gauges.DeleteAsync(gauge, autoSave: autoSave);
         return true;
     }
 
     // Meter readings
 
-    public async Task<MeterReading> SetReadingAsync(Battery battery, Meter meter, DateOnly date, ReadingValues values, bool mayChangeClosed)
+    public async Task<MeterReading> SetReadingAsync(Battery battery, Meter meter, DateOnly date, ReadingValues values, bool mayChangeClosed, bool autoSave = true)
     {
         CheckOwner(battery, meter.BatteryId);
         CheckDay(battery, date, mayChangeClosed);
@@ -122,11 +126,11 @@ public class EntryManager : DomainService
         reading!.Reading = GaugingMath.Round(values.Reading);
         reading.Adjustment = GaugingMath.Round(values.Adjustment);
         reading.Comments = Text(values.Comments);
-        return isNew ? await _readings.InsertAsync(reading, autoSave: true) : await _readings.UpdateAsync(reading, autoSave: true);
+        return isNew ? await _readings.InsertAsync(reading, autoSave: autoSave) : await _readings.UpdateAsync(reading, autoSave: autoSave);
     }
 
     /// <summary>True when there was a reading to remove.</summary>
-    public async Task<bool> RemoveReadingAsync(Battery battery, Meter meter, DateOnly date, bool mayChangeClosed)
+    public async Task<bool> RemoveReadingAsync(Battery battery, Meter meter, DateOnly date, bool mayChangeClosed, bool autoSave = true)
     {
         CheckOwner(battery, meter.BatteryId);
         CheckDay(battery, date, mayChangeClosed);
@@ -136,7 +140,7 @@ public class EntryManager : DomainService
             return false;
         }
 
-        await _readings.DeleteAsync(reading, autoSave: true);
+        await _readings.DeleteAsync(reading, autoSave: autoSave);
         return true;
     }
 
@@ -144,12 +148,18 @@ public class EntryManager : DomainService
 
     /// <summary>Adds a ticket, or changes the one with the given id. A ticket stays on its day; it may move to another tank of the battery.</summary>
     public async Task<RunTicket> SetTicketAsync(
-        Battery battery, Tank tank, DateOnly date, Guid? ticketId, TicketValues values, bool mayChangeClosed)
+        Battery battery, Tank tank, DateOnly date, Guid? ticketId, TicketValues values, bool mayChangeClosed,
+        bool autoSave = true)
     {
         CheckOwner(battery, tank.BatteryId);
         CheckDay(battery, date, mayChangeClosed);
 
-        var number = Check.NotNullOrWhiteSpace(values.TicketNumber, nameof(values.TicketNumber), GaugingConsts.MaxTicketNumberLength).Trim();
+        if (values.TicketNumber.IsNullOrWhiteSpace())
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Gauging.TicketNumberMissing);
+        }
+
+        var number = Check.Length(values.TicketNumber.Trim(), nameof(values.TicketNumber), GaugingConsts.MaxTicketNumberLength)!;
         var hasHeights = values.OpeningHeight != null && values.ClosingHeight != null;
         var hasAnyHeight = values.OpeningHeight != null || values.ClosingHeight != null;
         if (hasHeights == (values.Barrels != null) || hasAnyHeight != hasHeights)
@@ -219,19 +229,19 @@ public class EntryManager : DomainService
         ticket.SealOn = Text(values.SealOn);
         ticket.Time = values.Time;
         ticket.Comments = Text(values.Comments);
-        return isNew ? await _tickets.InsertAsync(ticket, autoSave: true) : await _tickets.UpdateAsync(ticket, autoSave: true);
+        return isNew ? await _tickets.InsertAsync(ticket, autoSave: autoSave) : await _tickets.UpdateAsync(ticket, autoSave: autoSave);
     }
 
-    public async Task RemoveTicketAsync(Battery battery, RunTicket ticket, bool mayChangeClosed)
+    public async Task RemoveTicketAsync(Battery battery, RunTicket ticket, bool mayChangeClosed, bool autoSave = true)
     {
         CheckOwner(battery, ticket.BatteryId);
         CheckDay(battery, ticket.Date, mayChangeClosed);
-        await _tickets.DeleteAsync(ticket, autoSave: true);
+        await _tickets.DeleteAsync(ticket, autoSave: autoSave);
     }
 
     // Direct entries
 
-    public async Task<DirectEntry> SetDirectAsync(Battery battery, DateOnly date, DirectValues values, bool mayChangeClosed)
+    public async Task<DirectEntry> SetDirectAsync(Battery battery, DateOnly date, DirectValues values, bool mayChangeClosed, bool autoSave = true)
     {
         CheckDay(battery, date, mayChangeClosed);
         var entry = await _directs.FirstOrDefaultAsync(x => x.BatteryId == battery.Id && x.Date == date);
@@ -241,11 +251,11 @@ public class EntryManager : DomainService
         entry.Water = GaugingMath.Round(values.Water);
         entry.Gas = GaugingMath.Round(values.Gas);
         entry.Comments = Text(values.Comments);
-        return isNew ? await _directs.InsertAsync(entry, autoSave: true) : await _directs.UpdateAsync(entry, autoSave: true);
+        return isNew ? await _directs.InsertAsync(entry, autoSave: autoSave) : await _directs.UpdateAsync(entry, autoSave: autoSave);
     }
 
     /// <summary>True when there was a direct entry to remove.</summary>
-    public async Task<bool> RemoveDirectAsync(Battery battery, DateOnly date, bool mayChangeClosed)
+    public async Task<bool> RemoveDirectAsync(Battery battery, DateOnly date, bool mayChangeClosed, bool autoSave = true)
     {
         CheckDay(battery, date, mayChangeClosed);
         var entry = await _directs.FirstOrDefaultAsync(x => x.BatteryId == battery.Id && x.Date == date);
@@ -254,7 +264,7 @@ public class EntryManager : DomainService
             return false;
         }
 
-        await _directs.DeleteAsync(entry, autoSave: true);
+        await _directs.DeleteAsync(entry, autoSave: autoSave);
         return true;
     }
 
