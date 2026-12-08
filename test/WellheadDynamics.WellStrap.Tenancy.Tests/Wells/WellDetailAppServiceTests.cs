@@ -339,6 +339,32 @@ public class WellDetailAppServiceTests : WellDetailTestBase
     }
 
     [Fact]
+    public async Task A_string_deeper_than_total_depth_comes_back_with_a_warning_on_the_strings_tab()
+    {
+        var tenant = await NewTenantAsync("wd-warning");
+        await InTenantAsync(tenant, async () =>
+        {
+            var d = await SeedDetailAsync();
+            var detail = await FillAsync(d);
+            // Only surface casing is recorded, so the perforation at 8,650 ft is outside all recorded casing.
+            detail.Warnings.Single().Tab.ShouldBe("perforations");
+            detail.Warnings.Single().Kind.ShouldBe((int)WellCheckKind.PerforationOutsideCasing);
+
+            await Wells.UpdateWellboreAsync(d.Well.Id, d.WellboreId, new SaveWellboreDto { TotalDepth = 8000 });
+            var after = await Service.GetAsync(d.Well.Id);
+
+            var tubing = after.Wellbores[0].Completions[0].Strings.Single();
+            var warning = after.Warnings.Single(x => x.RecordId == tubing.Id);
+            warning.Tab.ShouldBe("strings");
+            warning.Message.ShouldBe("Tubing reaches 8,700 ft, below the wellbore's total depth of 8,000 ft.");
+            after.Warnings.Select(x => x.Tab).Distinct().OrderBy(x => x).ShouldBe(new[] { "perforations", "plugs", "strings" });
+
+            // Before the tubing was run there was nothing that deep in the hole.
+            (await Service.GetAsync(d.Well.Id, Day("2012-03-15"))).Warnings.ShouldBeEmpty();
+        });
+    }
+
+    [Fact]
     public async Task Changes_need_edit_and_deletes_need_delete()
     {
         var tenant = await NewTenantAsync("wd-perms");

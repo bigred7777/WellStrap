@@ -190,6 +190,50 @@ public partial class WellDetailAppService
             result.Wellbores.Add(boreDto);
         }
 
+        // Warnings are worked out from the same records, for the same date.
+        var snapshot = new WellSnapshot(well.Wellbores.Select(bore => new WellboreSnapshot(
+            bore.Id,
+            bore.TotalDepth,
+            strings.Where(x => x.WellboreId == bore.Id).Select(x =>
+            {
+                var depths = x.ComputeDepths().ToDictionary(c => c.ComponentId);
+                stringTypes.TryGetValue(x.StringTypeId, out var type);
+                return new StringSnapshot(
+                    x.Id, type?.Name ?? "String", x.Kind, type?.SortOrder ?? int.MaxValue, x.IsInHoleOn(date), x.TopDepth, x.BottomDepth,
+                    x.Components.OrderBy(c => c.Sequence).Select(c =>
+                    {
+                        componentTypes.TryGetValue(c.ComponentTypeId, out var componentType);
+                        return new ComponentSnapshot(
+                            c.Id, componentType?.Name ?? "Component", componentType?.IsMainPipe ?? false,
+                            depths[c.Id].Top, depths[c.Id].Bottom, c.OutsideDiameter, c.InsideDiameter);
+                    }).ToList());
+            }).ToList(),
+            holeSections.Where(x => x.WellboreId == bore.Id).Select(x => new HoleSnapshot(x.Top, x.Bottom, x.Diameter)).ToList(),
+            cementJobs.Where(x => x.WellboreId == bore.Id).Select(x => new CementSnapshot(x.Id, x.Bottom)).ToList(),
+            perforations.Where(x => x.WellboreId == bore.Id)
+                .Select(x => new PerforationSnapshot(x.Id, x.IsOpenOn(date), x.IsOpenHole, x.Top, x.Bottom)).ToList(),
+            plugs.Where(x => x.WellboreId == bore.Id).Select(x =>
+            {
+                plugTypes.TryGetValue(x.PlugTypeId, out var type);
+                return new PlugSnapshot(x.Id, type?.Name ?? "Plug", x.IsInHoleOn(date), x.Top, x.Bottom);
+            }).ToList())).ToList());
+
+        result.Warnings = WellChecker.Check(snapshot).Select(x => new WellWarningDto
+        {
+            Kind = (int)x.Kind,
+            RecordType = x.RecordType,
+            RecordId = x.RecordId,
+            WellboreId = x.WellboreId,
+            Message = x.Message,
+            Tab = x.RecordType switch
+            {
+                WellChecker.CementJobRecord => "hole",
+                WellChecker.PerforationRecord => "perforations",
+                WellChecker.PlugRecord => "plugs",
+                _ => "strings"
+            }
+        }).ToList();
+
         return result;
     }
 }
