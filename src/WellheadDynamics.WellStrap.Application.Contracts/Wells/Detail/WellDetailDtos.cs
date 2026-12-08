@@ -37,6 +37,17 @@ public class WellboreDetailDto
     public int Number { get; set; }
     public string? Name { get; set; }
     public decimal? TotalDepth { get; set; }
+    public decimal? PlugBackDepth { get; set; }
+
+    /// <summary>Where this wellbore leaves the one it was sidetracked from.</summary>
+    public decimal? KickOffPoint { get; set; }
+
+    public Guid? ParentWellboreId { get; set; }
+
+    /// <summary>Shown with the depths; never added to or taken from them.</summary>
+    public decimal? KellyBushingHeight { get; set; }
+
+    public DepthReference? DepthReference { get; set; }
 
     /// <summary>Casing and liner strings.</summary>
     public List<StringDto> Strings { get; set; } = new();

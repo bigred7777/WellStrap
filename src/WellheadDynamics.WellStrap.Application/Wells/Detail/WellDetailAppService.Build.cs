@@ -96,6 +96,11 @@ public partial class WellDetailAppService
                 Number = bore.Number,
                 Name = bore.Name,
                 TotalDepth = bore.TotalDepth,
+                PlugBackDepth = bore.PlugBackDepth,
+                KickOffPoint = bore.KickOffPoint,
+                ParentWellboreId = bore.ParentWellboreId,
+                KellyBushingHeight = bore.KellyBushingHeight,
+                DepthReference = bore.DepthReference,
                 Strings = StringsOf(strings.Where(x => x.WellboreId == bore.Id && x.CompletionId == null)),
                 HoleSections = holeSections.Where(x => x.WellboreId == bore.Id).OrderBy(x => x.Top).Select(x => new HoleSectionDto
                 {

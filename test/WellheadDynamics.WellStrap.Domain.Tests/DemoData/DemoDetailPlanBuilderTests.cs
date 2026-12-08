@@ -29,10 +29,21 @@ public class DemoDetailPlanBuilderTests
         select (well, entry.Owner, entry.OnCompletion, entry.String);
 
     [Fact]
-    public void The_wells_plan_is_unchanged_by_this_stage()
+    public void The_wells_plan_changes_only_by_the_sidetrack_parent()
     {
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(Wells))));
-        hash.ShouldBe("3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930");
+        static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
+        var sidetracks = Wells.Leases.SelectMany(l => l.Wells.SelectMany(w => w.Wellbores.Select((b, i) => (l.Name, w.WellNumber, Index: i, Bore: b))))
+            .Where(x => x.Bore.ParentNumber != null || x.Bore.KickOffPoint != null).ToList();
+        var only = sidetracks.ShouldHaveSingleItem();
+        (only.Name, only.WellNumber, only.Index, only.Bore.ParentNumber).ShouldBe(("Mesa Verde Unit", "2H", 1, 1));
+        only.Bore.KickOffPoint.ShouldBe(Math.Round(Wells.Leases[0].Wells.Single(x => x.WellNumber == "2H").Wellbores[0].TotalDepth!.Value * 0.7m / 100) * 100);
+
+        // With the two new members taken back out, the plan is the one stage 1B shipped.
+        var before = JsonSerializer.Serialize(Wells)
+            .Replace($",\"ParentNumber\":1,\"KickOffPoint\":{JsonSerializer.Serialize(only.Bore.KickOffPoint)}", "")
+            .Replace(",\"ParentNumber\":null,\"KickOffPoint\":null", "");
+        Hash(before).ShouldBe("3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930");
     }
 
     [Fact]

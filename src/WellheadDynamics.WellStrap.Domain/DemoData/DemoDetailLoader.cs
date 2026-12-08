@@ -133,7 +133,9 @@ public class DemoDetailLoader : DomainService
                             completion.Name, null, null, null,
                             completion.Assignments.OrderBy(x => x.EffectiveDate).Select(a => new DemoAssignment(
                                 a.EffectiveDate, Code(statuses, a.StatusId) ?? "A", Code(classes, a.ClassId), Code(lifts, a.LiftTypeId),
-                                null, null, null, null, null, null, null)).ToList())).ToList())).ToList())).ToList()))
+                                null, null, null, null, null, null, null)).ToList())).ToList(),
+                        well.Wellbores.FirstOrDefault(x => x.Id == bore.ParentWellboreId)?.Number,
+                        bore.KickOffPoint)).ToList())).ToList()))
             .OrderBy(x => x.Name, StringComparer.Ordinal)
             .ToList();
 

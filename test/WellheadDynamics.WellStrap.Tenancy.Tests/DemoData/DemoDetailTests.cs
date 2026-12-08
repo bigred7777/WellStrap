@@ -73,6 +73,11 @@ public class DemoDetailTests : WellsTestBase
         perforations.Count(x => !x.IsOpen).ShouldBe(1);
 
         wells["2H"].Wellbores.Count.ShouldBe(2);
+        // The sidetrack names the original hole and where it leaves it.
+        wells["2H"].Wellbores[1].ParentWellboreId.ShouldBe(wells["2H"].Wellbores[0].Id);
+        wells["2H"].Wellbores[1].KickOffPoint.ShouldNotBeNull();
+        wells["2H"].Wellbores[0].ParentWellboreId.ShouldBeNull();
+        wells["2H"].Wellbores[1].Strings.Single().TopDepth.ShouldBe(wells["2H"].Wellbores[1].KickOffPoint!.Value - 200);
         wells["2H"].Wellbores[0].Strings.Count.ShouldBe(2);
         wells["2H"].Wellbores[1].Strings.Single().Kind.ShouldBe(StringKind.Liner);
         wells["2H"].Wellbores[1].Completions[0].Strings.Single().IsInHole.ShouldBeTrue();

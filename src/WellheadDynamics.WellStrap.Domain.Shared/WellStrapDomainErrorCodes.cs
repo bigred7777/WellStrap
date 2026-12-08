@@ -37,6 +37,14 @@ public static class WellStrapDomainErrorCodes
         public const string InUse = "WellStrap:Batteries:InUse";
     }
 
+    public static class Wellbores
+    {
+        public const string ParentNotInThisWell = "WellStrap:Wellbores:ParentNotInThisWell";
+        public const string ParentIsItself = "WellStrap:Wellbores:ParentIsItself";
+        public const string ParentLoop = "WellStrap:Wellbores:ParentLoop";
+        public const string HasSidetracks = "WellStrap:Wellbores:HasSidetracks";
+    }
+
     public static class Wells
     {
         public const string InvalidApiNumber = "WellStrap:Wells:InvalidApiNumber";

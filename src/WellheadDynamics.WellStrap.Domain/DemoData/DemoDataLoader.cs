@@ -147,7 +147,13 @@ public class DemoDataLoader : DomainService
                     bore.KellyBushingHeight = planBore.KellyBushingHeight;
                     bore.DepthReference = planBore.DepthReference;
                     bore.IsHorizontal = planBore.IsHorizontal;
+                    bore.KickOffPoint = planBore.KickOffPoint;
                     wellbores.Add((bore, planBore));
+                }
+
+                foreach (var (bore, planBore) in wellbores.Where(x => x.plan.ParentNumber != null))
+                {
+                    well.SetWellboreParent(bore.Id, wellbores[planBore.ParentNumber!.Value - 1].entity.Id);
                 }
 
                 await _wells.InsertAsync(well, autoSave: true);

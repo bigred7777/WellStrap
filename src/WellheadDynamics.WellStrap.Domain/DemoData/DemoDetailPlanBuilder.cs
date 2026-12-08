@@ -423,7 +423,7 @@ public static class DemoDetailPlanBuilder
         var pluggedBack = s.Well.Wellbores[0].Completions[0].Assignments[^1].EffectiveDate;
         var sidetrackRun = s.Well.Wellbores[1].Completions[0].Assignments[0].EffectiveDate;
         var productionShoe = s.TotalDepth - 7;
-        var kickOff = Math.Round(s.TotalDepth * 0.7m / 100) * 100;
+        var kickOff = s.Well.Wellbores[1].KickOffPoint ?? Math.Round(s.TotalDepth * 0.7m / 100) * 100;
         var lateralDepth = s.Well.Wellbores[1].TotalDepth ?? s.TotalDepth + 5000;
 
         var original = new DemoWellboreDetail(

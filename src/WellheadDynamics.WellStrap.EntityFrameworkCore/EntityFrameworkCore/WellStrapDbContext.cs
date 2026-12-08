@@ -258,6 +258,7 @@ builder.Entity<StringType>(b =>
             b.ToTable("WsWellbores", WellStrapConsts.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.Name).HasMaxLength(WellConsts.MaxNameLength);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.ParentWellboreId).OnDelete(DeleteBehavior.Restrict);
             b.Property(x => x.Latitude).HasPrecision(9, 6);
             b.Property(x => x.Longitude).HasPrecision(9, 6);
             b.Property(x => x.Section).HasMaxLength(WellConsts.MaxLegalLength);

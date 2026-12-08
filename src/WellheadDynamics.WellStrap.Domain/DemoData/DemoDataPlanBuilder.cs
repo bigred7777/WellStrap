@@ -231,22 +231,25 @@ public static class DemoDataPlanBuilder
                     }, api, group);
 
             case "2H":
-                return (CommentPrefix + " Sidetracked: the original hole and a horizontal sidetrack.",
-                    new List<DemoWellbore>
+            {
+                var original = bore("Original hole", false, new List<DemoCompletion>
+                {
+                    completion("Vertical", new List<DemoAssignment>
                     {
-                        bore("Original hole", false, new List<DemoCompletion>
-                        {
-                            completion("Vertical", new List<DemoAssignment>
-                            {
-                                entry(start, "A", "OIL", "ROD", null, null),
-                                entry(new DateOnly(2021, 5, 10), "PA", "OIL", null, null, "Plugged back before the sidetrack.")
-                            })
-                        }, true),
-                        bore("Sidetrack 1", true, new List<DemoCompletion>
-                        {
-                            completion("Lateral", new List<DemoAssignment> { entry(new DateOnly(2021, 9, 1), "A", "OIL", "ESP", null, null) })
-                        }, true)
-                    }, api, group);
+                        entry(start, "A", "OIL", "ROD", null, null),
+                        entry(new DateOnly(2021, 5, 10), "PA", "OIL", null, null, "Plugged back before the sidetrack.")
+                    })
+                }, true);
+                var sidetrack = bore("Sidetrack 1", true, new List<DemoCompletion>
+                {
+                    completion("Lateral", new List<DemoAssignment> { entry(new DateOnly(2021, 9, 1), "A", "OIL", "ESP", null, null) })
+                }, true);
+
+                // The sidetrack leaves the original hole about seven tenths of the way down.
+                var kickOff = Math.Round((original.TotalDepth ?? 7000) * 0.7m / 100) * 100;
+                return (CommentPrefix + " Sidetracked: the original hole and a horizontal sidetrack.",
+                    new List<DemoWellbore> { original, sidetrack with { ParentNumber = 1, KickOffPoint = kickOff } }, api, group);
+            }
 
             case "3":
                 return (CommentPrefix + " Six status changes.",

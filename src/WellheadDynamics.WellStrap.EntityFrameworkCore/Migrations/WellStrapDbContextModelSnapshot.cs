@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208042316_AddWellDetail";
+    public override string LastMigrationId => "20261208083230_AddSchematic";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2240,6 +2240,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("SortOrder")
                     .HasColumnType("int");
 
+                b.Property<int>("Symbol")
+                    .HasColumnType("int");
+
                 b.Property<Guid?>("TenantId")
                     .HasColumnType("uniqueidentifier")
                     .HasColumnName("TenantId");
@@ -2417,6 +2420,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(64)");
 
                 b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<int>("Symbol")
                     .HasColumnType("int");
 
                 b.Property<Guid?>("TenantId")
@@ -3884,6 +3890,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Number")
                     .HasColumnType("int");
 
+                b.Property<Guid?>("ParentWellboreId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<decimal?>("PlugBackDepth")
                     .HasPrecision(9, 2)
                     .HasColumnType("decimal(9,2)");
@@ -3908,6 +3917,8 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("ParentWellboreId");
 
                 b.HasIndex("WellId", "Number")
                     .IsUnique()
@@ -4402,6 +4413,11 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Wellbore", b =>
             {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("ParentWellboreId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
                     .WithMany("Wellbores")
                     .HasForeignKey("WellId")
