@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 
 namespace WellheadDynamics.WellStrap.Wells;
@@ -8,6 +9,9 @@ public interface IWellsAppService : IApplicationService
 {
     /// <summary>Creates the well, its first wellbore, its first completion and the first assignment together.</summary>
     Task<WellOverviewDto> CreateAsync(CreateWellDto input);
+
+    /// <summary>One row per well. Filtering, sorting and paging happen on the server.</summary>
+    Task<PagedResultDto<WellListItemDto>> GetListAsync(WellListInput input);
 
     Task<WellOverviewDto> GetAsync(Guid id);
 
