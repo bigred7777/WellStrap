@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Setup, battery equipment</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3A. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="gauging-list.html">Gauging</a> <a class="on" href="battery-equipment.html">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin</span></header>
+<main>
+  <div class="tabs" style="margin-bottom:16px"><a href="#">Operators</a> <a href="#">Leases</a> <a class="on" href="#">Batteries</a> <a href="#">Lists</a> <a href="#">Demo data</a></div>
+  <a href="#">← Batteries</a>
+  <div class="bar" style="margin-top:8px"><div><h1>Mesa Verde Central</h1><p class="sub" style="margin:2px 0 0">Caprock Ridge Energy · North route · Active</p></div>
+    <div style="margin-left:auto"><button class="btn">Edit battery</button></div></div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center"><h2 style="margin:0">Tanks</h2><button class="btn small primary">Add a tank</button></div>
+    <table style="margin-top:10px">
+      <thead><tr><th>Name</th><th>Holds</th><th class="r">Capacity (bbl)</th><th class="r">Barrels per inch</th><th>Volume from</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>Oil</td><td class="r">500</td><td class="r">1.67</td><td>Strap table of Oct 24, 2026 <span class="muted">(2 tables)</span></td><td>Active</td><td class="r"><button class="btn small">Strap tables</button> <button class="btn small">Edit</button></td></tr>
+        <tr><td><b>2</b></td><td>Oil</td><td class="r">500</td><td class="r">1.67</td><td>Barrels per inch</td><td>Active</td><td class="r"><button class="btn small">Strap tables</button> <button class="btn small">Edit</button></td></tr>
+        <tr><td><b>Water</b></td><td>Water</td><td class="r">300</td><td class="r">1.67</td><td>Barrels per inch</td><td>Active</td><td class="r"><button class="btn small">Strap tables</button> <button class="btn small">Edit</button></td></tr>
+        <tr><td class="muted"><b>3</b></td><td class="muted">Oil</td><td class="r muted">210</td><td class="r muted">1.17</td><td class="muted">Barrels per inch</td><td class="muted">Inactive</td><td class="r"><button class="btn small">Edit</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center"><h2 style="margin:0">Strap table for tank 1 <span class="muted" style="font-weight:400">· in force from Oct 24, 2026</span></h2><button class="btn small">New table from a date</button></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:10px">
+      <table>
+        <thead><tr><th>Height</th><th class="r">Barrels</th><th class="r">Barrels per inch</th></tr></thead>
+        <tbody>
+          <tr><td>1' 0"</td><td class="r">19.80</td><td class="r">1.65</td></tr>
+          <tr><td>4' 0"</td><td class="r">79.60</td><td class="r">1.66</td></tr>
+          <tr><td>8' 0"</td><td class="r">159.90</td><td class="r">1.67</td></tr>
+          <tr><td>12' 0"</td><td class="r">240.30</td><td class="r">1.68</td></tr>
+          <tr><td>16' 0"</td><td class="r">320.60</td><td class="r">1.67</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <label for="p">Paste rows from a spreadsheet</label>
+        <textarea id="p" rows="6" style="width:100%; font: 12px ui-monospace, monospace; border:1px solid #cbd5e1; border-radius:6px; padding:8px">1-0	19.80	1.65
+4-0	79.60	1.66
+8-0	159.90	1.67</textarea>
+        <p class="hint">Three columns: height (feet-inches or inches), barrels, barrels per inch. Tabs or commas. The rows are shown for checking before they are saved.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center"><h2 style="margin:0">Meters</h2><button class="btn small primary">Add a meter</button></div>
+    <table style="margin-top:10px">
+      <thead><tr><th>Name</th><th>Measures</th><th>Toward the battery's production</th><th>Type</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>Gas sales</b></td><td>Gas</td><td>Counted</td><td>Orifice</td><td>Active</td><td class="r"><button class="btn small">Edit</button></td></tr>
+        <tr><td><b>Lease use</b></td><td>Gas</td><td>Not counted</td><td>Turbine</td><td>Active</td><td class="r"><button class="btn small">Edit</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Closing</h2>
+    <div style="display:flex; gap:12px; align-items:end">
+      <div style="width:190px"><label for="c">Closed through</label><input id="c" type="date" value="2026-11-30"></div>
+      <button class="btn">Save</button><button class="btn">Recalculate this battery</button>
+    </div>
+    <p class="hint">Entries on or before this date cannot be changed without the "close periods" permission. Recalculating rebuilds every daily figure from the entries; it changes nothing when all is well.</p>
+  </div>
+</main>
+</body></html>

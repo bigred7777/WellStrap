@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Gauging, entry sheet</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3A. Fictional demo data. Nothing here saves. Blue cells are typed today and not yet saved. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a class="on" href="gauging-list.html">Gauging</a> <a href="battery-equipment.html">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper@caprock.example</span></header>
+<main>
+  <a href="gauging-list.html">← Gauging</a>
+  <div class="bar" style="margin-top:8px">
+    <div><h1>Mesa Verde Central</h1><p class="sub" style="margin:2px 0 0">North route · 3 tanks · 1 meter</p></div>
+    <div style="margin-left:auto; display:flex; gap:8px; align-items:end">
+      <button class="btn">← Dec 7</button>
+      <div style="width:170px"><label for="d">Day</label><input id="d" type="date" value="2026-12-08"></div>
+      <button class="btn" disabled>Next day →</button>
+      <button class="btn primary">Save</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tanks</h2>
+    <table>
+      <thead><tr><th>Tank</th><th>Yesterday</th><th class="r">Barrels</th><th style="width:130px">Today</th><th class="r">Barrels</th><th style="width:110px">Water in oil (bbl)</th><th style="width:110px">Seal off</th><th style="width:110px">Seal on</th><th>Comment</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b> <span class="muted">Oil · 500 bbl</span></td><td class="muted">10' 2"</td><td class="r muted">203.74</td>
+            <td><input class="changed" value="14 3"><div class="hint">14' 3"</div></td><td class="r">285.57</td>
+            <td><input class="num" value=""></td><td><input></td><td><input></td><td><input></td><td><button class="btn small">Same as yesterday</button></td></tr>
+        <tr><td><b>2</b> <span class="muted">Oil · 500 bbl</span></td><td class="muted">8' 0 1/4"</td><td class="r muted">160.74</td>
+            <td><input class="changed" value="3 9"><div class="hint">3' 9"</div></td><td class="r">75.15</td>
+            <td><input class="num" value=""></td><td><input class="changed" value="48211"></td><td><input class="changed" value="48367"></td><td><input class="changed" value="Hauled this morning"></td><td><button class="btn small">Same as yesterday</button></td></tr>
+        <tr><td><b>Water</b> <span class="muted">Water · 300 bbl</span></td><td class="muted">5' 0"</td><td class="r muted">100.20</td>
+            <td><input class="changed" value="84.5"><div class="hint">7' 0 1/2"</div></td><td class="r">141.12</td>
+            <td class="muted">—</td><td><input></td><td><input></td><td><input></td><td><button class="btn small">Same as yesterday</button></td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">Type a height as feet and inches (<b>14 3</b>, <b>14-3.5</b>, <b>14'3 1/2"</b>) or as inches (<b>84.5</b>). What was understood shows under the cell.</p>
+  </div>
+
+  <div class="card">
+    <h2>Meters</h2>
+    <table>
+      <thead><tr><th>Meter</th><th>Last reading</th><th style="width:160px">Today's reading</th><th style="width:130px">Adjustment</th><th class="r">Volume</th><th>Comment</th></tr></thead>
+      <tbody>
+        <tr><td><b>Gas sales</b> <span class="muted">Gas · counted</span></td><td class="muted">184,220 on Dec 7</td>
+            <td><input class="num changed" value="184409"></td><td><input class="num" value="0"></td><td class="r">189 MCF</td><td><input></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Run tickets</h2>
+    <table>
+      <thead><tr><th style="width:90px">Tank</th><th style="width:110px">Ticket no.</th><th style="width:110px">Opening</th><th style="width:110px">Closing</th><th class="r">Barrels</th><th style="width:150px">Hauled by</th><th style="width:110px">Disposition</th><th style="width:70px">BS&amp;W %</th><th style="width:70px">Gravity</th><th style="width:70px">Temp °F</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><select><option>2</option></select></td><td><input class="changed" value="RT-20418"></td>
+            <td><input class="changed" value="8 0.25"><div class="hint">8' 0 1/4"</div></td><td><input class="changed" value="3 9"><div class="hint">3' 9"</div></td>
+            <td class="r">85.59</td><td><select><option>Plains Transport</option></select></td><td><select><option>Sale</option></select></td>
+            <td><input class="num changed" value="0.3"></td><td><input class="num changed" value="38.4"></td><td><input class="num changed" value="62"></td><td><button class="btn small">Remove</button></td></tr>
+      </tbody>
+    </table>
+    <p style="margin:10px 0 0"><button class="btn small">Add a run ticket</button> <span class="hint">Give opening and closing gauges, or type the barrels.</span></p>
+  </div>
+
+  <div class="card">
+    <h2>Direct entry</h2>
+    <div style="display:grid; grid-template-columns: 140px 140px 140px 1fr; gap:12px">
+      <div><label>Oil (bbl)</label><input class="num"></div><div><label>Water (bbl)</label><input class="num"></div><div><label>Gas (MCF)</label><input class="num"></div><div><label>Comment</label><input></div>
+    </div>
+    <p class="hint">For a correction, or for a battery with no tanks. May be negative.</p>
+  </div>
+
+  <div class="card">
+    <h2>The day <span class="muted" style="font-weight:400">· updates as you type, confirmed when saved</span></h2>
+    <div class="day">
+      <div class="p"><div class="sub">Oil</div><div class="big">81.83 <span class="sub">bbl</span></div>
+        <div class="sum"><div><span>Stock today</span><span>360.72</span></div><div><span>− Stock yesterday</span><span>364.48</span></div><div><span>+ Run tickets</span><span>85.59</span></div><div><span>+ Meters</span><span>0.00</span></div><div><span>+ Direct entry</span><span>0.00</span></div><div class="total"><span>Oil</span><span>81.83</span></div></div></div>
+      <div class="p"><div class="sub">Water</div><div class="big">40.92 <span class="sub">bbl</span></div>
+        <div class="sum"><div><span>Stock today</span><span>141.12</span></div><div><span>− Stock yesterday</span><span>100.20</span></div><div><span>+ Run tickets</span><span>0.00</span></div><div><span>+ Meters</span><span>0.00</span></div><div><span>+ Direct entry</span><span>0.00</span></div><div class="total"><span>Water</span><span>40.92</span></div></div></div>
+      <div class="p"><div class="sub">Gas</div><div class="big">189 <span class="sub">MCF</span></div>
+        <div class="sum"><div><span>Meters</span><span>189.00</span></div><div><span>+ Direct entry</span><span>0.00</span></div><div class="total"><span>Gas</span><span>189.00</span></div></div></div>
+    </div>
+    <p class="sub" style="margin:12px 0 0">Yesterday: oil 76.40 · water 38.10 · gas 181</p>
+  </div>
+
+  <h2 style="margin-top:32px">The same sheet on a phone</h2>
+  <p class="sub">Sections stack; each tank is its own block. Every field stays reachable.</p>
+  <div class="phone">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px"><b>Mesa Verde Central</b><span class="sub">Tue Dec 8</span></div>
+    <div class="card"><div style="display:flex; justify-content:space-between"><b>Tank 1</b><span class="muted">Oil</span></div>
+      <p class="sub" style="margin:4px 0 8px">Yesterday 10' 2" · 203.74 bbl</p>
+      <div class="row2"><div><label>Today</label><input class="changed" value="14 3"><div class="hint">14' 3" · 285.57 bbl</div></div><div><label>Water in oil</label><input class="num"></div></div>
+      <p style="margin:8px 0 0"><button class="btn small">Same as yesterday</button></p></div>
+    <div class="card"><div style="display:flex; justify-content:space-between"><b>Tank 2</b><span class="muted">Oil</span></div>
+      <p class="sub" style="margin:4px 0 8px">Yesterday 8' 0 1/4" · 160.74 bbl</p>
+      <div class="row2"><div><label>Today</label><input class="changed" value="3 9"><div class="hint">3' 9" · 75.15 bbl</div></div><div><label>Water in oil</label><input class="num"></div></div></div>
+    <div class="card"><b>Gas sales</b><p class="sub" style="margin:4px 0 8px">Last 184,220 on Dec 7</p>
+      <div class="row2"><div><label>Reading</label><input class="num changed" value="184409"></div><div><label>Adjustment</label><input class="num" value="0"></div></div></div>
+    <div class="card"><div class="row3" style="text-align:center"><div><div class="sub">Oil</div><b style="font-size:18px">81.83</b></div><div><div class="sub">Water</div><b style="font-size:18px">40.92</b></div><div><div class="sub">Gas</div><b style="font-size:18px">189</b></div></div></div>
+    <button class="btn primary" style="width:100%">Save</button>
+  </div>
+</main>
+</body></html>

@@ -1,0 +1,7 @@
+# Mockups
+
+Screen mockups, one folder per stage, kept with the code so the intent behind
+each screen stays on record. They are static HTML sharing `mockup.css`, with a
+picture of each in the stage's `images/` folder.
+
+- [Stage 3A: battery gauging](stage-3a/README.md)

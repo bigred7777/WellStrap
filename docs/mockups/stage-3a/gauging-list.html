@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Gauging, battery list</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3A. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a class="on" href="gauging-list.html">Gauging</a> <a href="battery-equipment.html">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper@caprock.example</span></header>
+<main>
+  <h1>Gauging</h1>
+  <p class="sub">Batteries for one day. Open a battery to enter its readings.</p>
+
+  <div class="bar">
+    <button class="btn" aria-label="Previous day">←</button>
+    <div style="width:170px"><label for="d">Date</label><input id="d" type="date" value="2026-12-08"></div>
+    <button class="btn" aria-label="Next day" disabled>→</button>
+    <div style="width:200px"><label for="r">Route</label><select id="r"><option>All routes</option><option>North route</option><option>South route</option></select></div>
+    <div style="width:240px"><label for="f">Find a battery</label><input id="f" placeholder="Name"></div>
+    <span class="sub" style="margin-left:auto">4 of 12 done · 1 started · 7 not started</span>
+  </div>
+
+  <div class="card" style="padding:8px 12px">
+    <table>
+      <thead><tr><th>Battery</th><th>Today</th><th class="r">Oil (bbl)</th><th class="r">Water (bbl)</th><th class="r">Gas (MCF)</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td colspan="6" class="group">North route</td></tr>
+        <tr><td><a href="entry-sheet.html">Mesa Verde Central</a></td><td><span class="badge done">Done</span></td><td class="r">81.83</td><td class="r">40.92</td><td class="r">189</td><td class="muted">1 run ticket</td></tr>
+        <tr><td><a href="#">Mesa Verde North</a></td><td><span class="badge done">Done</span></td><td class="r">44.10</td><td class="r">112.30</td><td class="r">61</td><td></td></tr>
+        <tr><td><a href="#">Cinder Draw</a></td><td><span class="badge partial">Started</span></td><td class="r">12.40</td><td class="r muted">—</td><td class="r muted">—</td><td class="muted">1 of 3 tanks gauged</td></tr>
+        <tr><td><a href="#">Antelope Flat</a></td><td><span class="badge none">Not started</span></td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td></td></tr>
+        <tr><td><a href="#">Red Bluff 2</a></td><td><span class="badge none">Not started</span></td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="muted">Yesterday not gauged either</td></tr>
+        <tr><td colspan="6" class="group">South route</td></tr>
+        <tr><td><a href="#">Coyote Wash</a></td><td><span class="badge done">Done</span></td><td class="r">23.00</td><td class="r">5.00</td><td class="r">310</td><td class="muted">Direct entry</td></tr>
+        <tr><td><a href="#">Juniper Tank Farm</a></td><td><span class="badge done">Done</span></td><td class="r"><span class="neg">−3.20</span></td><td class="r">18.75</td><td class="r">0</td><td class="muted">Negative oil: check the gauges</td></tr>
+        <tr><td><a href="#">Sand Creek</a></td><td><span class="badge none">Not started</span></td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td></td></tr>
+        <tr><td colspan="6" class="group">No route</td></tr>
+        <tr><td><a href="#">Old Camp</a></td><td><span class="badge none">Not started</span></td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td><span class="badge closed">Closed through Nov 30</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sub">On an earlier date, a figure spread across missed days shows as <span class="est">est.</span> beside the number.</p>
+</main>
+</body></html>
