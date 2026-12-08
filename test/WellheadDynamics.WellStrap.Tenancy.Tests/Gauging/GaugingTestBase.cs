@@ -25,6 +25,71 @@ public abstract class GaugingTestBase : WellsTestBase
 
     protected Task<Meter> MeterAsync(Guid id) => GetRequiredService<IRepository<Meter, Guid>>().GetAsync(id);
 
+    protected GaugingCalculator Calculator => GetRequiredService<GaugingCalculator>();
+
+    /// <summary>Saves a gauge the way the sheet does: the entry, then the calculator.</summary>
+    protected async Task GaugeAsync(Guid tankId, int daysAgo, decimal height, decimal waterInOil = 0)
+    {
+        var tank = await TankAsync(tankId);
+        await Entries.SetGaugeAsync(await BatteryAsync(tank.BatteryId), tank, Day(daysAgo), new GaugeValues(height, waterInOil), true);
+        await Calculator.TankChangedAsync(tankId, Day(daysAgo));
+    }
+
+    protected async Task UngaugeAsync(Guid tankId, int daysAgo)
+    {
+        var tank = await TankAsync(tankId);
+        await Entries.RemoveGaugeAsync(await BatteryAsync(tank.BatteryId), tank, Day(daysAgo), true);
+        await Calculator.TankChangedAsync(tankId, Day(daysAgo));
+    }
+
+    protected async Task ReadAsync(Guid meterId, int daysAgo, decimal reading, decimal adjustment = 0)
+    {
+        var meter = await MeterAsync(meterId);
+        await Entries.SetReadingAsync(await BatteryAsync(meter.BatteryId), meter, Day(daysAgo), new ReadingValues(reading, adjustment), true);
+        await Calculator.MeterChangedAsync(meterId, Day(daysAgo));
+    }
+
+    protected async Task UnreadAsync(Guid meterId, int daysAgo)
+    {
+        var meter = await MeterAsync(meterId);
+        await Entries.RemoveReadingAsync(await BatteryAsync(meter.BatteryId), meter, Day(daysAgo), true);
+        await Calculator.MeterChangedAsync(meterId, Day(daysAgo));
+    }
+
+    protected async Task<RunTicket> TicketAsync(Guid tankId, int daysAgo, TicketValues values, Guid? ticketId = null)
+    {
+        var tank = await TankAsync(tankId);
+        var ticket = await Entries.SetTicketAsync(await BatteryAsync(tank.BatteryId), tank, Day(daysAgo), ticketId, values, true);
+        await Calculator.BatteryDayChangedAsync(tank.BatteryId, Day(daysAgo));
+        return ticket;
+    }
+
+    protected async Task DirectAsync(Guid batteryId, int daysAgo, decimal oil, decimal water, decimal gas)
+    {
+        await Entries.SetDirectAsync(await BatteryAsync(batteryId), Day(daysAgo), new DirectValues(oil, water, gas), true);
+        await Calculator.BatteryDayChangedAsync(batteryId, Day(daysAgo));
+    }
+
+    /// <summary>The stored production of a battery day, or null when the day has no row.</summary>
+    protected async Task<BatteryDailyProduction?> ProductionAsync(Guid batteryId, int daysAgo)
+    {
+        var date = Day(daysAgo);
+        return await GetRequiredService<IRepository<BatteryDailyProduction, Guid>>()
+            .FirstOrDefaultAsync(x => x.BatteryId == batteryId && x.Date == date);
+    }
+
+    protected async Task<TankDailyVolume?> TankDayAsync(Guid tankId, int daysAgo)
+    {
+        var date = Day(daysAgo);
+        return await GetRequiredService<IRepository<TankDailyVolume, Guid>>().FirstOrDefaultAsync(x => x.TankId == tankId && x.Date == date);
+    }
+
+    protected async Task<MeterDailyVolume?> MeterDayAsync(Guid meterId, int daysAgo)
+    {
+        var date = Day(daysAgo);
+        return await GetRequiredService<IRepository<MeterDailyVolume, Guid>>().FirstOrDefaultAsync(x => x.MeterId == meterId && x.Date == date);
+    }
+
     protected async Task<TankDto> AddTankAsync(
         Guid batteryId, string name, TankProduct product = TankProduct.Oil, decimal barrelsPerInch = 1.67m)
     {
