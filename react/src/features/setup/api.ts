@@ -12,6 +12,10 @@ import { apiFetch } from '@/lib/api/client'
  *   GET /api/app/lists/statuses        POST /api/app/lists/status       PUT, DELETE /api/app/lists/{id}/status
  *   GET /api/app/lists/classes         POST /api/app/lists/class        PUT, DELETE /api/app/lists/{id}/class
  *   GET /api/app/lists/lift-types      POST /api/app/lists/lift-type    PUT, DELETE /api/app/lists/{id}/lift-type
+ *   GET /api/app/lists/string-types    POST /api/app/lists/string-type  PUT, DELETE /api/app/lists/{id}/string-type
+ *   GET /api/app/lists/component-types?kind=   POST /api/app/lists/component-type   PUT, DELETE /api/app/lists/{id}/component-type
+ *   GET /api/app/lists/plug-types      POST /api/app/lists/plug-type    PUT, DELETE /api/app/lists/{id}/plug-type
+ *   GET /api/app/lists/cement-top-methods   POST /api/app/lists/cement-top-method   PUT, DELETE /api/app/lists/{id}/cement-top-method
  */
 
 export interface Operator {
@@ -53,6 +57,7 @@ export const listKinds = {
   engineer: 5,
   route: 6,
   wellGroup: 7,
+  formation: 8,
 } as const
 
 export type ListKind = (typeof listKinds)[keyof typeof listKinds]
@@ -90,6 +95,44 @@ export type LiftType = CodedEntry
 export type CodedList = 'status' | 'class' | 'lift-type'
 
 const codedPlural: Record<CodedList, string> = { status: 'statuses', class: 'classes', 'lift-type': 'lift-types' }
+
+/** What a string is. The numbers are the server's. */
+export const stringKinds = { casing: 1, liner: 2, tubing: 3, rods: 4 } as const
+
+export type StringKind = (typeof stringKinds)[keyof typeof stringKinds]
+
+export const stringKindLabels: Record<StringKind, string> = { 1: 'Casing', 2: 'Liner', 3: 'Tubing', 4: 'Rods' }
+
+/** A liner is built from casing parts, so component types come in three kinds, not four. */
+export const componentKinds: StringKind[] = [stringKinds.casing, stringKinds.tubing, stringKinds.rods]
+
+/** The kind of component a string of this kind is built from. */
+export function componentKindFor(kind: StringKind): StringKind {
+  return kind === stringKinds.liner ? stringKinds.casing : kind
+}
+
+export interface StringType extends CodedEntry {
+  kind: StringKind
+}
+
+export interface SimpleEntry {
+  id: string
+  name: string
+  isActive: boolean
+  sortOrder: number
+}
+
+export interface ComponentType extends SimpleEntry {
+  kind: StringKind
+  /** True for the pipe or rod itself, as opposed to the tools run with it. */
+  isMainPipe: boolean
+}
+
+export type PlugType = SimpleEntry
+export type CementTopMethod = SimpleEntry
+
+/** The four lists that describe what is run in a well. */
+export type DetailList = 'string-type' | 'component-type' | 'plug-type' | 'cement-top-method'
 
 type Saved<T> = Omit<T, 'id'> & { id?: string }
 
@@ -200,15 +243,57 @@ export const useStatuses = (enabled = true) => useCoded<CompletionStatus>('statu
 export const useClasses = (enabled = true) => useCoded<CompletionClass>('class', enabled)
 export const useLiftTypes = (enabled = true) => useCoded<LiftType>('lift-type', enabled)
 
-export function useSaveCodedEntry(list: CodedList) {
-  return useSetupMutation(({ id, ...input }: Saved<CompletionStatus> | Saved<CompletionClass> | Saved<LiftType>) =>
+export function useStringTypes(enabled = true) {
+  return useQuery({
+    queryKey: [...setupKey, 'string-type'],
+    queryFn: () => items<StringType>('/api/app/lists/string-types?includeInactive=true'),
+    enabled,
+  })
+}
+
+/** Component types, of one kind or of every kind. */
+export function useComponentTypes(kind?: StringKind, enabled = true) {
+  return useQuery({
+    queryKey: [...setupKey, 'component-type', kind ?? 'all'],
+    queryFn: () =>
+      items<ComponentType>(`/api/app/lists/component-types?includeInactive=true${kind ? `&kind=${kind}` : ''}`),
+    enabled,
+  })
+}
+
+export function usePlugTypes(enabled = true) {
+  return useQuery({
+    queryKey: [...setupKey, 'plug-type'],
+    queryFn: () => items<PlugType>('/api/app/lists/plug-types?includeInactive=true'),
+    enabled,
+  })
+}
+
+export function useCementTopMethods(enabled = true) {
+  return useQuery({
+    queryKey: [...setupKey, 'cement-top-method'],
+    queryFn: () => items<CementTopMethod>('/api/app/lists/cement-top-methods?includeInactive=true'),
+    enabled,
+  })
+}
+
+type SavedEntry =
+  | Saved<CompletionStatus>
+  | Saved<CompletionClass>
+  | Saved<LiftType>
+  | Saved<StringType>
+  | Saved<ComponentType>
+  | Saved<SimpleEntry>
+
+export function useSaveCodedEntry(list: CodedList | DetailList) {
+  return useSetupMutation(({ id, ...input }: SavedEntry) =>
     id
       ? apiFetch(`/api/app/lists/${id}/${list}`, { method: 'PUT', body: input })
       : apiFetch(`/api/app/lists/${list}`, { method: 'POST', body: input }),
   )
 }
 
-export function useDeleteCodedEntry(list: CodedList) {
+export function useDeleteCodedEntry(list: CodedList | DetailList) {
   return useSetupMutation((id: string) => apiFetch(`/api/app/lists/${id}/${list}`, { method: 'DELETE' }))
 }
 
