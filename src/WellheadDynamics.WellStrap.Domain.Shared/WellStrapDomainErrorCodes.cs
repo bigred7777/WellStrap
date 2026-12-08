@@ -96,4 +96,41 @@ public static class WellStrapDomainErrorCodes
         public const string InvalidWeight = "WellStrap:Strings:InvalidWeight";
         public const string InvalidSequence = "WellStrap:Strings:InvalidSequence";
     }
+
+    public static class Hole
+    {
+        public const string BottomNotBelowTop = "WellStrap:Hole:BottomNotBelowTop";
+        public const string Overlap = "WellStrap:Hole:Overlap";
+    }
+
+    public static class Cement
+    {
+        public const string BottomNotBelowTop = "WellStrap:Cement:BottomNotBelowTop";
+        public const string StringNotCasing = "WellStrap:Cement:StringNotCasing";
+        public const string InvalidStage = "WellStrap:Cement:InvalidStage";
+    }
+
+    public static class Perforations
+    {
+        public const string BottomAboveTop = "WellStrap:Perforations:BottomAboveTop";
+        public const string ClosedBeforeOpened = "WellStrap:Perforations:ClosedBeforeOpened";
+        public const string InvalidShots = "WellStrap:Perforations:InvalidShots";
+    }
+
+    public static class Plugs
+    {
+        public const string BottomAboveTop = "WellStrap:Plugs:BottomAboveTop";
+        public const string RemovedBeforeSet = "WellStrap:Plugs:RemovedBeforeSet";
+    }
+
+    public static class Formations
+    {
+        public const string Duplicate = "WellStrap:Formations:Duplicate";
+        public const string BottomAboveTop = "WellStrap:Formations:BottomAboveTop";
+    }
+
+    public static class FluidLevels
+    {
+        public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
+    }
 }

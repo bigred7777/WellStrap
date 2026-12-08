@@ -56,6 +56,13 @@ public class WellStrapDbContext :
     // Well detail
     public DbSet<TubularString> Strings { get; set; }
     public DbSet<StringComponent> StringComponents { get; set; }
+    public DbSet<HoleSection> HoleSections { get; set; }
+    public DbSet<CementJob> CementJobs { get; set; }
+    public DbSet<CementStage> CementStages { get; set; }
+    public DbSet<Perforation> Perforations { get; set; }
+    public DbSet<Plug> Plugs { get; set; }
+    public DbSet<FormationTop> FormationTops { get; set; }
+    public DbSet<FluidLevel> FluidLevels { get; set; }
 
 
     #region Entities from the modules
@@ -349,6 +356,101 @@ builder.Entity<StringType>(b =>
             b.HasOne<ComponentType>().WithMany().HasForeignKey(x => x.ComponentTypeId).OnDelete(DeleteBehavior.Restrict);
             // Not unique: reordering renumbers several rows in one save.
             b.HasIndex(x => new { x.StringId, x.Sequence });
+        });
+
+        builder.Entity<HoleSection>(b =>
+        {
+            b.ToTable("WsHoleSections", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Top).HasPrecision(9, 2);
+            b.Property(x => x.Bottom).HasPrecision(9, 2);
+            b.Property(x => x.Diameter).HasPrecision(7, 3);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<CementJob>(b =>
+        {
+            b.ToTable("WsCementJobs", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Top).HasPrecision(9, 2);
+            b.Property(x => x.Bottom).HasPrecision(9, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<TubularString>().WithMany().HasForeignKey(x => x.StringId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<CementTopMethod>().WithMany().HasForeignKey(x => x.TopMethodId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Stages).WithOne().HasForeignKey(x => x.CementJobId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Stages).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<CementStage>(b =>
+        {
+            b.ToTable("WsCementStages", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.CementClass).HasMaxLength(16);
+            b.Property(x => x.SlurryWeight).HasPrecision(5, 2);
+            b.Property(x => x.Yield).HasPrecision(5, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+        });
+
+        builder.Entity<Perforation>(b =>
+        {
+            b.ToTable("WsPerforations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Top).HasPrecision(9, 2);
+            b.Property(x => x.Bottom).HasPrecision(9, 2);
+            b.Property(x => x.HoleDiameter).HasPrecision(7, 3);
+            b.Property(x => x.GunType).HasMaxLength(32);
+            b.Property(x => x.Name).HasMaxLength(WellConsts.MaxNameLength);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<Plug>(b =>
+        {
+            b.ToTable("WsPlugs", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Top).HasPrecision(9, 2);
+            b.Property(x => x.Bottom).HasPrecision(9, 2);
+            b.Property(x => x.Diameter).HasPrecision(7, 3);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<PlugType>().WithMany().HasForeignKey(x => x.PlugTypeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<FormationTop>(b =>
+        {
+            b.ToTable("WsFormationTops", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Top).HasPrecision(9, 2);
+            b.Property(x => x.Bottom).HasPrecision(9, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.FormationId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.WellboreId, x.FormationId }).IsUnique();
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<FluidLevel>(b =>
+        {
+            b.ToTable("WsFluidLevels", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Depth).HasPrecision(9, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.CompletionId, x.Date, x.Kind }).IsUnique();
+            b.HasIndex(x => x.WellId);
         });
 
         //builder.Entity<YourEntity>(b =>

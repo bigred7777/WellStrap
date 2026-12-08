@@ -14,14 +14,23 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
     private readonly IRepository<Well, Guid> _wells;
     private readonly IRepository<TubularString, Guid> _strings;
     private readonly IRepository<StringComponent, Guid> _components;
+    private readonly IRepository<Plug, Guid> _plugs;
+    private readonly IRepository<CementJob, Guid> _cementJobs;
+    private readonly IRepository<FormationTop, Guid> _formationTops;
 
     public ListUsageChecker(
         IRepository<CompletionAssignment, Guid> assignments,
         IRepository<Completion, Guid> completions,
         IRepository<Well, Guid> wells,
         IRepository<TubularString, Guid> strings,
-        IRepository<StringComponent, Guid> components)
+        IRepository<StringComponent, Guid> components,
+        IRepository<Plug, Guid> plugs,
+        IRepository<CementJob, Guid> cementJobs,
+        IRepository<FormationTop, Guid> formationTops)
     {
+        _plugs = plugs;
+        _cementJobs = cementJobs;
+        _formationTops = formationTops;
         _strings = strings;
         _components = components;
         _assignments = assignments;
@@ -40,6 +49,7 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
             ListKind.Foreman => _assignments.AnyAsync(x => x.ForemanId == id),
             ListKind.Engineer => _assignments.AnyAsync(x => x.EngineerId == id),
             ListKind.Route => _assignments.AnyAsync(x => x.RouteId == id),
+            ListKind.Formation => _formationTops.AnyAsync(x => x.FormationId == id),
             _ => Task.FromResult(false)
         };
     }
@@ -54,9 +64,9 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
 
     public virtual Task<bool> IsComponentTypeInUseAsync(Guid id) => _components.AnyAsync(x => x.ComponentTypeId == id);
 
-    public virtual Task<bool> IsPlugTypeInUseAsync(Guid id) => Task.FromResult(false);
+    public virtual Task<bool> IsPlugTypeInUseAsync(Guid id) => _plugs.AnyAsync(x => x.PlugTypeId == id);
 
-    public virtual Task<bool> IsCementTopMethodInUseAsync(Guid id) => Task.FromResult(false);
+    public virtual Task<bool> IsCementTopMethodInUseAsync(Guid id) => _cementJobs.AnyAsync(x => x.TopMethodId == id);
 }
 
 public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
