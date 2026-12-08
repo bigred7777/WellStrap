@@ -60,6 +60,12 @@ front-end address: you always browse the site itself.
 dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
 ```
 
+From Visual Studio, choose the run profile
+**WellheadDynamics.WellStrap.HttpApi.Host**. Do not run it under IIS Express:
+IIS Express answers only to the name `localhost`, so every tenant address
+(`shared1.dev.localhost` and so on) fails with "Bad Request - Invalid
+Hostname". The project no longer offers an IIS Express profile for that reason.
+
 Browse to <https://localhost:44355>. You are redirected to `/app/` and then to
 the WellStrap sign-in page, which says "Host administration".
 
@@ -98,7 +104,9 @@ Each tenant has its own address:
 - <https://shared1.dev.localhost:44355>
 - <https://ded1.dev.localhost:44355>
 
-Sign in with the administrator you gave each tenant. The sign-in page shows
+Sign in with the administrator you gave each tenant: user name `admin` (or
+the administrator email) and the password you entered for it. The host's own
+`admin` account does not exist inside a tenant. The sign-in page shows
 the tenant's name. Create a user and a role in each.
 
 Expected:
