@@ -1,6 +1,6 @@
 # WellStrap Stage 3A: Battery gauging
 
-**Status:** Draft for the owner's approval, 2026-12-08.
+**Status:** Approved by the owner on 2026-12-08.
 **Parent design:** `2026-12-07-wellstrap-design.md`. This document refines the
 first half of its stage 3. Where the two disagree, this one wins.
 
