@@ -14,6 +14,9 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using WellheadDynamics.WellStrap.Tenants;
+using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Wells;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
 namespace WellheadDynamics.WellStrap.EntityFrameworkCore;
@@ -28,6 +31,23 @@ public class WellStrapDbContext :
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
     public DbSet<TenantProfile> TenantProfiles { get; set; }
+
+    // Lists
+    public DbSet<ListItem> ListItems { get; set; }
+    public DbSet<CompletionStatus> CompletionStatuses { get; set; }
+    public DbSet<CompletionClass> CompletionClasses { get; set; }
+    public DbSet<LiftType> LiftTypes { get; set; }
+
+    // Operators
+    public DbSet<Operator> Operators { get; set; }
+    public DbSet<Lease> Leases { get; set; }
+    public DbSet<Battery> Batteries { get; set; }
+
+    // Wells
+    public DbSet<Well> Wells { get; set; }
+    public DbSet<Wellbore> Wellbores { get; set; }
+    public DbSet<Completion> Completions { get; set; }
+    public DbSet<CompletionAssignment> CompletionAssignments { get; set; }
 
 
     #region Entities from the modules
@@ -59,6 +79,9 @@ public class WellStrapDbContext :
 
     #endregion
 
+    /// <summary>Lets a soft-deleted record's name or number be used again.</summary>
+    private const string NotDeleted = "[IsDeleted] = 0";
+
     public WellStrapDbContext(DbContextOptions<WellStrapDbContext> options)
         : base(options)
     {
@@ -87,6 +110,167 @@ public class WellStrapDbContext :
         {
             b.ToTable("WsTenantProfiles", WellStrapConsts.DbSchema);
             b.ConfigureByConvention();
+        });
+
+        builder.Entity<ListItem>(b =>
+        {
+            b.ToTable("WsListItems", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Kind, x.Name }).IsUnique();
+        });
+
+        builder.Entity<CompletionStatus>(b =>
+        {
+            b.ToTable("WsCompletionStatuses", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<CompletionClass>(b =>
+        {
+            b.ToTable("WsCompletionClasses", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<LiftType>(b =>
+        {
+            b.ToTable("WsLiftTypes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
+        });
+
+        builder.Entity<Operator>(b =>
+        {
+            b.ToTable("WsOperators", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
+            b.Property(x => x.LeaseIdLabel).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.Property(x => x.WellIdLabel).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.Property(x => x.AuxId1Label).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.Property(x => x.AuxId2Label).HasMaxLength(OperatorConsts.MaxLabelLength);
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Lease>(b =>
+        {
+            b.ToTable("WsLeases", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
+            b.Property(x => x.OfficialName).HasMaxLength(OperatorConsts.MaxOfficialNameLength);
+            b.Property(x => x.RegulatoryId).HasMaxLength(OperatorConsts.MaxRegulatoryIdLength);
+            b.Property(x => x.CompanyLeaseId).HasMaxLength(OperatorConsts.MaxCompanyIdLength);
+            b.Property(x => x.Comments).HasMaxLength(OperatorConsts.MaxCommentsLength);
+            b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.OperatorId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Battery>(b =>
+        {
+            b.ToTable("WsBatteries", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
+            b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Well>(b =>
+        {
+            b.ToTable("WsWells", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.WellNumber).IsRequired().HasMaxLength(WellConsts.MaxWellNumberLength);
+            b.Property(x => x.OfficialWellNumber).HasMaxLength(WellConsts.MaxOfficialWellNumberLength);
+            b.Property(x => x.ApiNumber).HasMaxLength(WellConsts.MaxApiNumberLength);
+            b.Property(x => x.ApiWellPart).HasMaxLength(WellConsts.ApiWellPartLength);
+            b.Property(x => x.State).HasMaxLength(2);
+            b.Property(x => x.County).HasMaxLength(WellConsts.MaxCountyLength);
+            b.Property(x => x.CompanyWellId).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.RegulatoryId).HasMaxLength(WellConsts.MaxRegulatoryIdLength);
+            b.Property(x => x.AuxId1).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.AuxId2).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Lease>().WithMany().HasForeignKey(x => x.LeaseId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.WellGroupId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Wellbores).WithOne().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Wellbores).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => new { x.LeaseId, x.WellNumber }).IsUnique().HasFilter(NotDeleted);
+            b.HasIndex(x => new { x.TenantId, x.ApiWellPart }).IsUnique()
+                .HasFilter(NotDeleted + " AND [ApiWellPart] IS NOT NULL");
+        });
+
+        builder.Entity<Wellbore>(b =>
+        {
+            b.ToTable("WsWellbores", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).HasMaxLength(WellConsts.MaxNameLength);
+            b.Property(x => x.Latitude).HasPrecision(9, 6);
+            b.Property(x => x.Longitude).HasPrecision(9, 6);
+            b.Property(x => x.Section).HasMaxLength(WellConsts.MaxLegalLength);
+            b.Property(x => x.Block).HasMaxLength(WellConsts.MaxLegalLength);
+            b.Property(x => x.Survey).HasMaxLength(WellConsts.MaxLegalLength);
+            b.Property(x => x.FootageCalls).HasMaxLength(WellConsts.MaxLegalLength);
+            b.Property(x => x.GeneralLocation).HasMaxLength(WellConsts.MaxLocationLength);
+            b.Property(x => x.DrivingDirections).HasMaxLength(WellConsts.MaxDirectionsLength);
+            b.Property(x => x.GroundElevation).HasPrecision(9, 2);
+            b.Property(x => x.KellyBushingHeight).HasPrecision(9, 2);
+            b.Property(x => x.TotalDepth).HasPrecision(9, 2);
+            b.Property(x => x.PlugBackDepth).HasPrecision(9, 2);
+            b.Property(x => x.KickOffPoint).HasPrecision(9, 2);
+            b.Property(x => x.EndOfCurve).HasPrecision(9, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasIndex(x => new { x.WellId, x.Number }).IsUnique().HasFilter(NotDeleted);
+        });
+
+        builder.Entity<Completion>(b =>
+        {
+            b.ToTable("WsCompletions", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).HasMaxLength(WellConsts.MaxNameLength);
+            b.Property(x => x.RegulatoryId).HasMaxLength(WellConsts.MaxRegulatoryIdLength);
+            b.Property(x => x.RegulatoryLeaseName).HasMaxLength(WellConsts.MaxNameLength);
+            b.Property(x => x.RegulatoryWellNumber).HasMaxLength(WellConsts.MaxOfficialWellNumberLength);
+            b.Property(x => x.WorkingInterest).HasPrecision(9, 8);
+            b.Property(x => x.NetOilInterest).HasPrecision(9, 8);
+            b.Property(x => x.NetGasInterest).HasPrecision(9, 8);
+            b.Property(x => x.OilGravity).HasPrecision(5, 2);
+            b.Property(x => x.WaterSpecificGravity).HasPrecision(6, 4);
+            b.Property(x => x.GasSpecificGravity).HasPrecision(6, 4);
+            b.Property(x => x.AuxId1).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.AuxId2).HasMaxLength(WellConsts.MaxIdLength);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.Ignore(x => x.Current);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.FieldId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Assignments).WithOne().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Assignments).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => new { x.WellboreId, x.Number }).IsUnique().HasFilter(NotDeleted);
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<CompletionAssignment>(b =>
+        {
+            b.ToTable("WsCompletionAssignments", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<CompletionStatus>().WithMany().HasForeignKey(x => x.StatusId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<CompletionClass>().WithMany().HasForeignKey(x => x.ClassId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<LiftType>().WithMany().HasForeignKey(x => x.LiftTypeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.AreaOfficeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.SuperintendentId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.ForemanId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.EngineerId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.RouteId).OnDelete(DeleteBehavior.Restrict);
+            // The latest entry per completion is the current state; this index finds it.
+            b.HasIndex(x => new { x.CompletionId, x.EffectiveDate }).IsUnique().IsDescending(false, true);
         });
 
         //builder.Entity<YourEntity>(b =>

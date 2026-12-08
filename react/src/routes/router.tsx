@@ -1,8 +1,18 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { RolesPage } from '@/features/roles/RolesPage'
+import { BatteriesPage } from '@/features/setup/BatteriesPage'
+import { LeasesPage } from '@/features/setup/LeasesPage'
+import { ListsPage } from '@/features/setup/ListsPage'
+import { OperatorsPage } from '@/features/setup/OperatorsPage'
+import { SetupLayout } from '@/features/setup/SetupLayout'
 import { TenantsPage } from '@/features/tenants/TenantsPage'
 import { UsersPage } from '@/features/users/UsersPage'
+import { NewWellPage } from '@/features/wells/NewWellPage'
+import { parseWellSearch } from '@/features/wells/search'
+import { WellOverviewPage } from '@/features/wells/WellOverviewPage'
+import { WellsPage } from '@/features/wells/WellsPage'
 import { RequireAuth } from '@/lib/auth/RequireAuth'
 import { AuthCallback } from './AuthCallback'
 import { Home } from './Home'
@@ -46,9 +56,38 @@ const rolesRoute = createRoute({
   component: RolesPage,
 })
 
+const wellsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/wells',
+  component: WellsPage,
+  // What the list shows lives in the address, so it can be bookmarked and survives Back.
+  validateSearch: parseWellSearch,
+})
+const newWellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/new', component: NewWellPage })
+const wellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/$wellId', component: WellOverviewPage })
+
+const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup', component: SetupLayout })
+const operatorsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/operators', component: OperatorsPage })
+const leasesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/leases', component: LeasesPage })
+const batteriesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/batteries', component: BatteriesPage })
+const listsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/lists', component: ListsPage })
+
+const demoDataRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/demo-data', component: DemoDataPage })
+
+const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, listsRoute, demoDataRoute]
+
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,
-  signedInRoute.addChildren([homeRoute, tenantsRoute, usersRoute, rolesRoute]),
+  signedInRoute.addChildren([
+    homeRoute,
+    tenantsRoute,
+    usersRoute,
+    rolesRoute,
+    wellsRoute,
+    newWellRoute,
+    wellRoute,
+    setupRoute.addChildren(setupRoutes),
+  ]),
 ])
 
 export const router = createRouter({ routeTree, basepath: '/app' })

@@ -1,0 +1,58 @@
+using System;
+using System.Threading.Tasks;
+using Volo.Abp.DependencyInjection;
+using Volo.Abp.Domain.Repositories;
+using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Operators;
+
+namespace WellheadDynamics.WellStrap.Wells;
+
+public class ListUsageChecker : IListUsageChecker, ITransientDependency
+{
+    private readonly IRepository<CompletionAssignment, Guid> _assignments;
+    private readonly IRepository<Completion, Guid> _completions;
+    private readonly IRepository<Well, Guid> _wells;
+
+    public ListUsageChecker(
+        IRepository<CompletionAssignment, Guid> assignments,
+        IRepository<Completion, Guid> completions,
+        IRepository<Well, Guid> wells)
+    {
+        _assignments = assignments;
+        _completions = completions;
+        _wells = wells;
+    }
+
+    public Task<bool> IsInUseAsync(ListKind kind, Guid id)
+    {
+        return kind switch
+        {
+            ListKind.Field => _completions.AnyAsync(x => x.FieldId == id),
+            ListKind.WellGroup => _wells.AnyAsync(x => x.WellGroupId == id),
+            ListKind.AreaOffice => _assignments.AnyAsync(x => x.AreaOfficeId == id),
+            ListKind.Superintendent => _assignments.AnyAsync(x => x.SuperintendentId == id),
+            ListKind.Foreman => _assignments.AnyAsync(x => x.ForemanId == id),
+            ListKind.Engineer => _assignments.AnyAsync(x => x.EngineerId == id),
+            ListKind.Route => _assignments.AnyAsync(x => x.RouteId == id),
+            _ => Task.FromResult(false)
+        };
+    }
+
+    public Task<bool> IsStatusInUseAsync(Guid id) => _assignments.AnyAsync(x => x.StatusId == id);
+
+    public Task<bool> IsClassInUseAsync(Guid id) => _assignments.AnyAsync(x => x.ClassId == id);
+
+    public Task<bool> IsLiftTypeInUseAsync(Guid id) => _assignments.AnyAsync(x => x.LiftTypeId == id);
+}
+
+public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
+{
+    private readonly IRepository<CompletionAssignment, Guid> _assignments;
+
+    public BatteryUsageChecker(IRepository<CompletionAssignment, Guid> assignments)
+    {
+        _assignments = assignments;
+    }
+
+    public Task<bool> IsInUseAsync(Guid batteryId) => _assignments.AnyAsync(x => x.BatteryId == batteryId);
+}

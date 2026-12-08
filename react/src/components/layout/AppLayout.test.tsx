@@ -23,6 +23,19 @@ describe('AppLayout', () => {
     expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute('href', '/roles')
   })
 
+  it('hides Setup without the WellStrap.Setup permission', async () => {
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'AbpIdentity.Users': true } })
+
+    await screen.findByRole('link', { name: 'Users' })
+    expect(screen.queryByRole('link', { name: 'Setup' })).not.toBeInTheDocument()
+  })
+
+  it('shows Setup with the WellStrap.Setup permission', async () => {
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Setup': true } })
+
+    expect(await screen.findByRole('link', { name: 'Setup' })).toHaveAttribute('href', '/setup/operators')
+  })
+
   it('shows the tenant name', async () => {
     renderWithProviders(<AppLayout />, { tenant: { name: 'acme', isAvailable: true } })
 

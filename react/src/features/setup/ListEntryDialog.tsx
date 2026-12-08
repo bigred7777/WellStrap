@@ -1,0 +1,113 @@
+import { useState, type FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { FieldError, FormError } from '@/components/ui/field-error'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useSaveCodedEntry, useSaveListItem, type CompletionClass, type CompletionStatus, type ListItem } from './api'
+import type { ListDefinition } from './lists'
+
+export type ListEntry = Partial<CompletionStatus & CompletionClass> & Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder'>
+
+interface Props {
+  list: ListDefinition
+  entry?: ListEntry
+  onClose: () => void
+}
+
+function Flag({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-sm text-slate-700">
+      <input
+        type="checkbox"
+        className="size-4 rounded border-slate-300"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      {label}
+    </label>
+  )
+}
+
+export function ListEntryDialog({ list, entry, onClose }: Props) {
+  const [code, setCode] = useState(entry?.code ?? '')
+  const [name, setName] = useState(entry?.name ?? '')
+  const [sortOrder, setSortOrder] = useState(String(entry?.sortOrder ?? 0))
+  const [isActive, setIsActive] = useState(entry?.isActive ?? true)
+  const [isProducing, setIsProducing] = useState(entry?.isProducing ?? false)
+  const [includeInAllocation, setIncludeInAllocation] = useState(entry?.includeInAllocation ?? false)
+  const [injectionReportingRequired, setInjectionReportingRequired] = useState(entry?.injectionReportingRequired ?? false)
+  const [isInjection, setIsInjection] = useState(entry?.isInjection ?? false)
+
+  const saveItem = useSaveListItem()
+  const saveCoded = useSaveCodedEntry(list.coded ?? 'status')
+  const save = list.coded ? saveCoded : saveItem
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const common = { id: entry?.id, name: name.trim(), isActive, sortOrder: Number(sortOrder) || 0 }
+    const options = { onSuccess: onClose }
+
+    if (list.kind !== undefined) {
+      saveItem.mutate({ ...common, kind: list.kind }, options)
+    } else if (list.coded === 'status') {
+      saveCoded.mutate({ ...common, code: code.trim(), isProducing, includeInAllocation, injectionReportingRequired }, options)
+    } else if (list.coded === 'class') {
+      saveCoded.mutate({ ...common, code: code.trim(), isProducing, isInjection }, options)
+    } else {
+      saveCoded.mutate({ ...common, code: code.trim() }, options)
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{entry ? `Edit ${entry.name}` : `New ${list.singular}`}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {list.coded && (
+            <div>
+              <Label htmlFor="entry-code">Code</Label>
+              <Input id="entry-code" required maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
+              <FieldError error={save.error} field="code" />
+            </div>
+          )}
+          <div>
+            <Label htmlFor="entry-name">Name</Label>
+            <Input id="entry-name" required maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
+            <FieldError error={save.error} field="name" />
+          </div>
+          <div>
+            <Label htmlFor="entry-sort">Sort order</Label>
+            <Input id="entry-sort" type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+          </div>
+          {(list.coded === 'status' || list.coded === 'class') && (
+            <Flag label="Producing" checked={isProducing} onChange={setIsProducing} />
+          )}
+          {list.coded === 'status' && (
+            <>
+              <Flag label="Include in allocation" checked={includeInAllocation} onChange={setIncludeInAllocation} />
+              <Flag
+                label="Injection reporting required"
+                checked={injectionReportingRequired}
+                onChange={setInjectionReportingRequired}
+              />
+            </>
+          )}
+          {list.coded === 'class' && <Flag label="Injection" checked={isInjection} onChange={setIsInjection} />}
+          <Flag label="Active" checked={isActive} onChange={setIsActive} />
+          <FormError error={save.error} fields={['name', 'code']} />
+          <DialogFooter>
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={save.isPending}>
+              Save
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

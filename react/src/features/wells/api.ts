@@ -1,0 +1,306 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiFetch } from '@/lib/api/client'
+
+/*
+ * WellStrap's wells API, as listed by the site's Swagger page:
+ *   GET    /api/app/wells?filter=&operatorId=&statusId=&classId=&liftTypeId=&routeId=&foremanId=&state=&sorting=&skipCount=&maxResultCount=
+ *   POST   /api/app/wells
+ *   GET, PUT, DELETE /api/app/wells/{id}
+ *   POST   /api/app/wells/{id}/wellbore
+ *   PUT, DELETE /api/app/wells/{id}/wellbore/{wellboreId}
+ *   POST   /api/app/wells/{id}/completion/{wellboreId}
+ *   PUT, DELETE /api/app/wells/{id}/completion/{completionId}
+ *   POST   /api/app/wells/{id}/record-change/{completionId}
+ *   POST   /api/app/wells/{id}/correct-assignment?completionId=&assignmentId=
+ *   DELETE /api/app/wells/{id}/assignment?completionId=&assignmentId=
+ */
+const base = '/api/app/wells'
+
+export const wellsPageSize = 25
+
+export const sortFields = ['leaseName', 'wellNumber', 'operatorName', 'apiNumber', 'county', 'state', 'statusName'] as const
+export type SortField = (typeof sortFields)[number]
+
+/** Everything that decides what the well list shows. It lives in the page's address. */
+export interface WellQuery {
+  filter?: string
+  operatorId?: string
+  statusId?: string
+  classId?: string
+  liftTypeId?: string
+  routeId?: string
+  foremanId?: string
+  state?: string
+  /** A sort field, optionally followed by " desc". */
+  sort?: string
+  /** Zero-based. */
+  page?: number
+}
+
+export interface WellListItem {
+  id: string
+  leaseName: string
+  wellNumber: string
+  operatorName: string
+  apiNumber: string | null
+  county: string | null
+  state: string | null
+  completionCount: number
+  statusName: string | null
+  statusCode: string | null
+  className: string | null
+  liftTypeName: string | null
+  batteryName: string | null
+  routeName: string | null
+  foremanName: string | null
+}
+
+export interface NamedRef {
+  id: string
+  name: string
+  isActive: boolean
+  code?: string | null
+}
+
+export interface AssignmentInput {
+  /** YYYY-MM-DD */
+  effectiveDate: string
+  statusId: string
+  classId: string | null
+  liftTypeId: string | null
+  batteryId: string | null
+  areaOfficeId: string | null
+  superintendentId: string | null
+  foremanId: string | null
+  engineerId: string | null
+  routeId: string | null
+  comments: string | null
+}
+
+export interface Assignment {
+  id: string
+  effectiveDate: string
+  status: NamedRef
+  class: NamedRef | null
+  liftType: NamedRef | null
+  battery: NamedRef | null
+  areaOffice: NamedRef | null
+  superintendent: NamedRef | null
+  foreman: NamedRef | null
+  engineer: NamedRef | null
+  route: NamedRef | null
+  comments: string | null
+}
+
+export interface CompletionFields {
+  name: string | null
+  fieldId: string | null
+  regulatoryId: string | null
+  regulatoryLeaseName: string | null
+  regulatoryWellNumber: string | null
+  workingInterest: number | null
+  netOilInterest: number | null
+  netGasInterest: number | null
+  oilGravity: number | null
+  waterSpecificGravity: number | null
+  gasSpecificGravity: number | null
+  auxId1: string | null
+  auxId2: string | null
+  comments: string | null
+}
+
+export interface Completion extends CompletionFields {
+  id: string
+  number: number
+  field: NamedRef | null
+  current: Assignment
+  /** Newest first. */
+  history: Assignment[]
+}
+
+/** 1 kelly bushing, 2 ground level, 3 derrick floor. The numbers are the server's. */
+export type DepthReference = 1 | 2 | 3
+
+export const depthReferences: { value: DepthReference; label: string }[] = [
+  { value: 1, label: 'Kelly bushing (KB)' },
+  { value: 2, label: 'Ground level (GL)' },
+  { value: 3, label: 'Derrick floor (DF)' },
+]
+
+export interface WellboreFields {
+  name: string | null
+  latitude: number | null
+  longitude: number | null
+  section: string | null
+  block: string | null
+  survey: string | null
+  footageCalls: string | null
+  generalLocation: string | null
+  drivingDirections: string | null
+  groundElevation: number | null
+  kellyBushingHeight: number | null
+  depthReference: DepthReference | null
+  totalDepth: number | null
+  plugBackDepth: number | null
+  kickOffPoint: number | null
+  endOfCurve: number | null
+  isHorizontal: boolean
+  comments: string | null
+}
+
+export interface Wellbore extends WellboreFields {
+  id: string
+  number: number
+  completions: Completion[]
+}
+
+export interface WellFields {
+  leaseId: string
+  wellNumber: string
+  officialWellNumber: string | null
+  apiNumber: string | null
+  state: string | null
+  county: string | null
+  companyWellId: string | null
+  regulatoryId: string | null
+  auxId1: string | null
+  auxId2: string | null
+  wellGroupId: string | null
+  comments: string | null
+}
+
+export interface WellOverview extends WellFields {
+  id: string
+  lease: NamedRef
+  operator: NamedRef
+  wellGroup: NamedRef | null
+  wellbores: Wellbore[]
+}
+
+export interface CreateWellInput extends WellFields {
+  wellbore: Partial<WellboreFields>
+  completion: Partial<CompletionFields>
+  assignment: AssignmentInput
+}
+
+const wellsKey = ['wells'] as const
+const detailKey = (id: string) => [...wellsKey, 'detail', id] as const
+
+export function useWells(query: WellQuery) {
+  return useQuery({
+    queryKey: [...wellsKey, 'list', query],
+    queryFn: () => {
+      const params = new URLSearchParams()
+      const add = (name: string, value: string | undefined) => value && params.set(name, value)
+      add('filter', query.filter)
+      add('operatorId', query.operatorId)
+      add('statusId', query.statusId)
+      add('classId', query.classId)
+      add('liftTypeId', query.liftTypeId)
+      add('routeId', query.routeId)
+      add('foremanId', query.foremanId)
+      add('state', query.state)
+      add('sorting', query.sort)
+      params.set('skipCount', String((query.page ?? 0) * wellsPageSize))
+      params.set('maxResultCount', String(wellsPageSize))
+      return apiFetch<{ totalCount: number; items: WellListItem[] }>(`${base}?${params}`)
+    },
+    // Keeps the current rows on screen while the next page or filter loads.
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useWell(id: string) {
+  return useQuery({ queryKey: detailKey(id), queryFn: () => apiFetch<WellOverview>(`${base}/${id}`), retry: false })
+}
+
+/** Every change answers with the well as it now stands; that replaces what is on screen, and the list is read again. */
+function useWellMutation<TInput>(mutationFn: (input: TInput) => Promise<WellOverview>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: async (well) => {
+      queryClient.setQueryData(detailKey(well.id), well)
+      await queryClient.invalidateQueries({ queryKey: [...wellsKey, 'list'] })
+      await queryClient.invalidateQueries({ queryKey: ['setup', 'leases'] })
+    },
+  })
+}
+
+export function useCreateWell() {
+  return useWellMutation((input: CreateWellInput) => apiFetch<WellOverview>(base, { method: 'POST', body: input }))
+}
+
+export function useUpdateWell(id: string) {
+  return useWellMutation((input: WellFields) => apiFetch<WellOverview>(`${base}/${id}`, { method: 'PUT', body: input }))
+}
+
+export function useDeleteWell() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => apiFetch(`${base}/${id}`, { method: 'DELETE' }),
+    onSuccess: async (_, id) => {
+      queryClient.removeQueries({ queryKey: detailKey(id) })
+      await queryClient.invalidateQueries({ queryKey: [...wellsKey, 'list'] })
+      await queryClient.invalidateQueries({ queryKey: ['setup', 'leases'] })
+    },
+  })
+}
+
+export function useSaveWellbore(wellId: string) {
+  return useWellMutation(({ wellboreId, ...input }: Partial<WellboreFields> & { wellboreId?: string }) =>
+    wellboreId
+      ? apiFetch<WellOverview>(`${base}/${wellId}/wellbore/${wellboreId}`, { method: 'PUT', body: input })
+      : apiFetch<WellOverview>(`${base}/${wellId}/wellbore`, { method: 'POST', body: input }),
+  )
+}
+
+export function useDeleteWellbore(wellId: string) {
+  return useWellMutation((wellboreId: string) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/wellbore/${wellboreId}`, { method: 'DELETE' }),
+  )
+}
+
+export type SaveCompletionInput = Partial<CompletionFields> &
+  ({ completionId: string } | { wellboreId: string; firstAssignment: AssignmentInput })
+
+export function useSaveCompletion(wellId: string) {
+  return useWellMutation((input: SaveCompletionInput) => {
+    if ('completionId' in input) {
+      const { completionId, ...body } = input
+      return apiFetch<WellOverview>(`${base}/${wellId}/completion/${completionId}`, { method: 'PUT', body })
+    }
+
+    const { wellboreId, ...body } = input
+    return apiFetch<WellOverview>(`${base}/${wellId}/completion/${wellboreId}`, { method: 'POST', body })
+  })
+}
+
+export function useDeleteCompletion(wellId: string) {
+  return useWellMutation((completionId: string) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/completion/${completionId}`, { method: 'DELETE' }),
+  )
+}
+
+export function useRecordChange(wellId: string, completionId: string) {
+  return useWellMutation((input: AssignmentInput) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/record-change/${completionId}`, { method: 'POST', body: input }),
+  )
+}
+
+export function useCorrectAssignment(wellId: string, completionId: string) {
+  return useWellMutation(({ assignmentId, ...input }: AssignmentInput & { assignmentId: string }) =>
+    apiFetch<WellOverview>(
+      `${base}/${wellId}/correct-assignment?completionId=${completionId}&assignmentId=${assignmentId}`,
+      { method: 'POST', body: input },
+    ),
+  )
+}
+
+export function useDeleteAssignment(wellId: string, completionId: string) {
+  return useWellMutation((assignmentId: string) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/assignment?completionId=${completionId}&assignmentId=${assignmentId}`, {
+      method: 'DELETE',
+    }),
+  )
+}

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Uow;
@@ -45,6 +46,10 @@ public class WellStrapEntityFrameworkCoreModule : AbpModule
                 /* Remove "includeAllEntities: true" to create
                  * default repositories only for aggregate roots */
             options.AddDefaultRepositories(includeAllEntities: true);
+            options.Entity<WellheadDynamics.WellStrap.Wells.Well>(o =>
+                o.DefaultWithDetailsFunc = q => q.Include(x => x.Wellbores));
+            options.Entity<WellheadDynamics.WellStrap.Wells.Completion>(o =>
+                o.DefaultWithDetailsFunc = q => q.Include(x => x.Assignments));
         });
 
         if (AbpStudioAnalyzeHelper.IsInAnalyzeMode)
