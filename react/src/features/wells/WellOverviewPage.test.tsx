@@ -15,17 +15,6 @@ function wellReturns(well: object) {
 const at = { route: '/wells/well-1' }
 
 describe('WellOverviewPage', () => {
-  it('heads the page with lease, well number, API number and current status', async () => {
-    wellReturns(overview())
-    renderWithProviders(<WellOverviewPage />, { ...viewOnly, ...at })
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Arroyo State # 14H' })).toBeInTheDocument()
-    const header = screen.getByRole('heading', { level: 1 }).parentElement!
-    expect(within(header).getByText('Shut-in')).toBeInTheDocument()
-    expect(within(header).getByText('API 30-015-91234')).toBeInTheDocument()
-    expect(screen.getByText('Juniper Basin Oil')).toBeInTheDocument()
-  })
-
   it('shows each wellbore with its completions, and history newest first', async () => {
     wellReturns(
       overview({
@@ -71,7 +60,7 @@ describe('WellOverviewPage', () => {
   it('hides the edit and delete actions without their permissions', async () => {
     wellReturns(overview())
     const view = renderWithProviders(<WellOverviewPage />, { ...viewOnly, ...at })
-    await screen.findByRole('heading', { level: 1 })
+    await screen.findByRole('region', { name: 'Identification' })
     for (const name of ['Edit identification', 'Record a change', 'Add a wellbore', 'Delete well', 'Edit']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }
@@ -116,18 +105,6 @@ describe('WellOverviewPage', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/wells'))
     expect(deleted).toBe(1)
-  })
-
-  it('shows "Well not found" for an unknown id', async () => {
-    server.use(
-      http.get('*/api/app/wells/well-1', () =>
-        HttpResponse.json({ error: { message: 'There is no entity Well with id = well-1.' } }, { status: 404 }),
-      ),
-    )
-    renderWithProviders(<WellOverviewPage />, { ...viewOnly, ...at })
-
-    expect(await screen.findByRole('heading', { name: 'Well not found' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to wells' })).toHaveAttribute('href', '/wells')
   })
 
   it('adds a sidetrack through the wellbore dialog and shows it', async () => {

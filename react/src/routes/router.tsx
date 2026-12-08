@@ -11,6 +11,8 @@ import { TenantsPage } from '@/features/tenants/TenantsPage'
 import { UsersPage } from '@/features/users/UsersPage'
 import { NewWellPage } from '@/features/wells/NewWellPage'
 import { parseWellSearch } from '@/features/wells/search'
+import { StringsTab } from '@/features/wells/detail/StringsTab'
+import { WellLayout } from '@/features/wells/WellLayout'
 import { WellOverviewPage } from '@/features/wells/WellOverviewPage'
 import { WellsPage } from '@/features/wells/WellsPage'
 import { RequireAuth } from '@/lib/auth/RequireAuth'
@@ -64,7 +66,11 @@ const wellsRoute = createRoute({
   validateSearch: parseWellSearch,
 })
 const newWellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/new', component: NewWellPage })
-const wellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/$wellId', component: WellOverviewPage })
+const wellRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/wells/$wellId', component: WellLayout })
+const wellOverviewRoute = createRoute({ getParentRoute: () => wellRoute, path: '/', component: WellOverviewPage })
+const wellStringsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'strings', component: StringsTab })
+
+const wellRoutes = [wellOverviewRoute, wellStringsRoute]
 
 const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup', component: SetupLayout })
 const operatorsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/operators', component: OperatorsPage })
@@ -85,7 +91,7 @@ const routeTree = rootRoute.addChildren([
     rolesRoute,
     wellsRoute,
     newWellRoute,
-    wellRoute,
+    wellRoute.addChildren(wellRoutes),
     setupRoute.addChildren(setupRoutes),
   ]),
 ])
