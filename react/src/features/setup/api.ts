@@ -122,13 +122,71 @@ export interface SimpleEntry {
   sortOrder: number
 }
 
+/** How the schematic draws a component. The numbers are the server's. */
+export const componentSymbols = {
+  generic: 0,
+  pipe: 1,
+  collar: 2,
+  shoe: 3,
+  hanger: 4,
+  packer: 5,
+  anchor: 6,
+  nipple: 7,
+  pump: 8,
+  espPump: 9,
+  espMotor: 10,
+  gasSeparator: 11,
+  sinkerBar: 12,
+  polishedRod: 13,
+  crossover: 14,
+} as const
+
+export type ComponentSymbol = (typeof componentSymbols)[keyof typeof componentSymbols]
+
+export const componentSymbolLabels: Record<ComponentSymbol, string> = {
+  0: 'Plain box',
+  1: 'Pipe or rod',
+  2: 'Collar',
+  3: 'Shoe',
+  4: 'Liner hanger',
+  5: 'Packer',
+  6: 'Anchor',
+  7: 'Nipple',
+  8: 'Pump',
+  9: 'ESP pump',
+  10: 'ESP motor',
+  11: 'Gas separator',
+  12: 'Sinker bar',
+  13: 'Polished rod',
+  14: 'Crossover',
+}
+
+/** How the schematic draws a plug or a piece of junk. The numbers are the server's. */
+export const plugSymbols = { generic: 0, cementPlug: 1, bridgePlug: 2, retainer: 3, packer: 4, fish: 5, fill: 6 } as const
+
+export type PlugSymbol = (typeof plugSymbols)[keyof typeof plugSymbols]
+
+export const plugSymbolLabels: Record<PlugSymbol, string> = {
+  0: 'Plain box',
+  1: 'Cement plug',
+  2: 'Bridge plug',
+  3: 'Cement retainer',
+  4: 'Packer',
+  5: 'Fish or junk',
+  6: 'Fill or sand',
+}
+
 export interface ComponentType extends SimpleEntry {
   kind: StringKind
   /** True for the pipe or rod itself, as opposed to the tools run with it. */
   isMainPipe: boolean
+  symbol: ComponentSymbol
 }
 
-export type PlugType = SimpleEntry
+export interface PlugType extends SimpleEntry {
+  symbol: PlugSymbol
+}
+
 export type CementTopMethod = SimpleEntry
 
 /** The four lists that describe what is run in a well. */
@@ -283,6 +341,7 @@ type SavedEntry =
   | Saved<LiftType>
   | Saved<StringType>
   | Saved<ComponentType>
+  | Saved<PlugType>
   | Saved<SimpleEntry>
 
 export function useSaveCodedEntry(list: CodedList | DetailList) {

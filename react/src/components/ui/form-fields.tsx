@@ -44,10 +44,14 @@ interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>,
   onChange: (value: string) => void
   /** The text of the empty choice. Leave out when a value is always required and preselected. */
   empty?: string
+  /** The save's refusal; shown here when it is about `field`. */
+  error?: unknown
+  field?: string
+  help?: string
   children: ReactNode
 }
 
-export function SelectField({ id, label, value, onChange, empty, children, ...rest }: SelectFieldProps) {
+export function SelectField({ id, label, value, onChange, empty, error, field, help, children, ...rest }: SelectFieldProps) {
   return (
     <div>
       <Label htmlFor={id}>{label}</Label>
@@ -55,6 +59,8 @@ export function SelectField({ id, label, value, onChange, empty, children, ...re
         {empty !== undefined && <option value="">{empty}</option>}
         {children}
       </Select>
+      {help && <p className="mt-1 text-xs text-slate-500">{help}</p>}
+      {field && <FieldError error={error} field={field} />}
     </div>
   )
 }

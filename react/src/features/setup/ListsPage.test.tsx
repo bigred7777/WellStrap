@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -201,9 +201,68 @@ describe('ListsPage', () => {
     await screen.findByRole('row', { name: /Cement plug/ })
 
     expect(posts).toEqual([
-      { path: 'component-type', body: { name: 'Fiberglass rods', isActive: true, sortOrder: 0, kind: 4, isMainPipe: true } },
+      { path: 'component-type', body: { name: 'Fiberglass rods', isActive: true, sortOrder: 0, kind: 4, isMainPipe: true, symbol: 0 } },
       { path: 'sty-liner/string-type', body: { name: 'Production liner', isActive: true, sortOrder: 50, code: 'LINER', kind: 1 } },
-      { path: 'plug-type', body: { name: 'Sand plug', isActive: true, sortOrder: 0 } },
+      { path: 'plug-type', body: { name: 'Sand plug', isActive: true, sortOrder: 0, symbol: 0 } },
     ])
+  })
+
+  it('shows and saves "Drawn as" for component types and plug types', async () => {
+    answerLists()
+    const sent: { path: string; body: unknown }[] = []
+    server.use(
+      http.post('*/api/app/lists/:what', async ({ request, params }) => {
+        sent.push({ path: String(params.what), body: await request.json() })
+        return HttpResponse.json({})
+      }),
+      http.put('*/api/app/lists/:id/:what', async ({ request, params }) => {
+        sent.push({ path: `${String(params.id)}/${String(params.what)}`, body: await request.json() })
+        return HttpResponse.json({})
+      }),
+    )
+    renderWithProviders(<ListsPage />, setupGranted)
+    const choice = await screen.findByLabelText('List')
+
+    await userEvent.selectOptions(choice, 'String types')
+    await screen.findByRole('row', { name: /Production liner/ })
+    expect(screen.queryByRole('columnheader', { name: 'Drawn as' })).not.toBeInTheDocument()
+
+    await userEvent.selectOptions(choice, 'Component types')
+    const packer = await screen.findByRole('row', { name: /^Packer/ })
+    expect(screen.getByRole('columnheader', { name: 'Drawn as' })).toBeInTheDocument()
+    expect(within(packer).getAllByRole('cell')[3]).toHaveTextContent('Packer')
+    expect(within(screen.getByRole('row', { name: /Float shoe/ })).getAllByRole('cell')[3]).toHaveTextContent('Shoe')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Packer' }))
+    let dialog = await screen.findByRole('dialog')
+    const drawnAs = within(dialog).getByLabelText('Drawn as')
+    expect(drawnAs).toHaveValue('5')
+    expect(within(drawnAs).getAllByRole('option')).toHaveLength(15)
+    await userEvent.selectOptions(drawnAs, 'Anchor')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await userEvent.selectOptions(screen.getByLabelText('List'), 'Plug types')
+    const bridge = await screen.findByRole('row', { name: /Cast iron bridge plug/ })
+    expect(within(bridge).getAllByRole('cell')[1]).toHaveTextContent('Bridge plug')
+    await userEvent.click(screen.getByRole('button', { name: 'New plug type' }))
+    dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Drawn as')).toHaveValue('0')
+    expect(within(within(dialog).getByLabelText('Drawn as')).getAllByRole('option').map((x) => x.textContent)).toEqual([
+      'Plain box', 'Cement plug', 'Bridge plug', 'Cement retainer', 'Packer', 'Fish or junk', 'Fill or sand',
+    ])
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Lost tools')
+    await userEvent.selectOptions(within(dialog).getByLabelText('Drawn as'), 'Fish or junk')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(sent).toHaveLength(2))
+
+    expect(sent).toEqual([
+      { path: 'ct-packer/component-type', body: { name: 'Packer', isActive: true, sortOrder: 40, kind: 3, isMainPipe: false, symbol: 6 } },
+      { path: 'plug-type', body: { name: 'Lost tools', isActive: true, sortOrder: 0, symbol: 5 } },
+    ])
+
+    await userEvent.selectOptions(screen.getByLabelText('List'), 'Cement top methods')
+    await userEvent.click(await screen.findByRole('button', { name: 'New cement top method' }))
+    expect(within(await screen.findByRole('dialog')).queryByLabelText('Drawn as')).not.toBeInTheDocument()
   })
 })

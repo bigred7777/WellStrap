@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/client'
-import type { StringKind } from '@/features/setup/api'
-import { downholeKey, type NamedRef } from '../api'
+import type { ComponentSymbol, PlugSymbol, StringKind } from '@/features/setup/api'
+import { downholeKey, type DepthReference, type NamedRef } from '../api'
 
 /*
  * WellStrap's well detail API, as listed by the site's Swagger page. Every call answers with the
@@ -41,6 +41,8 @@ export interface StringComponent extends ComponentFields {
   sequence: number
   componentType: NamedRef
   isMainPipe: boolean
+  /** How the schematic draws it, from its component type. */
+  symbol: ComponentSymbol
   /** Worked out by the server from the string's top depth and the lengths above. */
   top: number
   bottom: number
@@ -137,6 +139,8 @@ export interface PlugFields {
 export interface Plug extends PlugFields {
   id: string
   plugType: NamedRef
+  /** How the schematic draws it, from its plug type. */
+  symbol: PlugSymbol
   isInHole: boolean
 }
 
@@ -184,6 +188,13 @@ export interface WellboreDetail {
   number: number
   name: string | null
   totalDepth: number | null
+  plugBackDepth: number | null
+  /** Where this wellbore leaves the one it was sidetracked from. */
+  kickOffPoint: number | null
+  parentWellboreId: string | null
+  /** Shown with the depths; never added to or taken from them. */
+  kellyBushingHeight: number | null
+  depthReference: DepthReference | null
   /** Casing and liner strings. */
   strings: TubularString[]
   holeSections: HoleSection[]

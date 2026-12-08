@@ -328,7 +328,12 @@ export function WellOverviewPage() {
       )}
 
       {open?.kind === 'identification' && <IdentificationDialog well={well} onClose={close} />}
-      {open?.kind === 'wellbore' && <WellboreDialog wellId={well.id} wellbore={open.wellbore} onClose={close} />}
+      {open?.kind === 'wellbore' && <WellboreDialog
+          wellId={well.id}
+          wellbore={open.wellbore}
+          others={well.wellbores.filter((x) => x.id !== open.wellbore?.id)}
+          onClose={close}
+        />}
       {open?.kind === 'completion' && (
         <CompletionDialog wellId={well.id} wellboreId={open.wellboreId} completion={open.completion} onClose={close} />
       )}

@@ -130,4 +130,75 @@ describe('WellOverviewPage', () => {
     expect(await screen.findByRole('region', { name: 'Wellbore 2 · Sidetrack 1' })).toBeInTheDocument()
     expect(posted[0]).toMatchObject({ name: 'Sidetrack 1', isHorizontal: true, totalDepth: null })
   })
+
+  it('offers "Sidetracked from" only when the well has another wellbore, and saves it', async () => {
+    // One wellbore: editing it offers no parent, adding a second one does.
+    wellReturns(overview())
+    answerFormData()
+    const sent: { path: string; body: Record<string, unknown> }[] = []
+    const withSidetrack = overview({
+      wellbores: [...(overview().wellbores as object[]), wellbore(2, [], { name: 'Sidetrack 1', parentWellboreId: 'bore-1', kickOffPoint: 5200 })],
+    })
+    server.use(
+      http.post('*/api/app/wells/well-1/wellbore', async ({ request }) => {
+        sent.push({ path: 'add', body: (await request.json()) as Record<string, unknown> })
+        return HttpResponse.json(withSidetrack)
+      }),
+      http.put('*/api/app/wells/well-1/wellbore/:id', async ({ request, params }) => {
+        sent.push({ path: String(params.id), body: (await request.json()) as Record<string, unknown> })
+        return HttpResponse.json(withSidetrack)
+      }),
+    )
+    renderWithProviders(<WellOverviewPage />, { ...canEdit, ...at })
+
+    await userEvent.click(within(await screen.findByRole('region', { name: /^Wellbore 1/ })).getAllByRole('button', { name: 'Edit' })[0])
+    let dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByLabelText('Sidetracked from')).not.toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add a wellbore' }))
+    dialog = await screen.findByRole('dialog')
+    const parent = within(dialog).getByLabelText('Sidetracked from')
+    expect(within(parent).getAllByRole('option').map((x) => x.textContent)).toEqual(['Not a sidetrack', 'Wellbore 1'])
+    await userEvent.selectOptions(parent, 'Wellbore 1')
+    await userEvent.type(within(dialog).getByLabelText('Kick-off point (ft)'), '5200')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await screen.findByRole('region', { name: 'Wellbore 2 · Sidetrack 1' })
+
+    // Editing the sidetrack shows its parent and can clear it; a wellbore is never offered itself.
+    await userEvent.click(within(screen.getByRole('region', { name: /^Wellbore 2/ })).getAllByRole('button', { name: 'Edit' })[0])
+    dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Sidetracked from')).toHaveValue('bore-1')
+    expect(within(within(dialog).getByLabelText('Sidetracked from')).getAllByRole('option')).toHaveLength(2)
+    await userEvent.selectOptions(within(dialog).getByLabelText('Sidetracked from'), 'Not a sidetrack')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(sent).toHaveLength(2))
+
+    expect(sent[0]).toMatchObject({ path: 'add', body: { parentWellboreId: 'bore-1', kickOffPoint: 5200 } })
+    expect(sent[1]).toMatchObject({ path: 'bore-2', body: { parentWellboreId: null, kickOffPoint: 5200 } })
+  })
+
+  it('shows a refused parent beside the choice', async () => {
+    wellReturns(overview({ wellbores: [...(overview().wellbores as object[]), wellbore(2, [], { name: 'Sidetrack 1', parentWellboreId: 'bore-1' })] }))
+    answerFormData()
+    server.use(
+      http.put('*/api/app/wells/well-1/wellbore/bore-1', () =>
+        HttpResponse.json(
+          { error: { code: 'WellStrap:Wellbores:ParentLoop', message: 'That would make two wellbores each the sidetrack of the other.' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    renderWithProviders(<WellOverviewPage />, { ...canEdit, ...at })
+
+    await userEvent.click(within(await screen.findByRole('region', { name: /^Wellbore 1/ })).getAllByRole('button', { name: 'Edit' })[0])
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.selectOptions(within(dialog).getByLabelText('Sidetracked from'), 'Wellbore 2 · Sidetrack 1')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+
+    const alert = await within(dialog).findByRole('alert')
+    expect(alert).toHaveTextContent('each the sidetrack of the other')
+    expect(within(dialog).getByLabelText('Sidetracked from').parentElement).toContainElement(alert)
+    expect(within(dialog).getAllByRole('alert')).toHaveLength(1)
+  })
 })

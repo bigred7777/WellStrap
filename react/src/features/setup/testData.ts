@@ -81,17 +81,17 @@ export const stringTypes = [
 ]
 
 export const componentTypes = [
-  { id: 'ct-casing', name: 'Casing', kind: 1, isMainPipe: true, isActive: true, sortOrder: 10 },
-  { id: 'ct-shoe', name: 'Float shoe', kind: 1, isMainPipe: false, isActive: true, sortOrder: 30 },
-  { id: 'ct-tubing', name: 'Tubing', kind: 3, isMainPipe: true, isActive: true, sortOrder: 10 },
-  { id: 'ct-packer', name: 'Packer', kind: 3, isMainPipe: false, isActive: true, sortOrder: 40 },
-  { id: 'ct-rods', name: 'Rods', kind: 4, isMainPipe: true, isActive: true, sortOrder: 10 },
-  { id: 'ct-pump', name: 'Insert pump', kind: 4, isMainPipe: false, isActive: true, sortOrder: 60 },
+  { id: 'ct-casing', name: 'Casing', kind: 1, isMainPipe: true, symbol: 1, isActive: true, sortOrder: 10 },
+  { id: 'ct-shoe', name: 'Float shoe', kind: 1, isMainPipe: false, symbol: 3, isActive: true, sortOrder: 30 },
+  { id: 'ct-tubing', name: 'Tubing', kind: 3, isMainPipe: true, symbol: 1, isActive: true, sortOrder: 10 },
+  { id: 'ct-packer', name: 'Packer', kind: 3, isMainPipe: false, symbol: 5, isActive: true, sortOrder: 40 },
+  { id: 'ct-rods', name: 'Rods', kind: 4, isMainPipe: true, symbol: 1, isActive: true, sortOrder: 10 },
+  { id: 'ct-pump', name: 'Insert pump', kind: 4, isMainPipe: false, symbol: 8, isActive: true, sortOrder: 60 },
 ]
 
 export const plugTypes = [
-  { id: 'pt-cement', name: 'Cement plug', isActive: true, sortOrder: 10 },
-  { id: 'pt-cibp', name: 'Cast iron bridge plug', isActive: true, sortOrder: 20 },
+  { id: 'pt-cement', name: 'Cement plug', symbol: 1, isActive: true, sortOrder: 10 },
+  { id: 'pt-cibp', name: 'Cast iron bridge plug', symbol: 2, isActive: true, sortOrder: 20 },
 ]
 
 export const cementTopMethods = [
