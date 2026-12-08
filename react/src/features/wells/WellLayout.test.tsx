@@ -33,7 +33,7 @@ describe('WellLayout', () => {
     expect(screen.getByText('Juniper Basin Oil')).toBeInTheDocument()
   })
 
-  it('shows the seven tabs and marks the current one', async () => {
+  it('shows the eight tabs and marks the current one', async () => {
     wellReturns(overview())
     answerWellDetail(wellDetail({ warnings: [] }))
     const view = renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1/strings' })
@@ -41,10 +41,10 @@ describe('WellLayout', () => {
     const nav = await screen.findByRole('navigation', { name: 'Well' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((x) => x.textContent)).toEqual([
-      'Overview', 'Strings', 'Hole and cement', 'Perforations', 'Plugs and junk', 'Formations', 'Fluid levels',
+      'Overview', 'Schematic', 'Strings', 'Hole and cement', 'Perforations', 'Plugs and junk', 'Formations', 'Fluid levels',
     ])
     expect(links.map((x) => x.getAttribute('href'))).toEqual([
-      '/wells/well-1', '/wells/well-1/strings', '/wells/well-1/hole', '/wells/well-1/perforations', '/wells/well-1/plugs',
+      '/wells/well-1', '/wells/well-1/schematic', '/wells/well-1/strings', '/wells/well-1/hole', '/wells/well-1/perforations', '/wells/well-1/plugs',
       '/wells/well-1/formations', '/wells/well-1/fluid-levels',
     ])
     expect(links.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Strings'])
@@ -56,6 +56,17 @@ describe('WellLayout', () => {
     renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
     const again = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
     expect(again.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Overview'])
+  })
+
+  it('is the second tab and is marked current at its address', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1/schematic?asOf=2020-01-01' })
+
+    const links = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
+    expect(links[1]).toHaveTextContent('Schematic')
+    expect(links[1]).toHaveAttribute('href', '/wells/well-1/schematic')
+    expect(links.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Schematic'])
   })
 
   it('shows the warnings with a count on the tab each concerns', async () => {

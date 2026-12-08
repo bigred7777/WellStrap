@@ -89,7 +89,7 @@ describe('layoutSchematic', () => {
     expect(production[0].y2).toBeCloseTo(y(7900))
   })
 
-  it('puts cement against the next casing out where there is no hole section', () => {
+  it('puts cement against the next casing out, hole section or not', () => {
     const bore = cased()
     bore.holeSections = []
     bore.cementJobs = [cement('cem-prod', 0, 400, 'prod'), cement('cem-deep', 6000, 7000, 'prod')]
@@ -109,16 +109,17 @@ describe('layoutSchematic', () => {
     expect(layout.assumed).toContain('Cement, 6,000 to 7,000 ft')
   })
 
-  it('splits cement where the hole size changes', () => {
+  it('splits cement where what is outside it changes', () => {
     const bore = cased()
     bore.cementJobs = [cement('cem-prod', 200, 900, 'prod')]
     const pieces = of(draw(bore), 'cement')
 
-    expect(pieces.map((x) => [x.top, x.bottom, x.part])).toEqual([[200, 500, 0], [500, 900, 1]])
+    // Three pieces: beside the surface pipe, beside its shoe (which has no recorded inside diameter), and below it.
+    expect(pieces.map((x) => [x.top, x.bottom, x.part])).toEqual([[200, 498, 0], [498, 500, 1], [500, 900, 2]])
     expect(new Set(pieces.map((x) => x.key))).toEqual(new Set(['cement:cem-prod']))
-    // Above the surface shoe the hole is 12 1/4 in; below it 7 7/8 in.
-    expect(pieces[0].outer).toBeCloseTo(half(12.25))
-    expect(pieces[1].outer).toBeCloseTo(half(7.875))
+    // Above the surface shoe it fills out to the inside of the surface casing; below it, to the 7 7/8 in hole.
+    expect(pieces[0].outer).toBeCloseTo(half(8.097))
+    expect(pieces[2].outer).toBeCloseTo(half(7.875))
     expect(pieces.every((x) => x.name === 'Cement, 200 to 900 ft')).toBe(true)
   })
 
@@ -127,7 +128,7 @@ describe('layoutSchematic', () => {
     bore.cementJobs = [cement('loose', 100, 300, null)]
     const piece = of(draw(bore), 'cement')[0]
     expect(piece.inner).toBeCloseTo(half(5.5))
-    expect(piece.outer).toBeCloseTo(half(12.25))
+    expect(piece.outer).toBeCloseTo(half(8.097))
   })
 
   it("gives a component with no diameter its neighbour's size and marks it assumed", () => {
@@ -599,6 +600,12 @@ describe('sidetracks', () => {
     // Nothing of the parent below where the sidetrack left it.
     expect(layout.items.filter((x) => x.muted).every((x) => x.bottom <= 5000)).toBe(true)
     expect(layout.items.map((x) => x.recordId)).not.toContain('parent:prod-c2')
+
+    // Where the liner laps inside the parent's casing, its cement stops at that casing, not at the parent's hole.
+    const lap = layout.items.find((x) => x.recordId === 'st-cem' && x.top === 4800)!
+    expect(lap.bottom).toBe(4810)
+    expect(Math.abs(lap.outer - pipe.inner)).toBeLessThan(1)
+    expect(lap.outer).toBeLessThan(one(layout, 'parent:h2').outer - 10)
 
     // The sidetrack's own records are drawn as usual, after the parent's.
     expect(one(layout, 'liner-c2')).toMatchObject({ muted: false, top: 4810, bottom: 8990 })

@@ -10,6 +10,7 @@ import { StatusBadge } from './StatusBadge'
 
 const tabs: { label: string; to: string; exact?: boolean; warnings?: WarningTab }[] = [
   { label: 'Overview', to: '/wells/$wellId', exact: true },
+  { label: 'Schematic', to: '/wells/$wellId/schematic' },
   { label: 'Strings', to: '/wells/$wellId/strings', warnings: 'strings' },
   { label: 'Hole and cement', to: '/wells/$wellId/hole', warnings: 'hole' },
   { label: 'Perforations', to: '/wells/$wellId/perforations', warnings: 'perforations' },

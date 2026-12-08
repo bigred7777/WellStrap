@@ -338,7 +338,7 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     })
   }
 
-  // --- Cement: between its casing and the hole wall, or the next casing out. ---
+  // --- Cement: between its casing and the next casing out, or the hole wall. ---
   for (const job of cementJobs) {
     const own = job.stringId ? casing.filter((x) => x.string.id === job.stringId) : []
     const cuts = new Set<number>([job.top, job.bottom])
@@ -353,9 +353,9 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
       const middle = (top + bottom) / 2
       const against = own.find((x) => covers(x, middle)) ?? (own.length === 0 ? casingAt(middle)[0] : undefined)
       const inner = against ? w(against.od) : 0
-      const hole = holeAt(middle)
+      // The annulus ends at the next casing out where there is one, and at the hole wall where there is not.
       const outside = casingAt(middle).filter((x) => w(x.id) > inner && x !== against)[0]
-      let outer = hole ?? (outside ? w(outside.id) : null)
+      let outer = outside ? w(outside.id) : holeAt(middle)
       const assumed = outer === null
       outer ??= inner > 0 ? inner * 1.25 : w(nominal.outerCasing)
       // Casing recorded wider than the hole leaves no room; a sliver keeps the cement visible.
