@@ -40,6 +40,7 @@
     "WellStrap:Completions:InactiveReference": "The chosen {Field} is inactive and cannot be used for a new entry.",
     "WellStrap:Completions:WrongListKind": "The chosen {Field} belongs to a different list.",
     "WellStrap:Completions:InterestOutOfRange": "An interest is a fraction between 0 and 1.",
+    "WellStrap:Completions:FirstAssignmentRequired": "Give the status and effective date for the new completion.",
     "WellStrap:Tenant:ConnectionStringRequired": "A dedicated tenant needs a connection string.",
     "WellStrap:Tenant:ConnectionStringNotAllowed": "A shared tenant uses the central database and cannot have a connection string.",
     "WellStrap:Tenant:ConnectionFailed": "Could not connect to the database: {Reason}",
