@@ -1,4 +1,5 @@
 import { Link, Outlet } from '@tanstack/react-router'
+import { usePermission } from '@/lib/permissions'
 
 const pages = [
   { label: 'Operators', to: '/setup/operators' },
@@ -9,10 +10,12 @@ const pages = [
 
 /** The frame around the setup screens: one row of links to move between them. */
 export function SetupLayout() {
+  const canLoadDemoData = usePermission('WellStrap.DemoData')
+  const shown = canLoadDemoData ? [...pages, { label: 'Demo data', to: '/setup/demo-data' } as const] : pages
   return (
     <div>
       <nav aria-label="Setup" className="mb-6 flex gap-1 border-b border-slate-200 pb-2">
-        {pages.map((page) => (
+        {shown.map((page) => (
           <Link
             key={page.to}
             to={page.to}

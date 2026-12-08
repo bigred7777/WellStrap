@@ -133,6 +133,48 @@ dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
 Expected: `OK   Host` and `OK   ded1`. See `database-upgrade.md` for what the
 output means.
 
+## 9. Wells and demo data (stage 1B)
+
+If you ran steps 1 to 8 before the wells stage was added, bring everything up
+to date first. Stop the site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds the wells tables to the central database and to every
+dedicated tenant's database, gives each tenant its starting lists (statuses,
+classes, lift types), and grants each tenant's `admin` role the new
+permissions. Expected: `OK   Host` and `OK   ded1`.
+
+Then, signed in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator:
+
+1. The top of the page shows **Wells** and **Setup**.
+2. Open **Setup**, then **Lists**. Expected: five statuses, starting with
+   Active.
+3. Open **Setup**, then **Demo data**, and choose **Load demo data**. It
+   creates 300 wells and can take up to a minute.
+4. Choose **Open the well list**. Expected: "Showing 1 to 25 of 300".
+5. Type `mesa` in the search box. Expected: 20 wells on the lease
+   "Mesa Verde Unit".
+6. Open **Mesa Verde Unit # 2H**. Expected: two wellbores, "Original hole" and
+   "Sidetrack 1", and a completion under each.
+7. On "Mesa Verde Unit # 3", choose **Record a change**, pick a different
+   status, and save. Expected: a new first row in its history dated today.
+8. Go back to **Setup**, then **Demo data**. Expected: no button, and a note
+   that the tenant already has 300 wells.
+
+Repeat steps 3 to 6 on `https://ded1.dev.localhost:44355`. Its wells are
+stored in its own database: in SQL Server Management Studio,
+`SELECT COUNT(*) FROM WsWells` returns 300 in `WellStrap_ded1` and does not
+change in `WellStrap` when you load into `ded1`.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

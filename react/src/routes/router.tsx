@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
@@ -71,7 +72,9 @@ const leasesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setu
 const batteriesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/batteries', component: BatteriesPage })
 const listsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/lists', component: ListsPage })
 
-const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, listsRoute]
+const demoDataRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/demo-data', component: DemoDataPage })
+
+const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, listsRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,
