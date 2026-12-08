@@ -1,6 +1,6 @@
 import { componentSymbols, stringKinds, type ComponentSymbol, type PlugSymbol } from '@/features/setup/api'
 import { formatDate } from '../format'
-import type { StringComponent, TubularString, WellDetail } from '../detail/api'
+import type { StringComponent, TubularString, WellboreDetail, WellDetail } from '../detail/api'
 import { feet, interval, num } from '../detail/format'
 import { axisTicks, depthRange, depthScale, resolveWindow, widthScale, type DepthWindow } from './scale'
 
@@ -110,6 +110,8 @@ const fact = (label: string, value: string | null | undefined): Fact[] => (value
 const inches = (value: number | null | undefined) => (value === null || value === undefined ? null : `${num(value)} in`)
 
 interface Segment {
+  /** True when it belongs to the wellbore this one was sidetracked from. */
+  muted: boolean
   string: TubularString
   component: StringComponent
   top: number
@@ -121,7 +123,7 @@ interface Segment {
 }
 
 /** Every component of a string with a diameter to draw it at. */
-function segmentsOf(string: TubularString, fallback: number): Segment[] {
+function segmentsOf(string: TubularString, fallback: number, muted = false): Segment[] {
   const sized = string.components.filter((x) => x.outsideDiameter !== null && x.outsideDiameter > 0)
   return string.components.map((component) => {
     let od = component.outsideDiameter !== null && component.outsideDiameter > 0 ? component.outsideDiameter : null
@@ -135,11 +137,44 @@ function segmentsOf(string: TubularString, fallback: number): Segment[] {
     }
     od ??= fallback
     const recordedId = component.insideDiameter !== null && component.insideDiameter > 0 && component.insideDiameter < od
-    return { string, component, top: component.top, bottom: component.bottom, od, id: recordedId ? component.insideDiameter! : od * 0.92, assumed }
+    return { muted, string, component, top: component.top, bottom: component.bottom, od, id: recordedId ? component.insideDiameter! : od * 0.92, assumed }
   })
 }
 
 const covers = (x: { top: number; bottom: number }, depth: number) => x.top <= depth && depth <= x.bottom
+
+/** The least distance, in drawing units, between two labels on the same side. */
+export const labelHeight = 14
+
+/**
+ * Moves labels apart so none sits on another, without changing their order. Each is pushed down
+ * just far enough to clear the one above; if that runs the last one off the bottom, the run is
+ * pulled back up from the end.
+ */
+function spread(labels: SchematicLabel[], limit: number) {
+  labels.sort((a, b) => a.anchorY - b.anchorY)
+  labels.forEach((label, index) => {
+    label.y = index === 0 ? label.anchorY : Math.max(label.anchorY, labels[index - 1].y + labelHeight)
+  })
+  for (let index = labels.length - 1, ceiling = limit; index >= 0; index--, ceiling -= labelHeight) {
+    labels[index].y = Math.min(labels[index].y, ceiling)
+  }
+}
+
+/** A diameter as it is said in the field: 5 1/2, 8 5/8, 2 7/8. Anything not on a sixteenth stays a decimal. */
+export function inchText(diameter: number): string {
+  const sixteenths = diameter * 16
+  if (Math.abs(sixteenths - Math.round(sixteenths)) > 1e-6) {
+    return num(diameter)
+  }
+  const whole = Math.floor(diameter + 1e-9)
+  let [top, bottom] = [Math.round(sixteenths) - whole * 16, 16]
+  while (top > 0 && top % 2 === 0) {
+    top /= 2
+    bottom /= 2
+  }
+  return top === 0 ? String(whole) : whole === 0 ? `${top}/${bottom}` : `${whole} ${top}/${bottom}`
+}
 
 export function layoutSchematic(detail: WellDetail, wellboreId: string, options: LayoutOptions): SchematicLayout {
   const { width, height } = options
@@ -165,13 +200,57 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     warnings.set(warning.recordId, [warnings.get(warning.recordId), warning.message].filter(Boolean).join(' '))
   }
 
+  // --- The wellbores this one was sidetracked from, nearest first, each shown above where it was left. ---
+  const ancestors: { bore: WellboreDetail; limit: number }[] = []
+  const seen = new Set([bore.id])
+  for (let child = bore, limit = Infinity; child.parentWellboreId !== null && child.kickOffPoint !== null; ) {
+    const parent = detail.wellbores.find((x) => x.id === child.parentWellboreId)
+    // A parent that is missing, or one already followed, ends the chain.
+    if (!parent || seen.has(parent.id)) {
+      break
+    }
+    seen.add(parent.id)
+    limit = Math.min(limit, child.kickOffPoint)
+    ancestors.push({ bore: parent, limit })
+    child = parent
+  }
+
   // --- Casing and liners: shallower strings are the outer ones. ---
-  const casingStrings = bore.strings
-    .filter((x) => x.isInHole)
-    .sort((a, b) => (a.bottomDepth ?? a.topDepth) - (b.bottomDepth ?? b.topDepth) || a.topDepth - b.topDepth)
-  const casing: Segment[] = casingStrings.flatMap((string, rank) =>
-    segmentsOf(string, nominal.outerCasing * nominal.casingStep ** rank),
+  const inHole = (source: WellboreDetail) =>
+    source.strings
+      .filter((x) => x.isInHole)
+      .sort((a, b) => (a.bottomDepth ?? a.topDepth) - (b.bottomDepth ?? b.topDepth) || a.topDepth - b.topDepth)
+  const rankWidth = (rank: number) => nominal.outerCasing * nominal.casingStep ** rank
+  const casingStrings = inHole(bore)
+  const parentStrings = ancestors.flatMap(({ bore: parent, limit }) =>
+    inHole(parent)
+      .map((string, rank) => ({ string, rank, limit }))
+      .filter((x) => x.string.topDepth < x.limit),
   )
+  const casing: Segment[] = [
+    ...casingStrings.flatMap((string, rank) => segmentsOf(string, rankWidth(rank))),
+    // Cut off at the kick-off point: below it the parent is another hole.
+    ...parentStrings.flatMap(({ string, rank, limit }) =>
+      segmentsOf(string, rankWidth(rank), true)
+        .filter((x) => x.top < limit)
+        .map((x) => ({ ...x, bottom: Math.min(x.bottom, limit) })),
+    ),
+  ]
+  const holes = [
+    ...bore.holeSections.map((x) => ({ ...x, muted: false })),
+    ...ancestors.flatMap(({ bore: parent, limit }) =>
+      parent.holeSections.filter((x) => x.top < limit).map((x) => ({ ...x, bottom: Math.min(x.bottom, limit), muted: true })),
+    ),
+  ]
+  const cementJobs = [
+    ...bore.cementJobs.map((x) => ({ ...x, muted: false })),
+    ...ancestors.flatMap(({ bore: parent, limit }) =>
+      parent.cementJobs.filter((x) => x.top < limit).map((x) => ({ ...x, bottom: Math.min(x.bottom, limit), muted: true })),
+    ),
+  ]
+  /** A parent's records are told apart from this wellbore's own by their key and their name. */
+  const parentId = (id: string, muted: boolean) => (muted ? `parent:${id}` : id)
+  const parentName = (name: string, muted: boolean) => (muted ? `${name} (parent wellbore)` : name)
 
   const completions = bore.completions
   const tubingStrings = completions.flatMap((c) => c.strings.filter((x) => x.isInHole && x.kind === stringKinds.tubing))
@@ -180,7 +259,7 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
   const rods = rodStrings.map((string) => segmentsOf(string, nominal.rods))
 
   const diameters = [
-    ...bore.holeSections.map((x) => x.diameter),
+    ...holes.map((x) => x.diameter),
     ...casing.map((x) => x.od * 1.25),
     ...tubing.flat().map((x) => x.od),
     nominal.plug,
@@ -188,7 +267,7 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
   const w = widthScale(Math.max(...diameters), maxHalfWidth)
 
   const holeAt = (depth: number) => {
-    const section = bore.holeSections.find((x) => covers(x, depth))
+    const section = holes.find((x) => covers(x, depth))
     return section ? w(section.diameter) : null
   }
   /** The casing components across a depth, innermost first. */
@@ -226,12 +305,29 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     })
   }
 
+  // --- Formation tops: lines across the whole drawing, behind everything. ---
+  for (const top of bore.formationTops) {
+    push({
+      kind: 'formation',
+      recordId: top.id,
+      name: `${top.formation.name} top at ${feet(top.top)}`,
+      tab: 'formations',
+      top: top.top,
+      bottom: top.top,
+      inner: 0,
+      outer: maxHalfWidth,
+      assumed: false,
+      facts: [...fact('Formation', top.formation.name), ...fact('Top', feet(top.top)), ...fact('Bottom', top.bottom !== null ? feet(top.bottom) : null), ...fact('Comments', top.comments)],
+    })
+  }
+
   // --- Hole ---
-  for (const section of bore.holeSections) {
+  for (const section of holes) {
     push({
       kind: 'hole',
-      recordId: section.id,
-      name: `Hole ${inches(section.diameter)}, ${interval(section.top, section.bottom)}`,
+      recordId: parentId(section.id, section.muted),
+      muted: section.muted,
+      name: parentName(`Hole ${inches(section.diameter)}, ${interval(section.top, section.bottom)}`, section.muted),
       tab: 'hole',
       top: section.top,
       bottom: section.bottom,
@@ -243,11 +339,11 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
   }
 
   // --- Cement: between its casing and the hole wall, or the next casing out. ---
-  for (const job of bore.cementJobs) {
+  for (const job of cementJobs) {
     const own = job.stringId ? casing.filter((x) => x.string.id === job.stringId) : []
     const cuts = new Set<number>([job.top, job.bottom])
     const within = (depth: number) => depth > job.top && depth < job.bottom
-    bore.holeSections.forEach((x) => [x.top, x.bottom].filter(within).forEach((d) => cuts.add(d)))
+    holes.forEach((x) => [x.top, x.bottom].filter(within).forEach((d) => cuts.add(d)))
     casing.forEach((x) => [x.top, x.bottom].filter(within).forEach((d) => cuts.add(d)))
     const depths = [...cuts].sort((a, b) => a - b)
 
@@ -276,8 +372,9 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     for (const piece of pieces) {
       push({
         kind: 'cement',
-        recordId: job.id,
-        name: `Cement, ${interval(job.top, job.bottom)}`,
+        recordId: parentId(job.id, job.muted),
+        muted: job.muted,
+        name: parentName(`Cement, ${interval(job.top, job.bottom)}`, job.muted),
         tab: 'hole',
         ...piece,
         facts: [
@@ -298,8 +395,18 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     ...fact('Run', formatDate(s.runDate)),
     ...fact('Set at', s.bottomDepth !== null ? feet(s.bottomDepth) : null),
   ]
-  const drawString = (kind: 'casing' | 'tubing' | 'rods', string: TubularString, segments: Segment[], cx: number, fallback: number) => {
-    const stringWarning = warnings.get(string.id) ?? null
+  const drawString = (
+    kind: 'casing' | 'tubing' | 'rods',
+    string: TubularString,
+    segments: Segment[],
+    cx: number,
+    fallback: number,
+    muted = false,
+  ) => {
+    const stringWarning = muted ? null : (warnings.get(string.id) ?? null)
+    if (segments.length === 0 && muted) {
+      return
+    }
     if (segments.length === 0) {
       push({
         kind,
@@ -321,13 +428,17 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     for (const segment of segments) {
       const c = segment.component
       const isPipe = c.symbol === componentSymbols.pipe || c.isMainPipe
-      const own = [warnings.get(c.id), stringWarning].filter(Boolean).join(' ') || null
+      const own = muted ? null : [warnings.get(c.id), stringWarning].filter(Boolean).join(' ') || null
       push({
         kind: isPipe ? kind : 'component',
-        recordId: c.id,
-        name: isPipe
-          ? `${string.stringType.name}, ${interval(segment.top, segment.bottom)}`
-          : `${c.componentType.name} at ${feet(segment.top)} (${string.stringType.name})`,
+        recordId: parentId(c.id, muted),
+        muted,
+        name: parentName(
+          isPipe
+            ? `${string.stringType.name}, ${interval(segment.top, segment.bottom)}`
+            : `${c.componentType.name} at ${feet(segment.top)} (${string.stringType.name})`,
+          muted,
+        ),
         tab: 'strings',
         top: segment.top,
         bottom: segment.bottom,
@@ -354,8 +465,11 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     }
   }
 
+  parentStrings.forEach(({ string, rank }) =>
+    drawString('casing', string, casing.filter((x) => x.string === string), centre, rankWidth(rank), true),
+  )
   casingStrings.forEach((string, rank) =>
-    drawString('casing', string, casing.filter((x) => x.string === string), centre, nominal.outerCasing * nominal.casingStep ** rank),
+    drawString('casing', string, casing.filter((x) => x.string === string), centre, rankWidth(rank)),
   )
 
   // --- Perforations: on the innermost casing; open-hole intervals on the hole wall. ---
@@ -478,6 +592,55 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
   }
   mark('pbtd', 'Plug-back depth', bore.plugBackDepth)
   mark('td', 'Total depth', bore.totalDepth)
+  if (ancestors.length > 0) {
+    mark('window', 'Sidetrack window', bore.kickOffPoint)
+  }
+
+  // --- Labels ---
+  const labels: SchematicLabel[] = []
+  const visible = (depth: number) => depth >= window.top && depth <= window.bottom
+  const label = (item: SchematicItem | undefined, side: 'left' | 'right', text: string, depth: number) => {
+    if (item && visible(depth) && !labels.some((x) => x.itemKey === item.key)) {
+      labels.push({ itemKey: item.key, side, text, anchorY: y(depth), y: y(depth) })
+    }
+  }
+  const itemOf = (recordId: string) => items.find((x) => x.recordId === recordId)
+
+  for (const string of [...casingStrings, ...tubingStrings, ...rodStrings]) {
+    const last = string.components.at(-1)
+    const pipe = string.components.find((x) => x.isMainPipe && x.outsideDiameter !== null) ?? string.components.find((x) => x.outsideDiameter !== null)
+    const size = [pipe?.outsideDiameter ? `${inchText(pipe.outsideDiameter)} in` : null, pipe?.weight ? `${num(pipe.weight)} lb/ft` : null].filter(Boolean)
+    if (last) {
+      // Named at its shoe: that depth is what a string is known by.
+      label(itemOf(last.id), 'right', [string.stringType.name, ...size, `at ${feet(last.bottom)}`].join(' '), last.bottom)
+    } else {
+      label(itemOf(string.id), 'right', `${string.stringType.name}, no components recorded`, string.topDepth)
+    }
+    for (const c of string.components.filter((x) => x !== last && !(x.symbol === componentSymbols.pipe || x.isMainPipe))) {
+      label(itemOf(c.id), 'right', `${c.componentType.name} ${feet(c.top)}`, c.top)
+    }
+  }
+  for (const item of items) {
+    if (item.muted && item.kind !== 'perforation') {
+      continue
+    }
+    if (item.kind === 'plug') {
+      label(item, 'right', item.name.replace(' at ', ' '), item.top)
+    } else if (item.kind === 'perforation') {
+      label(item, 'right', `${item.name.includes('open-hole') ? 'Open hole' : 'Perforations'} ${interval(item.top, item.bottom)}${item.muted ? ' (closed)' : ''}`, item.top)
+    } else if (item.kind === 'fluid-level') {
+      label(item, 'right', item.name.replace(' at ', ' ').replace(' on ', ', '), item.top)
+    } else if (item.kind === 'depth-mark') {
+      const parent = item.recordId.startsWith('window:') ? ancestors[0]?.bore : undefined
+      label(item, 'right', parent ? `${item.name}, from ${parent.name ?? `wellbore ${parent.number}`}` : item.name, item.top)
+    } else if (item.kind === 'formation') {
+      label(item, 'left', item.name.replace(' top at ', ' '), item.top)
+    }
+  }
+  spread(labels.filter((x) => x.side === 'right'), height - verticalPadding)
+  spread(labels.filter((x) => x.side === 'left'), height - verticalPadding)
+  // Left side first, then down the page: the order they are read in.
+  labels.sort((a, b) => a.side.localeCompare(b.side) || a.y - b.y)
 
   return {
     width,
@@ -487,7 +650,7 @@ export function layoutSchematic(detail: WellDetail, wellboreId: string, options:
     window,
     ticks: axisTicks(window).map((depth) => ({ depth, y: y(depth) })),
     items,
-    labels: [],
+    labels,
     assumed: [...new Set(items.filter((x) => x.assumed).map((x) => x.name))],
     empty: items.length === 0,
   }

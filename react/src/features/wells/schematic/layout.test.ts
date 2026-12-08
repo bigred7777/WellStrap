@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { wellDetail } from '../detail/testData'
-import { layoutSchematic, nominal, verticalPadding, type SchematicItem, type SchematicLayout } from './layout'
-import { cased, cement, completion, hole, level, options, perforation, plug, string, warning, well, wellbore } from './layoutTestData'
+import { inchText, labelHeight, layoutSchematic, nominal, verticalPadding, type SchematicItem, type SchematicLayout } from './layout'
+import { cased, cement, completion, formation, hole, level, options, perforation, plug, string, warning, well, wellbore } from './layoutTestData'
 
 const draw = (bore = cased(), extra: Partial<typeof options> & { from?: number; to?: number } = {}, warnings = [] as ReturnType<typeof warning>[]) =>
   layoutSchematic(well([bore], warnings), 'wb-1', { ...options, ...extra })
@@ -433,5 +433,247 @@ describe('layoutSchematic', () => {
         expect(layout.items.every((x) => x.outer > 0 && x.y2 >= x.y1 && x.outer >= x.inner), `fixture ${index}`).toBe(true)
       }
     }
+  })
+})
+
+describe('labels', () => {
+  const texts = (layout: SchematicLayout, side: 'left' | 'right' = 'right') => layout.labels.filter((x) => x.side === side).map((x) => x.text)
+
+  it('labels each string at its shoe with size, weight and depth', () => {
+    const layout = draw()
+    expect(texts(layout)).toContain('Surface casing 8 5/8 in 24 lb/ft at 500 ft')
+    expect(texts(layout)).toContain('Production casing 5 1/2 in 17 lb/ft at 7,900 ft')
+
+    const label = layout.labels.find((x) => x.text.startsWith('Production casing'))!
+    expect(label.anchorY).toBeCloseTo(y(7900))
+    // It points at the string's last component, the shoe, and the shoe gets no second label.
+    expect(label.itemKey).toBe('component:prod-c2')
+    expect(texts(layout).filter((x) => x.startsWith('Float shoe'))).toEqual([])
+  })
+
+  it('leaves size and weight out of a label when they are unknown', () => {
+    const bore = cased()
+    bore.strings[1].components.forEach((c) => Object.assign(c, { outsideDiameter: null, weight: null }))
+    bore.strings[0].components[0].weight = null
+    bore.strings.push(string('liner', 'Production liner', 2, 7600, []))
+    const layout = draw(bore)
+
+    expect(texts(layout)).toContain('Production casing at 7,900 ft')
+    expect(texts(layout)).toContain('Surface casing 8 5/8 in at 500 ft')
+    expect(texts(layout)).toContain('Production liner, no components recorded')
+  })
+
+  it('labels non-pipe components, plugs, perforations, fluid level and depth marks on the right', () => {
+    const bore = cased()
+    bore.plugBackDepth = 7850
+    bore.plugs = [plug('plug', 7600, 7602)]
+    bore.completions[0] = completion('comp-1', 1, {
+      strings: [
+        string('tbg', 'Tubing', 3, 0, [
+          { name: 'Tubing', length: 7000, od: 2.875, weight: 6.5 },
+          { name: 'Packer', length: 7, od: 4.625, symbol: 5 },
+          { name: 'Tubing', length: 60, od: 2.875, symbol: 1, main: true },
+          { name: 'Seating nipple', length: 1, od: 2.875, symbol: 7 },
+        ], { completionId: 'comp-1' }),
+      ],
+      perforations: [perforation('p1', 7400, 7460), perforation('p2', 7500, 7520, { isOpen: false }), perforation('oh', 7920, 7990, { isOpenHole: true })],
+      fluidLevels: [level('l', '2026-10-01', 6200)],
+    })
+    const layout = draw(bore)
+
+    expect(texts(layout)).toEqual([
+      'Surface casing 8 5/8 in 24 lb/ft at 500 ft',
+      'Fluid level 6,200 ft, Oct 1, 2026',
+      'Packer 7,000 ft',
+      'Tubing 2 7/8 in 6.5 lb/ft at 7,068 ft',
+      'Perforations 7,400 to 7,460 ft',
+      'Perforations 7,500 to 7,520 ft (closed)',
+      'Cast iron bridge plug 7,600 to 7,602 ft',
+      'Plug-back depth 7,850 ft',
+      'Production casing 5 1/2 in 17 lb/ft at 7,900 ft',
+      'Open hole 7,920 to 7,990 ft',
+      'Total depth 8,000 ft',
+    ])
+    // Every label points at something drawn.
+    const keys = new Set(layout.items.map((x) => x.key))
+    expect(layout.labels.every((x) => keys.has(x.itemKey))).toBe(true)
+  })
+
+  it('labels formation tops on the left and draws them across the full width', () => {
+    const bore = cased()
+    bore.formationTops = [formation('f1', 'San Andres', 4700), formation('f2', 'Wolfcamp', 7300)]
+    const layout = draw(bore)
+
+    expect(texts(layout, 'left')).toEqual(['San Andres 4,700 ft', 'Wolfcamp 7,300 ft'])
+    const top = one(layout, 'f1')
+    expect(top).toMatchObject({ kind: 'formation', tab: 'formations', top: 4700, name: 'San Andres top at 4,700 ft', outer: layout.maxHalfWidth })
+    expect(top.y1).toBeCloseTo(y(4700))
+    // Behind everything else.
+    expect(layout.items[0].kind).toBe('formation')
+    expect(texts(layout).some((x) => x.includes('San Andres'))).toBe(false)
+  })
+
+  it('spreads labels that would overlap and keeps their order', () => {
+    const bore = cased()
+    bore.plugs = [plug('a', 7000, 7002), plug('b', 7010, 7012), plug('c', 7020, 7022), plug('d', 7025, null)]
+    const layout = draw(bore)
+    const right = layout.labels.filter((x) => x.side === 'right').sort((p, q) => p.y - q.y)
+
+    for (let i = 1; i < right.length; i++) {
+      expect(right[i].y - right[i - 1].y, right[i].text).toBeGreaterThanOrEqual(labelHeight - 1e-9)
+      expect(right[i].anchorY, right[i].text).toBeGreaterThanOrEqual(right[i - 1].anchorY)
+    }
+    const plugs = right.filter((x) => x.text.startsWith('Cast iron'))
+    expect(plugs.map((x) => x.itemKey)).toEqual(['plug:a', 'plug:b', 'plug:c', 'plug:d'])
+    // The first stays where its plug is; the rest are pushed down from it.
+    expect(plugs[0].y).toBeCloseTo(plugs[0].anchorY)
+    expect(plugs[3].y).toBeGreaterThan(plugs[3].anchorY)
+  })
+
+  it('shifts a run of labels up when it would run off the bottom', () => {
+    const bore = cased()
+    bore.plugBackDepth = 7995
+    bore.plugs = [plug('a', 7990, 7992), plug('b', 7994, null), plug('c', 7996, null)]
+    const layout = draw(bore)
+    const right = layout.labels.filter((x) => x.side === 'right').sort((p, q) => p.y - q.y)
+
+    expect(Math.max(...right.map((x) => x.y))).toBeLessThanOrEqual(options.height - verticalPadding)
+    for (let i = 1; i < right.length; i++) {
+      expect(right[i].y - right[i - 1].y).toBeGreaterThanOrEqual(labelHeight - 1e-9)
+    }
+    expect(right.at(-1)!.text).toBe('Total depth 8,000 ft')
+    expect(right.at(-1)!.y).toBeLessThan(right.at(-1)!.anchorY + 1e-9)
+  })
+
+  it('leaves out labels for what is outside the window', () => {
+    const layout = draw(cased(), { from: 7000, to: 7950 })
+    expect(texts(layout)).toEqual(['Production casing 5 1/2 in 17 lb/ft at 7,900 ft'])
+  })
+
+  it('writes diameters as inches with common fractions', () => {
+    expect([5.5, 8.625, 2.875, 13.375, 7, 0.875, 9.625, 4.5, 1.0625].map(inchText)).toEqual([
+      '5 1/2', '8 5/8', '2 7/8', '13 3/8', '7', '7/8', '9 5/8', '4 1/2', '1 1/16',
+    ])
+    expect(inchText(4.892)).toBe('4.892')
+    expect(inchText(2.441)).toBe('2.441')
+  })
+})
+
+describe('sidetracks', () => {
+  /** The original hole, and a sidetrack leaving it at 5,000 ft with a liner hung at 4,800 ft. */
+  function sidetracked() {
+    const original = cased()
+    original.name = 'Original hole'
+    original.plugs = [plug('kick-plug', 5000, 5030)]
+    original.formationTops = [formation('f1', 'San Andres', 4700)]
+    original.completions[0] = completion('comp-1', 1, {
+      strings: [string('old-tbg', 'Tubing', 3, 0, [{ name: 'Tubing', length: 7000, od: 2.875 }], { completionId: 'comp-1' })],
+      perforations: [perforation('old-perf', 7400, 7460)],
+    })
+    const sidetrack = wellbore({
+      id: 'wb-2',
+      number: 2,
+      name: 'Sidetrack 1',
+      totalDepth: 9000,
+      kickOffPoint: 5000,
+      parentWellboreId: 'wb-1',
+      holeSections: [hole('st-hole', 5000, 9000, 4.75)],
+      strings: [string('liner', 'Production liner', 2, 4800, [{ name: 'Liner hanger', length: 10, od: 4.75, symbol: 4, main: false }, { name: 'Casing', length: 4180, od: 4.5, id: 4, symbol: 1, main: true }], { wellboreId: 'wb-2' })],
+      cementJobs: [{ ...cement('st-cem', 4800, 8990, 'liner'), wellboreId: 'wb-2' }],
+      completions: [completion('comp-2', 1, { strings: [string('st-tbg', 'Tubing', 3, 0, [{ name: 'Tubing', length: 4700, od: 2.875 }], { wellboreId: 'wb-2', completionId: 'comp-2' })] })],
+    })
+    return well([original, sidetrack])
+  }
+  const drawSidetrack = (detail = sidetracked()) => layoutSchematic(detail, 'wb-2', options)
+
+  it("draws the parent's hole, casing and cement above the kick-off point, muted", () => {
+    const layout = drawSidetrack()
+    expect(layout.window).toEqual({ top: 0, bottom: 9000 })
+
+    const pipe = one(layout, 'parent:prod-c1')
+    expect(pipe).toMatchObject({ kind: 'casing', muted: true, top: 0, bottom: 5000, name: 'Production casing, 0 to 5,000 ft (parent wellbore)', warning: null })
+    expect(one(layout, 'parent:surf-c1')).toMatchObject({ muted: true, bottom: 498 })
+    expect(one(layout, 'parent:h2')).toMatchObject({ kind: 'hole', muted: true, top: 500, bottom: 5000 })
+    const sheath = layout.items.filter((x) => x.recordId === 'parent:cem-prod')
+    expect(sheath.map((x) => [x.top, x.bottom, x.muted])).toEqual([[3000, 5000, true]])
+    // Nothing of the parent below where the sidetrack left it.
+    expect(layout.items.filter((x) => x.muted).every((x) => x.bottom <= 5000)).toBe(true)
+    expect(layout.items.map((x) => x.recordId)).not.toContain('parent:prod-c2')
+
+    // The sidetrack's own records are drawn as usual, after the parent's.
+    expect(one(layout, 'liner-c2')).toMatchObject({ muted: false, top: 4810, bottom: 8990 })
+    const order = layout.items.map((x) => x.recordId)
+    expect(order.indexOf('parent:prod-c1')).toBeLessThan(order.indexOf('liner-c1'))
+
+    const mark = one(layout, 'window:wb-2')
+    expect(mark).toMatchObject({ kind: 'depth-mark', top: 5000, name: 'Sidetrack window 5,000 ft' })
+    expect(layout.labels.map((x) => x.text)).toContain('Sidetrack window 5,000 ft, from Original hole')
+    expect(layout.labels.some((x) => x.text.includes('Production casing'))).toBe(false)
+  })
+
+  it("puts the sidetrack's tubing inside the parent's casing above the kick-off point", () => {
+    const detail = sidetracked()
+    detail.wellbores[1].plugs = [{ ...plug('st-plug', 3000, 3002), wellboreId: 'wb-2' }]
+    const layout = drawSidetrack(detail)
+
+    // A plug above the kick-off point sits inside the parent's production casing.
+    expect(one(layout, 'st-plug').outer).toBeCloseTo(one(layout, 'parent:prod-c1').inner)
+    expect(one(layout, 'st-plug').assumed).toBe(false)
+    expect(one(layout, 'st-tbg-c1').outer).toBeLessThan(one(layout, 'parent:prod-c1').inner)
+  })
+
+  it("does not draw the parent's tubing, rods, perforations or plugs", () => {
+    const ids = drawSidetrack().items.map((x) => x.recordId).join(' ')
+    for (const id of ['old-tbg', 'old-perf', 'kick-plug', 'f1']) {
+      expect(ids).not.toContain(id)
+    }
+    expect(drawSidetrack().items.filter((x) => x.muted).every((x) => ['hole', 'cement', 'casing', 'component'].includes(x.kind))).toBe(true)
+  })
+
+  it('follows a sidetrack of a sidetrack to the first wellbore', () => {
+    const detail = sidetracked()
+    detail.wellbores.push(
+      wellbore({
+        id: 'wb-3', number: 3, name: 'Sidetrack 2', totalDepth: 9500, kickOffPoint: 7000, parentWellboreId: 'wb-2',
+        holeSections: [hole('st2-hole', 7000, 9500, 3.875)],
+      }),
+    )
+    const layout = layoutSchematic(detail, 'wb-3', options)
+    const muted = layout.items.filter((x) => x.muted)
+
+    // The first sidetrack down to 7,000 ft, and the original hole down to 5,000 ft where that left it.
+    expect(one(layout, 'parent:liner-c2')).toMatchObject({ top: 4810, bottom: 7000 })
+    expect(one(layout, 'parent:st-hole')).toMatchObject({ top: 5000, bottom: 7000 })
+    expect(one(layout, 'parent:prod-c1')).toMatchObject({ top: 0, bottom: 5000 })
+    expect(muted.filter((x) => x.recordId.endsWith('h2'))[0].bottom).toBe(5000)
+    expect(layout.labels.map((x) => x.text)).toContain('Sidetrack window 7,000 ft, from Sidetrack 1')
+  })
+
+  it('stops following parents after the first repeat', () => {
+    const detail = sidetracked()
+    // Bad data: each names the other.
+    Object.assign(detail.wellbores[0], { parentWellboreId: 'wb-2', kickOffPoint: 100 })
+    const layout = drawSidetrack(detail)
+
+    expect(layout.items.filter((x) => x.recordId === 'parent:prod-c1')).toHaveLength(1)
+    expect(layout.items.some((x) => x.recordId.startsWith('parent:liner'))).toBe(false)
+    expect(layout.items.map((x) => x.key + x.part).length).toBe(new Set(layout.items.map((x) => x.key + ':' + x.part)).size)
+  })
+
+  it('draws a sidetrack alone when it has no parent or no kick-off point', () => {
+    const noParent = sidetracked()
+    noParent.wellbores[1].parentWellboreId = null
+    const alone = drawSidetrack(noParent)
+    expect(alone.items.some((x) => x.muted)).toBe(false)
+    expect(alone.items.some((x) => x.recordId.startsWith('window:'))).toBe(false)
+    expect(alone.window).toEqual({ top: 0, bottom: 9000 })
+
+    const noKickOff = sidetracked()
+    noKickOff.wellbores[1].kickOffPoint = null
+    expect(drawSidetrack(noKickOff).items.some((x) => x.muted)).toBe(false)
+
+    const missingParent = sidetracked()
+    missingParent.wellbores[1].parentWellboreId = 'gone'
+    expect(drawSidetrack(missingParent).items.some((x) => x.muted)).toBe(false)
   })
 })
