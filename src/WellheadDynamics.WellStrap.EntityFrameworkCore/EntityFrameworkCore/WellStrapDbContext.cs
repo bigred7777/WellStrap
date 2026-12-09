@@ -14,6 +14,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using WellheadDynamics.WellStrap.Tenants;
+using WellheadDynamics.WellStrap.Access;
 using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
@@ -80,6 +81,8 @@ public class WellStrapDbContext :
     public DbSet<InjectionDailyVolume> InjectionDailyVolumes { get; set; }
     public DbSet<WellDailyAllocation> WellDailyAllocations { get; set; }
     public DbSet<BatteryAllocationDay> BatteryAllocationDays { get; set; }
+    public DbSet<UserAccess> UserAccess { get; set; }
+    public DbSet<UserAccessAssignment> UserAccessAssignments { get; set; }
     public DbSet<TankDailyVolume> TankDailyVolumes { get; set; }
     public DbSet<MeterDailyVolume> MeterDailyVolumes { get; set; }
     public DbSet<BatteryDailyProduction> BatteryDailyProduction { get; set; }
@@ -699,6 +702,20 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.GasTestTotal).HasPrecision(16, 2);
             b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.BatteryId, x.Date }).IsUnique();
+        });
+
+        builder.Entity<UserAccess>(b =>
+        {
+            b.ToTable("WsUserAccess", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.HasIndex(x => x.UserId).IsUnique();
+        });
+
+        builder.Entity<UserAccessAssignment>(b =>
+        {
+            b.ToTable("WsUserAccessAssignments", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.HasIndex(x => new { x.UserId, x.Kind, x.TargetId }).IsUnique();
         });
 
         //builder.Entity<YourEntity>(b =>
