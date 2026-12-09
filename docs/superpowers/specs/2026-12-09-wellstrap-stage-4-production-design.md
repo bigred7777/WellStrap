@@ -1,6 +1,6 @@
 # WellStrap Stage 4: Production views and allocation
 
-**Status:** Draft for the owner's approval.
+**Status:** Approved by the owner on 2026-12-09.
 **Parent design:** `2026-12-07-wellstrap-design.md`. This document refines its
 stage 4 and builds on the stage 3A and 3B designs. Where they disagree, this
 one wins.
