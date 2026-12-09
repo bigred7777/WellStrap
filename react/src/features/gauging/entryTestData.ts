@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/server'
+import type { InjectionDay, WellInjection } from './injectionApi'
 import type { EntryCompletion, WellTest, WellTests } from './testsApi'
 
 export const wellAndGauging = {
@@ -61,6 +62,39 @@ export const wellTests = (overrides: Partial<WellTests> = {}): WellTests => ({
 
 export function answerWellTests(data: WellTests = wellTests()) {
   server.use(http.get('*/api/app/well-tests/well-1/for-well', () => HttpResponse.json(data)))
+}
+
+export const injectionDay = (date: string, overrides: Partial<InjectionDay> = {}): InjectionDay => ({
+  completionId: 'comp-1',
+  completionName: 'Mesa Verde Unit 19',
+  product: 1,
+  date,
+  reading: 96410,
+  adjustment: 0,
+  tubingPressure: 1235,
+  casingPressure: 15,
+  comments: null,
+  volume: 288,
+  isEstimated: false,
+  canChange: true,
+  ...overrides,
+})
+
+/** The Injection tab of the mockup: water read most days with one day missed, and a CO2 meter beside it. */
+export const wellInjection = (overrides: Partial<WellInjection> = {}): WellInjection => ({
+  canEnter: true,
+  completions: [entryCompletion(1, { name: 'Mesa Verde Unit 19' })],
+  days: [
+    injectionDay('2026-12-07', { reading: 96410, volume: 289, isEstimated: true }),
+    injectionDay('2026-12-07', { product: 3, reading: 20118, volume: 410, tubingPressure: 1410 }),
+    injectionDay('2026-12-06', { reading: null, adjustment: null, tubingPressure: null, casingPressure: null, volume: 289, isEstimated: true }),
+    injectionDay('2026-12-05', { reading: 95832, volume: -301.5, tubingPressure: 1230, casingPressure: 10, comments: 'Meter replaced.' }),
+  ],
+  ...overrides,
+})
+
+export function answerWellInjection(data: WellInjection = wellInjection()) {
+  server.use(http.get('*/api/app/injection/well-1/for-well', () => HttpResponse.json(data)))
 }
 
 export interface SentEntry {

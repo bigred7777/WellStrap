@@ -16,6 +16,7 @@ import { UsersPage } from '@/features/users/UsersPage'
 import { NewWellPage } from '@/features/wells/NewWellPage'
 import { parseWellSearch } from '@/features/wells/search'
 import { FluidLevelsTab } from '@/features/wells/detail/FluidLevelsTab'
+import { InjectionTab } from '@/features/wells/detail/InjectionTab'
 import { TestsTab } from '@/features/wells/detail/TestsTab'
 import { FormationsTab } from '@/features/wells/detail/FormationsTab'
 import { HoleCementTab } from '@/features/wells/detail/HoleCementTab'
@@ -94,6 +95,7 @@ const wellPlugsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'plu
 const wellFormationsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'formations', component: FormationsTab })
 const wellFluidLevelsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'fluid-levels', component: FluidLevelsTab })
 const wellTestsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'tests', component: TestsTab })
+const wellInjectionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'injection', component: InjectionTab })
 
 const wellRoutes = [
   wellOverviewRoute,
@@ -105,6 +107,7 @@ const wellRoutes = [
   wellFormationsRoute,
   wellFluidLevelsRoute,
   wellTestsRoute,
+  wellInjectionRoute,
 ]
 
 const gaugingRoute = createRoute({

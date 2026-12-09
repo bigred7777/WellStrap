@@ -1,6 +1,7 @@
 import { Link, Outlet, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
+import { useWellInjection } from '@/features/gauging/injectionApi'
 import { ApiError } from '@/lib/api/client'
 import { usePermission } from '@/lib/permissions'
 import { useWell } from './api'
@@ -32,6 +33,8 @@ export function WellLayout() {
   const { wellId } = useParams({ strict: false }) as { wellId: string }
   const query = useWell(wellId)
   const canGauge = usePermission('WellStrap.Gauging')
+  const injection = useWellInjection(wellId, canGauge).data
+  const injects = injection != null && (injection.days.length > 0 || injection.completions.some((x) => x.isOffered))
   // The warnings are an extra; the page still works if they cannot be read.
   const warnings = useWellDetail(wellId).data?.warnings ?? []
 
@@ -53,8 +56,13 @@ export function WellLayout() {
   }
 
   const well = query.data
-  // Tests are entries, like gauging: the tab is there for those who may see gauging.
-  const shown = canGauge ? [...tabs, { label: 'Tests', to: '/wells/$wellId/tests' }] : tabs
+  // Tests and injection are entries, like gauging: their tabs are there for those who may see gauging,
+  // and the Injection tab only on a well that injects or once did.
+  const shown = [
+    ...tabs,
+    ...(canGauge ? [{ label: 'Tests', to: '/wells/$wellId/tests' }] : []),
+    ...(injects ? [{ label: 'Injection', to: '/wells/$wellId/injection' }] : []),
+  ]
   const first = well.wellbores[0]?.completions[0]
 
   return (
