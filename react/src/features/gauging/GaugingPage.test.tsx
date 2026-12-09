@@ -63,6 +63,17 @@ describe('GaugingPage', () => {
     expect(screen.getByText('3 of 6 done · 1 started · 2 not started')).toBeInTheDocument()
   })
 
+  it('offers the three views of gauging, with Batteries current whatever the day', async () => {
+    answer()
+    renderWithProviders(<GaugingPage />, { ...viewOnly, route: '/gauging?date=2026-12-01' })
+
+    const links = within(await screen.findByRole('navigation', { name: 'Gauging views' })).getAllByRole('link')
+    expect(links.map((x) => [x.textContent, x.getAttribute('href')])).toEqual([
+      ['Batteries', '/gauging'], ['Well tests', '/gauging/tests'], ['Injection', '/gauging/injection'],
+    ])
+    expect(links.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Batteries'])
+  })
+
   it('groups by route when batteries have routes', async () => {
     answer()
     renderWithProviders(<GaugingPage />, { ...viewOnly, route: '/gauging' })

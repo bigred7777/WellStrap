@@ -10,6 +10,7 @@ import { todayIso } from '@/features/wells/format'
 import { usePermission } from '@/lib/permissions'
 import { dayStates, useGaugingBatteries, type BatteryDay } from './api'
 import { dayText, Figure, longDayText } from './format'
+import { GaugingViews } from './GaugingViews'
 import { addDays } from './math'
 import { parseGaugingSearch, type GaugingSearch } from './search'
 
@@ -103,7 +104,8 @@ export function GaugingPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold">Gauging</h1>
-      <p className="mt-1 text-sm text-slate-600">
+      <GaugingViews />
+      <p className="mt-4 text-sm text-slate-600">
         Batteries for {date === today ? 'today' : 'one day'}: {longDayText(date)}. Open a battery to enter its readings.
       </p>
 

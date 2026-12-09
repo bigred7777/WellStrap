@@ -101,3 +101,88 @@ export function useDeleteWellTest() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: testsKey }),
   })
 }
+
+/** A battery on the well tests view. */
+export interface TestBattery {
+  id: string
+  name: string
+  routeName: string | null
+  /** Active producing completions flowing to the battery today. */
+  wellCount: number
+  /** How many of them have a test in the last 35 days. */
+  testedRecently: number
+  latestTest: string | null
+}
+
+export interface TestSheetRow {
+  completionId: string
+  wellId: string
+  name: string
+  liftTypeName: string | null
+  /** The latest test before the day. */
+  lastDate: string | null
+  lastOilRate: number | null
+  lastWaterRate: number | null
+  lastGasRate: number | null
+  /** The day's test, when there is one. */
+  test: WellTest | null
+}
+
+export interface TestSheet {
+  batteryId: string
+  batteryName: string
+  routeName: string | null
+  date: string
+  isClosed: boolean
+  closedThrough: string | null
+  canChange: boolean
+  version: string
+  rows: TestSheetRow[]
+}
+
+export interface SaveTestRow extends Partial<Omit<SaveWellTest, 'date'>> {
+  completionId: string
+  remove?: boolean
+}
+
+export interface SaveTestSheet {
+  date: string
+  version: string
+  /** Only the rows that changed. */
+  rows: SaveTestRow[]
+}
+
+const testSheetKey = (batteryId: string, date: string) => [...testsKey, 'sheet', batteryId, date] as const
+
+export function useTestBatteries() {
+  return useQuery({
+    queryKey: [...testsKey, 'batteries'],
+    queryFn: async () => (await apiFetch<{ items: TestBattery[] }>('/api/app/well-tests/batteries')).items,
+  })
+}
+
+export function useTestSheet(batteryId: string, date: string) {
+  return useQuery({
+    queryKey: testSheetKey(batteryId, date),
+    queryFn: () => apiFetch<TestSheet>(`/api/app/well-tests/${batteryId}/sheet?Date=${date}`),
+    // What is on screen is being typed over; it is read again when asked, not behind the user's back.
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  })
+}
+
+/** Saves what changed. The answer is the sheet as it now is, which replaces the one on screen. */
+export function useSaveTestSheet(batteryId: string, date: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: SaveTestSheet) => apiFetch<TestSheet>(`/api/app/well-tests/${batteryId}/save-sheet`, { method: 'POST', body: input }),
+    onSuccess: async (sheet) => {
+      queryClient.setQueryData(testSheetKey(batteryId, date), sheet)
+      // Later days show this one as the last test, and so do the battery list and the wells' tabs.
+      await queryClient.invalidateQueries({
+        queryKey: testsKey,
+        predicate: (query) => !(query.queryKey[1] === 'sheet' && query.queryKey[2] === batteryId && query.queryKey[3] === date),
+      })
+    },
+  })
+}

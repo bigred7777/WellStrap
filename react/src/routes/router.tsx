@@ -4,6 +4,8 @@ import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { GaugingPage } from '@/features/gauging/GaugingPage'
 import { parseGaugingSearch } from '@/features/gauging/search'
 import { SheetPage } from '@/features/gauging/SheetPage'
+import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
+import { TestSheetPage } from '@/features/gauging/TestSheetPage'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
@@ -122,6 +124,12 @@ const sheetRoute = createRoute({
   path: '/gauging/$batteryId/$date',
   component: SheetPage,
 })
+const testBatteriesRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/gauging/tests', component: TestBatteriesPage })
+const testSheetRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/gauging/tests/$batteryId/$date',
+  component: TestSheetPage,
+})
 
 const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup', component: SetupLayout })
 const operatorsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/operators', component: OperatorsPage })
@@ -149,6 +157,8 @@ const routeTree = rootRoute.addChildren([
     newWellRoute,
     wellRoute.addChildren(wellRoutes),
     gaugingRoute,
+    testBatteriesRoute,
+    testSheetRoute,
     sheetRoute,
     setupRoute.addChildren(setupRoutes),
   ]),

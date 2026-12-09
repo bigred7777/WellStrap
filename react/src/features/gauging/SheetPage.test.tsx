@@ -516,6 +516,8 @@ describe('SheetPage', () => {
     const { router } = renderWithProviders(<SheetPage />, { ...gaugingGranted, ...at('2026-12-07') })
     await screen.findByRole('heading', { name: 'Mesa Verde Central' })
     expect(state.reads).toEqual(['?Date=2026-12-07'])
+    // The same battery and day's well tests are one step away.
+    expect(screen.getByRole('link', { name: 'Well tests' })).toHaveAttribute('href', '/gauging/tests/bat-1/2026-12-07')
 
     await userEvent.click(screen.getByRole('button', { name: 'Next day' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/gauging/bat-1/2026-12-08'))
