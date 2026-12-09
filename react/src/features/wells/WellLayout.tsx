@@ -33,6 +33,7 @@ export function WellLayout() {
   const { wellId } = useParams({ strict: false }) as { wellId: string }
   const query = useWell(wellId)
   const canGauge = usePermission('WellStrap.Gauging')
+  const canSeeProduction = usePermission('WellStrap.Production')
   const injection = useWellInjection(wellId, canGauge).data
   const injects = injection != null && (injection.days.length > 0 || injection.completions.some((x) => x.isOffered))
   // The warnings are an extra; the page still works if they cannot be read.
@@ -57,11 +58,12 @@ export function WellLayout() {
 
   const well = query.data
   // Tests and injection are entries, like gauging: their tabs are there for those who may see gauging,
-  // and the Injection tab only on a well that injects or once did.
+  // and the Injection tab only on a well that injects or once did. Production has its own permission.
   const shown = [
     ...tabs,
     ...(canGauge ? [{ label: 'Tests', to: '/wells/$wellId/tests' }] : []),
     ...(injects ? [{ label: 'Injection', to: '/wells/$wellId/injection' }] : []),
+    ...(canSeeProduction ? [{ label: 'Production', to: '/wells/$wellId/production' }] : []),
   ]
   const first = well.wellbores[0]?.completions[0]
 

@@ -68,6 +68,20 @@ describe('WellLayout', () => {
     await waitFor(async () => expect(await lastTabs()).toEqual(['Tests', 'Injection']))
   })
 
+  it('adds the Production tab for those who may see production, with or without gauging', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    renderWithProviders(<WellLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Production': true }, route: '/wells/well-1/production' })
+
+    const links = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
+    await waitFor(() => expect(within(screen.getByRole('navigation', { name: 'Well' })).getAllByRole('link')).toHaveLength(9))
+    const last = within(screen.getByRole('navigation', { name: 'Well' })).getAllByRole('link').at(-1)!
+    expect(last).toHaveTextContent('Production')
+    expect(last).toHaveAttribute('href', '/wells/well-1/production')
+    expect(last).toHaveAttribute('aria-current', 'page')
+    expect(links.length).toBeGreaterThanOrEqual(8)
+  })
+
   it('shows the eight tabs and marks the current one', async () => {
     wellReturns(overview())
     answerWellDetail(wellDetail({ warnings: [] }))

@@ -77,6 +77,7 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
     '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/batteries/$batteryId', '/setup/lists', '/setup/demo-data',
     '/gauging', '/gauging/$batteryId/$date',
     '/gauging/tests', '/gauging/tests/$batteryId/$date', '/gauging/injection',
+    '/production', '/production/$batteryId/$month', '/wells/$wellId/production',
   ]
   const routeTree = rootRoute.addChildren(
     paths.map((path) => createRoute({ getParentRoute: () => rootRoute, path, component: () => null })),

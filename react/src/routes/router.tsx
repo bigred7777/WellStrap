@@ -2,6 +2,9 @@ import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/re
 import { AppLayout } from '@/components/layout/AppLayout'
 import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { GaugingPage } from '@/features/gauging/GaugingPage'
+import { BatteryMonthPage } from '@/features/production/BatteryMonthPage'
+import { parseProductionSearch } from '@/features/production/month'
+import { ProductionPage } from '@/features/production/ProductionPage'
 import { InjectionSheetPage } from '@/features/gauging/InjectionSheetPage'
 import { parseGaugingSearch } from '@/features/gauging/search'
 import { SheetPage } from '@/features/gauging/SheetPage'
@@ -20,6 +23,7 @@ import { NewWellPage } from '@/features/wells/NewWellPage'
 import { parseWellSearch } from '@/features/wells/search'
 import { FluidLevelsTab } from '@/features/wells/detail/FluidLevelsTab'
 import { InjectionTab } from '@/features/wells/detail/InjectionTab'
+import { ProductionTab } from '@/features/wells/detail/ProductionTab'
 import { TestsTab } from '@/features/wells/detail/TestsTab'
 import { FormationsTab } from '@/features/wells/detail/FormationsTab'
 import { HoleCementTab } from '@/features/wells/detail/HoleCementTab'
@@ -99,6 +103,7 @@ const wellFormationsRoute = createRoute({ getParentRoute: () => wellRoute, path:
 const wellFluidLevelsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'fluid-levels', component: FluidLevelsTab })
 const wellTestsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'tests', component: TestsTab })
 const wellInjectionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'injection', component: InjectionTab })
+const wellProductionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'production', component: ProductionTab })
 
 const wellRoutes = [
   wellOverviewRoute,
@@ -111,6 +116,7 @@ const wellRoutes = [
   wellFluidLevelsRoute,
   wellTestsRoute,
   wellInjectionRoute,
+  wellProductionRoute,
 ]
 
 const gaugingRoute = createRoute({
@@ -131,6 +137,18 @@ const injectionSheetRoute = createRoute({
   component: InjectionSheetPage,
   // The day, route and filter live in the address, as on the battery list.
   validateSearch: parseGaugingSearch,
+})
+const productionRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/production',
+  component: ProductionPage,
+  // The month and route live in the address.
+  validateSearch: parseProductionSearch,
+})
+const batteryMonthRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/production/$batteryId/$month',
+  component: BatteryMonthPage,
 })
 const testBatteriesRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/gauging/tests', component: TestBatteriesPage })
 const testSheetRoute = createRoute({
@@ -166,6 +184,8 @@ const routeTree = rootRoute.addChildren([
     wellRoute.addChildren(wellRoutes),
     gaugingRoute,
     testBatteriesRoute,
+    productionRoute,
+    batteryMonthRoute,
     injectionSheetRoute,
     testSheetRoute,
     sheetRoute,
