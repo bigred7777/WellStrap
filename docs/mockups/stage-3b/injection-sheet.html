@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Injection, a day</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3B. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a class="on" href="#">Gauging</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper@caprock.example</span></header>
+<main>
+  <h1>Gauging</h1>
+  <p class="sub" style="margin:6px 0 12px"><a href="#">Batteries</a> &nbsp;·&nbsp; <a href="#">Well tests</a> &nbsp;·&nbsp; <b>Injection</b></p>
+
+  <div class="bar">
+    <button class="btn" aria-label="Previous day">←</button>
+    <div style="width:170px"><label for="d">Date</label><input id="d" type="date" value="2026-12-08"></div>
+    <button class="btn" aria-label="Next day" disabled>→</button>
+    <div style="width:200px"><label for="r">Route</label><select id="r"><option>All routes</option><option>North route</option><option>South route</option></select></div>
+    <div style="width:240px"><label for="f">Find a well</label><input id="f" placeholder="Lease or well"></div>
+    <span class="sub" style="margin-left:auto">3 of 7 read</span>
+  </div>
+
+  <div class="card" style="padding:8px 12px">
+    <table>
+      <thead><tr><th>Well</th><th>Injecting</th><th>Last reading</th><th style="width:130px">Today's reading</th><th style="width:100px">Adjustment</th><th class="r">Volume</th><th style="width:80px">Tbg psi</th><th style="width:80px">Csg psi</th><th>Comment</th></tr></thead>
+      <tbody>
+        <tr><td colspan="9" class="group">North route</td></tr>
+        <tr><td><b>Mesa Verde Unit 14</b></td><td>Water</td><td>412,880 <span class="muted">on Dec 7</span></td><td><input class="num changed" value="413205"></td><td><input class="num"></td><td class="r">325 bbl</td><td><input class="num changed" value="1180"></td><td><input class="num changed" value="0"></td><td><input></td></tr>
+        <tr><td><b>Mesa Verde Unit 19</b></td><td>Water</td><td>96,410 <span class="muted">on Dec 7</span></td><td><input class="num changed" value="96702"></td><td><input class="num"></td><td class="r">292 bbl</td><td><input class="num changed" value="1240"></td><td><input class="num changed" value="15"></td><td><input></td></tr>
+        <tr><td><b>Mesa Verde Unit 19</b></td><td>CO2</td><td>20,118 <span class="muted">on Dec 7</span></td><td><input class="num"></td><td><input class="num"></td><td class="r muted">—</td><td><input class="num"></td><td><input class="num"></td><td><input></td></tr>
+        <tr><td><b>Cinder Draw 5</b></td><td>Water</td><td>1,204,330 <span class="muted">on Dec 4</span></td><td><input class="num changed" value="1205530"></td><td><input class="num"></td><td class="r">300 bbl <span class="est">est.</span><div class="hint">1,200 over 4 days</div></td><td><input class="num changed" value="990"></td><td><input class="num"></td><td><input></td></tr>
+        <tr><td colspan="9" class="group">South route</td></tr>
+        <tr><td><b>Coyote Wash 3</b></td><td>Water</td><td>88,950 <span class="muted">on Dec 7</span></td><td><input class="num changed" value="210"></td><td><input class="num changed" value="88950"></td><td class="r">210 bbl</td><td><input class="num"></td><td><input class="num"></td><td><input class="changed" value="Meter replaced"></td></tr>
+        <tr><td><b>Sand Creek 8</b></td><td>Water</td><td>640,020 <span class="muted">on Dec 7</span></td><td><input class="num changed" value="340"></td><td><input class="num"></td><td class="r"><span class="neg">−639,680 bbl</span><div class="hint">New meter? Put the old meter's last reading in Adjustment.</div></td><td><input class="num"></td><td><input class="num"></td><td><input></td></tr>
+        <tr><td><b>Sand Creek 11</b></td><td>Water</td><td class="muted">none</td><td><input class="num"></td><td><input class="num"></td><td class="r muted">—</td><td><input class="num"></td><td><input class="num"></td><td><input></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">A well's first reading starts its meter and counts for nothing but its adjustment. To add another product to a well, use the Injection tab on the well.</p>
+  </div>
+
+  <div class="bar" style="margin-top:14px">
+    <span class="muted">5 readings not saved</span>
+    <span style="margin-left:auto"></span><button class="btn">Discard changes</button><button class="btn primary">Save</button>
+  </div>
+</main>
+</body></html>

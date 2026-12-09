@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
+using WellheadDynamics.WellStrap.Gauging;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -21,6 +22,9 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<FormationTop, Guid> _formationTops;
     private readonly IRepository<FluidLevel, Guid> _fluidLevels;
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
+    private readonly IRepository<WellTest, Guid> _tests;
+    private readonly IRepository<InjectionReading, Guid> _injectionReadings;
+    private readonly IRepository<InjectionDailyVolume, Guid> _injectionVolumes;
 
     public WellDetailCleaner(
         IRepository<TubularString, Guid> strings,
@@ -30,7 +34,10 @@ public class WellDetailCleaner : DomainService
         IRepository<Plug, Guid> plugs,
         IRepository<FormationTop, Guid> formationTops,
         IRepository<FluidLevel, Guid> fluidLevels,
-        IRepository<CompletionAssignment, Guid> assignments)
+        IRepository<CompletionAssignment, Guid> assignments,
+        IRepository<WellTest, Guid> tests,
+        IRepository<InjectionReading, Guid> injectionReadings,
+        IRepository<InjectionDailyVolume, Guid> injectionVolumes)
     {
         _strings = strings;
         _holeSections = holeSections;
@@ -40,6 +47,9 @@ public class WellDetailCleaner : DomainService
         _formationTops = formationTops;
         _fluidLevels = fluidLevels;
         _assignments = assignments;
+        _tests = tests;
+        _injectionReadings = injectionReadings;
+        _injectionVolumes = injectionVolumes;
     }
 
     public async Task DeleteForWellAsync(Guid wellId, IEnumerable<Guid> completionIds)
@@ -76,13 +86,19 @@ public class WellDetailCleaner : DomainService
         await DeleteAssignmentsAsync(new[] { completionId });
     }
 
-    /// <summary>A deleted completion's history can no longer be reached, so it goes too.</summary>
+    /// <summary>
+    /// A deleted completion's history can no longer be reached, so it goes too: its assignments, its
+    /// well tests, and its injection readings with the volumes worked out from them.
+    /// </summary>
     private async Task DeleteAssignmentsAsync(IEnumerable<Guid> completionIds)
     {
         var ids = completionIds.ToList();
         if (ids.Count > 0)
         {
             await _assignments.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+            await _tests.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+            await _injectionReadings.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+            await _injectionVolumes.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
         }
     }
 }

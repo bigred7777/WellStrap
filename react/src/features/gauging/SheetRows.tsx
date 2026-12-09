@@ -45,7 +45,7 @@ interface CellProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChang
 }
 
 /** One cell of the sheet: blue while it differs from what is saved, red with the reason when it cannot be saved. */
-function Cell({ label, value, changed, problem, numeric, onChange, className, ...rest }: CellProps) {
+export function Cell({ label, value, changed, problem, numeric, onChange, className, ...rest }: CellProps) {
   const tone = problem ? 'border-red-400 bg-red-50' : changed ? 'border-blue-400 bg-blue-50' : 'border-slate-300 bg-white'
   return (
     <input
@@ -62,7 +62,7 @@ function Cell({ label, value, changed, problem, numeric, onChange, className, ..
   )
 }
 
-function Hint({ children, bad }: { children: ReactNode; bad?: boolean }) {
+export function Hint({ children, bad }: { children: ReactNode; bad?: boolean }) {
   return (
     <p role={bad ? 'alert' : undefined} className={`mt-0.5 text-[11px] ${bad ? 'text-red-700' : 'text-slate-500'}`}>
       {children}
@@ -93,9 +93,9 @@ function HeightHint({ value, saved, problem }: { value: string; saved: string; p
 const problemOf = (problems: Problem[], row: string, field: string) => problems.find((x) => x.row === row && x.field === field)?.message
 
 // On a narrow screen a table row becomes a block of labelled cells, so every field stays reachable.
-const rowClass = 'border-b border-slate-100 align-top max-md:block max-md:py-3'
-const tdClass = 'px-2 py-2 max-md:flex max-md:items-start max-md:gap-3 max-md:px-0 max-md:py-1 max-md:before:w-32 max-md:before:shrink-0 max-md:before:pt-2 max-md:before:text-xs max-md:before:text-slate-500 max-md:before:content-[attr(data-label)]'
-const thClass = 'px-2 py-1.5 text-left text-xs font-semibold whitespace-nowrap text-slate-600'
+export const rowClass = 'border-b border-slate-100 align-top max-md:block max-md:py-3'
+export const tdClass = 'px-2 py-2 max-md:flex max-md:items-start max-md:gap-3 max-md:px-0 max-md:py-1 max-md:before:w-32 max-md:before:shrink-0 max-md:before:pt-2 max-md:before:text-xs max-md:before:text-slate-500 max-md:before:content-[attr(data-label)]'
+export const thClass = 'px-2 py-1.5 text-left text-xs font-semibold whitespace-nowrap text-slate-600'
 
 export function TankRows({ sheet, edits, problems, canChange, onChange }: RowsProps) {
   if (sheet.tanks.length === 0) {

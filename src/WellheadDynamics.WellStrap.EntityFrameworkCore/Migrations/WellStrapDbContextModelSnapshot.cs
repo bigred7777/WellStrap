@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208214757_AddGauging";
+    public override string LastMigrationId => "20261209034357_AddWellTestsAndInjection";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2153,6 +2153,118 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsDirectEntries");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.InjectionDailyVolume", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<int>("DaysCovered")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsEstimated")
+                    .HasColumnType("bit");
+
+                b.Property<int>("Product")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Volume")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Date");
+
+                b.HasIndex("CompletionId", "Product", "Date")
+                    .IsUnique();
+
+                b.ToTable("WsInjectionDailyVolumes");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.InjectionReading", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Adjustment")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<int?>("CasingPressure")
+                    .HasColumnType("int");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<int>("Product")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("Reading")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<int?>("TubingPressure")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Date");
+
+                b.HasIndex("CompletionId", "Product", "Date")
+                    .IsUnique();
+
+                b.ToTable("WsInjectionReadings");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.Meter", b =>
             {
                 b.Property<Guid>("Id")
@@ -2748,6 +2860,117 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("WsTankGauges");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.WellTest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int?>("CasingPressure")
+                    .HasColumnType("int");
+
+                b.Property<string>("Choke")
+                    .HasMaxLength(16)
+                    .HasColumnType("nvarchar(16)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<decimal?>("GasInjected")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
+                b.Property<decimal>("GasRate")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("decimal(14,2)");
+
+                b.Property<decimal?>("GasVolume")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<int?>("LinePressure")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("OilRate")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("decimal(14,2)");
+
+                b.Property<decimal?>("OilVolume")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
+                b.Property<decimal?>("StrokeLength")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("decimal(6,2)");
+
+                b.Property<decimal?>("StrokesPerMinute")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal?>("TestHours")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("decimal(6,2)");
+
+                b.Property<int?>("TubingPressure")
+                    .HasColumnType("int");
+
+                b.Property<bool>("UseForAllocation")
+                    .HasColumnType("bit");
+
+                b.Property<decimal>("WaterRate")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("decimal(14,2)");
+
+                b.Property<decimal?>("WaterVolume")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompletionId", "Date")
+                    .IsUnique();
+
+                b.ToTable("WsWellTests");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.CementTopMethod", b =>
@@ -4930,6 +5153,24 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.InjectionDailyVolume", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.InjectionReading", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.Meter", b =>
             {
                 b.HasOne("WellheadDynamics.WellStrap.Operators.Battery", null)
@@ -5052,6 +5293,15 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("WellheadDynamics.WellStrap.Gauging.Tank", null)
                     .WithMany()
                     .HasForeignKey("TankId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.WellTest", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

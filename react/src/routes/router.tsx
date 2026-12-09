@@ -2,8 +2,11 @@ import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/re
 import { AppLayout } from '@/components/layout/AppLayout'
 import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { GaugingPage } from '@/features/gauging/GaugingPage'
+import { InjectionSheetPage } from '@/features/gauging/InjectionSheetPage'
 import { parseGaugingSearch } from '@/features/gauging/search'
 import { SheetPage } from '@/features/gauging/SheetPage'
+import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
+import { TestSheetPage } from '@/features/gauging/TestSheetPage'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
@@ -16,6 +19,8 @@ import { UsersPage } from '@/features/users/UsersPage'
 import { NewWellPage } from '@/features/wells/NewWellPage'
 import { parseWellSearch } from '@/features/wells/search'
 import { FluidLevelsTab } from '@/features/wells/detail/FluidLevelsTab'
+import { InjectionTab } from '@/features/wells/detail/InjectionTab'
+import { TestsTab } from '@/features/wells/detail/TestsTab'
 import { FormationsTab } from '@/features/wells/detail/FormationsTab'
 import { HoleCementTab } from '@/features/wells/detail/HoleCementTab'
 import { PerforationsTab } from '@/features/wells/detail/PerforationsTab'
@@ -92,6 +97,8 @@ const wellPerforationsRoute = createRoute({ getParentRoute: () => wellRoute, pat
 const wellPlugsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'plugs', component: PlugsTab })
 const wellFormationsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'formations', component: FormationsTab })
 const wellFluidLevelsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'fluid-levels', component: FluidLevelsTab })
+const wellTestsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'tests', component: TestsTab })
+const wellInjectionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'injection', component: InjectionTab })
 
 const wellRoutes = [
   wellOverviewRoute,
@@ -102,6 +109,8 @@ const wellRoutes = [
   wellPlugsRoute,
   wellFormationsRoute,
   wellFluidLevelsRoute,
+  wellTestsRoute,
+  wellInjectionRoute,
 ]
 
 const gaugingRoute = createRoute({
@@ -115,6 +124,19 @@ const sheetRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/gauging/$batteryId/$date',
   component: SheetPage,
+})
+const injectionSheetRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/gauging/injection',
+  component: InjectionSheetPage,
+  // The day, route and filter live in the address, as on the battery list.
+  validateSearch: parseGaugingSearch,
+})
+const testBatteriesRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/gauging/tests', component: TestBatteriesPage })
+const testSheetRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/gauging/tests/$batteryId/$date',
+  component: TestSheetPage,
 })
 
 const setupRoute = createRoute({ getParentRoute: () => signedInRoute, id: 'setup', component: SetupLayout })
@@ -143,6 +165,9 @@ const routeTree = rootRoute.addChildren([
     newWellRoute,
     wellRoute.addChildren(wellRoutes),
     gaugingRoute,
+    testBatteriesRoute,
+    injectionSheetRoute,
+    testSheetRoute,
     sheetRoute,
     setupRoute.addChildren(setupRoutes),
   ]),

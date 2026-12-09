@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp;
@@ -16,12 +17,14 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     private readonly DemoDataLoader _loader;
     private readonly DemoDetailLoader _detailLoader;
     private readonly DemoGaugingLoader _gaugingLoader;
+    private readonly DemoTestLoader _testLoader;
     private readonly IAbpDistributedLock _lock;
 
     public DemoDataAppService(
         IRepository<Well, Guid> wells, DemoDataLoader loader, DemoDetailLoader detailLoader, DemoGaugingLoader gaugingLoader,
-        IAbpDistributedLock distributedLock)
+        DemoTestLoader testLoader, IAbpDistributedLock distributedLock)
     {
+        _testLoader = testLoader;
         _gaugingLoader = gaugingLoader;
         _detailLoader = detailLoader;
         _wells = wells;
@@ -41,7 +44,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             CanAddDetail = demoWells.Count > 0 && !await _detailLoader.AnyDetailAsync(demoWells),
 
             // Only beside demo wells: a battery that merely shares a demo battery's name is not demo data.
-            CanAddGauging = demoWells.Count > 0 && demoBatteries.Count > 0 && !await _gaugingLoader.AnyGaugingAsync(demoBatteries)
+            CanAddGauging = demoWells.Count > 0 && demoBatteries.Count > 0 && !await _gaugingLoader.AnyGaugingAsync(demoBatteries),
+            CanAddTests = demoWells.Count > 0 && !await _testLoader.AnyEntriesAsync(demoWells)
         };
     }
 
@@ -64,6 +68,37 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await CurrentUnitOfWork!.SaveChangesAsync();
         await AddDetailToDemoWellsAsync(today);
         await AddGaugingToDemoBatteriesAsync(today);
+        await AddTestsToDemoWellsAsync(today);
+    }
+
+    public async Task AddTestsAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        if (await _testLoader.AnyEntriesAsync(demoWells))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.TestsAlreadyLoaded);
+        }
+
+        await AddTestsToDemoWellsAsync(DateOnly.FromDateTime(Clock.Now));
+    }
+
+    /// <summary>Plans tests and injection from the demo completions as the tenant has them now.</summary>
+    private async Task AddTestsToDemoWellsAsync(DateOnly today)
+    {
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        var completions = await _testLoader.ReadCompletionsAsync();
+        await _testLoader.LoadAsync(DemoTestPlanBuilder.Build(completions.Select(x => x.Info).ToList(), today), completions);
     }
 
     public async Task AddGaugingAsync()

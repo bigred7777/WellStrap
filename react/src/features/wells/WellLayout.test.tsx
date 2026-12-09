@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { answerWellInjection, entryCompletion, wellInjection } from '@/features/gauging/entryTestData'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { answerWellDetail, wellDetail } from './detail/testData'
@@ -31,6 +32,40 @@ describe('WellLayout', () => {
     expect(within(header).getByText('Shut-in')).toBeInTheDocument()
     expect(within(header).getByText('API 30-015-91234')).toBeInTheDocument()
     expect(screen.getByText('Juniper Basin Oil')).toBeInTheDocument()
+  })
+
+  it('adds the Tests tab for those who may see gauging', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    // A producer that never injected: no Injection tab.
+    answerWellInjection(wellInjection({ days: [], completions: [entryCompletion(1, { isOffered: false })] }))
+    renderWithProviders(<WellLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Gauging': true }, route: '/wells/well-1/tests' })
+
+    const links = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
+    expect(links.map((x) => x.textContent).slice(7)).toEqual(['Fluid levels', 'Tests'])
+    expect(links.at(-1)).toHaveAttribute('href', '/wells/well-1/tests')
+    expect(links.at(-1)).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('adds the Injection tab on a well that injects, or has readings from when it did', async () => {
+    const gauging = { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Gauging': true }, route: '/wells/well-1' }
+    const lastTabs = async () =>
+      within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link').map((x) => x.textContent).slice(8)
+
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    answerWellInjection(wellInjection({ days: [] }))
+    let view = renderWithProviders(<WellLayout />, gauging)
+    await waitFor(async () => expect(await lastTabs()).toEqual(['Tests', 'Injection']))
+    expect(within(screen.getByRole('navigation', { name: 'Well' })).getAllByRole('link').at(-1)).toHaveAttribute('href', '/wells/well-1/injection')
+    view.unmount()
+
+    // Converted back to a producer: the readings are still its record.
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    answerWellInjection(wellInjection({ completions: [entryCompletion(1, { isOffered: false })] }))
+    view = renderWithProviders(<WellLayout />, gauging)
+    await waitFor(async () => expect(await lastTabs()).toEqual(['Tests', 'Injection']))
   })
 
   it('shows the eight tabs and marks the current one', async () => {

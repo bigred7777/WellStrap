@@ -5,3 +5,4 @@ each screen stays on record. They are static HTML sharing `mockup.css`, with a
 picture of each in the stage's `images/` folder.
 
 - [Stage 3A: battery gauging](stage-3a/README.md)
+- [Stage 3B: well tests and injection](stage-3b/README.md)

@@ -1,14 +1,23 @@
 import { Link, Outlet, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
+import { useWellInjection } from '@/features/gauging/injectionApi'
 import { ApiError } from '@/lib/api/client'
+import { usePermission } from '@/lib/permissions'
 import { useWell } from './api'
 import { useWellDetail, type WarningTab } from './detail/api'
 import { WarningsBanner } from './detail/WarningsBanner'
 import { formatApiNumber, wellName } from './format'
 import { StatusBadge } from './StatusBadge'
 
-const tabs: { label: string; to: string; exact?: boolean; warnings?: WarningTab }[] = [
+interface Tab {
+  label: string
+  to: string
+  exact?: boolean
+  warnings?: WarningTab
+}
+
+const tabs: Tab[] = [
   { label: 'Overview', to: '/wells/$wellId', exact: true },
   { label: 'Schematic', to: '/wells/$wellId/schematic' },
   { label: 'Strings', to: '/wells/$wellId/strings', warnings: 'strings' },
@@ -23,6 +32,9 @@ const tabs: { label: string; to: string; exact?: boolean; warnings?: WarningTab 
 export function WellLayout() {
   const { wellId } = useParams({ strict: false }) as { wellId: string }
   const query = useWell(wellId)
+  const canGauge = usePermission('WellStrap.Gauging')
+  const injection = useWellInjection(wellId, canGauge).data
+  const injects = injection != null && (injection.days.length > 0 || injection.completions.some((x) => x.isOffered))
   // The warnings are an extra; the page still works if they cannot be read.
   const warnings = useWellDetail(wellId).data?.warnings ?? []
 
@@ -44,6 +56,13 @@ export function WellLayout() {
   }
 
   const well = query.data
+  // Tests and injection are entries, like gauging: their tabs are there for those who may see gauging,
+  // and the Injection tab only on a well that injects or once did.
+  const shown = [
+    ...tabs,
+    ...(canGauge ? [{ label: 'Tests', to: '/wells/$wellId/tests' }] : []),
+    ...(injects ? [{ label: 'Injection', to: '/wells/$wellId/injection' }] : []),
+  ]
   const first = well.wellbores[0]?.completions[0]
 
   return (
@@ -63,7 +82,7 @@ export function WellLayout() {
       <WarningsBanner wellId={wellId} warnings={warnings} />
 
       <nav aria-label="Well" className="flex flex-wrap gap-1 border-b border-slate-200 pb-2 print:hidden">
-        {tabs.map((tab) => {
+        {shown.map((tab) => {
           const count = tab.warnings ? warnings.filter((x) => x.tab === tab.warnings).length : 0
           return (
             <Link

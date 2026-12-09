@@ -165,6 +165,11 @@ function SheetForm({ sheet, reload, isReloading }: { sheet: Sheet; reload: () =>
             <Button variant="outline" aria-label="Next day" disabled={date >= today} onClick={() => go(addDays(date, 1))}>
               Next day →
             </Button>
+            <Button asChild variant="outline">
+              <Link to="/gauging/tests/$batteryId/$date" params={{ batteryId, date }}>
+                Well tests
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

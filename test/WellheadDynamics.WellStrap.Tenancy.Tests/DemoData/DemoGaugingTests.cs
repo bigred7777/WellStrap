@@ -36,6 +36,9 @@ public class DemoGaugingTests : GaugingTestBase
             status.WellCount.ShouldBe(300);
             status.CanAddDetail.ShouldBeFalse();
             status.CanAddGauging.ShouldBeFalse();
+            status.CanAddTests.ShouldBeFalse();
+            (await GetRequiredService<IRepository<WellTest, Guid>>().GetCountAsync()).ShouldBeGreaterThan(1500);
+            (await GetRequiredService<IRepository<InjectionDailyVolume, Guid>>().GetCountAsync()).ShouldBeGreaterThan(1500);
 
             var ids = await BatteryIdsAsync();
             ids.Count.ShouldBe(12);

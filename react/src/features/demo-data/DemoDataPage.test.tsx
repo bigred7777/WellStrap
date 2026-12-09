@@ -9,9 +9,9 @@ import { DemoDataPage } from './DemoDataPage'
 
 const granted = { grantedPolicies: { 'WellStrap.Setup': true, 'WellStrap.DemoData': true } }
 
-function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false, canAddGauging = false) {
+function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false, canAddGauging = false, canAddTests = false) {
   server.use(
-    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail, canAddGauging })),
+    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail, canAddGauging, canAddTests })),
     http.get('*/api/app/wells', () => HttpResponse.json({ totalCount: 0, items: [] })),
   )
 }
@@ -51,7 +51,7 @@ describe('DemoDataPage', () => {
 
     const busy = await screen.findByRole('button', { name: 'Loading demo data…' })
     expect(busy).toBeDisabled()
-    expect(screen.getByText(/Creating 300 wells, their downhole records and the batteries. gauging/)).toBeInTheDocument()
+    expect(screen.getByText(/Creating 300 wells, their downhole records, the batteries. gauging, well tests and injection/)).toBeInTheDocument()
     await userEvent.click(busy)
     await screen.findByText('Demo data is loaded.')
     expect(calls).toBe(1)
@@ -213,6 +213,48 @@ describe('DemoDataPage', () => {
     expect(screen.getByRole('link', { name: 'Open the gauging list' })).toHaveAttribute('href', '/gauging')
     expect(screen.queryByRole('button', { name: /Add demo gauging|Adding demo gauging/ })).not.toBeInTheDocument()
     expect(calls).toBe(1)
+  })
+
+  it('offers "Add demo tests and injection" when the demo wells have none, shows progress and then links to both sheets', async () => {
+    statusReturns(false, 300, false, false, true)
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/tests', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo tests and injection' }))
+    expect(screen.getByText(/Only the demo wells are touched/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add demo gauging' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Adding demo tests and injection…' })).toBeDisabled()
+    expect(screen.getByText(/Adding a year of well tests and ninety days of injection readings/)).toBeInTheDocument()
+
+    expect(await screen.findByText('The demo wells now have a year of well tests and ninety days of injection readings.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open well tests' })).toHaveAttribute('href', '/gauging/tests')
+    expect(screen.getByRole('link', { name: 'Open the injection sheet' })).toHaveAttribute('href', '/gauging/injection')
+    expect(screen.queryByRole('button', { name: /demo tests and injection/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('shows the refusal when tests were already added', async () => {
+    statusReturns(false, 300, false, false, true)
+    server.use(
+      http.post('*/api/app/demo-data/tests', () =>
+        HttpResponse.json(
+          { error: { code: 'WellStrap:DemoData:TestsAlreadyLoaded', message: 'The demo wells already have well tests or injection readings.' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo tests and injection' }))
+    expect(await screen.findByText('The demo wells already have well tests or injection readings.')).toBeInTheDocument()
   })
 
   it('shows the refusal when gauging was already added', async () => {

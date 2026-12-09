@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.Tenancy.Gauging;
 
@@ -50,6 +51,57 @@ public abstract class GaugingTestBase : WellsTestBase
         {
             await InTenantAsync(tenantId, call);
         }
+    }
+
+    protected IWellTestsAppService TestsApp => GetRequiredService<IWellTestsAppService>();
+
+    protected IInjectionAppService InjectionApp => GetRequiredService<IInjectionAppService>();
+
+    /// <summary>Records a change of a completion's assignment from a date on, the way the well screen does.</summary>
+    protected async Task ChangeAsync(Completion completion, int daysAgo, AssignmentValues values)
+    {
+        await GetRequiredService<CompletionManager>().RecordChangeAsync(completion, Day(daysAgo), values);
+        await GetRequiredService<IRepository<Completion, Guid>>().UpdateAsync(completion, autoSave: true);
+    }
+
+    protected WellTestManager Tests => GetRequiredService<WellTestManager>();
+
+    protected InjectionManager Injection => GetRequiredService<InjectionManager>();
+
+    protected InjectionCalculator InjectionCalculator => GetRequiredService<InjectionCalculator>();
+
+    /// <summary>A completion as the rules want it: with its assignments.</summary>
+    protected Task<Completion> CompletionAsync(Guid id) => GetRequiredService<IRepository<Completion, Guid>>().GetAsync(id);
+
+    /// <summary>An injection well on the first battery's lease, with no battery of its own.</summary>
+    protected async Task<Completion> AddInjectorAsync(Basics b, string number) =>
+        (await AddWellAsync(b, number, new AssignmentValues(b.Active, b.Injection, RouteId: b.RouteId))).completion;
+
+    protected async Task CloseAsync(Guid batteryId, int daysAgo)
+    {
+        var battery = await BatteryAsync(batteryId);
+        battery.ClosedThrough = Day(daysAgo);
+        await GetRequiredService<IRepository<Battery, Guid>>().UpdateAsync(battery, autoSave: true);
+    }
+
+    /// <summary>Saves an injection reading the way a screen does: the entry, then the calculator.</summary>
+    protected async Task InjectAsync(Completion completion, int daysAgo, decimal reading, decimal adjustment = 0, InjectionProduct product = InjectionProduct.Water)
+    {
+        await Injection.SetAsync(completion, product, Day(daysAgo), new InjectionValues(reading, adjustment), true);
+        await InjectionCalculator.ChangedAsync(completion.Id, product, Day(daysAgo));
+    }
+
+    protected async Task UninjectAsync(Completion completion, int daysAgo, InjectionProduct product = InjectionProduct.Water)
+    {
+        await Injection.RemoveAsync(completion, product, Day(daysAgo), true);
+        await InjectionCalculator.ChangedAsync(completion.Id, product, Day(daysAgo));
+    }
+
+    protected async Task<InjectionDailyVolume?> InjectedAsync(Completion completion, int daysAgo, InjectionProduct product = InjectionProduct.Water)
+    {
+        var date = Day(daysAgo);
+        return await GetRequiredService<IRepository<InjectionDailyVolume, Guid>>()
+            .FirstOrDefaultAsync(x => x.CompletionId == completion.Id && x.Product == product && x.Date == date);
     }
 
     protected GaugingCalculator Calculator => GetRequiredService<GaugingCalculator>();

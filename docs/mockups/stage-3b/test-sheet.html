@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Well tests, a battery and day</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3B. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a class="on" href="#">Gauging</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper@caprock.example</span></header>
+<main>
+  <p><a href="#">← Gauging</a></p>
+  <div class="bar" style="align-items:flex-end">
+    <div><h1>Mesa Verde Central · well tests</h1><p class="sub">Tuesday, December 8, 2026 · North route · 6 producing wells</p></div>
+    <span style="margin-left:auto"></span>
+    <button class="btn">← Dec 7</button><div style="width:170px"><input type="date" value="2026-12-08" aria-label="Day"></div><button class="btn" disabled>Next day →</button>
+    <a class="btn" href="#">Tank gauges</a>
+  </div>
+
+  <div class="card" style="padding:8px 12px; overflow-x:auto">
+    <table>
+      <thead>
+        <tr><th>Well</th><th>Last test</th><th style="width:64px">Hours</th><th style="width:84px">Oil</th><th style="width:84px">Water</th><th style="width:84px">Gas</th><th style="width:84px">Gas injected</th><th style="width:64px">Tbg psi</th><th style="width:64px">Csg psi</th><th style="width:64px">Line psi</th><th style="width:72px">Choke</th><th style="width:60px">SPM</th><th style="width:60px">Stroke</th><th>Alloc.</th><th>Comment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Mesa Verde Unit 1</b><div class="muted">Rod pump</div></td><td>Nov 9<div class="muted">4.20 / 12.00 / 9</div></td>
+          <td><input class="num"></td><td><input class="num changed" value="4.1"><div class="hint">bbl/d</div></td><td><input class="num changed" value="12.5"><div class="hint">bbl/d</div></td><td><input class="num changed" value="9"><div class="hint">MCF/d</div></td><td class="muted">—</td>
+          <td><input class="num"></td><td><input class="num changed" value="45"></td><td><input class="num"></td><td><input></td><td><input class="num changed" value="8.5"></td><td><input class="num changed" value="74"></td><td><input type="checkbox" checked aria-label="Use for allocation"></td><td><input></td></tr>
+        <tr><td><b>Mesa Verde Unit 2H</b><div class="muted">Gas lift</div></td><td>Nov 12<div class="muted">18.40 / 6.00 / 62</div></td>
+          <td><input class="num changed" value="6"></td><td><input class="num changed" value="4.5"><div class="hint">bbl · <b>18.00</b> bbl/d</div></td><td><input class="num changed" value="1.6"><div class="hint">bbl · <b>6.40</b> bbl/d</div></td><td><input class="num changed" value="40"><div class="hint">MCF · <b>60.00</b> MCF/d net</div></td><td><input class="num changed" value="25"><div class="hint">MCF</div></td>
+          <td><input class="num changed" value="310"></td><td><input class="num changed" value="880"></td><td><input class="num changed" value="62"></td><td><input class="changed" value="24/64"></td><td><input class="num"></td><td><input class="num"></td><td><input type="checkbox" checked aria-label="Use for allocation"></td><td><input></td></tr>
+        <tr><td><b>Mesa Verde Unit 3</b><div class="muted">Rod pump</div></td><td>Oct 30<div class="muted">2.90 / 30.10 / 4</div></td>
+          <td><input class="num"></td><td><input class="num changed" value="0.4"><div class="hint">bbl/d</div></td><td><input class="num changed" value="33"><div class="hint">bbl/d</div></td><td><input class="num changed" value="0"><div class="hint">MCF/d</div></td><td class="muted">—</td>
+          <td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input></td><td><input class="num"></td><td><input class="num"></td><td><input type="checkbox" aria-label="Use for allocation"></td><td><input class="changed" value="Pump worn; retest after the pull"></td></tr>
+        <tr><td><b>Mesa Verde Unit 4</b><div class="muted">Rod pump</div></td><td>Nov 9<div class="muted">5.10 / 8.00 / 11</div></td>
+          <td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td class="muted">—</td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input></td><td><input class="num"></td><td><input class="num"></td><td><input type="checkbox" checked aria-label="Use for allocation"></td><td><input></td></tr>
+        <tr><td><b>Mesa Verde Unit 6</b><div class="muted">Rod pump</div></td><td class="muted">never tested</td>
+          <td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td class="muted">—</td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input></td><td><input class="num"></td><td><input class="num"></td><td><input type="checkbox" checked aria-label="Use for allocation"></td><td><input></td></tr>
+        <tr><td><b>Mesa Verde Unit 7</b><div class="muted">Rod pump</div></td><td>Dec 1<div class="muted">3.30 / 14.00 / 6</div></td>
+          <td><input class="num bad" value="30"><div class="err">With hours, type what was measured, or clear the hours.</div></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input class="num"></td><td><input></td><td><input class="num"></td><td><input class="num"></td><td><input type="checkbox" checked aria-label="Use for allocation"></td><td><input></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">Leave <b>Hours</b> empty and type the rates the test gave. Or type the hours the test ran and what was measured: the daily rates are worked out and shown under each cell. Last test reads oil / water / gas per day. Untick <b>Alloc.</b> to keep a test on record without using it to share out the battery's production.</p>
+  </div>
+
+  <div class="bar" style="margin-top:14px">
+    <span class="muted">3 tests not saved · 1 cell to fix</span>
+    <span style="margin-left:auto"></span><button class="btn">Discard changes</button><button class="btn primary" disabled style="opacity:.5">Save</button>
+  </div>
+</main>
+</body></html>

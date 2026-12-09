@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: a well's Tests and Injection tabs</title><link rel="stylesheet" href="../mockup.css"></head>
+<body>
+<div class="note">Mockup for stage 3B. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <h1>Mesa Verde Unit 2H</h1>
+  <p class="sub" style="margin:6px 0 14px">Overview · Schematic · Strings · Hole and cement · Perforations · Plugs and junk · Formations · Fluid levels · <b>Tests</b> · Injection</p>
+
+  <div class="card">
+    <div class="bar"><h2 style="margin:0">Tests</h2><span style="margin-left:auto"></span><button class="btn primary">Add a test</button></div>
+    <table>
+      <thead><tr><th>Date</th><th class="r">Oil (bbl/d)</th><th class="r">Water (bbl/d)</th><th class="r">Gas (MCF/d)</th><th>From</th><th class="r">Tbg</th><th class="r">Csg</th><th class="r">Line</th><th>Choke</th><th>Allocation</th><th>Comment</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Dec 8, 2026</td><td class="r">18.00</td><td class="r">6.40</td><td class="r">60.00</td><td class="muted">4.50 / 1.60 / 40 over 6 h, 25 MCF injected</td><td class="r">310</td><td class="r">880</td><td class="r">62</td><td>24/64</td><td><span class="badge done">Used</span></td><td></td><td><button class="btn small">Edit</button></td></tr>
+        <tr><td>Nov 12, 2026</td><td class="r">18.40</td><td class="r">6.00</td><td class="r">62.00</td><td class="muted">Rates as typed</td><td class="r">305</td><td class="r">870</td><td class="r">60</td><td>24/64</td><td><span class="badge done">Used</span></td><td></td><td><button class="btn small">Edit</button></td></tr>
+        <tr><td>Oct 14, 2026</td><td class="r">9.10</td><td class="r">2.20</td><td class="r">31.00</td><td class="muted">Rates as typed</td><td class="r">180</td><td class="r">640</td><td class="r">58</td><td>24/64</td><td><span class="badge none">Not used</span></td><td class="muted">Lift gas was down half the day</td><td><button class="btn small">Edit</button></td></tr>
+        <tr><td>Sep 10, 2026</td><td class="r">19.20</td><td class="r">5.50</td><td class="r">66.00</td><td class="muted">Rates as typed</td><td class="r">312</td><td class="r">890</td><td class="r">61</td><td>24/64</td><td><span class="badge done">Used</span></td><td></td><td><button class="btn small">Edit</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dialogs" style="margin-top:20px">
+    <div>
+      <div class="dialog">
+        <h3>Edit test</h3><p class="desc">Mesa Verde Unit 2H · the completion's battery is Mesa Verde Central</p>
+        <div class="row2">
+          <div class="field"><label class="req" for="t1">Date</label><input id="t1" type="date" value="2026-12-08"></div>
+          <div class="field"><label for="t2">Test hours</label><input id="t2" class="num" value="6"><p class="hint">Empty when the rates are typed as given.</p></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="t3">Oil (bbl)</label><input id="t3" class="num" value="4.5"><div class="hint"><b>18.00</b> bbl/d</div></div>
+          <div class="field"><label for="t4">Water (bbl)</label><input id="t4" class="num" value="1.6"><div class="hint"><b>6.40</b> bbl/d</div></div>
+          <div class="field"><label for="t5">Gas (MCF)</label><input id="t5" class="num" value="40"><div class="hint"><b>60.00</b> MCF/d net</div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="t6">Gas injected (MCF)</label><input id="t6" class="num" value="25"></div>
+          <div class="field"><label for="t7">Choke</label><input id="t7" value="24/64"></div>
+          <div></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="t8">Tubing psi</label><input id="t8" class="num" value="310"></div>
+          <div class="field"><label for="t9">Casing psi</label><input id="t9" class="num" value="880"></div>
+          <div class="field"><label for="t10">Line psi</label><input id="t10" class="num" value="62"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="t11">Strokes per minute</label><input id="t11" class="num"></div>
+          <div class="field"><label for="t12">Stroke length (in)</label><input id="t12" class="num"></div>
+          <div></div>
+        </div>
+        <label class="check"><input type="checkbox" checked> Use this test for allocation</label>
+        <div class="field"><label for="t13">Comments</label><textarea id="t13" rows="2"></textarea></div>
+        <div class="actions"><button class="btn danger left">Delete</button><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">From "Add a test" or "Edit". With hours given the three cells are what was measured; without, they are the daily rates.</p>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="bar"><h2 style="margin:0">Injection <span class="muted" style="font-weight:400;font-size:13px">· Mesa Verde Unit 19</span></h2><span style="margin-left:auto"></span><button class="btn primary">Add a reading</button></div>
+        <table>
+          <thead><tr><th>Date</th><th>Product</th><th class="r">Reading</th><th class="r">Adj.</th><th class="r">Volume</th><th class="r">Tbg</th><th class="r">Csg</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Dec 8</td><td>Water</td><td class="r">96,702</td><td class="r"></td><td class="r">292 bbl</td><td class="r">1,240</td><td class="r">15</td><td><button class="btn small">Edit</button></td></tr>
+            <tr><td>Dec 7</td><td>Water</td><td class="r">96,410</td><td class="r"></td><td class="r">288 bbl</td><td class="r">1,235</td><td class="r">15</td><td><button class="btn small">Edit</button></td></tr>
+            <tr><td>Dec 7</td><td>CO2</td><td class="r">20,118</td><td class="r"></td><td class="r">410 MCF</td><td class="r">1,410</td><td class="r">15</td><td><button class="btn small">Edit</button></td></tr>
+            <tr><td>Dec 6</td><td>Water</td><td class="r muted">not read</td><td></td><td class="r">290 bbl <span class="est">est.</span></td><td></td><td></td><td></td></tr>
+            <tr><td>Dec 5</td><td>Water</td><td class="r">95,832</td><td class="r"></td><td class="r">301 bbl</td><td class="r">1,230</td><td class="r">10</td><td><button class="btn small">Edit</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The Injection tab of an injection well. Days that were not read show their estimated share.</p>
+
+      <div class="dialog" style="margin-top:16px">
+        <h3>Add a reading</h3><p class="desc">Mesa Verde Unit 19</p>
+        <div class="row2">
+          <div class="field"><label class="req" for="i1">Date</label><input id="i1" type="date" value="2026-12-08"></div>
+          <div class="field"><label class="req" for="i2">Product</label><select id="i2"><option>CO2</option><option>Water</option><option>Gas</option><option>Other</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label class="req" for="i3">Meter reading</label><input id="i3" class="num" value="20530"><div class="hint">412 MCF since Dec 7</div></div>
+          <div class="field"><label for="i4">Adjustment</label><input id="i4" class="num"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="i5">Tubing psi</label><input id="i5" class="num" value="1415"></div>
+          <div class="field"><label for="i6">Casing psi</label><input id="i6" class="num" value="15"></div>
+        </div>
+        <div class="field"><label for="i7">Comments</label><textarea id="i7" rows="2"></textarea></div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+</body></html>

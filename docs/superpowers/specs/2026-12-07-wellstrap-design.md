@@ -223,4 +223,9 @@ provides.
 - The research data's triggers around gauging were read for stage 3A: they
   refresh summary tables, which WellStrap replaces with a domain service that
   recalculates stored daily volumes in the save that changes an entry. Those
-  around well tests and injection are still to be read, for stage 3B.
+  around well tests and injection were read for stage 3B and work the same
+  way; injection volumes are stored and rebuilt per meter, and a well test
+  stores its own rates.
+- Stage 3B is built. Well tests carry a "use for allocation" mark that
+  stage 4 reads; run time (down time) was left out of 3B and belongs with
+  stage 4's production views.

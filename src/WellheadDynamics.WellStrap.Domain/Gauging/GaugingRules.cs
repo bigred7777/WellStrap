@@ -65,7 +65,12 @@ public static class GaugingRules
     /// before it, plus the adjustment; over a gap it is shared equally and every share is an estimate.
     /// The first reading there ever was gives its adjustment only.
     /// </summary>
-    public static IEnumerable<MeterDay> MeterDays(Guid meterId, IReadOnlyList<MeterReading> readings, bool includeFirst = true)
+    public static IEnumerable<MeterDay> MeterDays(Guid meterId, IReadOnlyList<MeterReading> readings, bool includeFirst = true) =>
+        MeterDays(meterId, readings.Select(x => (x.Date, x.Reading, x.Adjustment)).ToList(), includeFirst);
+
+    /// <summary>The same rule for any meter that holds a running total, an injection meter included.</summary>
+    public static IEnumerable<MeterDay> MeterDays(
+        Guid meterId, IReadOnlyList<(DateOnly Date, decimal Reading, decimal Adjustment)> readings, bool includeFirst = true)
     {
         for (var i = 0; i < readings.Count; i++)
         {

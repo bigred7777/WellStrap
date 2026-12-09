@@ -74,6 +74,9 @@ public class WellStrapDbContext :
     public DbSet<MeterReading> MeterReadings { get; set; }
     public DbSet<RunTicket> RunTickets { get; set; }
     public DbSet<DirectEntry> DirectEntries { get; set; }
+    public DbSet<WellTest> WellTests { get; set; }
+    public DbSet<InjectionReading> InjectionReadings { get; set; }
+    public DbSet<InjectionDailyVolume> InjectionDailyVolumes { get; set; }
     public DbSet<TankDailyVolume> TankDailyVolumes { get; set; }
     public DbSet<MeterDailyVolume> MeterDailyVolumes { get; set; }
     public DbSet<BatteryDailyProduction> BatteryDailyProduction { get; set; }
@@ -620,6 +623,48 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.GasDirect).HasPrecision(12, 2);
             b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.BatteryId, x.Date }).IsUnique();
+        });
+
+        builder.Entity<WellTest>(b =>
+        {
+            b.ToTable("WsWellTests", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.TestHours).HasPrecision(6, 2);
+            b.Property(x => x.OilVolume).HasPrecision(12, 2);
+            b.Property(x => x.WaterVolume).HasPrecision(12, 2);
+            b.Property(x => x.GasVolume).HasPrecision(12, 2);
+            b.Property(x => x.GasInjected).HasPrecision(12, 2);
+            b.Property(x => x.OilRate).HasPrecision(14, 2);
+            b.Property(x => x.WaterRate).HasPrecision(14, 2);
+            b.Property(x => x.GasRate).HasPrecision(14, 2);
+            b.Property(x => x.Choke).HasMaxLength(GaugingConsts.MaxChokeLength);
+            b.Property(x => x.StrokesPerMinute).HasPrecision(5, 2);
+            b.Property(x => x.StrokeLength).HasPrecision(6, 2);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.CompletionId, x.Date }).IsUnique();
+        });
+
+        builder.Entity<InjectionReading>(b =>
+        {
+            b.ToTable("WsInjectionReadings", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Reading).HasPrecision(16, 2);
+            b.Property(x => x.Adjustment).HasPrecision(16, 2);
+            b.Property(x => x.Comments).HasMaxLength(GaugingConsts.MaxCommentsLength);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.CompletionId, x.Product, x.Date }).IsUnique();
+            b.HasIndex(x => x.Date);
+        });
+
+        builder.Entity<InjectionDailyVolume>(b =>
+        {
+            b.ToTable("WsInjectionDailyVolumes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Volume).HasPrecision(16, 2);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.CompletionId, x.Product, x.Date }).IsUnique();
+            b.HasIndex(x => x.Date);
         });
 
         //builder.Entity<YourEntity>(b =>

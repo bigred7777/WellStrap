@@ -60,7 +60,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
             "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail",
-            "POST /api/app/demo-data/gauging",
+            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests",
             "GET /api/app/battery-equipment/{id}",
             "POST /api/app/battery-equipment/{id}/tank", "PUT /api/app/battery-equipment/{id}/tank/{tankId}",
             "DELETE /api/app/battery-equipment/{id}/tank/{tankId}",
@@ -69,7 +69,11 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/battery-equipment/{id}/meter", "PUT /api/app/battery-equipment/{id}/meter/{meterId}",
             "DELETE /api/app/battery-equipment/{id}/meter/{meterId}",
             "GET /api/app/gauging/batteries", "GET /api/app/gauging/{id}/sheet", "POST /api/app/gauging/{id}/save-sheet",
-            "POST /api/app/gauging/{id}/close", "POST /api/app/gauging/{id}/recalculate"
+            "POST /api/app/gauging/{id}/close", "POST /api/app/gauging/{id}/recalculate",
+            "GET /api/app/well-tests/{id}/for-well", "POST /api/app/well-tests/{id}/save", "DELETE /api/app/well-tests/{id}",
+            "GET /api/app/well-tests/batteries", "GET /api/app/well-tests/{id}/sheet", "POST /api/app/well-tests/{id}/save-sheet",
+            "GET /api/app/injection/{id}/for-well", "POST /api/app/injection/{id}/save", "DELETE /api/app/injection/{id}",
+            "GET /api/app/injection/sheet", "POST /api/app/injection/save-sheet"
         };
 
         var missing = expected.Where(x => !actual.Contains(x)).ToList();
@@ -86,7 +90,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
         using var document = JsonDocument.Parse(json);
         var paths = document.RootElement.GetProperty("paths");
 
-        string[] Query(string path) => paths.GetProperty(path).GetProperty("get").GetProperty("parameters").EnumerateArray()
+        string[] Query(string path, string verb = "get") => paths.GetProperty(path).GetProperty(verb).GetProperty("parameters").EnumerateArray()
             .Where(x => x.GetProperty("in").GetString() == "query")
             .Select(x => x.GetProperty("name").GetString()!)
             .OrderBy(x => x)
@@ -94,5 +98,9 @@ public class ApiRoutesTests : WellStrapHostTestBase
 
         Query("/api/app/gauging/batteries").ShouldBe(new[] { "Date", "Filter", "RouteId" });
         Query("/api/app/gauging/{id}/sheet").ShouldBe(new[] { "Date" });
+        Query("/api/app/well-tests/{id}/sheet").ShouldBe(new[] { "Date" });
+        Query("/api/app/injection/sheet").ShouldBe(new[] { "Date" });
+        Query("/api/app/well-tests/{id}", "delete").ShouldBe(new[] { "Date" });
+        Query("/api/app/injection/{id}", "delete").ShouldBe(new[] { "Date", "Product" });
     }
 }
