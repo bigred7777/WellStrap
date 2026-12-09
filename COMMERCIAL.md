@@ -20,7 +20,7 @@ The public project remains available under AGPL-3.0.
 
 ## Acquisition
 
-The full copyright in Dealer Dynamo can be purchased. The buyer may develop and distribute future versions under any terms they choose, including closed source. Versions already published under AGPL-3.0 remain available under that license to anyone who has them.
+The full copyright in WellStrap can be purchased. The buyer may develop and distribute future versions under any terms they choose, including closed source. Versions already published under AGPL-3.0 remain available under that license to anyone who has them.
 
 ## Contact
 
