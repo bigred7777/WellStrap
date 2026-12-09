@@ -99,8 +99,16 @@ describe('InjectionSheetPage', () => {
     expect(within(rows[4]).getAllByRole('cell')[0]).toHaveTextContent('CO2')
     expect(within(rows[8]).getAllByRole('cell')[1]).toHaveTextContent('none')
     expect(within(region).getByText('1 of 7 read')).toBeInTheDocument()
-    expect(within(rows[2]).getByRole('link', { name: 'Mesa Verde Unit 14' })).toHaveAttribute('href', '/wells/well-mesa-verde-unit-14/injection')
+    // Someone who gauges but may not open wells gets the name without a link to follow.
+    expect(within(rows[2]).queryByRole('link', { name: 'Mesa Verde Unit 14' })).not.toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Gauging views' })).getByRole('link', { name: 'Injection' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('links each well to its Injection tab for those who may open wells', async () => {
+    answer()
+    renderWithProviders(<InjectionSheetPage />, { grantedPolicies: { ...gaugingGranted.grantedPolicies, 'WellStrap.Wells': true }, ...at() })
+    expect(await screen.findByRole('link', { name: 'Mesa Verde Unit 14' })).toHaveAttribute('href', '/wells/well-mesa-verde-unit-14/injection')
+    expect(screen.getByText(/To add another product to a well, use the Injection tab on the well\./)).toBeInTheDocument()
   })
 
   it('filters by route and by name, keeping what was typed', async () => {

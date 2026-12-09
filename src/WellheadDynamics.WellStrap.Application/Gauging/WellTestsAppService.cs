@@ -121,8 +121,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
             .Where(x => x.Current.BatteryId != null && waiting(x.Current))
             .ToLookup(x => x.Current.BatteryId!.Value, x => x.Id);
         var ids = completions.SelectMany(x => x).ToList();
-        var latest = (await _tests.GetListAsync(x => ids.Contains(x.CompletionId)))
-            .GroupBy(x => x.CompletionId).ToDictionary(x => x.Key, x => x.Max(t => t.Date));
+        var latest = await LatestDatesAsync(ids, today.AddDays(1));
 
         var rows = batteries.Select(battery =>
         {
@@ -214,8 +213,11 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         var shown = onBattery.Values.Where(x => today.ContainsKey(x.Id) || waiting(EntryDay.AssignmentOn(x, date))).ToList();
         var shownIds = shown.Select(x => x.Id).ToList();
         var names = await _entryCompletions.NamesAsync(shown);
-        var earlier = (await _tests.GetListAsync(x => shownIds.Contains(x.CompletionId) && x.Date < date))
-            .GroupBy(x => x.CompletionId).ToDictionary(x => x.Key, x => x.OrderByDescending(t => t.Date).First());
+        // Each well's last test before the day: its date first, then only those tests, however long the history.
+        var lastDates = await LatestDatesAsync(shownIds, date);
+        var dates = lastDates.Values.Distinct().ToList();
+        var earlier = (await _tests.GetListAsync(x => shownIds.Contains(x.CompletionId) && dates.Contains(x.Date)))
+            .Where(x => lastDates[x.CompletionId] == x.Date).ToDictionary(x => x.CompletionId);
         var liftTypes = (await _liftTypes.GetListAsync()).ToDictionary(x => x.Id, x => x.Name);
         var access = await AccessAsync();
         var isClosed = battery.IsClosedOn(date);
@@ -249,6 +251,16 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
                 };
             }).ToList()
         };
+    }
+
+    /// <summary>The date of each completion's latest test before a day, for those that have one.</summary>
+    private async Task<Dictionary<Guid, DateOnly>> LatestDatesAsync(IReadOnlyCollection<Guid> completionIds, DateOnly before)
+    {
+        var query = (await _tests.GetQueryableAsync())
+            .Where(x => completionIds.Contains(x.CompletionId) && x.Date < before)
+            .GroupBy(x => x.CompletionId)
+            .Select(x => new { CompletionId = x.Key, Date = x.Max(t => t.Date) });
+        return (await AsyncExecuter.ToListAsync(query)).ToDictionary(x => x.CompletionId, x => x.Date);
     }
 
     private record Access(bool MayEnter, bool MayChangeClosed);

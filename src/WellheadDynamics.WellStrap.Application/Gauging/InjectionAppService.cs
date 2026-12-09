@@ -67,9 +67,10 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
         var injecting = await _entryCompletions.ClassIdsAsync(injection: true);
         var ids = completions.Select(x => x.Id).ToList();
         var byId = completions.ToDictionary(x => x.Id);
-        var volumes = (await _volumes.GetListAsync(x => ids.Contains(x.CompletionId)))
-            .OrderByDescending(x => x.Date).ThenBy(x => byId[x.CompletionId].Number).ThenBy(x => x.Product)
-            .Take(MaxWellDays).ToList();
+        var latest = (await _volumes.GetQueryableAsync())
+            .Where(x => ids.Contains(x.CompletionId)).OrderByDescending(x => x.Date).Take(MaxWellDays);
+        var volumes = (await AsyncExecuter.ToListAsync(latest))
+            .OrderByDescending(x => x.Date).ThenBy(x => byId[x.CompletionId].Number).ThenBy(x => x.Product).ToList();
         var from = volumes.Count == 0 ? DateOnly.MinValue : volumes[^1].Date;
         var readings = (await _readings.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date >= from))
             .ToDictionary(x => (x.CompletionId, x.Product, x.Date));
@@ -187,9 +188,17 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
         var ids = completions.Select(x => x.Id).ToList();
         var names = await _entryCompletions.NamesAsync(completions);
 
-        // Each meter's last reading before the day. A completion that has never been read is offered for water.
-        var earlier = (await _readings.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date < date))
-            .GroupBy(x => (x.CompletionId, x.Product)).ToDictionary(x => x.Key, x => x.OrderByDescending(r => r.Date).First());
+        // Each meter's last reading before the day: its date first, then only those readings, however long
+        // the history. A completion that has never been read is offered for water.
+        var lastQuery = (await _readings.GetQueryableAsync())
+            .Where(x => ids.Contains(x.CompletionId) && x.Date < date)
+            .GroupBy(x => new { x.CompletionId, x.Product })
+            .Select(x => new { x.Key.CompletionId, x.Key.Product, Date = x.Max(r => r.Date) });
+        var lastDates = (await AsyncExecuter.ToListAsync(lastQuery)).ToDictionary(x => (x.CompletionId, x.Product), x => x.Date);
+        var dates = lastDates.Values.Distinct().ToList();
+        var earlier = (await _readings.GetListAsync(x => ids.Contains(x.CompletionId) && dates.Contains(x.Date)))
+            .Where(x => lastDates.GetValueOrDefault((x.CompletionId, x.Product)) == x.Date)
+            .ToDictionary(x => (x.CompletionId, x.Product));
         var todayByMeter = today.ToDictionary(x => (x.CompletionId, x.Product));
         var volumes = (await _volumes.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date == date))
             .ToDictionary(x => (x.CompletionId, x.Product));

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { todayIso } from '@/features/wells/format'
 import { ApiError } from '@/lib/api/client'
+import { usePermission } from '@/lib/permissions'
 import { enterMovesOn, LeaveDialog, SaveBar, SheetChangedDialog, useSaveKey } from './EntrySheetChrome'
 import { barrels, dayText, Est, longDayText, plain } from './format'
 import { GaugingViews } from './GaugingViews'
@@ -132,6 +133,7 @@ function SheetForm({ sheet, search, reload, isReloading }: FormProps) {
   const [saved, setSaved] = useState(false)
   const save = useSaveInjectionSheet(date)
 
+  const canOpenWells = usePermission('WellStrap.Wells')
   const { input, problems } = useMemo(() => readInjectionSheet(sheet, edits), [sheet, edits])
   const changed = injectionChangeCount(edits)
   const dirty = changed > 0
@@ -233,8 +235,8 @@ function SheetForm({ sheet, search, reload, isReloading }: FormProps) {
           </div>
           {sheet.canEnter && (
             <p className="mt-3 text-xs text-slate-500">
-              A well&apos;s first reading starts its meter and counts for nothing but its adjustment. Empty a reading to remove it. To add
-              another product to a well, use the Injection tab on the well.
+              A well&apos;s first reading starts its meter and counts for nothing but its adjustment. Empty a reading to remove it.
+              {canOpenWells && ' To add another product to a well, use the Injection tab on the well.'}
             </p>
           )}
         </section>
@@ -281,6 +283,7 @@ interface RowProps {
 }
 
 function MeterRow({ row, date, edits, problems, onChange }: RowProps) {
+  const canOpenWells = usePermission('WellStrap.Wells')
   const key = rowKey(row)
   const saved = savedInjectionCells(row)
   const cells = injectionCells(row, edits)
@@ -317,9 +320,13 @@ function MeterRow({ row, date, edits, problems, onChange }: RowProps) {
   return (
     <tr className={rowClass}>
       <th scope="row" className="px-2 py-2 text-left align-top font-medium max-md:block max-md:px-0">
-        <Link to="/wells/$wellId/injection" params={{ wellId: row.wellId }} className="text-brand-700 underline-offset-2 hover:underline">
-          {row.name}
-        </Link>
+        {canOpenWells ? (
+          <Link to="/wells/$wellId/injection" params={{ wellId: row.wellId }} className="text-brand-700 underline-offset-2 hover:underline">
+            {row.name}
+          </Link>
+        ) : (
+          row.name
+        )}
         {row.closedThrough && (
           <span className="mt-1 block w-fit rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800">
             Closed through {dayText(row.closedThrough)}

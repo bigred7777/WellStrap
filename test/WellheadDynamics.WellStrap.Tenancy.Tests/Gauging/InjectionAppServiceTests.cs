@@ -5,6 +5,7 @@ using Shouldly;
 using Volo.Abp;
 using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Entities;
+using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Tenants;
@@ -258,6 +259,28 @@ public class InjectionAppServiceTests : GaugingTestBase
             await InjectionApp.SaveAsync(s.Producer.Id, new SaveInjectionReadingDto { Date = Day(1), Reading = 5, Product = InjectionProduct.Gas });
             (await SheetAsync(1)).Rows.Select(x => (x.Name, x.Product))
                 .ShouldBe(new[] { ("Arroyo State # 1", InjectionProduct.Gas), ("Arroyo State # 6", InjectionProduct.Water) });
+        });
+    }
+
+    [Fact]
+    public async Task Deleting_a_well_takes_its_tests_readings_and_volumes_with_it()
+    {
+        var tenant = await NewTenantAsync("inj-delete");
+        await InTenantAsync(tenant, async () =>
+        {
+            var s = await SeedSiteAsync();
+            await TestsApp.SaveAsync(s.Producer.Id, new SaveWellTestDto { Date = Day(2), Oil = 4 });
+            await InjectionApp.SaveAsync(s.Six.Id, new SaveInjectionReadingDto { Date = Day(3), Reading = 10 });
+            var wells = GetRequiredService<IWellsAppService>();
+
+            await wells.DeleteAsync(s.Five.WellId);
+            await wells.DeleteAsync(s.Producer.WellId);
+
+            // What is left belongs to the well that is left.
+            (await GetRequiredService<IRepository<WellTest, Guid>>().GetListAsync()).ShouldBeEmpty();
+            (await GetRequiredService<IRepository<InjectionReading, Guid>>().GetListAsync()).Select(x => x.CompletionId).ShouldBe(new[] { s.Six.Id });
+            (await GetRequiredService<IRepository<InjectionDailyVolume, Guid>>().GetListAsync()).Select(x => x.CompletionId).ShouldBe(new[] { s.Six.Id });
+            (await SheetAsync(3)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 6" });
         });
     }
 

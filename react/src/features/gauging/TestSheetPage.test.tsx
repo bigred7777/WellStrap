@@ -83,7 +83,8 @@ describe('TestSheetPage', () => {
     expect(rows.map((x) => within(x).getByRole('rowheader').textContent)).toEqual(['Mesa Verde Unit 1Rod pump', 'Mesa Verde Unit 2HGas lift', 'Mesa Verde Unit 6Rod pump'])
     expect(within(rows[0]).getAllByRole('cell')[0]).toHaveTextContent('Nov 94.20 / 12.00 / 9')
     expect(within(rows[2]).getAllByRole('cell')[0]).toHaveTextContent('never tested')
-    expect(within(rows[0]).getByRole('link', { name: 'Mesa Verde Unit 1' })).toHaveAttribute('href', '/wells/well-1/tests')
+    // Someone who gauges but may not open wells gets the name without a link to follow.
+    expect(within(rows[0]).queryByRole('link', { name: 'Mesa Verde Unit 1' })).not.toBeInTheDocument()
 
     // The saved test shows its volumes, with the rates they work out to underneath.
     expect(cell('Mesa Verde Unit 2H hours')).toHaveValue('6')
@@ -96,6 +97,12 @@ describe('TestSheetPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Nothing to save.')
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
     expect(screen.getByRole('link', { name: 'Tank gauges' })).toHaveAttribute('href', '/gauging/bat-1/2026-12-08')
+  })
+
+  it('links each well to its Tests tab for those who may open wells', async () => {
+    answer()
+    renderWithProviders(<TestSheetPage />, { grantedPolicies: { ...gaugingGranted.grantedPolicies, 'WellStrap.Wells': true }, ...at() })
+    expect(await screen.findByRole('link', { name: 'Mesa Verde Unit 1' })).toHaveAttribute('href', '/wells/well-1/tests')
   })
 
   it('takes rates as typed, and with hours shows the rates the volumes work out to', async () => {

@@ -250,4 +250,8 @@ Where the build departed from the sections above:
 - The injection sheet's version covers every reading of the day, so two
   people saving different routes for the same day can refuse each other
   once; the second reloads and saves.
-
+- Deleting a well, a wellbore or a completion removes its well tests and its
+  injection readings and volumes with it, as it removes its downhole
+  records.
+- On the sheets a well's name links to its tab only for a user who may open
+  wells.

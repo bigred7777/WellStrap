@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { formatDate, todayIso } from '@/features/wells/format'
 import { ApiError } from '@/lib/api/client'
+import { usePermission } from '@/lib/permissions'
 import { DayNav, enterMovesOn, LeaveDialog, SaveBar, SheetChangedDialog, useSaveKey } from './EntrySheetChrome'
 import { barrels, dayText, longDayText, plain } from './format'
 import { isIsoDate } from './search'
@@ -209,6 +210,7 @@ interface RowProps {
 }
 
 function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
+  const canOpenWells = usePermission('WellStrap.Wells')
   const saved = savedTestCells(row)
   const cells = testCells(row, edits)
   const byVolume = cells.hours.trim() !== ''
@@ -257,9 +259,13 @@ function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
   return (
     <tr className={rowClass}>
       <th scope="row" className="px-2 py-2 text-left align-top font-medium whitespace-nowrap max-md:block max-md:px-0">
-        <Link to="/wells/$wellId/tests" params={{ wellId: row.wellId }} className="text-brand-700 underline-offset-2 hover:underline">
-          {row.name}
-        </Link>
+        {canOpenWells ? (
+          <Link to="/wells/$wellId/tests" params={{ wellId: row.wellId }} className="text-brand-700 underline-offset-2 hover:underline">
+            {row.name}
+          </Link>
+        ) : (
+          row.name
+        )}
         {row.liftTypeName && <span className="block text-xs font-normal text-slate-500">{row.liftTypeName}</span>}
       </th>
       <td className={`${tdClass} whitespace-nowrap text-slate-600`} data-label="Last test">
