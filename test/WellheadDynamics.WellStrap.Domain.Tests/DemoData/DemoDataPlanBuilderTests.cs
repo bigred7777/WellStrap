@@ -63,6 +63,41 @@ public class DemoDataPlanBuilderTests
         Case("1").Wellbores.Single().Latitude.ShouldNotBeNull();
     }
 
+    [Theory]
+    [InlineData(2026, 12, 9)]
+    [InlineData(2027, 1, 1)]
+    [InlineData(2028, 3, 1)]
+    public void The_cases_that_show_allocation_fall_in_the_weeks_before_the_load(int year, int month, int day)
+    {
+        var today = new DateOnly(year, month, day);
+        var plan = DemoDataPlanBuilder.Build(today);
+        DemoWell Well(string number) => plan.Leases.Single(x => x.Name == DemoDataPlanBuilder.CaseLease).Wells.Single(x => x.WellNumber == number);
+        var home = Well("7").Wellbores.Single().Completions.Single().Assignments[0].Battery;
+
+        // Moved to another battery for a while, and back: a month with two batteries in it.
+        var moved = Well(DemoDataPlanBuilder.MovedCase).Wellbores.Single().Completions.Single().Assignments;
+        moved.Select(x => (x.EffectiveDate, x.Battery)).TakeLast(2).ShouldBe(new[]
+        {
+            (today.AddDays(-DemoDataPlanBuilder.MovedAwayDaysAgo), "Cottonwood North"), (today.AddDays(-DemoDataPlanBuilder.MovedBackDaysAgo), home)
+        });
+        moved.ShouldAllBe(x => x.StatusCode == "A");
+
+        // Shut in for a week.
+        var shutIn = Well(DemoDataPlanBuilder.ShutInCase).Wellbores.Single().Completions.Single().Assignments;
+        shutIn.Select(x => (x.EffectiveDate, x.StatusCode)).TakeLast(2).ShouldBe(new[]
+        {
+            (today.AddDays(-DemoDataPlanBuilder.ShutInDaysAgo), "SI"), (today.AddDays(-DemoDataPlanBuilder.ShutInDaysAgo + 7), "A")
+        });
+
+        // A zone opened uphole a few weeks ago, which waits for its first test.
+        var upper = Well(DemoDataPlanBuilder.NewZoneCase).Wellbores.Single().Completions[1].Assignments.Single();
+        (upper.EffectiveDate, upper.StatusCode, upper.ClassCode, upper.Battery).ShouldBe((today.AddDays(-DemoDataPlanBuilder.NewZoneDaysAgo), "A", "OIL", home));
+
+        // Everything else about the plan is as it was: the same wells, and only these three histories differ.
+        var before = DemoDataPlanBuilder.Build(today.AddDays(-400));
+        plan.Leases.SelectMany(x => x.Wells).Select(x => (x.WellNumber, x.ApiNumber)).ShouldBe(before.Leases.SelectMany(x => x.Wells).Select(x => (x.WellNumber, x.ApiNumber)));
+    }
+
     [Fact]
     public void Every_api_number_is_10_digits_unique_and_has_9_as_its_sixth_digit()
     {

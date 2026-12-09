@@ -98,10 +98,41 @@ public class DemoTestLoader : DomainService
                     leases.GetValueOrDefault(well.LeaseId) ?? "", well.WellNumber,
                     well.Wellbores.FirstOrDefault(b => b.Id == x.WellboreId)?.Number ?? 1, x.Number, active.Contains(now.StatusId),
                     itsClass?.IsProducing ?? false, itsClass?.IsInjection ?? false, itsClass?.Code,
-                    now.LiftTypeId != null ? lifts.GetValueOrDefault(now.LiftTypeId.Value) : null, now.EffectiveDate));
+                    now.LiftTypeId != null ? lifts.GetValueOrDefault(now.LiftTypeId.Value) : null, now.EffectiveDate,
+                    ProducingPeriods(x, active, classes)));
             })
             .OrderBy(x => x.Info.LeaseName, StringComparer.Ordinal).ThenBy(x => x.Info.WellNumber, StringComparer.Ordinal).ThenBy(x => x.Info.Wellbore).ThenBy(x => x.Info.Number)
             .ToList();
+    }
+
+    /// <summary>The stretches of a completion's history in which it was active and of a producing class, oldest first.</summary>
+    private static List<DemoPeriod> ProducingPeriods(Completion completion, HashSet<Guid> active, Dictionary<Guid, CompletionClass> classes)
+    {
+        var periods = new List<DemoPeriod>();
+        var history = completion.Assignments.OrderBy(x => x.EffectiveDate).ToList();
+        for (var i = 0; i < history.Count; i++)
+        {
+            var row = history[i];
+            var produces = active.Contains(row.StatusId) && row.ClassId != null && classes.TryGetValue(row.ClassId.Value, out var itsClass)
+                           && itsClass.IsProducing;
+            if (!produces)
+            {
+                continue;
+            }
+
+            var to = i + 1 < history.Count ? history[i + 1].EffectiveDate.AddDays(-1) : DateOnly.MaxValue;
+            if (periods.Count > 0 && periods[^1].To.AddDays(1) == row.EffectiveDate)
+            {
+                // Still producing across a change of battery or lift: one stretch.
+                periods[^1] = periods[^1] with { To = to };
+            }
+            else
+            {
+                periods.Add(new DemoPeriod(row.EffectiveDate, to));
+            }
+        }
+
+        return periods;
     }
 
     public async Task LoadAsync(DemoTestPlan plan, IReadOnlyList<DemoCompletionRef> completions)

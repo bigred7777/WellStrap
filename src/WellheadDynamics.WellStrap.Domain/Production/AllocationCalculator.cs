@@ -97,13 +97,16 @@ public class AllocationCalculator : DomainService
     /// <summary>Something changed for the battery from a day on: every later day is worked out again.</summary>
     public Task<int> BatteryChangedAsync(Guid batteryId, DateOnly from) => SyncAsync(batteryId, from, DateOnly.MaxValue, false, false);
 
-    /// <summary>Something changed that can touch any battery, such as what a status means.</summary>
-    public async Task<int> AllChangedAsync()
+    /// <summary>
+    /// Something changed that can touch any battery, such as what a status means. Closed days are left
+    /// alone unless asked for, which is for days that were closed before they were ever allocated.
+    /// </summary>
+    public async Task<int> AllChangedAsync(bool includeClosed = false)
     {
         var differences = 0;
         foreach (var battery in await _batteries.GetListAsync())
         {
-            differences += await SyncAsync(battery.Id, DateOnly.MinValue, DateOnly.MaxValue, false, false);
+            differences += await SyncAsync(battery.Id, DateOnly.MinValue, DateOnly.MaxValue, includeClosed, false);
         }
 
         return differences;

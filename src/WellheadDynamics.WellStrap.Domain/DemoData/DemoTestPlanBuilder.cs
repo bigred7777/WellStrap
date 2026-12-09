@@ -23,6 +23,9 @@ public static class DemoTestPlanBuilder
     public const string TwiceInAWeekCase = "8";
     public const string InjectionCase = "4";
 
+    /// <summary>How long before the load the newly opened zone of <see cref="DemoDataPlanBuilder.NewZoneCase"/> got its first test.</summary>
+    public const int FirstTestDaysAgo = 15;
+
     /// <summary>Days into the injection period (0 is the first) on which the cases happen.</summary>
     public static readonly int[] MissedWeek = { 20, 21, 22, 23, 24, 25, 26 };
 
@@ -42,7 +45,9 @@ public static class DemoTestPlanBuilder
     private static DemoCompletionEntries BuildCompletion(DemoCompletionInfo info, DateOnly today)
     {
         var random = new Random(SeedFor($"{info.LeaseName}|{info.WellNumber}|{info.Wellbore}|{info.Number}"));
-        var tests = info.IsActive && info.Produces ? Tests(info, random, today) : new List<DemoTest>();
+        var producing = info.Producing
+                        ?? (info.IsActive && info.Produces ? new[] { new DemoPeriod(info.Since, DateOnly.MaxValue) } : Array.Empty<DemoPeriod>());
+        var tests = producing.Count > 0 ? Tests(info, producing, random, today) : new List<DemoTest>();
         var meters = info.IsActive && info.Injects ? Meters(info, random, today) : new List<DemoInjectionMeter>();
         return new DemoCompletionEntries(info.LeaseName, info.WellNumber, info.Wellbore, info.Number, tests, meters);
     }
@@ -50,7 +55,7 @@ public static class DemoTestPlanBuilder
     private static bool IsCase(DemoCompletionInfo info, string wellNumber) =>
         info.LeaseName == DemoDataPlanBuilder.CaseLease && info.WellNumber == wellNumber;
 
-    private static List<DemoTest> Tests(DemoCompletionInfo info, Random random, DateOnly today)
+    private static List<DemoTest> Tests(DemoCompletionInfo info, IReadOnlyList<DemoPeriod> producing, Random random, DateOnly today)
     {
         var isGas = info.ClassCode == "GAS";
         var lift = info.LiftCode;
@@ -81,12 +86,20 @@ public static class DemoTestPlanBuilder
             dates.Insert(1, dates[1].AddDays(3));
         }
 
+        // A well is tested the day it starts or comes back, so that its battery never waits for a test. The
+        // one exception is the zone that shows what waiting looks like: its first test comes days later.
+        var newZone = IsCase(info, DemoDataPlanBuilder.NewZoneCase) && info.Number == 2;
+        var firstTest = today.AddDays(-FirstTestDaysAgo);
+        var starts = newZone
+            ? new List<DateOnly> { firstTest }
+            : producing.Select(x => x.From).Where(x => x > dates[^1] && x < today).ToList();
+
         var hours = IsCase(info, SixHourCase) ? 6 : IsCase(info, DayLongCase) || lift == "GL" ? 24 : (decimal?)null;
         var skipped = IsCase(info, NotForAllocationCase) && info.Number == 1 ? dates[2] : (DateOnly?)null;
         var retest = IsCase(info, TwiceInAWeekCase) ? dates[1] : (DateOnly?)null;
 
         var tests = new List<DemoTest>();
-        foreach (var date in dates)
+        foreach (var date in dates.Concat(starts.Where(x => !dates.Contains(x))).ToList())
         {
             // Wells decline: a year ago this one made about a fifth more than it does now.
             var decline = 1 + MonthlyDecline * (last.DayNumber - date.DayNumber) / 30m;
@@ -113,7 +126,7 @@ public static class DemoTestPlanBuilder
                 date == skipped ? "Tested while the pump was being changed. Not used for allocation."
                 : date == retest ? "Retested after a hot oil treatment."
                 : null);
-            if (date >= info.Since)
+            if (producing.Any(x => x.From <= date && date <= x.To) && (!newZone || date >= firstTest))
             {
                 tests.Add(test);
             }

@@ -8,9 +8,17 @@ namespace WellheadDynamics.WellStrap.DemoData;
 /// What the tests plan needs to know of a demo completion: where it is (a completion is numbered within
 /// its wellbore), what it is today, and since when.
 /// </summary>
+/// <param name="Since">When what it is today began.</param>
+/// <param name="Producing">
+/// The stretches of its history in which it was an active producer, oldest first. Left out, it is taken
+/// to have produced from <paramref name="Since"/> on when it is an active producer today.
+/// </param>
 public record DemoCompletionInfo(
     string LeaseName, string WellNumber, int Wellbore, int Number, bool IsActive, bool Produces, bool Injects, string? ClassCode, string? LiftCode,
-    DateOnly Since);
+    DateOnly Since, IReadOnlyList<DemoPeriod>? Producing = null);
+
+/// <summary>A stretch of days, both ends included.</summary>
+public record DemoPeriod(DateOnly From, DateOnly To);
 
 /// <summary>A year of well tests and ninety days of injection readings for the demo completions.</summary>
 public record DemoTestPlan(List<DemoCompletionEntries> Completions);
