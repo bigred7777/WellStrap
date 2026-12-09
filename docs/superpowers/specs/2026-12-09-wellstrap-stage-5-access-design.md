@@ -253,3 +253,30 @@ move off the route with its confirmation.
 - Whether well filters are expressed as subqueries or as id sets.
 - The picker component, provided it is keyboard-usable and searchable.
 - Removing a deleted user's access rows.
+
+## As built
+
+Where this section and the ones above disagree, this section is right.
+
+- A change cannot be dated in the future, so "in force today" is simply a
+  completion's latest history row.
+- Adding a completion can only widen what reaches a well, so it is never
+  refused. The leave question is asked for: recording or correcting a
+  change, deleting a history row, deleting a completion or a wellbore, and
+  moving a well to another lease.
+- A lease is offered to a limited user when it is assigned, belongs to an
+  assigned operator, or holds a well they can see. A lease's well count is
+  the count of their wells.
+- The operators list is not filtered.
+- A well's own production names the batteries it used to flow to, including
+  ones the user cannot open.
+- The guard is a test over the application service methods rather than over
+  HTTP routes. It builds each method's input, calls it as a limited user
+  with nothing assigned, and accepts "not found" only when it names the very
+  record it was given.
+- The scope is worked out on each ask and is not cached.
+- A deleted user's access rows are left behind; they are harmless and are
+  not listed.
+- The note for a limited user is on the Wells, Gauging, Well tests and
+  Production lists.
+

@@ -20,5 +20,16 @@ What they are meant to settle:
   named there without a link.
 - Outside the access looks the same as "does not exist".
 
+What was built differently:
+
+- A limited user with nothing assigned sees the amber note above the pages'
+  ordinary empty lists; it does not replace them.
+- The note is on the Wells, Gauging, Well tests and Production lists, not on
+  every page.
+- The leave question is also asked when deleting a history row, a completion
+  or a wellbore, and when moving a well to another lease.
+- "Not found" for a well keeps its own page, with a line saying it may be
+  outside your access; battery pages show the server's "not found" message.
+
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.

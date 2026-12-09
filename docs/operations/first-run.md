@@ -546,6 +546,79 @@ takes effect).
 9. A user whose role does not hold **Production** sees neither the
    Production page nor the well's Production tab.
 
+## 15. Access restrictions (stage 5)
+
+This stage lets an administrator limit a user to part of the tenant: some
+routes, batteries, leases, operators, foremen or superintendents. Nobody is
+limited until you say so, so the upgrade changes nothing for existing users.
+Stop the site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds two tables. There are no new permissions: setting a
+user's access needs the permission to edit users. Expected: `OK   Host` and
+`OK   ded1`.
+
+Then sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator, in a tenant with demo data.
+
+1. Open **Roles** and create a role named `Pumper` with **Wells**, **Edit
+   wells**, **Gauging**, **Enter gauges, readings and run tickets** and **Production
+   and allocation**, and without
+   **Setup**, user or role management. Open **Users** and create a user
+   `pumper.north` with that role and a password of your choosing.
+2. Expected on **Users**: an **Access** column reading "Everything" on every
+   row, and an **Access** button on every row but your own.
+3. Choose **Access** on `pumper.north`. Expected: "Everything in this tenant"
+   chosen and nothing else. Choose **Only what is assigned**. Expected: six
+   pickers, and a line "This reaches no wells and no batteries."
+4. In **Routes** type `loop` and add **North Loop** and **South Loop**.
+   Expected: the line changes to a count of wells and batteries; note both
+   numbers. Choose **Save**. Expected: the row reads "Limited: 2 routes".
+5. Open **Access** again, remove both routes with their **×** and choose
+   **Save**. Expected: a question, "This user will see no wells". Choose
+   **Go back**, add the two routes again and save.
+6. Note the address of a well that is not on either route: open **Wells**,
+   filter by another route, open a well and copy its address.
+7. Sign out and sign in as `pumper.north`. Open **Wells**. Expected: a line
+   "Your access is limited to: North Loop, South Loop (routes). Wells
+   elsewhere are not shown.", and the well count you noted in step 4. The
+   lease filter offers only the leases those wells are on.
+8. Paste the address from step 6. Expected: "Well not found", the same as
+   for an address that does not exist.
+9. Open **Gauging**. Expected: only batteries on the two routes, or fed by a
+   well on them; the count you noted in step 4. Open one, then **Well
+   tests** for the same battery. If a well of another route flows to it,
+   that well is listed and its name is not a link.
+10. Open **Production**. Expected: the same batteries, and "All batteries"
+    adds up only those.
+11. Open one of your wells, choose **Record a change** and set its route to
+    a route other than the two, then **Record change**. Expected: a question, "The well will leave
+    your access". Choose **Go back**: nothing is saved. Choose **Record
+    change** again, then **Save and leave**. Expected: you are back on
+    **Wells** with one well fewer.
+12. Choose **Add well** and give it a route other than the two. Expected:
+    "You can only add wells inside your own access." Give it North Loop.
+    Expected: it is created.
+13. Sign in as the administrator again and switch `pumper.north` back to
+    **Everything in this tenant**. Expected: the row reads "Everything";
+    opening **Access** and choosing "Only what is assigned" again shows the
+    two routes still there.
+
+Two things to know:
+
+- Do not give **Setup** to a limited user. Setup's lists of operators,
+  leases and batteries are whole for anyone who holds it.
+- Wells are matched on where they are today. A well moved off a route
+  leaves that route's users, history included.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
