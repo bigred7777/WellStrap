@@ -14,7 +14,7 @@ public partial class WellsAppService
         var (sort, descending) = ParseSorting(input.Sorting);
         var filter = new WellListFilter(
             input.Filter, input.OperatorId, input.LeaseId, input.StatusId, input.ClassId,
-            input.LiftTypeId, input.RouteId, input.ForemanId, input.State);
+            input.LiftTypeId, input.RouteId, input.ForemanId, input.State, await Scope.VisibleWellIdsAsync());
 
         var query = LazyServiceProvider.GetRequiredService<IWellListQuery>();
         var (total, rows) = await query.GetAsync(filter, sort, descending, input.SkipCount, input.MaxResultCount);

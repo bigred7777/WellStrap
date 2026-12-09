@@ -59,6 +59,8 @@ public abstract class WellFieldsDto
 
 public class UpdateWellDto : WellFieldsDto
 {
+    /// <summary>Said by someone limited who was told the change takes the well out of their access and saved anyway.</summary>
+    public bool ConfirmLeavesAccess { get; set; }
 }
 
 public class SaveWellboreDto
@@ -174,6 +176,9 @@ public class SaveAssignmentDto
 
     [StringLength(WellConsts.MaxCommentsLength)]
     public string? Comments { get; set; }
+
+    /// <summary>Said by someone limited who was told the change takes the well out of their access and saved anyway.</summary>
+    public bool ConfirmLeavesAccess { get; set; }
 }
 
 /// <summary>A completion's own fields. When adding a completion, <see cref="FirstAssignment"/> is required.</summary>
