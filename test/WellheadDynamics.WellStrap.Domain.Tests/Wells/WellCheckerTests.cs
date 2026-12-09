@@ -37,6 +37,39 @@ public class WellCheckerTests
         }));
     }
 
+    private static IReadOnlyList<WellCheck> CheckSurvey(SurveySnapshot survey, decimal? totalDepth = 9000) =>
+        WellChecker.Check(new WellSnapshot(new[]
+        {
+            new WellboreSnapshot(Bore, totalDepth, Array.Empty<StringSnapshot>(), Array.Empty<HoleSnapshot>(), Array.Empty<CementSnapshot>(),
+                Array.Empty<PerforationSnapshot>(), Array.Empty<PlugSnapshot>(), survey)
+        }));
+
+    [Fact]
+    public void A_survey_station_below_total_depth_is_reported()
+    {
+        var id = Guid.NewGuid();
+        var warning = CheckSurvey(new SurveySnapshot(id, 9120.5m, false)).Single();
+        warning.Kind.ShouldBe(WellCheckKind.StationBelowTotalDepth);
+        warning.RecordType.ShouldBe("survey");
+        warning.RecordId.ShouldBe(id);
+        warning.Message.ShouldBe("The definitive survey has a station at 9,120.5 ft, below the wellbore's total depth of 9,000 ft.");
+
+        CheckSurvey(new SurveySnapshot(id, 9000, false)).ShouldBeEmpty();
+        CheckSurvey(new SurveySnapshot(id, 9120, false), totalDepth: null).ShouldBeEmpty();
+        CheckSurvey(new SurveySnapshot(id, null, false)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_sidetrack_worked_out_from_the_wellhead_is_reported()
+    {
+        var id = Guid.NewGuid();
+        var warning = CheckSurvey(new SurveySnapshot(id, 8000, true)).Single();
+        warning.Kind.ShouldBe(WellCheckKind.SidetrackTiedInAtSurface);
+        warning.RecordId.ShouldBe(id);
+        warning.Message.ShouldBe(
+            "This sidetrack's path is worked out from the wellhead, not from its parent: it needs a kick-off point, and its parent a definitive survey with azimuths.");
+    }
+
     [Fact]
     public void A_well_with_no_records_has_no_warnings()
     {

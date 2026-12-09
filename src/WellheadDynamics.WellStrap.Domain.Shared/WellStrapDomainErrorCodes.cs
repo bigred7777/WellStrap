@@ -185,6 +185,18 @@ public static class WellStrapDomainErrorCodes
         public const string InvalidShots = "WellStrap:Perforations:InvalidShots";
     }
 
+    public static class Surveys
+    {
+        public const string DepthOutOfRange = "WellStrap:Surveys:DepthOutOfRange";
+        public const string InclinationOutOfRange = "WellStrap:Surveys:InclinationOutOfRange";
+        public const string AzimuthOutOfRange = "WellStrap:Surveys:AzimuthOutOfRange";
+        public const string DuplicateDepth = "WellStrap:Surveys:DuplicateDepth";
+        public const string AzimuthRequired = "WellStrap:Surveys:AzimuthRequired";
+        public const string AzimuthNotAllowed = "WellStrap:Surveys:AzimuthNotAllowed";
+        public const string PlanCannotBeDefinitive = "WellStrap:Surveys:PlanCannotBeDefinitive";
+        public const string NotInThisWell = "WellStrap:Surveys:NotInThisWell";
+    }
+
     public static class Plugs
     {
         public const string BottomAboveTop = "WellStrap:Plugs:BottomAboveTop";

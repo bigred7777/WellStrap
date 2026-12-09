@@ -20,6 +20,7 @@ using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Wells.Surveys;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
 namespace WellheadDynamics.WellStrap.EntityFrameworkCore;
@@ -81,6 +82,8 @@ public class WellStrapDbContext :
     public DbSet<InjectionDailyVolume> InjectionDailyVolumes { get; set; }
     public DbSet<WellDailyAllocation> WellDailyAllocations { get; set; }
     public DbSet<BatteryAllocationDay> BatteryAllocationDays { get; set; }
+    public DbSet<Survey> Surveys { get; set; }
+    public DbSet<SurveyStation> SurveyStations { get; set; }
     public DbSet<UserAccess> UserAccess { get; set; }
     public DbSet<UserAccessAssignment> UserAccessAssignments { get; set; }
     public DbSet<TankDailyVolume> TankDailyVolumes { get; set; }
@@ -702,6 +705,30 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.GasTestTotal).HasPrecision(16, 2);
             b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.BatteryId, x.Date }).IsUnique();
+        });
+
+        builder.Entity<Survey>(b =>
+        {
+            b.ToTable("WsSurveys", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Company).HasMaxLength(SurveyConsts.MaxCompanyLength);
+            b.Property(x => x.VerticalSectionAzimuth).HasPrecision(6, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Wellbore>().WithMany().HasForeignKey(x => x.WellboreId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => x.WellId);
+            b.HasIndex(x => x.WellboreId);
+        });
+
+        builder.Entity<SurveyStation>(b =>
+        {
+            b.ToTable("WsSurveyStations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.MeasuredDepth).HasPrecision(9, 2);
+            b.Property(x => x.Inclination).HasPrecision(6, 2);
+            b.Property(x => x.Azimuth).HasPrecision(6, 2);
+            b.HasOne<Survey>().WithMany().HasForeignKey(x => x.SurveyId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.SurveyId, x.MeasuredDepth }).IsUnique();
         });
 
         builder.Entity<UserAccess>(b =>

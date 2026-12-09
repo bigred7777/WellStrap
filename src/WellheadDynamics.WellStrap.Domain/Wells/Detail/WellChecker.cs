@@ -11,7 +11,9 @@ public enum WellCheckKind
     LargerThanHole = 2,
     LargerThanOuterCasing = 3,
     PerforationOutsideCasing = 4,
-    MainPipeWithoutDiameter = 5
+    MainPipeWithoutDiameter = 5,
+    StationBelowTotalDepth = 6,
+    SidetrackTiedInAtSurface = 7
 }
 
 /// <summary>Something about a well's downhole records that looks wrong. It never stops a save.</summary>
@@ -28,7 +30,11 @@ public record WellboreSnapshot(
     IReadOnlyList<HoleSnapshot> HoleSections,
     IReadOnlyList<CementSnapshot> CementJobs,
     IReadOnlyList<PerforationSnapshot> Perforations,
-    IReadOnlyList<PlugSnapshot> Plugs);
+    IReadOnlyList<PlugSnapshot> Plugs,
+    SurveySnapshot? Survey = null);
+
+/// <summary>The wellbore's definitive survey, as far as the checks care: how deep it goes, and whether a sidetrack could be placed on its parent.</summary>
+public record SurveySnapshot(Guid Id, decimal? DeepestStation, bool TiedInAtSurface);
 
 public record StringSnapshot(
     Guid Id, string TypeName, StringKind Kind, int TypeOrder, bool IsInHole, decimal Top, decimal? Bottom,
@@ -56,6 +62,7 @@ public static class WellChecker
     public const string CementJobRecord = "cementJob";
     public const string PerforationRecord = "perforation";
     public const string PlugRecord = "plug";
+    public const string SurveyRecord = "survey";
 
     public static IReadOnlyList<WellCheck> Check(WellSnapshot snapshot)
     {
@@ -68,6 +75,21 @@ public static class WellChecker
             CheckTotalDepth(bore, inHole, found);
             CheckCasingSizes(bore, casing, found);
             CheckPerforations(bore, casing, found);
+
+            if (bore.Survey is { } survey)
+            {
+                if (bore.TotalDepth is { } totalDepth && survey.DeepestStation > totalDepth)
+                {
+                    found.Add(new WellCheck(WellCheckKind.StationBelowTotalDepth, SurveyRecord, survey.Id, bore.Id,
+                        $"The definitive survey has a station at {Feet(survey.DeepestStation.Value)}, below the wellbore's total depth of {Feet(totalDepth)}."));
+                }
+
+                if (survey.TiedInAtSurface)
+                {
+                    found.Add(new WellCheck(WellCheckKind.SidetrackTiedInAtSurface, SurveyRecord, survey.Id, bore.Id,
+                        "This sidetrack's path is worked out from the wellhead, not from its parent: it needs a kick-off point, and its parent a definitive survey with azimuths."));
+                }
+            }
 
             foreach (var s in inHole)
             {

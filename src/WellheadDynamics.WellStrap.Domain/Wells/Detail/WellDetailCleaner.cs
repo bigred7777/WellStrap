@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Gauging;
+using WellheadDynamics.WellStrap.Wells.Surveys;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -25,6 +26,8 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<WellTest, Guid> _tests;
     private readonly IRepository<InjectionReading, Guid> _injectionReadings;
     private readonly IRepository<InjectionDailyVolume, Guid> _injectionVolumes;
+    private readonly IRepository<Survey, Guid> _surveys;
+    private readonly IRepository<SurveyStation, Guid> _surveyStations;
 
     public WellDetailCleaner(
         IRepository<TubularString, Guid> strings,
@@ -37,7 +40,9 @@ public class WellDetailCleaner : DomainService
         IRepository<CompletionAssignment, Guid> assignments,
         IRepository<WellTest, Guid> tests,
         IRepository<InjectionReading, Guid> injectionReadings,
-        IRepository<InjectionDailyVolume, Guid> injectionVolumes)
+        IRepository<InjectionDailyVolume, Guid> injectionVolumes,
+        IRepository<Survey, Guid> surveys,
+        IRepository<SurveyStation, Guid> surveyStations)
     {
         _strings = strings;
         _holeSections = holeSections;
@@ -50,6 +55,8 @@ public class WellDetailCleaner : DomainService
         _tests = tests;
         _injectionReadings = injectionReadings;
         _injectionVolumes = injectionVolumes;
+        _surveys = surveys;
+        _surveyStations = surveyStations;
     }
 
     public async Task DeleteForWellAsync(Guid wellId, IEnumerable<Guid> completionIds)
@@ -62,6 +69,7 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellId == wellId));
         await DeleteAssignmentsAsync(completionIds);
     }
 
@@ -75,6 +83,7 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+        await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellboreId == wellboreId));
         await DeleteAssignmentsAsync(ids);
     }
 
@@ -100,5 +109,12 @@ public class WellDetailCleaner : DomainService
             await _injectionReadings.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
             await _injectionVolumes.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
         }
+    }
+
+    private async Task DeleteSurveysAsync(List<Survey> surveys)
+    {
+        var ids = surveys.Select(x => x.Id).ToList();
+        await _surveyStations.DeleteAsync(x => ids.Contains(x.SurveyId), autoSave: true);
+        await _surveys.DeleteManyAsync(surveys, autoSave: true);
     }
 }
