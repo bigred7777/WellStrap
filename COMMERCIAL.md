@@ -1,6 +1,6 @@
 
 # WellStrap
-<hr />
+
 # Commercial licensing
 
 WellStrap is open source under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). You may use, modify and run it free of charge under that license.
