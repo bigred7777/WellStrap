@@ -81,7 +81,9 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
                 await _statuses.InsertAsync(new CompletionStatus(_guids.Create(), code, name, context.TenantId)
                 {
                     IsProducing = producing,
-                    IncludeInAllocation = producing,
+                    // A well that is shut in or temporarily abandoned still belongs to its battery's allocation:
+                    // it is listed, and gets nothing while it is down.
+                    IncludeInAllocation = producing || code is "SI" or "TA",
                     SortOrder = order
                 });
             }

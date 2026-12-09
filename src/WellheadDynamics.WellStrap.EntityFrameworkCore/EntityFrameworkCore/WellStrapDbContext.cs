@@ -17,6 +17,7 @@ using WellheadDynamics.WellStrap.Tenants;
 using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 
@@ -77,6 +78,8 @@ public class WellStrapDbContext :
     public DbSet<WellTest> WellTests { get; set; }
     public DbSet<InjectionReading> InjectionReadings { get; set; }
     public DbSet<InjectionDailyVolume> InjectionDailyVolumes { get; set; }
+    public DbSet<WellDailyAllocation> WellDailyAllocations { get; set; }
+    public DbSet<BatteryAllocationDay> BatteryAllocationDays { get; set; }
     public DbSet<TankDailyVolume> TankDailyVolumes { get; set; }
     public DbSet<MeterDailyVolume> MeterDailyVolumes { get; set; }
     public DbSet<BatteryDailyProduction> BatteryDailyProduction { get; set; }
@@ -665,6 +668,34 @@ builder.Entity<StringType>(b =>
             b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.CompletionId, x.Product, x.Date }).IsUnique();
             b.HasIndex(x => x.Date);
+        });
+
+        builder.Entity<WellDailyAllocation>(b =>
+        {
+            b.ToTable("WsWellDailyAllocations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            foreach (var volume in new[] { nameof(WellDailyAllocation.Oil), nameof(WellDailyAllocation.Water), nameof(WellDailyAllocation.Gas) })
+            {
+                b.Property<decimal?>(volume).HasPrecision(16, 2);
+                b.Property<decimal?>(volume + "Share").HasPrecision(12, 10);
+                b.Property<decimal?>("Test" + volume + "Rate").HasPrecision(16, 2);
+            }
+
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.CompletionId, x.Date }).IsUnique();
+            b.HasIndex(x => new { x.BatteryId, x.Date });
+        });
+
+        builder.Entity<BatteryAllocationDay>(b =>
+        {
+            b.ToTable("WsBatteryAllocationDays", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.OilTestTotal).HasPrecision(16, 2);
+            b.Property(x => x.WaterTestTotal).HasPrecision(16, 2);
+            b.Property(x => x.GasTestTotal).HasPrecision(16, 2);
+            b.HasOne<Battery>().WithMany().HasForeignKey(x => x.BatteryId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.BatteryId, x.Date }).IsUnique();
         });
 
         //builder.Entity<YourEntity>(b =>
