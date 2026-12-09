@@ -1,6 +1,6 @@
 # WellStrap Stage 3B: Well tests and injection
 
-**Status:** Draft for the owner's approval.
+**Status:** Approved by the owner on 2026-12-08.
 **Parent design:** `2026-12-07-wellstrap-design.md`. This document refines the
 second half of its stage 3 and builds on
 `2026-12-08-wellstrap-stage-3a-gauging-design.md`. Where they disagree, this
