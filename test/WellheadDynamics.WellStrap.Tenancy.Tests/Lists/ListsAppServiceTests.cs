@@ -28,7 +28,7 @@ public class ListsAppServiceTests : WellsTestBase
                 "Active", "Shut-in", "Temporarily abandoned", "Plugged and abandoned", "Sold"
             });
             statuses.Where(x => x.IsProducing).Select(x => x.Code).ShouldBe(new[] { "A" });
-            statuses.Where(x => x.IncludeInAllocation).Select(x => x.Code).ShouldBe(new[] { "A" });
+            statuses.Where(x => x.IncludeInAllocation).Select(x => x.Code).ShouldBe(new[] { "A", "SI", "TA" });
 
             var classes = (await Lists.GetClassesAsync()).Items;
             classes.Select(x => x.Code).ShouldBe(new[] { "OIL", "GAS", "WIW", "WDW", "WSW" });

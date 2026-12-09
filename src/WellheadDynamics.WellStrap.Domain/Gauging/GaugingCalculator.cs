@@ -6,6 +6,7 @@ using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Production;
 
 namespace WellheadDynamics.WellStrap.Gauging;
 
@@ -30,6 +31,7 @@ public class GaugingCalculator : DomainService
     private readonly IRepository<TankDailyVolume, Guid> _tankVolumes;
     private readonly IRepository<MeterDailyVolume, Guid> _meterVolumes;
     private readonly IRepository<BatteryDailyProduction, Guid> _production;
+    private readonly AllocationCalculator _allocations;
 
     public GaugingCalculator(
         IRepository<Battery, Guid> batteries,
@@ -42,7 +44,8 @@ public class GaugingCalculator : DomainService
         IRepository<DirectEntry, Guid> directs,
         IRepository<TankDailyVolume, Guid> tankVolumes,
         IRepository<MeterDailyVolume, Guid> meterVolumes,
-        IRepository<BatteryDailyProduction, Guid> production)
+        IRepository<BatteryDailyProduction, Guid> production,
+        AllocationCalculator allocations)
     {
         _batteries = batteries;
         _tanks = tanks;
@@ -55,6 +58,7 @@ public class GaugingCalculator : DomainService
         _tankVolumes = tankVolumes;
         _meterVolumes = meterVolumes;
         _production = production;
+        _allocations = allocations;
     }
 
     /// <summary>
@@ -215,9 +219,16 @@ public class GaugingCalculator : DomainService
             .Select(x => x!)
             .ToList();
         var existing = await _production.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to);
-        return await SyncAsync(
+        var differences = await SyncAsync(
             _production, existing, desired, x => x.Date, x => x.Date, x => x.ToDay(), (row, day) => row.Set(day),
             day => new BatteryDailyProduction(GuidGenerator.Create(), id, day, CurrentTenant.Id), dryRun);
+        if (!dryRun)
+        {
+            // What the battery made is what its wells share: the allocations of these days follow in the same save.
+            await _allocations.ProductionChangedAsync(id, from, to);
+        }
+
+        return differences;
     }
 
     private Task<int> SyncTanksAsync(Guid batteryId, List<TankDailyVolume> existing, List<TankDay> desired, bool dryRun) =>

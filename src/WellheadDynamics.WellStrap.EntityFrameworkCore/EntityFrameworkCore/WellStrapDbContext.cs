@@ -691,6 +691,9 @@ builder.Entity<StringType>(b =>
         {
             b.ToTable("WsBatteryAllocationDays", WellStrapConsts.DbSchema);
             b.ConfigureByConvention();
+            b.Property(x => x.Oil).HasPrecision(16, 2);
+            b.Property(x => x.Water).HasPrecision(16, 2);
+            b.Property(x => x.Gas).HasPrecision(16, 2);
             b.Property(x => x.OilTestTotal).HasPrecision(16, 2);
             b.Property(x => x.WaterTestTotal).HasPrecision(16, 2);
             b.Property(x => x.GasTestTotal).HasPrecision(16, 2);

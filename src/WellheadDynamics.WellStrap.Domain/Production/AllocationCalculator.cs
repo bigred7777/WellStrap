@@ -66,6 +66,34 @@ public class AllocationCalculator : DomainService
     public Task<int> DaysChangedAsync(Guid batteryId, DateOnly from, DateOnly to, bool includeClosed = false) =>
         SyncAsync(batteryId, from, to, includeClosed, false);
 
+    /// <summary>
+    /// The battery's production figures for the days were worked out again. Open days are allocated again.
+    /// A closed day is too, but only when its own figure is no longer the one it was shared out of: someone
+    /// allowed to change a closed day did, and its wells must still add up to it.
+    /// </summary>
+    public async Task ProductionChangedAsync(Guid batteryId, DateOnly from, DateOnly to)
+    {
+        await SyncAsync(batteryId, from, to, false, false);
+        var closedThrough = (await _batteries.FindAsync(batteryId))?.ClosedThrough;
+        if (closedThrough == null || from > closedThrough.Value)
+        {
+            return;
+        }
+
+        var end = to < closedThrough.Value ? to : closedThrough.Value;
+        var figures = (await _production.GetListAsync(x => x.BatteryId == batteryId && x.Date >= from && x.Date <= end))
+            .ToDictionary(x => x.Date, x => (x.Oil, x.Water, x.Gas));
+        var shared = (await _batteryDays.GetListAsync(x => x.BatteryId == batteryId && x.Date >= from && x.Date <= end))
+            .ToDictionary(x => x.Date, x => (x.Oil, x.Water, x.Gas));
+        foreach (var date in figures.Keys.Union(shared.Keys).OrderBy(x => x).ToList())
+        {
+            if (!figures.TryGetValue(date, out var figure) || !shared.TryGetValue(date, out var was) || figure != was)
+            {
+                await SyncAsync(batteryId, date, date, true, false);
+            }
+        }
+    }
+
     /// <summary>Something changed for the battery from a day on: every later day is worked out again.</summary>
     public Task<int> BatteryChangedAsync(Guid batteryId, DateOnly from) => SyncAsync(batteryId, from, DateOnly.MaxValue, false, false);
 
@@ -182,7 +210,7 @@ public class AllocationCalculator : DomainService
             var gas = Share(figure.Gas, x => x.GasRate);
 
             batteryDays.Add(new BatteryAllocation(
-                date, oil.Status, water.Status, gas.Status, taking.Count, taking.Count(x => x.IsProducing),
+                date, figure.Oil, figure.Water, figure.Gas, oil.Status, water.Status, gas.Status, taking.Count, taking.Count(x => x.IsProducing),
                 Math.Max(oil.LackingTest, Math.Max(water.LackingTest, gas.LackingTest)),
                 oil.EffectiveTotal, water.EffectiveTotal, gas.EffectiveTotal));
             foreach (var (completion, isProducing, _, basis) in taking)

@@ -36,7 +36,8 @@ public class AllocationCalculatorTests : ProductionTestBase
             var s = await SeedSiteAsync();
             await DirectAsync(s.B.BatteryId, 3, 25.00m, 36.00m, 142);
 
-            (await Allocations.RebuildAsync(s.B.BatteryId)).ShouldBe(4);
+            // The gauging calculator had the day allocated as it stored the figure: a rebuild finds nothing to do.
+            (await Allocations.RebuildAsync(s.B.BatteryId)).ShouldBe(0);
 
             (await OilAsync(3, s.One, s.Two, s.Three)).ShouldBe(new decimal?[] { 4.09m, 3.02m, 17.89m });
             var one = (await WellDayAsync(s.One, 3))!;
@@ -224,7 +225,7 @@ public class AllocationCalculatorTests : ProductionTestBase
             // The figure goes away: so does what was shared out of it.
             await Entries.RemoveDirectAsync(await BatteryAsync(s.B.BatteryId), Day(3), true);
             await Calculator.BatteryDayChangedAsync(s.B.BatteryId, Day(3));
-            (await Allocations.DaysChangedAsync(s.B.BatteryId, Day(3), Day(3))).ShouldBe(4);
+            (await Allocations.DaysChangedAsync(s.B.BatteryId, Day(3), Day(3))).ShouldBe(0);
 
             (await WellDayAsync(s.One, 3)).ShouldBeNull();
             (await BatteryDayAsync(s.B.BatteryId, 3)).ShouldBeNull();
@@ -301,10 +302,6 @@ public class AllocationCalculatorTests : ProductionTestBase
         {
             var s = await SeedSiteAsync();
             await DirectAsync(s.B.BatteryId, 3, 25.70m, 1, 1);
-            (await Allocations.MatchesRebuildAsync(s.B.BatteryId)).ShouldBeFalse();
-            (await WellDayAsync(s.One, 3)).ShouldBeNull();
-
-            await Allocations.RebuildAsync(s.B.BatteryId);
             (await Allocations.MatchesRebuildAsync(s.B.BatteryId)).ShouldBeTrue();
             (await Allocations.RebuildAsync(s.B.BatteryId)).ShouldBe(0);
 

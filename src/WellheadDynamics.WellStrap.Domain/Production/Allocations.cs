@@ -12,7 +12,7 @@ public record WellDay(
 
 /// <summary>How one battery's day was allocated, as a value.</summary>
 public record BatteryAllocation(
-    DateOnly Date, AllocationStatus OilStatus, AllocationStatus WaterStatus, AllocationStatus GasStatus,
+    DateOnly Date, decimal Oil, decimal Water, decimal Gas, AllocationStatus OilStatus, AllocationStatus WaterStatus, AllocationStatus GasStatus,
     int Participants, int Producing, int LackingTest, decimal OilTestTotal, decimal WaterTestTotal, decimal GasTestTotal);
 
 /// <summary>
@@ -88,6 +88,12 @@ public class BatteryAllocationDay : BasicAggregateRoot<Guid>, IMultiTenant
     public Guid? TenantId { get; private set; }
     public Guid BatteryId { get; private set; }
     public DateOnly Date { get; private set; }
+
+    /// <summary>The battery's figures the day was shared out of, so a later change to them can be told.</summary>
+    public decimal Oil { get; private set; }
+
+    public decimal Water { get; private set; }
+    public decimal Gas { get; private set; }
     public AllocationStatus OilStatus { get; private set; }
     public AllocationStatus WaterStatus { get; private set; }
     public AllocationStatus GasStatus { get; private set; }
@@ -121,10 +127,14 @@ public class BatteryAllocationDay : BasicAggregateRoot<Guid>, IMultiTenant
     }
 
     internal BatteryAllocation ToDay() => new(
-        Date, OilStatus, WaterStatus, GasStatus, Participants, Producing, LackingTest, OilTestTotal, WaterTestTotal, GasTestTotal);
+        Date, Oil, Water, Gas, OilStatus, WaterStatus, GasStatus, Participants, Producing, LackingTest, OilTestTotal, WaterTestTotal,
+        GasTestTotal);
 
     internal void Set(BatteryAllocation day)
     {
+        Oil = day.Oil;
+        Water = day.Water;
+        Gas = day.Gas;
         OilStatus = day.OilStatus;
         WaterStatus = day.WaterStatus;
         GasStatus = day.GasStatus;

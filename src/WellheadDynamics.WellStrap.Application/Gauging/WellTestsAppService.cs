@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -13,6 +14,7 @@ using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.Gauging;
@@ -60,6 +62,9 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
 
     private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
 
+    /// <summary>A test is what a well's share of its battery rests on: saving one has the days it touches allocated again.</summary>
+    private AllocationTriggers Triggers => LazyServiceProvider.GetRequiredService<AllocationTriggers>();
+
     [Authorize(WellStrapPermissions.Wells.Default)]
     public async Task<WellTestsDto> GetForWellAsync(Guid id)
     {
@@ -96,6 +101,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         var completion = await _completions.GetAsync(id);
         var access = await AccessAsync();
         var test = await _manager.SetAsync(completion, input.Date, Values(input), access.MayChangeClosed);
+        await Triggers.TestChangedAsync(completion, input.Date);
         var names = await _entryCompletions.NamesAsync(new[] { completion });
         return Map(test, names[id], true);
     }
@@ -105,6 +111,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
     {
         var completion = await _completions.GetAsync(id);
         await _manager.RemoveAsync(completion, input.Date, (await AccessAsync()).MayChangeClosed);
+        await Triggers.TestChangedAsync(completion, input.Date);
     }
 
     public async Task<ListResultDto<TestBatteryDto>> GetBatteriesAsync()
@@ -182,6 +189,11 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         }
 
         await CurrentUnitOfWork!.SaveChangesAsync();
+        foreach (var row in input.Rows)
+        {
+            await Triggers.TestChangedAsync(onBattery[row.CompletionId], date);
+        }
+
         return await BuildSheetAsync(battery, date);
     }
 
