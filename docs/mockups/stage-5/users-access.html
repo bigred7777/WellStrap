@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Users and the Access dialog</title><link rel="stylesheet" href="../mockup.css">
+<style>.chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #cbd5e1;border-radius:6px;padding:5px;min-height:34px;background:#fff}.chip{background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px}.chip b{margin-left:6px;font-weight:400;cursor:pointer}.chips span.ph{color:#94a3b8;font-size:13px;padding:2px 4px}.radio{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:13px}.radio input{width:auto;margin-top:3px}.limit{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#334155;margin:12px 0}.amber{color:#b45309;font-weight:600}.plain{color:#334155}.empty{text-align:center;padding:40px 12px;color:#475569}</style></head>
+<body>
+<div class="note">Mockup for stage 5. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Setup</a> <a class="on" href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Users</h1><input style="width:260px;margin-left:auto" placeholder="Search users"><button class="btn primary">New user</button></div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>User name</th><th>Email</th><th>State</th><th>Access</th><th class="r">Actions</th></tr></thead>
+    <tbody>
+      <tr><td><b>admin</b> <span class="muted">(you)</span></td><td>admin@caprock.example</td><td><span class="badge done">active</span></td><td>Everything</td><td class="r"><button class="btn small">Edit</button></td></tr>
+      <tr><td><b>office</b></td><td>office@caprock.example</td><td><span class="badge done">active</span></td><td>Everything</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>pumper.north</b></td><td>pumper.north@caprock.example</td><td><span class="badge done">active</span></td><td>Limited: 2 routes</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>r.delacroix</b></td><td>rosa@caprock.example</td><td><span class="badge done">active</span></td><td>Limited: 1 foreman, 1 battery</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>partner.audit</b></td><td>audit@partner.example</td><td><span class="badge done">active</span></td><td>Limited: 1 operator</td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+      <tr><td><b>new.hire</b></td><td>new.hire@caprock.example</td><td><span class="badge done">active</span></td><td><span class="amber">Limited: nothing assigned</span></td><td class="r"><button class="btn small">Access</button> <button class="btn small">Edit</button></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Your own row has no Access action: nobody changes their own access.</p>
+
+  <div class="dialogs" style="margin-top:20px">
+    <div>
+      <div class="dialog">
+        <h3>Access for pumper.north</h3>
+        <p class="desc">What this user can see and change. Permissions still decide what they may do there.</p>
+        <label class="radio"><input type="radio" name="a"> <span><b>Everything in this tenant</b></span></label>
+        <label class="radio"><input type="radio" name="a" checked> <span><b>Only what is assigned</b><br><span class="muted">Wells and batteries reached by any of the assignments below.</span></span></label>
+        <div class="field"><label>Routes</label><div class="chips"><span class="chip">North Loop <b>×</b></span><span class="chip">South Loop <b>×</b></span><span class="ph">Add a route…</span></div></div>
+        <div class="row2">
+          <div class="field"><label>Foremen</label><div class="chips"><span class="ph">Add a foreman…</span></div></div>
+          <div class="field"><label>Superintendents</label><div class="chips"><span class="ph">Add a superintendent…</span></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Batteries</label><div class="chips"><span class="ph">Add a battery…</span></div></div>
+          <div class="field"><label>Leases</label><div class="chips"><span class="ph">Add a lease…</span></div></div>
+        </div>
+        <div class="field"><label>Operators</label><div class="chips"><span class="ph">Add an operator…</span></div><div class="hint">An operator gives every well on its leases and every battery it operates.</div></div>
+        <div class="info">This reaches <b>48 wells</b> and <b>3 batteries</b>.</div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">Limited to two routes. The line above the buttons is worked out by the server as the selection changes. Wells are matched on where they are today.</p>
+    </div>
+    <div>
+      <div class="dialog">
+        <h3>Access for office</h3>
+        <p class="desc">What this user can see and change. Permissions still decide what they may do there.</p>
+        <label class="radio"><input type="radio" name="b" checked> <span><b>Everything in this tenant</b></span></label>
+        <label class="radio"><input type="radio" name="b"> <span><b>Only what is assigned</b><br><span class="muted">Wells and batteries reached by any of the assignments below.</span></span></label>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">The default. The pickers appear only with the second choice. Earlier assignments are kept if a user is switched back and forth.</p>
+      <div class="dialog" style="margin-top:16px">
+        <h3>This user will see no wells</h3>
+        <p class="desc">new.hire is limited and nothing is assigned. They will see empty lists until something is.</p>
+        <div class="actions"><button class="btn">Go back</button><button class="btn primary">Save anyway</button></div>
+      </div>
+      <p class="caption">Asked when saving "Only what is assigned" with nothing assigned.</p>
+    </div>
+  </div>
+</main>
+</body></html>

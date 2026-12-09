@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: What a limited user sees</title><link rel="stylesheet" href="../mockup.css">
+<style>.chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid #cbd5e1;border-radius:6px;padding:5px;min-height:34px;background:#fff}.chip{background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px}.chip b{margin-left:6px;font-weight:400;cursor:pointer}.chips span.ph{color:#94a3b8;font-size:13px;padding:2px 4px}.radio{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:13px}.radio input{width:auto;margin-top:3px}.limit{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;font-size:13px;color:#334155;margin:12px 0}.amber{color:#b45309;font-weight:600}.plain{color:#334155}.empty{text-align:center;padding:40px 12px;color:#475569}</style></head>
+<body>
+<div class="note">Mockup for stage 5. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper.north@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Wells</h1><span class="muted" style="margin-left:auto">48 wells</span></div>
+  <div class="limit">Your access is limited to: <b>North Loop</b>, <b>South Loop</b> (routes). Wells elsewhere are not shown.</div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Well</th><th>Lease</th><th>Status</th><th>Battery</th><th>Route</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 1</b></a></td><td>Mesa Verde Unit</td><td>Active</td><td>Mesa Verde Central</td><td>North Loop</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 2</b></a></td><td>Mesa Verde Unit</td><td>Active</td><td>Mesa Verde Central</td><td>North Loop</td></tr>
+      <tr><td><a href="#"><b>Cottonwood Draw # 4</b></a></td><td>Cottonwood Draw</td><td>Shut-in</td><td>Cottonwood North</td><td>South Loop</td></tr>
+      <tr><td colspan="5" class="muted">… 45 more</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="caption">The count, the filters' lease and battery choices, and every total elsewhere cover only these wells.</p>
+
+  <h2 style="margin-top:28px">On a battery the user can see: the whole sheet</h2>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Well</th><th>Status</th><th>Test used</th><th class="r">Oil</th><th class="r">Water</th><th class="r">Gas</th><th class="r">Share of oil</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#">Mesa Verde Unit # 1</a></td><td>Active</td><td>Nov 30, 2026 · 8 days old</td><td class="r">4.20</td><td class="r">12.00</td><td class="r">9</td><td class="r">16.3%</td></tr>
+      <tr><td><a href="#">Mesa Verde Unit # 2</a></td><td>Active</td><td>Nov 30, 2026 · 8 days old</td><td class="r">3.10</td><td class="r">0.00</td><td class="r">0</td><td class="r">12.1%</td></tr>
+      <tr><td><span class="plain">Juniper Flat # 3</span></td><td>Active</td><td>Nov 28, 2026 · 10 days old</td><td class="r">18.40</td><td class="r">6.00</td><td class="r">62</td><td class="r">71.6%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="caption">Mesa Verde Central is on North Loop, so the user sees it whole. Juniper Flat # 3 flows to it but is on another route: it is named so the day adds up, and has no link. Its own pages answer "not found" for this user.</p>
+
+  <div class="dialogs" style="margin-top:24px">
+    <div>
+      <div class="dialog">
+        <h3>The well will leave your access</h3>
+        <p class="desc">After this change Mesa Verde Unit # 2 is on Caprock East, which is not assigned to you. You will no longer see it. Save anyway?</p>
+        <div class="actions"><button class="btn">Go back</button><button class="btn primary">Save and leave</button></div>
+      </div>
+      <p class="caption">A change that moves a well out is true history, so it is allowed, once confirmed. Afterwards the user is taken back to the Wells list.</p>
+      <div class="dialog" style="margin-top:16px">
+        <h3>New well</h3>
+        <div class="alert">You can only add wells inside your own access. Choose a route, battery, foreman or lease that is assigned to you.</div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">Creating a well the user could not then see is refused.</p>
+    </div>
+    <div>
+      <div class="card">
+        <div class="bar" style="margin-top:0"><h1>Wells</h1><span class="muted" style="margin-left:auto">0 wells</span></div>
+        <div class="empty"><b>Nothing has been assigned to you yet.</b><br>Your access is limited and no routes, batteries, leases or people are assigned. Ask an administrator.</div>
+      </div>
+      <p class="caption">Limited with nothing assigned. Gauging and Production say the same.</p>
+      <div class="card" style="margin-top:16px">
+        <div class="empty"><b>Not found</b><br>There is nothing at this address, or it is not in your access.<br><a href="#">Back to Wells</a></div>
+      </div>
+      <p class="caption">An address outside the user's access looks exactly like one that does not exist.</p>
+    </div>
+  </div>
+</main>
+</body></html>
