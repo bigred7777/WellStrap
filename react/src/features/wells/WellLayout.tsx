@@ -26,6 +26,7 @@ const tabs: Tab[] = [
   { label: 'Plugs and junk', to: '/wells/$wellId/plugs', warnings: 'plugs' },
   { label: 'Formations', to: '/wells/$wellId/formations' },
   { label: 'Fluid levels', to: '/wells/$wellId/fluid-levels' },
+  { label: 'Surveys', to: '/wells/$wellId/surveys', warnings: 'surveys' },
 ]
 
 /** The frame around a well's pages: its name, what looks wrong with its records, and the tabs. */
