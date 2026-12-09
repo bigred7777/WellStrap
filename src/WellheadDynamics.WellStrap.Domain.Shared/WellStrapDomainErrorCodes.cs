@@ -69,6 +69,14 @@ public static class WellStrapDomainErrorCodes
         public const string InactiveReference = "WellStrap:Gauging:InactiveReference";
     }
 
+    public static class WellTests
+    {
+        public const string NothingEntered = "WellStrap:WellTests:NothingEntered";
+        public const string InvalidHours = "WellStrap:WellTests:InvalidHours";
+        public const string GasInjectedNeedsHours = "WellStrap:WellTests:GasInjectedNeedsHours";
+        public const string NotInThisBattery = "WellStrap:WellTests:NotInThisBattery";
+    }
+
     public static class Wellbores
     {
         public const string ParentNotInThisWell = "WellStrap:Wellbores:ParentNotInThisWell";
