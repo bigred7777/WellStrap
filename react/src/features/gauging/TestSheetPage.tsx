@@ -222,7 +222,7 @@ function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
     const problem = problemOf(problems, row.completionId, name)
     return (
       <td className={tdClass} data-label={heading}>
-        <div className={options.width ?? 'w-20'}>
+        <div className={options.width ?? 'w-16'}>
           <Cell
             label={`${row.name} ${label}`}
             value={cells[name]}
@@ -256,7 +256,7 @@ function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
 
   return (
     <tr className={rowClass}>
-      <th scope="row" className="px-2 py-2 text-left align-top font-medium max-md:block max-md:px-0">
+      <th scope="row" className="px-2 py-2 text-left align-top font-medium whitespace-nowrap max-md:block max-md:px-0">
         <Link to="/wells/$wellId/tests" params={{ wellId: row.wellId }} className="text-brand-700 underline-offset-2 hover:underline">
           {row.name}
         </Link>
@@ -274,17 +274,17 @@ function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
           </span>
         )}
       </td>
-      {cell('hours', 'hours', 'Hours', { width: 'w-16' })}
-      {cell('oil', 'oil', 'Oil', { under: under('oil'), width: 'w-28' })}
-      {cell('water', 'water', 'Water', { under: under('water'), width: 'w-28' })}
-      {cell('gas', 'gas', 'Gas', { under: under('gas'), width: 'w-32' })}
-      {cell('gasInjected', 'gas injected', 'Gas injected', { under: cells.gasInjected.trim() !== '' ? 'MCF' : undefined })}
+      {cell('hours', 'hours', 'Hours', { width: 'w-20' })}
+      {cell('oil', 'oil', 'Oil', { under: under('oil'), width: 'w-24' })}
+      {cell('water', 'water', 'Water', { under: under('water'), width: 'w-24' })}
+      {cell('gas', 'gas', 'Gas', { under: under('gas'), width: 'w-28' })}
+      {cell('gasInjected', 'gas injected', 'Gas injected', { under: cells.gasInjected.trim() !== '' ? 'MCF' : undefined, width: 'w-20' })}
       {cell('tubing', 'tubing psi', 'Tbg psi')}
       {cell('casing', 'casing psi', 'Csg psi')}
       {cell('line', 'line psi', 'Line psi')}
-      {cell('choke', 'choke', 'Choke', { numeric: false })}
-      {cell('strokes', 'strokes per minute', 'SPM', { width: 'w-16' })}
-      {cell('strokeLength', 'stroke length', 'Stroke', { width: 'w-16' })}
+      {cell('choke', 'choke', 'Choke', { numeric: false, width: 'w-20' })}
+      {cell('strokes', 'strokes per minute', 'SPM', { width: 'w-14' })}
+      {cell('strokeLength', 'stroke length', 'Stroke', { width: 'w-14' })}
       <td className={tdClass} data-label="Alloc.">
         <input
           type="checkbox"
@@ -295,7 +295,7 @@ function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
           onChange={(e) => onChange(setTestCell(edits, row, 'useForAllocation', e.target.checked ? '1' : ''))}
         />
       </td>
-      {cell('comments', 'comment', 'Comment', { numeric: false, width: 'w-48', under: removing ? 'This test will be removed.' : undefined })}
+      {cell('comments', 'comment', 'Comment', { numeric: false, width: 'w-40', under: removing ? 'This test will be removed.' : undefined })}
       <td className={`${tdClass} whitespace-nowrap`}>
         {canChange && anything && (
           <Button variant="outline" size="sm" aria-label={`Clear ${row.name}`} onClick={() => onChange(clearTestRow(edits, row))}>
