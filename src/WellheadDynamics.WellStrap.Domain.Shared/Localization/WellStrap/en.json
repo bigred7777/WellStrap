@@ -59,6 +59,7 @@
     "WellStrap:DemoData:GaugingAlreadyLoaded": "The demo batteries already have tanks, meters or entries.",
     "WellStrap:DemoData:TestsAlreadyLoaded": "The demo wells already have well tests or injection readings.",
     "WellStrap:DemoData:AllocationsAlreadyLoaded": "Production has already been allocated to wells. Use Recalculate on a battery's month to redo it.",
+    "WellStrap:DemoData:SurveysAlreadyLoaded": "The demo wells already have directional surveys.",
     "WellStrap:DemoData:NothingToAllocate": "No battery has production figures to allocate yet.",
     "WellStrap:Detail:InvalidDepth": "A depth is between 0 and 60,000 feet.",
     "WellStrap:Detail:InvalidDiameter": "A diameter is more than 0 and at most 60 inches.",

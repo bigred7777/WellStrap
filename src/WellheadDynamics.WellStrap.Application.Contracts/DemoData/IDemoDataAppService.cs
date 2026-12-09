@@ -21,6 +21,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when batteries have production figures and none of it has been shared among wells yet.</summary>
     public bool CanAddAllocations { get; set; }
+
+    /// <summary>True when there are demo wells and none of them has a directional survey yet.</summary>
+    public bool CanAddSurveys { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -44,4 +47,7 @@ public interface IDemoDataAppService : IApplicationService
     /// Refused when there is nothing gauged, or once anything has been allocated.
     /// </summary>
     Task AddAllocationsAsync();
+
+    /// <summary>Adds directional surveys to a handful of the demo wells. Refused when any demo well already has one.</summary>
+    Task AddSurveysAsync();
 }
