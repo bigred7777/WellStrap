@@ -49,6 +49,10 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             L("Permission:Gauging.Close"),
             multiTenancySide: MultiTenancySides.Tenant);
         myGroup.AddPermission(
+            WellStrapPermissions.Production.Default,
+            L("Permission:Production"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        myGroup.AddPermission(
             WellStrapPermissions.DemoData,
             L("Permission:DemoData"),
             multiTenancySide: MultiTenancySides.Tenant);

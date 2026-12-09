@@ -35,6 +35,13 @@ public static class WellStrapPermissions
         public const string Close = Default + ".Close";
     }
 
+    /// <summary>Tenant side. What each battery made and how it was shared among its wells.</summary>
+    public static class Production
+    {
+        /// <summary>See the production views. Recalculating allocations also needs <see cref="Gauging.Close"/>.</summary>
+        public const string Default = GroupName + ".Production";
+    }
+
     /// <summary>Tenant side. Load demo data into the tenant.</summary>
     public const string DemoData = GroupName + ".DemoData";
 }

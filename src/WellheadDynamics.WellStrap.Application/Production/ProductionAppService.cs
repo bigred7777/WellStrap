@@ -1,0 +1,296 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Volo.Abp;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Authorization.Permissions;
+using Volo.Abp.Domain.Repositories;
+using WellheadDynamics.WellStrap.Gauging;
+using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Wells;
+
+namespace WellheadDynamics.WellStrap.Production;
+
+[Authorize(WellStrapPermissions.Production.Default)]
+public class ProductionAppService : WellStrapAppService, IProductionAppService
+{
+    /// <summary>How far back a well's months go.</summary>
+    public const int MaxWellMonths = 36;
+
+    /// <summary>The days of a well's chart.</summary>
+    public const int RecentDays = 90;
+
+    private readonly IRepository<Battery, Guid> _batteries;
+    private readonly IRepository<BatteryDailyProduction, Guid> _production;
+    private readonly IRepository<BatteryAllocationDay, Guid> _batteryDays;
+    private readonly IRepository<WellDailyAllocation, Guid> _wellDays;
+    private readonly IRepository<Well, Guid> _wells;
+    private readonly IRepository<ListItem, Guid> _items;
+    private readonly IRepository<CompletionStatus, Guid> _statuses;
+    private readonly EntryCompletions _completions;
+    private readonly AllocationCalculator _calculator;
+    private readonly IPermissionChecker _permissions;
+
+    public ProductionAppService(
+        IRepository<Battery, Guid> batteries,
+        IRepository<BatteryDailyProduction, Guid> production,
+        IRepository<BatteryAllocationDay, Guid> batteryDays,
+        IRepository<WellDailyAllocation, Guid> wellDays,
+        IRepository<Well, Guid> wells,
+        IRepository<ListItem, Guid> items,
+        IRepository<CompletionStatus, Guid> statuses,
+        EntryCompletions completions,
+        AllocationCalculator calculator,
+        IPermissionChecker permissions)
+    {
+        _batteries = batteries;
+        _production = production;
+        _batteryDays = batteryDays;
+        _wellDays = wellDays;
+        _wells = wells;
+        _items = items;
+        _statuses = statuses;
+        _completions = completions;
+        _calculator = calculator;
+        _permissions = permissions;
+    }
+
+    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+
+    public async Task<ProductionMonthDto> GetMonthAsync(GetMonthInput input)
+    {
+        var (from, to) = Range(input.Month);
+        var figures = (await _production.GetListAsync(x => x.Date >= from && x.Date <= to)).ToLookup(x => x.BatteryId);
+        var days = (await _batteryDays.GetListAsync(x => x.Date >= from && x.Date <= to)).ToLookup(x => x.BatteryId);
+
+        // Active batteries, and any other that made something in the month.
+        var batteries = (await _batteries.GetListAsync()).Where(x => x.IsActive || figures.Contains(x.Id)).ToList();
+        var routes = await RouteNamesAsync(batteries);
+        var rows = batteries.Select(battery => new BatteryMonthSummaryDto
+        {
+            Id = battery.Id,
+            Name = battery.Name,
+            RouteId = battery.RouteId,
+            RouteName = battery.RouteId == null ? null : routes.GetValueOrDefault(battery.RouteId.Value),
+            Wells = days[battery.Id].OrderByDescending(x => x.Date).FirstOrDefault()?.Participants ?? 0,
+            Oil = figures[battery.Id].Sum(x => x.Oil),
+            Water = figures[battery.Id].Sum(x => x.Water),
+            Gas = figures[battery.Id].Sum(x => x.Gas),
+            DaysGauged = figures[battery.Id].Count(),
+            DaysNotAllocated = days[battery.Id].Count(x => !IsAllocated(x))
+        });
+        return new ProductionMonthDto
+        {
+            Month = input.Month,
+            Days = DaysSoFar(from, to),
+            Batteries = rows
+                .OrderBy(x => x.RouteName == null).ThenBy(x => x.RouteName, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(x => x.Name, NaturalOrder.Instance).ToList()
+        };
+    }
+
+    public async Task<BatteryMonthDto> GetBatteryMonthAsync(Guid id, GetMonthInput input)
+    {
+        var battery = await _batteries.GetAsync(id);
+        var (from, to) = Range(input.Month);
+        return await BuildBatteryMonthAsync(battery, input.Month, from, to);
+    }
+
+    [Authorize(WellStrapPermissions.Wells.Default)]
+    public async Task<WellProductionDto> GetForWellAsync(Guid id)
+    {
+        await _wells.GetAsync(id);
+        var completions = await _completions.OfWellAsync(id);
+        var names = await _completions.NamesAsync(completions);
+        var ids = completions.Select(x => x.Id).ToList();
+        var order = completions.ToDictionary(x => x.Id, x => x.Number);
+        var since = new DateOnly(Today.Year, Today.Month, 1).AddMonths(1 - MaxWellMonths);
+        var rows = await _wellDays.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date >= since);
+        var batteries = await BatteryNamesAsync(rows.Select(x => x.BatteryId));
+
+        var recentFrom = Today.AddDays(1 - RecentDays);
+        return new WellProductionDto
+        {
+            Completions = completions.OrderBy(x => x.Number)
+                .Select(x => new WellProductionCompletionDto { CompletionId = x.Id, Name = names[x.Id] }).ToList(),
+            Months = rows
+                .GroupBy(x => (Month: MonthOf(x.Date), x.CompletionId))
+                .OrderByDescending(x => x.Key.Month, StringComparer.Ordinal).ThenBy(x => order[x.Key.CompletionId])
+                .Select(x => new WellMonthDto
+                {
+                    Month = x.Key.Month,
+                    CompletionId = x.Key.CompletionId,
+                    BatteryNames = x.OrderBy(r => r.Date).Select(r => batteries.GetValueOrDefault(r.BatteryId) ?? "").Distinct().ToList(),
+                    Oil = x.Sum(r => r.Oil ?? 0),
+                    Water = x.Sum(r => r.Water ?? 0),
+                    Gas = x.Sum(r => r.Gas ?? 0),
+                    Days = x.Count(),
+                    DaysAllocated = x.Count(r => r.Oil != null && r.Water != null && r.Gas != null),
+                    DaysProducing = x.Count(r => r.IsProducing)
+                }).ToList(),
+            Recent = rows.Where(x => x.Date >= recentFrom).OrderBy(x => x.Date).ThenBy(x => order[x.CompletionId]).Select(Volumes).ToList()
+        };
+    }
+
+    [Authorize(WellStrapPermissions.Wells.Default)]
+    public async Task<ListResultDto<WellDayDto>> GetWellMonthAsync(Guid id, GetMonthInput input)
+    {
+        await _wells.GetAsync(id);
+        var (from, to) = Range(input.Month);
+        var completions = await _completions.OfWellAsync(id);
+        var ids = completions.Select(x => x.Id).ToList();
+        var order = completions.ToDictionary(x => x.Id, x => x.Number);
+        var rows = await _wellDays.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date >= from && x.Date <= to);
+        var batteryIds = rows.Select(x => x.BatteryId).Distinct().ToList();
+        var batteries = await BatteryNamesAsync(batteryIds);
+        var days = (await _batteryDays.GetListAsync(x => batteryIds.Contains(x.BatteryId) && x.Date >= from && x.Date <= to))
+            .ToDictionary(x => (x.BatteryId, x.Date));
+
+        return new ListResultDto<WellDayDto>(rows
+            .OrderByDescending(x => x.Date).ThenBy(x => order[x.CompletionId])
+            .Select(x =>
+            {
+                days.TryGetValue((x.BatteryId, x.Date), out var day);
+                return new WellDayDto
+                {
+                    Date = x.Date,
+                    CompletionId = x.CompletionId,
+                    Oil = x.Oil,
+                    Water = x.Water,
+                    Gas = x.Gas,
+                    BatteryId = x.BatteryId,
+                    BatteryName = batteries.GetValueOrDefault(x.BatteryId) ?? "",
+                    OilShare = x.OilShare,
+                    OilStatus = day?.OilStatus ?? AllocationStatus.NotGauged,
+                    WaterStatus = day?.WaterStatus ?? AllocationStatus.NotGauged,
+                    GasStatus = day?.GasStatus ?? AllocationStatus.NotGauged,
+                    TestDate = x.TestDate,
+                    TestOilRate = x.TestOilRate,
+                    TestWaterRate = x.TestWaterRate,
+                    TestGasRate = x.TestGasRate,
+                    IsProducing = x.IsProducing
+                };
+            }).ToList());
+    }
+
+    [Authorize(WellStrapPermissions.Gauging.Close)]
+    public async Task<BatteryMonthDto> RecalculateAsync(Guid id, RecalculateInput input)
+    {
+        var battery = await _batteries.GetAsync(id);
+        var (from, to) = Range(input.Month);
+        await _calculator.DaysChangedAsync(id, from, to, input.IncludeClosed);
+        return await BuildBatteryMonthAsync(battery, input.Month, from, to);
+    }
+
+    private async Task<BatteryMonthDto> BuildBatteryMonthAsync(Battery battery, string month, DateOnly from, DateOnly to)
+    {
+        var id = battery.Id;
+        var figures = (await _production.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to)).OrderBy(x => x.Date).ToList();
+        var days = (await _batteryDays.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to)).ToDictionary(x => x.Date);
+        var rows = await _wellDays.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to);
+
+        // A completion deleted since still has the rows of its closed days; it is named as what it is.
+        var completions = (await _completions.ByIdsAsync(rows.Select(x => x.CompletionId).Distinct().ToList())).ToDictionary(x => x.Id);
+        var names = await _completions.NamesAsync(completions.Values);
+        var statuses = (await _statuses.GetListAsync()).ToDictionary(x => x.Id, x => x.Name);
+
+        static decimal? TotalOf(AllocationStatus status, decimal total) => status == AllocationStatus.Allocated && total != 0 ? total : null;
+
+        return new BatteryMonthDto
+        {
+            BatteryId = id,
+            BatteryName = battery.Name,
+            RouteName = battery.RouteId == null ? null : (await _items.FindAsync(battery.RouteId.Value))?.Name,
+            Month = month,
+            Days = DaysSoFar(from, to),
+            ClosedThrough = battery.ClosedThrough,
+            CanRecalculate = await _permissions.IsGrantedAsync(WellStrapPermissions.Gauging.Close),
+            BatteryDays = figures.Select(x =>
+            {
+                days.TryGetValue(x.Date, out var day);
+                return new BatteryDayDto
+                {
+                    Date = x.Date,
+                    Oil = x.Oil,
+                    Water = x.Water,
+                    Gas = x.Gas,
+                    OilStatus = day?.OilStatus ?? AllocationStatus.NotGauged,
+                    WaterStatus = day?.WaterStatus ?? AllocationStatus.NotGauged,
+                    GasStatus = day?.GasStatus ?? AllocationStatus.NotGauged,
+                    Participants = day?.Participants ?? 0,
+                    Producing = day?.Producing ?? 0,
+                    LackingTest = day?.LackingTest ?? 0,
+                    OilTestTotal = day == null ? null : TotalOf(day.OilStatus, day.OilTestTotal),
+                    WaterTestTotal = day == null ? null : TotalOf(day.WaterStatus, day.WaterTestTotal),
+                    GasTestTotal = day == null ? null : TotalOf(day.GasStatus, day.GasTestTotal)
+                };
+            }).ToList(),
+            Wells = rows
+                .GroupBy(x => x.CompletionId)
+                .Select(x =>
+                {
+                    completions.TryGetValue(x.Key, out var completion);
+                    var last = x.OrderByDescending(r => r.Date).First();
+                    var statusId = completion == null ? null : EntryDay.AssignmentOn(completion, last.Date)?.StatusId;
+                    return new BatteryMonthWellDto
+                    {
+                        CompletionId = x.Key,
+                        WellId = completion?.WellId,
+                        Name = completion == null ? "(deleted well)" : names[x.Key],
+                        StatusName = statusId == null ? null : statuses.GetValueOrDefault(statusId.Value),
+                        IsProducing = last.IsProducing,
+                        TestDate = last.TestDate,
+                        TestOilRate = last.TestOilRate,
+                        TestWaterRate = last.TestWaterRate,
+                        TestGasRate = last.TestGasRate,
+                        OilShare = last.OilShare,
+                        Days = x.OrderBy(r => r.Date).Select(Volumes).ToList()
+                    };
+                })
+                .OrderBy(x => x.Name, NaturalOrder.Instance).ToList()
+        };
+    }
+
+    private static WellVolumesDto Volumes(WellDailyAllocation x) =>
+        new() { Date = x.Date, CompletionId = x.CompletionId, Oil = x.Oil, Water = x.Water, Gas = x.Gas };
+
+    private static bool IsAllocated(BatteryAllocationDay day) =>
+        day.OilStatus == AllocationStatus.Allocated && day.WaterStatus == AllocationStatus.Allocated && day.GasStatus == AllocationStatus.Allocated;
+
+    private static string MonthOf(DateOnly date) => date.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+    /// <summary>The first and last day of a month written as 2026-12.</summary>
+    private static (DateOnly From, DateOnly To) Range(string month)
+    {
+        if (month.Length != 7 || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var from))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Production.InvalidMonth);
+        }
+
+        return (from, from.AddMonths(1).AddDays(-1));
+    }
+
+    /// <summary>How many of the month's days have come.</summary>
+    private int DaysSoFar(DateOnly from, DateOnly to)
+    {
+        var last = to < Today ? to : Today;
+        return last < from ? 0 : last.DayNumber - from.DayNumber + 1;
+    }
+
+    private async Task<Dictionary<Guid, string>> RouteNamesAsync(IEnumerable<Battery> batteries)
+    {
+        var ids = batteries.Select(x => x.RouteId).Where(x => x != null).Distinct().ToList();
+        return (await _items.GetListAsync(x => ids.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
+    }
+
+    private async Task<Dictionary<Guid, string>> BatteryNamesAsync(IEnumerable<Guid> batteryIds)
+    {
+        var ids = batteryIds.Distinct().ToList();
+        return (await _batteries.GetListAsync(x => ids.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
+    }
+}

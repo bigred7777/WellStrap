@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209034357_AddWellTestsAndInjection";
+    public override string LastMigrationId => "20261209091535_AddAllocations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3743,6 +3743,141 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsOperators");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Production.BatteryAllocationDay", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("BatteryId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<decimal>("Gas")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<int>("GasStatus")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("GasTestTotal")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<int>("LackingTest")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("Oil")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<int>("OilStatus")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("OilTestTotal")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<int>("Participants")
+                    .HasColumnType("int");
+
+                b.Property<int>("Producing")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal>("Water")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<int>("WaterStatus")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("WaterTestTotal")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BatteryId", "Date")
+                    .IsUnique();
+
+                b.ToTable("WsBatteryAllocationDays");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Production.WellDailyAllocation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("BatteryId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("Gas")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<decimal?>("GasShare")
+                    .HasPrecision(12, 10)
+                    .HasColumnType("decimal(12,10)");
+
+                b.Property<bool>("IsProducing")
+                    .HasColumnType("bit");
+
+                b.Property<decimal?>("Oil")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<decimal?>("OilShare")
+                    .HasPrecision(12, 10)
+                    .HasColumnType("decimal(12,10)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<DateOnly?>("TestDate")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("TestGasRate")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<decimal?>("TestOilRate")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<decimal?>("TestWaterRate")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<decimal?>("Water")
+                    .HasPrecision(16, 2)
+                    .HasColumnType("decimal(16,2)");
+
+                b.Property<decimal?>("WaterShare")
+                    .HasPrecision(12, 10)
+                    .HasColumnType("decimal(12,10)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BatteryId", "Date");
+
+                b.HasIndex("CompletionId", "Date")
+                    .IsUnique();
+
+                b.ToTable("WsWellDailyAllocations");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Tenants.TenantProfile", b =>
             {
                 b.Property<Guid>("Id")
@@ -5325,6 +5460,30 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("WellheadDynamics.WellStrap.Operators.Operator", null)
                     .WithMany()
                     .HasForeignKey("OperatorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Production.BatteryAllocationDay", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Operators.Battery", null)
+                    .WithMany()
+                    .HasForeignKey("BatteryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Production.WellDailyAllocation", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Operators.Battery", null)
+                    .WithMany()
+                    .HasForeignKey("BatteryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

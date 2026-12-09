@@ -112,6 +112,11 @@ public static class WellStrapDomainErrorCodes
         public const string InterestOutOfRange = "WellStrap:Completions:InterestOutOfRange";
     }
 
+    public static class Production
+    {
+        public const string InvalidMonth = "WellStrap:Production:InvalidMonth";
+    }
+
     public static class DemoData
     {
         public const string TenantNotEmpty = "WellStrap:DemoData:TenantNotEmpty";
