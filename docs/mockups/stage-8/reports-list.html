@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Reports</title><link rel="stylesheet" href="../mockup.css">
+<style>.groups{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rep{display:block;padding:7px 0;border-bottom:1px solid #f1f5f9;text-decoration:none}.rep b{color:#1d4ed8;font-weight:600}.rep span{display:block;color:#64748b;font-size:12.5px}.card h2{margin-bottom:4px}</style></head>
+<body><div class="note">Mockup for stage 8. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div> <header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Reports</h1><input placeholder="Find a report" style="width:240px;margin-left:auto"></div>
+  <p class="sub">Every report covers the wells and batteries you can see. Each opens on screen, prints, and downloads as an Excel workbook.</p>
+  <div class="groups" style="margin-top:16px">
+    <div class="card"><h2>Battery production</h2>
+      <a class="rep" href="#"><b>Daily production</b><span>Each battery's oil, water and gas per day, with comments.</span></a>
+      <a class="rep" href="#"><b>Production summary</b><span>Totals and daily averages per battery over a range.</span></a>
+      <a class="rep" href="#"><b>Production against average</b><span>The latest day beside the average of the days before.</span></a>
+      <a class="rep" href="#"><b>Tank gauges</b><span>Gauges per tank per day, with barrels.</span></a>
+      <a class="rep" href="#"><b>Stock on hand</b><span>Barrels in each tank on a day.</span></a>
+      <a class="rep" href="#"><b>Run tickets</b><span>Tickets with disposition, purchaser and barrels.</span></a>
+      <a class="rep" href="#"><b>Meter volumes, daily</b><span>Readings and volumes per meter per day.</span></a>
+      <a class="rep" href="#"><b>Meter volumes, monthly</b><span>First and last reading, total and average per month.</span></a>
+      <a class="rep" href="#"><b>Missing gauges</b><span>Batteries and tanks with no entry on a day.</span></a>
+      <a class="rep" href="#"><b>Battery setup</b><span>Each battery with its tanks, meters and wells.</span></a>
+    </div>
+    <div>
+      <div class="card"><h2>Well production</h2>
+        <a class="rep" href="#"><b>Well test detail</b><span>Tests in a range, or each well's most recent.</span></a>
+        <a class="rep" href="#"><b>Last test of month</b><span>The test in use at each month end.</span></a>
+        <a class="rep" href="#"><b>Daily well production</b><span>Allocated volumes per well per day.</span></a>
+        <a class="rep" href="#"><b>Well allocations, daily</b><span>Each day with the test used and the well's share.</span></a>
+        <a class="rep" href="#"><b>Well allocations, monthly</b><span>Volumes and days allocated per well per month.</span></a>
+        <a class="rep" href="#"><b>Fluid levels</b><span>Fluid levels with the well's last test beside them.</span></a>
+      </div>
+      <div class="card"><h2>Injection</h2>
+        <a class="rep" href="#"><b>Injection daily</b><span>Readings, volumes and pressures per well per day.</span></a>
+        <a class="rep" href="#"><b>Injection monthly</b><span>Volume and pressure range per well per month.</span></a>
+      </div>
+    </div>
+    <div class="card"><h2>Wells</h2>
+      <a class="rep" href="#"><b>Well list</b><span>Wells with lease, operator, status, lift and identifiers.</span></a>
+      <a class="rep" href="#"><b>Well status history</b><span>Every status and assignment row of each well.</span></a>
+      <a class="rep" href="#"><b>Well status changes</b><span>Status changes in a range, old beside new.</span></a>
+      <a class="rep" href="#"><b>Active wells by month</b><span>Count of active wells at each month end.</span></a>
+      <a class="rep" href="#"><b>Assignment changes</b><span>Wells that changed battery, route, foreman or engineer.</span></a>
+      <a class="rep" href="#"><b>Driving directions</b><span>Location and directions for each wellbore.</span></a>
+    </div>
+    <div class="card"><h2>Downhole</h2>
+      <a class="rep" href="#"><b>Wellbore and perforations</b><span>Depths and perforated intervals.</span></a>
+      <a class="rep" href="#"><b>Casing</b><span>Casing and liners in the hole, with components.</span></a>
+      <a class="rep" href="#"><b>Rods and tubing</b><span>Tubing and rods in the hole, or run within a range.</span></a>
+      <a class="rep" href="#"><b>String tally</b><span>One string, joint by joint, with running depths.</span></a>
+      <a class="rep" href="#"><b>Cement</b><span>Cement jobs per wellbore.</span></a>
+      <a class="rep" href="#"><b>Pre-pull</b><span>One page on what is in a well, for the rig crew.</span></a>
+    </div>
+  </div>
+  <p class="sub">A user sees only the groups their role allows: without Gauging, the battery, well test and injection reports are not listed.</p>
+</main></body></html>
