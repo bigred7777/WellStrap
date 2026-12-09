@@ -1,3 +1,5 @@
+using WellheadDynamics.WellStrap.Access;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -64,6 +66,7 @@ public class OperatorsAppService : WellStrapAppService, IOperatorsAppService
         }
 
         await _operators.DeleteAsync(id);
+        await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(AccessKind.Operator, id);
     }
 
     private async Task CheckNameAsync(string name, Guid? exceptId)

@@ -1,3 +1,5 @@
+using WellheadDynamics.WellStrap.Access;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -75,6 +77,7 @@ public class LeasesAppService : WellStrapAppService, ILeasesAppService
         }
 
         await _leases.DeleteAsync(id);
+        await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(AccessKind.Lease, id);
     }
 
     private async Task CheckNameAsync(Guid operatorId, string name, Guid? exceptId)

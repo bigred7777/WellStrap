@@ -1,3 +1,5 @@
+using WellheadDynamics.WellStrap.Access;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -83,6 +85,7 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
         }
 
         await _batteries.DeleteAsync(id);
+        await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(AccessKind.Battery, id);
     }
 
     private async Task ApplyAsync(Battery entity, SaveBatteryDto input)
