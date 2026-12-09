@@ -45,4 +45,13 @@ public interface IWellDetailAppService : IApplicationService
     Task<WellDetailDto> AddFluidLevelAsync(Guid id, SaveFluidLevelDto input);
     Task<WellDetailDto> UpdateFluidLevelAsync(Guid id, Guid fluidLevelId, SaveFluidLevelDto input);
     Task<WellDetailDto> DeleteFluidLevelAsync(Guid id, Guid fluidLevelId);
+
+    // Directional surveys
+
+    Task<SurveyDetailDto> GetSurveyAsync(Guid id, Guid surveyId);
+    Task<WellDetailDto> AddSurveyAsync(Guid id, SaveSurveyDto input);
+    Task<WellDetailDto> UpdateSurveyAsync(Guid id, Guid surveyId, SaveSurveyDto input);
+    Task<WellDetailDto> SaveSurveyStationsAsync(Guid id, Guid surveyId, SaveStationsDto input);
+    Task<WellDetailDto> MakeSurveyDefinitiveAsync(Guid id, Guid surveyId);
+    Task<WellDetailDto> DeleteSurveyAsync(Guid id, Guid surveyId);
 }
