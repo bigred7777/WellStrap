@@ -256,6 +256,44 @@ public class SurveyAppServiceTests : SurveyTestBase
     }
 
     [Fact]
+    public async Task A_survey_of_one_station_or_none_is_read_without_failing()
+    {
+        var tenant = await NewTenantAsync("sa-thin");
+        await InTenantAsync(tenant, async () =>
+        {
+            var d = await SeedDetailAsync();
+            var id = d.Well.Id;
+            d.Well.GetWellbore(d.WellboreId).SetDepths(3200, null);
+            await WellRepository.UpdateAsync(d.Well, autoSave: true);
+            await Service.AddPerforationAsync(id, new SavePerforationDto { CompletionId = d.CompletionId, Top = 1450, Bottom = 1900 });
+
+            // Definitive, and nothing entered yet: no path, and the survey itself still opens.
+            var empty = (await Service.AddSurveyAsync(id, Dto(d.WellboreId))).Wellbores.Single();
+            empty.Path.ShouldBeNull();
+            var surveyId = empty.Surveys.Single().Id;
+            var opened = await Service.GetSurveyAsync(id, surveyId);
+            opened.Stations.ShouldBeEmpty();
+            opened.Summary.ShouldBeNull();
+
+            // One station at surface: everything below it is a projection straight down.
+            var atSurface = (await Service.SaveSurveyStationsAsync(id, surveyId, new SaveStationsDto { Stations = new List<StationDto> { new() { MeasuredDepth = 0, Inclination = 0 } } }))
+                .Wellbores.Single();
+            atSurface.TotalDepthTvd.ShouldBe(3200);
+            atSurface.TotalDepthTvdIsProjected.ShouldBeTrue();
+            atSurface.Completions.Single().Perforations.Single().TopTvd.ShouldBe(1450);
+            atSurface.Path!.Points.Last().MeasuredDepth.ShouldBe(3200);
+            (await Service.GetSurveyAsync(id, surveyId)).Stations.Count.ShouldBe(1);
+
+            // One station part-way down, off vertical: tied in from surface above it, projected below.
+            var partWay = (await Service.SaveSurveyStationsAsync(id, surveyId, new SaveStationsDto { Stations = new List<StationDto> { new() { MeasuredDepth = 1000, Inclination = 30, Azimuth = 90 } } }))
+                .Wellbores.Single();
+            partWay.TotalDepthTvd!.Value.ShouldBeLessThan(3200);
+            partWay.Path!.Points.ShouldAllBe(x => !double.IsNaN(x.Tvd));
+            (await Service.GetSurveyAsync(id, surveyId)).Summary.ShouldNotBeNull();
+        });
+    }
+
+    [Fact]
     public async Task A_sidetrack_is_read_on_its_parent_and_the_well_is_warned_when_it_cannot_be()
     {
         var tenant = await NewTenantAsync("sa-side");

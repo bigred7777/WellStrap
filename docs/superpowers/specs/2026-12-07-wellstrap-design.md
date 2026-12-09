@@ -261,5 +261,5 @@ provides.
   grid correction: azimuths are used as entered, and the reference they were
   measured from is recorded but not applied. Lease-line and target checks
   are not built.
-- Stage 6 was the last stage in section 9's list.
+- Stage 6 was the last stage in section 6's list.
 

@@ -58,6 +58,19 @@ describe('PathPlot', () => {
     expect(polyline('survey')).not.toHaveAttribute('stroke-dasharray')
   })
 
+  it('marks both axes at one step, so a narrow plan view is not a pile of figures, and writes zero as 0', () => {
+    // A lateral due north that drifts 60 ft east: 5,000 ft one way and next to nothing the other.
+    const north = [point(0, 0), point(5000, 5000, 5000, { east: 60 })]
+    const { container } = render(<PathPlot kind="plan" points={north} label="Plan view" />)
+    const figures = [...container.querySelectorAll('text')].map((x) => x.textContent)
+    expect(figures).not.toContain('-0')
+    // North is marked every 1,000 ft; east, at the same step, has room only for its zero.
+    expect(figures.filter((x) => x === '0')).toHaveLength(2)
+    expect(figures).toEqual(expect.arrayContaining(['1,000', '5,000']))
+    expect(figures).not.toContain('20')
+    expect(figures).not.toContain('50')
+  })
+
   it('draws nothing without points, or without positions', () => {
     const { container, rerender } = render(<PathPlot kind="section" points={[]} label="Section view" />)
     expect(container).toBeEmptyDOMElement()

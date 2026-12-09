@@ -37,11 +37,11 @@ function step(span: number): number {
   return (lead >= 5 ? 5 : lead >= 2 ? 2 : 1) * power
 }
 
-function ticks(min: number, max: number): number[] {
-  const size = step(max - min)
+function ticks(min: number, max: number, size: number): number[] {
   const marks: number[] = []
   for (let value = Math.ceil(min / size) * size; value <= max + 1e-9; value += size) {
-    marks.push(Math.round(value))
+    // Zero is zero, not the "-0" that rounding a small negative leaves.
+    marks.push(Math.round(value) || 0)
   }
 
   return marks
@@ -94,18 +94,20 @@ export function PathPlot({ kind, points, planPoints, parentPoints, label }: Prop
   // The projection starts where the survey stops.
   const projected = survey.some((p) => p.projected) ? [...surveyed.slice(-1), ...survey.filter((p) => p.projected)] : []
   const floor = y(extents.maxY)
+  // Both directions are to one scale, so they are marked at one step: the longer one's.
+  const size = step(Math.max(extents.maxX - extents.minX, extents.maxY - extents.minY))
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="h-auto w-full">
-      {ticks(extents.minY, extents.maxY).map((value) => (
+      {ticks(extents.minY, extents.maxY, size).map((value) => (
         <g key={`y${value}`}>
           <line x1={left} x2={width - right} y1={y(value)} y2={y(value)} stroke="#e2e8f0" />
           <text x={left - 6} y={y(value) + 4} fontSize="10" textAnchor="end" fill="#64748b">
-            {whole.format(kind === 'section' ? value : -value)}
+            {whole.format(kind === 'section' || value === 0 ? value : -value)}
           </text>
         </g>
       ))}
-      {ticks(extents.minX, extents.maxX).map((value) => (
+      {ticks(extents.minX, extents.maxX, size).map((value) => (
         <g key={`x${value}`}>
           <line x1={x(value)} x2={x(value)} y1={top} y2={floor} stroke="#e2e8f0" />
           <text x={x(value)} y={floor + 14} fontSize="10" textAnchor="middle" fill="#64748b">
