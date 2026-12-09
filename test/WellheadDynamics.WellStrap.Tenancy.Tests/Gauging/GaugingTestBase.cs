@@ -53,6 +53,17 @@ public abstract class GaugingTestBase : WellsTestBase
         }
     }
 
+    protected IWellTestsAppService TestsApp => GetRequiredService<IWellTestsAppService>();
+
+    protected IInjectionAppService InjectionApp => GetRequiredService<IInjectionAppService>();
+
+    /// <summary>Records a change of a completion's assignment from a date on, the way the well screen does.</summary>
+    protected async Task ChangeAsync(Completion completion, int daysAgo, AssignmentValues values)
+    {
+        await GetRequiredService<CompletionManager>().RecordChangeAsync(completion, Day(daysAgo), values);
+        await GetRequiredService<IRepository<Completion, Guid>>().UpdateAsync(completion, autoSave: true);
+    }
+
     protected WellTestManager Tests => GetRequiredService<WellTestManager>();
 
     protected InjectionManager Injection => GetRequiredService<InjectionManager>();
