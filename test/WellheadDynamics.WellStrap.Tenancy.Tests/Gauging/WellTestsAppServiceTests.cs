@@ -52,7 +52,7 @@ public class WellTestsAppServiceTests : GaugingTestBase
             // A well that is shut in is not waiting for a test, unless it was tested that day anyway.
             var shutIn = (await AddWellAsync(s.B, "6", s.B.ActiveValues with { StatusId = s.B.ShutIn })).completion;
             await Tests.SetAsync(shutIn, Day(7), new WellTestValues(Oil: 1), true);
-            (await SheetAsync(s, 7)).Rows.Select(x => x.Name).ShouldContain("Arroyo State 6");
+            (await SheetAsync(s, 7)).Rows.Select(x => x.Name).ShouldContain("Arroyo State # 6");
 
             var sheet = await SheetAsync(s, 1);
 
@@ -61,7 +61,7 @@ public class WellTestsAppServiceTests : GaugingTestBase
             sheet.Date.ShouldBe(Day(1));
             sheet.IsClosed.ShouldBeFalse();
             sheet.CanChange.ShouldBeTrue();
-            sheet.Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 1", "Arroyo State 2", "Arroyo State 10" });
+            sheet.Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 1", "Arroyo State # 2", "Arroyo State # 10" });
             var first = sheet.Rows[0];
             first.CompletionId.ShouldBe(s.One.Id);
             first.WellId.ShouldBe(s.Well1.Id);
@@ -93,11 +93,11 @@ public class WellTestsAppServiceTests : GaugingTestBase
             await ChangeAsync(s.Ten, 3, new AssignmentValues(s.B.Active, s.B.Injection, BatteryId: s.B.BatteryId));
             await Tests.SetAsync(s.Ten, Day(2), new WellTestValues(Oil: 1), true);
 
-            (await SheetAsync(s, 6)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 1", "Arroyo State 2", "Arroyo State 10" });
-            (await SheetAsync(s, 4)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 1", "Arroyo State 10" });
-            (await SheetAsync(s, 1)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 1" });
-            (await SheetAsync(s, 2)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 1", "Arroyo State 10" });
-            (await TestsApp.GetSheetAsync(s.B.Battery2Id, new GetSheetInput { Date = Day(4) })).Rows.Single().Name.ShouldBe("Arroyo State 2");
+            (await SheetAsync(s, 6)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 1", "Arroyo State # 2", "Arroyo State # 10" });
+            (await SheetAsync(s, 4)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 1", "Arroyo State # 10" });
+            (await SheetAsync(s, 1)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 1" });
+            (await SheetAsync(s, 2)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 1", "Arroyo State # 10" });
+            (await TestsApp.GetSheetAsync(s.B.Battery2Id, new GetSheetInput { Date = Day(4) })).Rows.Single().Name.ShouldBe("Arroyo State # 2");
 
             // A well that has left cannot be tested on this battery's sheet for a later day.
             (await Should.ThrowAsync<BusinessException>(() => SaveAsync(s, 4, new SaveTestRowDto { CompletionId = s.Two.Id, Oil = 3 })))
@@ -235,14 +235,14 @@ public class WellTestsAppServiceTests : GaugingTestBase
             var s = await SeedSiteAsync();
 
             var saved = await TestsApp.SaveAsync(s.One.Id, new SaveWellTestDto { Date = Day(3), TestHours = 24, Oil = 6, Water = 14 });
-            (saved.CompletionName, saved.OilRate, saved.WaterRate, saved.GasRate, saved.CanChange).ShouldBe(("Arroyo State 1", 6m, 14m, 0m, true));
+            (saved.CompletionName, saved.OilRate, saved.WaterRate, saved.GasRate, saved.CanChange).ShouldBe(("Arroyo State # 1", 6m, 14m, 0m, true));
             // Saving the same date again changes that test.
             await TestsApp.SaveAsync(s.One.Id, new SaveWellTestDto { Date = Day(3), Oil = 7 });
 
             var history = await TestsApp.GetForWellAsync(s.Well1.Id);
             history.CanEnter.ShouldBeTrue();
             var offered = history.Completions.Single();
-            (offered.CompletionId, offered.Name, offered.IsOffered).ShouldBe((s.One.Id, "Arroyo State 1", true));
+            (offered.CompletionId, offered.Name, offered.IsOffered).ShouldBe((s.One.Id, "Arroyo State # 1", true));
             history.Tests.Select(x => (x.Date, x.OilRate, x.TestHours)).ShouldBe(new[] { (Day(3), 7m, (decimal?)null), (Day(10), 4.2m, null) });
 
             await TestsApp.DeleteAsync(s.One.Id, new DeleteEntryInput { Date = Day(3) });

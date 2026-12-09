@@ -29,6 +29,9 @@ public static class DemoTestPlanBuilder
     public const int AdjustedReplacementDay = 45;
     public const int PlainReplacementDay = 70;
 
+    /// <summary>How much more a well made each month further back.</summary>
+    private const decimal MonthlyDecline = 0.02m;
+
     private static readonly decimal[] StrokeLengths = { 64, 74, 86, 100, 120 };
 
     public static DemoTestPlan Build(IReadOnlyList<DemoCompletionInfo> completions, DateOnly today)
@@ -85,7 +88,9 @@ public static class DemoTestPlanBuilder
         var tests = new List<DemoTest>();
         foreach (var date in dates)
         {
-            decimal Noise() => 0.85m + random.Next(0, 31) / 100m;
+            // Wells decline: a year ago this one made about a fifth more than it does now.
+            var decline = 1 + MonthlyDecline * (last.DayNumber - date.DayNumber) / 30m;
+            decimal Noise() => (0.85m + random.Next(0, 31) / 100m) * decline;
             int Near(int value) => Math.Max(value + random.Next(-5, 6), 1);
             var (dayOil, dayWater, dayGas) = (GaugingMath.Round(oil * Noise()), GaugingMath.Round(water * Noise()), Math.Round(gas * Noise()));
             var dayInjected = lift == "GL" ? Math.Round(injected * Noise()) : (decimal?)null;

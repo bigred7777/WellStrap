@@ -16,6 +16,8 @@ export interface DemoDataStatus {
   canAddDetail: boolean
   /** True when the tenant has demo batteries and none of them has tanks, meters or entries yet. */
   canAddGauging?: boolean
+  /** True when the tenant has demo wells and none of them has a well test or an injection reading yet. */
+  canAddTests?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -47,6 +49,15 @@ export function useAddDemoGauging() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/gauging', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds a year of well tests and ninety days of injection readings to demo wells that were loaded before those existed. */
+export function useAddDemoTests() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/tests', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }

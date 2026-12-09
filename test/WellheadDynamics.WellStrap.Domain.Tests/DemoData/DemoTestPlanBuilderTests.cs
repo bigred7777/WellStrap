@@ -141,6 +141,17 @@ public class DemoTestPlanBuilderTests
     }
 
     [Fact]
+    public void Rates_fall_gently_over_the_year()
+    {
+        // Any one well wanders, so the wells are taken together: a year ago they made more than they do now.
+        var tested = Plan().Completions.Where(x => x.Tests.Count >= DemoTestPlanBuilder.Months && x.Tests.All(t => t.Hours == null)).ToList();
+        tested.Count.ShouldBeGreaterThan(15);
+        var then = tested.Sum(x => x.Tests.Take(3).Sum(t => t.Oil));
+        var now = tested.Sum(x => x.Tests.TakeLast(3).Sum(t => t.Oil));
+        (then / now).ShouldBeInRange(1.10m, 1.35m);
+    }
+
+    [Fact]
     public void Readings_suit_the_way_the_well_is_lifted()
     {
         var plan = Plan();

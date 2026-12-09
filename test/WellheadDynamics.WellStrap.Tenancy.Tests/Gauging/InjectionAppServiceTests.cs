@@ -53,7 +53,7 @@ public class InjectionAppServiceTests : GaugingTestBase
             // An injector that is shut in is not waiting to be read, unless it was read that day anyway.
             var shutIn = (await AddWellAsync(s.B, "9", new AssignmentValues(s.B.ShutIn, s.B.Injection, RouteId: s.B.RouteId))).completion;
             await InjectAsync(shutIn, 8, 500);
-            (await SheetAsync(8)).Rows.Select(x => x.Name).ShouldContain("Arroyo State 9");
+            (await SheetAsync(8)).Rows.Select(x => x.Name).ShouldContain("Arroyo State # 9");
 
             var sheet = await SheetAsync(1);
 
@@ -61,8 +61,8 @@ public class InjectionAppServiceTests : GaugingTestBase
             sheet.CanEnter.ShouldBeTrue();
             sheet.Rows.Select(x => (x.Name, x.RouteName!, x.Product)).ShouldBe(new[]
             {
-                ("Arroyo State 5", "Route A", InjectionProduct.Water),
-                ("Arroyo State 6", "Route B", InjectionProduct.Water)
+                ("Arroyo State # 5", "Route A", InjectionProduct.Water),
+                ("Arroyo State # 6", "Route B", InjectionProduct.Water)
             });
             var five = sheet.Rows[0];
             (five.CompletionId, five.WellId, five.RouteId).ShouldBe((s.Five.Id, s.Five.WellId, (Guid?)s.B.RouteId));
@@ -96,8 +96,8 @@ public class InjectionAppServiceTests : GaugingTestBase
             // Two products on one well are two meters: one row each, each with its own last reading.
             saved.Rows.Select(x => (x.Name, x.Product)).ShouldBe(new[]
             {
-                ("Arroyo State 5", InjectionProduct.Water), ("Arroyo State 5", InjectionProduct.CarbonDioxide),
-                ("Arroyo State 6", InjectionProduct.Water)
+                ("Arroyo State # 5", InjectionProduct.Water), ("Arroyo State # 5", InjectionProduct.CarbonDioxide),
+                ("Arroyo State # 6", InjectionProduct.Water)
             });
             var water = saved.Rows[0];
             (water.Reading, water.Adjustment, water.Volume, water.IsEstimated, water.LastDate, water.LastReading)
@@ -216,11 +216,11 @@ public class InjectionAppServiceTests : GaugingTestBase
 
             var saved = await InjectionApp.SaveAsync(s.Five.Id, new SaveInjectionReadingDto { Date = Day(2), Reading = 1420, TubingPressure = 900 });
             (saved.CompletionName, saved.Product, saved.Reading, saved.Volume, saved.IsEstimated, saved.TubingPressure, saved.CanChange)
-                .ShouldBe(("Arroyo State 5", InjectionProduct.Water, 1420m, 120m, false, 900, true));
+                .ShouldBe(("Arroyo State # 5", InjectionProduct.Water, 1420m, 120m, false, 900, true));
 
             var tab = await InjectionApp.GetForWellAsync(s.Five.WellId);
             tab.CanEnter.ShouldBeTrue();
-            (tab.Completions.Single().Name, tab.Completions.Single().IsOffered).ShouldBe(("Arroyo State 5", true));
+            (tab.Completions.Single().Name, tab.Completions.Single().IsOffered).ShouldBe(("Arroyo State # 5", true));
             tab.Days.Select(x => (x.Date, x.Reading, x.Volume, x.IsEstimated)).ShouldBe(new (DateOnly, decimal?, decimal?, bool)[]
             {
                 (Day(2), 1420m, 120m, false), (Day(3), 1300m, 100m, true), (Day(4), null, 100m, true),
@@ -248,8 +248,8 @@ public class InjectionAppServiceTests : GaugingTestBase
             var s = await SeedSiteAsync();
             await ChangeAsync(s.Five, 2, s.B.ActiveValues);
 
-            (await SheetAsync(1)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 6" });
-            (await SheetAsync(3)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State 5", "Arroyo State 6" });
+            (await SheetAsync(1)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 6" });
+            (await SheetAsync(3)).Rows.Select(x => x.Name).ShouldBe(new[] { "Arroyo State # 5", "Arroyo State # 6" });
             var tab = await InjectionApp.GetForWellAsync(s.Five.WellId);
             tab.Completions.Single().IsOffered.ShouldBeFalse();
             tab.Days.Count.ShouldBe(4);
@@ -257,7 +257,7 @@ public class InjectionAppServiceTests : GaugingTestBase
             // A producer read anyway shows on that day's sheet.
             await InjectionApp.SaveAsync(s.Producer.Id, new SaveInjectionReadingDto { Date = Day(1), Reading = 5, Product = InjectionProduct.Gas });
             (await SheetAsync(1)).Rows.Select(x => (x.Name, x.Product))
-                .ShouldBe(new[] { ("Arroyo State 1", InjectionProduct.Gas), ("Arroyo State 6", InjectionProduct.Water) });
+                .ShouldBe(new[] { ("Arroyo State # 1", InjectionProduct.Gas), ("Arroyo State # 6", InjectionProduct.Water) });
         });
     }
 

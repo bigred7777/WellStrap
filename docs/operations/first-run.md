@@ -383,6 +383,87 @@ browser windows, type in both, save the first and then the second. Expected:
 the second is told the sheet was changed by someone else, and **Reload the
 sheet** shows the first window's entries beside what was typed.
 
+## 13. Well tests and injection (stage 3B)
+
+This stage adds well tests and injection readings: a sheet for each under
+**Gauging**, and a **Tests** and an **Injection** tab on a well. Stop the
+site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds three tables. There are no new permissions: seeing
+tests and injection needs **Gauging**, entering needs **Enter gauging**, and
+changing a closed day needs **Close periods**, as for battery gauging.
+Expected: `OK   Host` and `OK   ded1`.
+
+Then sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Setup**, then **Demo data**. If this tenant's demo data was loaded
+   before this stage, expected: **Add demo tests and injection**. Choose it
+   and wait (up to a minute). In a tenant with no wells, **Load demo data**
+   now loads these too.
+2. Open **Gauging**. Expected: three views under the heading, **Batteries**,
+   **Well tests** and **Injection**, with Batteries current.
+3. Choose **Well tests**. Expected: the 12 batteries by route, each with its
+   count of producing wells, how many were tested in the last 35 days (all
+   or nearly all of them), and the date of its latest test.
+4. Open **Mesa Verde Central**. Expected: its active producing wells, each
+   with its last test (date, and oil / water / gas per day) and an empty row
+   for today. Plugged and shut-in wells and the injection well are not
+   listed.
+5. On one well type an oil rate and a water rate. Expected: "bbl/d" under
+   each, the cells turn blue, and the bar at the foot says "1 test not
+   saved".
+6. On another well type `6` in **Hours**, then `4.5` in **Oil** and `40` in
+   **Gas**. Expected: under oil "bbl · 18.00 bbl/d" and under gas
+   "MCF · 160.00 MCF/d". Type `25` in **Gas injected**. Expected: gas reads
+   "60.00 MCF/d net".
+7. On a third well type only `30` in **Hours**. Expected: the cell turns red
+   with "With hours, type what was measured, or clear the hours." and
+   **Save** is disabled. Empty the cell and choose **Save**. Expected:
+   "Saved."
+8. Choose **Clear** on one of the rows just saved, then **Save**. Expected:
+   that test is gone and the row shows its earlier last test again.
+9. Choose the well name **Mesa Verde Unit # 5**. Expected: its **Tests**
+   tab, newest first, every test "over 6 h" in the **From** column. Open
+   **Mesa Verde Unit # 1**, **Tests**. Expected: a **Completion** column
+   with both zones, and one test of the lower zone marked **Not used** with
+   a comment about a pump change. Open **Mesa Verde Unit # 8**, **Tests**.
+   Expected: two tests three days apart, the later one "Retested after a
+   hot oil treatment."
+10. Choose **Add a test**, type rates, and save. Then **Edit** it: the date
+    cannot be changed. **Delete** it and confirm.
+11. Open **Gauging**, **Injection**, then the **←** button once, for
+    yesterday. Expected: every active injection well by route, each read,
+    and **Mesa Verde Unit # 4** twice: once for Water and once for CO2.
+12. Choose **Today** (or **→**). Expected: every row empty, with
+    yesterday's reading beside it. Type a reading a few hundred above the
+    last one on one row. Expected: the difference under **Volume**. On
+    another row type a reading below the last one. Expected: a red negative
+    volume and "New meter? Put the old meter's last reading in Adjustment."
+    Type the last reading in **Adjustment**. Expected: the volume turns
+    positive. Choose **Save**.
+13. Open **Mesa Verde Unit # 4**. Expected: an **Injection** tab (other
+    wells do not have one). On it, about 65 to 70 days back, seven days of
+    water marked "not read", each with about the same estimated volume as
+    the day that was read after them; about 45 days back a reading with an adjustment and
+    "Meter replaced."; and about 20 days back a red negative day, "Meter
+    replaced. No adjustment entered yet."
+14. **Edit** that negative day's reading and type the reading of the day
+    before in **Adjustment**; save. Expected: the day turns into an ordinary
+    day.
+15. Open **Sand Creek East** under **Well tests** for a day in last month.
+    Expected: the note that the battery is closed. An administrator may
+    still change it; a user without **Close periods** sees it read-only.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

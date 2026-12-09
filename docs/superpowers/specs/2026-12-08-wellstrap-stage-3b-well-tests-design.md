@@ -231,3 +231,23 @@ every well tab does.
 File layout, the names of services and routes, how the Gauging views are
 switched between, exact wording, and the generator's well choices beyond the
 named cases.
+
+## 13. As built
+
+Where the build departed from the sections above:
+
+- Sheets and the battery count list completions that are **active** on the
+  date and of the right class, not every completion of that class; any
+  completion with an entry that day is still shown. A shut-in or plugged
+  well is entered from its own tab.
+- Gas injected is planned for every gas-lift demo completion (about 3% of
+  the oil wells) rather than for a named Mesa Verde Unit well: that lease
+  has no gas-lift well.
+- All four injection cases are on Mesa Verde Unit # 4, the lease's one
+  injector, which therefore also carries the CO2 meter.
+- A saved test's date, and a saved reading's date and product, are its
+  identity and are not edited; it is deleted and added again.
+- The injection sheet's version covers every reading of the day, so two
+  people saving different routes for the same day can refuse each other
+  once; the second reloads and saves.
+

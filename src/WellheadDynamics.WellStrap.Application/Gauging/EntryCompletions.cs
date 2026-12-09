@@ -73,7 +73,7 @@ public class EntryCompletions : ITransientDependency
     }
 
     /// <summary>
-    /// A name for each completion: its lease and well number, and the completion's own number or name
+    /// A name for each completion, written as wells are everywhere else ("Lease # 12"), with the completion's own number or name
     /// when its well has more than one.
     /// </summary>
     public async Task<Dictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Completion> completions)
@@ -85,7 +85,7 @@ public class EntryCompletions : ITransientDependency
         var perWell = (await _completions.GetListAsync(x => wellIds.Contains(x.WellId))).ToLookup(x => x.WellId);
         return completions.ToDictionary(x => x.Id, x =>
         {
-            var name = wells.TryGetValue(x.WellId, out var well) ? $"{leases.GetValueOrDefault(well.LeaseId)} {well.WellNumber}".Trim() : "";
+            var name = wells.TryGetValue(x.WellId, out var well) ? $"{leases.GetValueOrDefault(well.LeaseId)} # {well.WellNumber}".Trim() : "";
             return perWell[x.WellId].Count() > 1 ? $"{name} · {(x.Name.IsNullOrWhiteSpace() ? $"completion {x.Number}" : x.Name)}" : name;
         });
     }
