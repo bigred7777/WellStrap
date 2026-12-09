@@ -7,6 +7,7 @@ import { server } from '@/test/server'
 import type { WellDetail } from '../detail/api'
 import { wellDetail, wellDetailWith } from '../detail/testData'
 import { todayIso } from '../format'
+import { point, wellPath } from '../surveys/testData'
 import { overview, viewOnly } from '../testData'
 import { SchematicTab } from './SchematicTab'
 import { parseSchematicSearch } from './search'
@@ -425,5 +426,143 @@ describe('SchematicTab', () => {
     expect(screen.getByLabelText('As of').closest('.print\\:hidden')).not.toBeNull()
     expect(screen.getByRole('region', { name: 'Details' })).toHaveClass('print:hidden')
     expect(screen.getByRole('status')).toHaveClass('print:hidden')
+  })
+})
+
+/** The fixture well with a surveyed path: straight down to 7,400 ft, level by 8,300 ft, last station 8,400 ft, projected to total depth. */
+const withPath = (change: (path: ReturnType<typeof wellPath>) => void = () => {}) =>
+  wellDetailWith((detail) => {
+    const path = wellPath({
+      lastStationDepth: 8400,
+      points: [
+        point(0, 0),
+        point(7400, 7400),
+        point(7850, 7805.14, 167.82, { inclination: 45 }),
+        point(8300, 7972.96, 572.96, { inclination: 90 }),
+        point(8400, 7972.96, 672.96, { inclination: 90 }),
+        point(8600, 7972.96, 872.96, { inclination: 90, isProjected: true }),
+      ],
+    })
+    change(path)
+    detail.wellbores[0].path = path
+  })
+
+const factsOf = (panel: HTMLElement) => within(panel).getAllByRole('term').map((term) => `${term.textContent}: ${term.nextElementSibling?.textContent}`)
+
+describe('SchematicTab along the path', () => {
+  it('offers the two views only when the wellbore has a path with positions', async () => {
+    answer()
+    const first = show()
+    await drawing()
+    expect(screen.queryByRole('group', { name: 'View' })).not.toBeInTheDocument()
+    first.unmount()
+
+    answer(withPath((path) => ((path.hasPositions = false), (path.fromInclinationOnly = true))))
+    const second = show()
+    await drawing()
+    expect(screen.queryByRole('group', { name: 'View' })).not.toBeInTheDocument()
+    second.unmount()
+
+    answer(withPath())
+    show()
+    await drawing()
+    const view = screen.getByRole('group', { name: 'View' })
+    expect(within(view).getByRole('button', { name: 'Straight' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(view).getByRole('button', { name: 'Along the path' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('group', { name: 'Schematic of Wellbore 1 · Original hole' })).toBeInTheDocument()
+    expect(screen.getByText(/The well is drawn straight/)).toBeInTheDocument()
+  })
+
+  it('lays the same items along the path and keeps the view in the address', async () => {
+    answer(withPath())
+    const view = show()
+    const straight = within(await drawing()).getAllByRole('button').map((x) => x.getAttribute('aria-label'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Along the path' }))
+
+    const svg = await screen.findByRole('group', { name: 'Schematic of Wellbore 1 · Original hole, along the path' })
+    expect(screen.getByRole('button', { name: 'Along the path' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(svg).getAllByRole('button').map((x) => x.getAttribute('aria-label')).sort()).toEqual([...straight].sort())
+    expect(searchOf(view)).toEqual({ view: 'path' })
+    expect(screen.queryByText(/The well is drawn straight/)).not.toBeInTheDocument()
+    expect(screen.getByText(/laid along the definitive survey/)).toHaveTextContent('one scale')
+    // The part below the last station is drawn apart and said to be projected.
+    expect(svg.querySelector('[data-path="projected"]')).not.toBeNull()
+    expect(within(svg).getByText('projected below 8,400 ft')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Straight' }))
+    expect(await screen.findByRole('group', { name: 'Schematic of Wellbore 1 · Original hole' })).toBeInTheDocument()
+    expect(searchOf(view)).toEqual({})
+  })
+
+  it('adds the true vertical depth and the inclination to what is selected', async () => {
+    answer(withPath())
+    show('?view=path')
+    const svg = await screen.findByRole('group', { name: /along the path$/ })
+    const panel = screen.getByRole('region', { name: 'Details' })
+
+    const packer = within(svg).getByRole('button', { name: 'Packer at 8,100 ft (Tubing)' })
+    await userEvent.click(packer)
+    expect(packer).toHaveAttribute('aria-pressed', 'true')
+    expect(factsOf(panel).slice(-2)).toEqual(['True vertical depth: 7,898 to 7,901 ft', 'Inclination there: 70°'])
+
+    const depth = within(svg).getByRole('button', { name: 'Total depth 8,600 ft' })
+    depth.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(factsOf(panel).slice(-2)).toEqual(['True vertical depth: 7,973 ft (projected)', 'Inclination there: 90°'])
+
+    // Back in the straight view the facts are the recorded ones only.
+    await userEvent.click(screen.getByRole('button', { name: 'Straight' }))
+    await screen.findByRole('group', { name: 'Schematic of Wellbore 1 · Original hole' })
+    expect(factsOf(panel).join()).not.toContain('True vertical depth')
+  })
+
+  it('still zooms by depth, lists the items and falls back when there is no path', async () => {
+    answer(withPath())
+    const first = show('?view=path&from=8000&to=8600')
+    const svg = await screen.findByRole('group', { name: /along the path$/ })
+    expect(within(svg).queryByRole('button', { name: /^Surface casing/ })).not.toBeInTheDocument()
+    expect(within(svg).getByRole('button', { name: 'Packer at 8,100 ft (Tubing)' })).toBeInTheDocument()
+
+    fireEvent.wheel(svg, { ctrlKey: true, deltaY: -100 })
+    await waitFor(() => expect(searchOf(first)).toMatchObject({ view: 'path', from: 8060, to: 8540 }))
+
+    await userEvent.click(screen.getByLabelText('Show as a list'))
+    const table = screen.getByRole('table', { name: 'Everything on the schematic' })
+    await userEvent.click(within(table).getByRole('button', { name: 'Packer at 8,100 ft (Tubing)' }))
+    expect(factsOf(screen.getByRole('region', { name: 'Details' })).at(-1)).toBe('Inclination there: 70°')
+    first.unmount()
+
+    // A link to the path view of a well with no survey opens the straight view.
+    answer()
+    show('?view=path')
+    expect(await screen.findByRole('group', { name: 'Schematic of Wellbore 1 · Original hole' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'View' })).not.toBeInTheDocument()
+  })
+
+  it('downloads the path drawing with every item named', async () => {
+    answer(withPath((path) => path))
+    const files: Blob[] = []
+    URL.createObjectURL = vi.fn((blob: Blob) => (files.push(blob), 'blob:test'))
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    show('?view=path')
+    await screen.findByRole('group', { name: /along the path$/ })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download SVG' })).toBeEnabled())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Download SVG' }))
+    const text = await files[0].text()
+    expect(text).toContain('Wellbore 1 · Original hole, along the path, as of')
+    expect(text).toContain('<title>Packer at 8,100 ft (Tubing)</title>')
+    expect(text).toContain('Vertical section')
+    expect(text).not.toContain('tabindex')
+    expect(text).not.toContain('data-path')
+    click.mockRestore()
+  })
+
+  it('reads the view from the address and drops anything else', () => {
+    expect(parseSchematicSearch({ view: 'path' })).toEqual({ view: 'path' })
+    expect(parseSchematicSearch({ view: 'sideways' })).toEqual({})
+    expect(parseSchematicSearch({ view: 'straight' })).toEqual({})
   })
 })

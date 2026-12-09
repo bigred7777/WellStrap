@@ -11,6 +11,8 @@ export interface SchematicSearch {
   to?: number
   /** False to hide closed perforations. Left out: shown. */
   closed?: boolean
+  /** 'path' to lay the well along its surveyed path. Left out: drawn straight. */
+  view?: 'path'
 }
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/
@@ -37,6 +39,10 @@ export function parseSchematicSearch(raw: Record<string, unknown>): SchematicSea
 
   if (raw.closed === false || raw.closed === 'false') {
     search.closed = false
+  }
+
+  if (raw.view === 'path') {
+    search.view = 'path'
   }
 
   return search
