@@ -26,6 +26,9 @@ import { IdentificationDialog } from './IdentificationDialog'
 import { LeaveAccessDialog } from './LeaveAccessDialog'
 import { StatusBadge } from './StatusBadge'
 import { WellboreDialog } from './WellboreDialog'
+import { useWellDetail } from './detail/api'
+import { footed } from './surveys/labels'
+import { Projected } from './surveys/Tvd'
 
 function Card({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
   return (
@@ -217,6 +220,11 @@ export function WellOverviewPage() {
   const close = () => setOpen(null)
 
   const query = useWell(wellId)
+  // What the surveys say of each wellbore, set beside the depths that were entered by hand. Never written back.
+  const downhole = useWellDetail(wellId).data
+  const surveyed = (wellboreId: string) => downhole?.wellbores.find((x) => x.id === wellboreId)
+  const kicksOff = (wellboreId: string) => surveyed(wellboreId)?.path?.summary.kicksOffAbout
+  const lands = (wellboreId: string) => surveyed(wellboreId)?.path?.summary.landsAbout
 
   if (query.isPending) {
     return <p role="status" className="text-sm text-slate-500">Loading well…</p>
@@ -277,13 +285,39 @@ export function WellOverviewPage() {
         >
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
             <Fact label="Type">{wellbore.isHorizontal ? <Badge variant="info">Horizontal</Badge> : 'Vertical'}</Fact>
-            <Fact label="Total depth">{feet(wellbore.totalDepth)}</Fact>
+            <Fact label="Total depth">
+              {wellbore.totalDepth !== null && (
+                <>
+                  {feet(wellbore.totalDepth)}
+                  {surveyed(wellbore.id)?.totalDepthTvd != null && (
+                    <span className="block text-xs text-slate-500">
+                      {footed(surveyed(wellbore.id)?.totalDepthTvd)} ft TVD
+                      {surveyed(wellbore.id)?.totalDepthTvdIsProjected && <Projected />}
+                    </span>
+                  )}
+                </>
+              )}
+            </Fact>
             <Fact label="Plug-back depth">{feet(wellbore.plugBackDepth)}</Fact>
             <Fact label="Depths measured from">{depthReferences.find((x) => x.value === wellbore.depthReference)?.label}</Fact>
             <Fact label="Ground elevation">{feet(wellbore.groundElevation)}</Fact>
             <Fact label="Kelly bushing above ground">{feet(wellbore.kellyBushingHeight)}</Fact>
-            <Fact label="Kick-off point">{feet(wellbore.kickOffPoint)}</Fact>
-            <Fact label="End of curve">{feet(wellbore.endOfCurve)}</Fact>
+            <Fact label="Kick-off point">
+              {(wellbore.kickOffPoint !== null || kicksOff(wellbore.id) != null) && (
+                <>
+                  {wellbore.kickOffPoint !== null ? feet(wellbore.kickOffPoint) : 'not entered'}
+                  {kicksOff(wellbore.id) != null && <span className="block text-xs text-slate-500">survey: kicks off about {footed(kicksOff(wellbore.id))} ft</span>}
+                </>
+              )}
+            </Fact>
+            <Fact label="End of curve">
+              {(wellbore.endOfCurve !== null || lands(wellbore.id) != null) && (
+                <>
+                  {wellbore.endOfCurve !== null ? feet(wellbore.endOfCurve) : 'not entered'}
+                  {lands(wellbore.id) != null && <span className="block text-xs text-slate-500">survey: lands about {footed(lands(wellbore.id))} ft</span>}
+                </>
+              )}
+            </Fact>
             <Fact label="Latitude, longitude">
               {wellbore.latitude !== null && wellbore.longitude !== null && `${wellbore.latitude}, ${wellbore.longitude}`}
             </Fact>

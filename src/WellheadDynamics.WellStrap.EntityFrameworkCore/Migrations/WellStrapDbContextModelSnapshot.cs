@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209161035_AddUserAccess";
+    public override string LastMigrationId => "20261209203556_AddSurveys";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4833,6 +4833,134 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsStringComponents");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Surveys.Survey", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("AzimuthReference")
+                    .HasColumnType("int");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("Company")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsDefinitive")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<DateOnly>("SurveyDate")
+                    .HasColumnType("date");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<int>("Type")
+                    .HasColumnType("int");
+
+                b.Property<decimal?>("VerticalSectionAzimuth")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("decimal(6,2)");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("WellboreId");
+
+                b.ToTable("WsSurveys");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Surveys.SurveyStation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Azimuth")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("decimal(6,2)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<decimal>("Inclination")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("decimal(6,2)");
+
+                b.Property<decimal>("MeasuredDepth")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<Guid>("SurveyId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SurveyId", "MeasuredDepth")
+                    .IsUnique();
+
+                b.ToTable("WsSurveyStations");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.TubularString", b =>
             {
                 b.Property<Guid>("Id")
@@ -5799,6 +5927,30 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Components")
                     .HasForeignKey("StringId")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Surveys.Survey", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
+                    .WithMany()
+                    .HasForeignKey("WellboreId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Surveys.SurveyStation", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Surveys.Survey", null)
+                    .WithMany()
+                    .HasForeignKey("SurveyId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

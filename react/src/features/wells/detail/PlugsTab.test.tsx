@@ -5,6 +5,7 @@ import { answerLists } from '@/features/setup/testData'
 import { renderWithProviders } from '@/test/render'
 import { canAll, canEdit, viewOnly } from '../testData'
 import { PlugsTab } from './PlugsTab'
+import { wellPath } from '../surveys/testData'
 import { answerWellDetail, recordChanges, wellDetailWith } from './testData'
 
 const at = { route: '/wells/well-1/plugs' }
@@ -29,6 +30,25 @@ describe('PlugsTab', () => {
       'What', 'Top (ft)', 'Bottom (ft)', 'Diameter (in)', 'Set', 'Removed', 'Comments',
     ])
     expect(cells(rows[1])).toEqual(['Cast iron bridge plug', '8,300', '8,302', '4.75', 'Jun 14, 2018', '', 'Set above the old perforations.'])
+  })
+
+  it('shows true vertical depth when the wellbore has a path, and none when it has not', async () => {
+    answerWellDetail(
+      wellDetailWith((x) => {
+        x.wellbores[0].path = wellPath({ fromInclinationOnly: true, hasPositions: false })
+        x.wellbores[0].plugs.forEach((plug) => Object.assign(plug, { topTvd: 8521.7, bottomTvd: null, tvdIsProjected: false }))
+      }),
+    )
+    const view = renderWithProviders(<PlugsTab />, { ...viewOnly, ...at })
+    const head = await screen.findByRole('columnheader', { name: /TVD \(ft\)/ })
+    expect(head).toHaveAttribute('title', 'True vertical depth, worked out from inclination only.')
+    expect(screen.getByRole('cell', { name: '8,522' })).toBeInTheDocument()
+    view.unmount()
+
+    answerWellDetail(wellDetailWith(() => undefined))
+    renderWithProviders(<PlugsTab />, { ...viewOnly, ...at })
+    await screen.findAllByRole('row')
+    expect(screen.queryByRole('columnheader', { name: /TVD/ })).not.toBeInTheDocument()
   })
 
   it('shows plugs in the hole first and removed ones on request', async () => {

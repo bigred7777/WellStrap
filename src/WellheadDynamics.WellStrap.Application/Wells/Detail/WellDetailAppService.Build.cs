@@ -197,6 +197,8 @@ public partial class WellDetailAppService
             result.Wellbores.Add(boreDto);
         }
 
+        var surveyed = await AddSurveysAsync(well, result);
+
         // Warnings are worked out from the same records, for the same date.
         var snapshot = new WellSnapshot(well.Wellbores.Select(bore => new WellboreSnapshot(
             bore.Id,
@@ -223,7 +225,8 @@ public partial class WellDetailAppService
             {
                 plugTypes.TryGetValue(x.PlugTypeId, out var type);
                 return new PlugSnapshot(x.Id, type?.Name ?? "Plug", x.IsInHoleOn(date), x.Top, x.Bottom);
-            }).ToList())).ToList());
+            }).ToList(),
+            surveyed.GetValueOrDefault(bore.Id))).ToList());
 
         result.Warnings = WellChecker.Check(snapshot).Select(x => new WellWarningDto
         {
@@ -237,6 +240,7 @@ public partial class WellDetailAppService
                 WellChecker.CementJobRecord => "hole",
                 WellChecker.PerforationRecord => "perforations",
                 WellChecker.PlugRecord => "plugs",
+                WellChecker.SurveyRecord => "surveys",
                 _ => "strings"
             }
         }).ToList();

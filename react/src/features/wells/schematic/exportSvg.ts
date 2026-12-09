@@ -5,7 +5,7 @@ export function schematicFileName(leaseName: string, wellNumber: string, asOf: s
 }
 
 /** What makes the drawing work on the page and means nothing in a file. */
-const pageOnly = ['role', 'tabindex', 'aria-pressed', 'aria-hidden', 'aria-label', 'class', 'data-kind', 'data-assumed', 'data-muted', 'data-warning', 'data-symbol']
+const pageOnly = ['role', 'tabindex', 'aria-pressed', 'aria-hidden', 'aria-label', 'class', 'data-kind', 'data-assumed', 'data-muted', 'data-warning', 'data-symbol', 'data-path']
 
 /**
  * The drawing as a file that opens on its own: named, sized, with its colours in the markup and

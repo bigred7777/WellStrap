@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
 using WellheadDynamics.WellStrap.Gauging;
@@ -51,7 +52,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             // Only beside demo wells: a battery that merely shares a demo battery's name is not demo data.
             CanAddGauging = demoWells.Count > 0 && demoBatteries.Count > 0 && !await _gaugingLoader.AnyGaugingAsync(demoBatteries),
             CanAddTests = demoWells.Count > 0 && !await _testLoader.AnyEntriesAsync(demoWells),
-            CanAddAllocations = await _production.AnyAsync() && !await _allocationDays.AnyAsync()
+            CanAddAllocations = await _production.AnyAsync() && !await _allocationDays.AnyAsync(),
+            CanAddSurveys = demoWells.Count > 0 && !await SurveyLoader.AnySurveysAsync(demoWells)
         };
     }
 
@@ -73,6 +75,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await _loader.LoadAsync(DemoDataPlanBuilder.Build(today));
         await CurrentUnitOfWork!.SaveChangesAsync();
         await AddDetailToDemoWellsAsync(today);
+        await AddSurveysToDemoWellsAsync();
 
         // Tests before gauging: each battery day is then shared among its wells as it is worked out.
         await AddTestsToDemoWellsAsync(today);
@@ -163,6 +166,37 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await CurrentUnitOfWork!.SaveChangesAsync();
         var batteries = await _gaugingLoader.ReadBatteriesAsync();
         await _gaugingLoader.LoadAsync(DemoGaugingPlanBuilder.Build(batteries, today));
+    }
+
+    private DemoSurveyLoader SurveyLoader => LazyServiceProvider.GetRequiredService<DemoSurveyLoader>();
+
+    public async Task AddSurveysAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        if (await SurveyLoader.AnySurveysAsync(demoWells))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.SurveysAlreadyLoaded);
+        }
+
+        await AddSurveysToDemoWellsAsync();
+    }
+
+    /// <summary>Plans the surveys from the demo wells as the tenant has them now, so they fit the depths that exist.</summary>
+    private async Task AddSurveysToDemoWellsAsync()
+    {
+        var wells = await _detailLoader.ReadWellsAsync();
+        await SurveyLoader.LoadAsync(DemoSurveyPlanBuilder.Build(wells), await _detailLoader.GetDemoWellIdsAsync());
     }
 
     public async Task AddDetailAsync()

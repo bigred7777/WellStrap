@@ -24,3 +24,15 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+What was built differently:
+
+- The Surveys tab comes after Fluid levels, not before Schematic.
+- The bent schematic has no "Items" box and no shoe or packer captions:
+  pointing at an item shows its name, and "Show as a list" lists them.
+  Its depth fields are still labelled "From (ft)" and "To (ft)".
+- The bent drawing is only as tall as the path needs, so a lateral is a
+  wide, short picture rather than a strip in a tall empty frame.
+- The export button is still "Download SVG", beside "Print".
+- The details panel adds "True vertical depth" and "Inclination there" to
+  the facts the straight view shows, rather than replacing them.

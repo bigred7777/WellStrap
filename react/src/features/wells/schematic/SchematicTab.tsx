@@ -7,10 +7,14 @@ import { useWellDetail, type WellboreDetail } from '../detail/api'
 import { feet, ownerTitle } from '../detail/format'
 import { TabState } from '../detail/Section'
 import { formatDate, todayIso } from '../format'
+import type { PathPoint } from '../surveys/api'
+import { tvdText } from '../surveys/Tvd'
 import { DetailsPanel } from './DetailsPanel'
 import { downloadText, schematicFileName, serializeSvg } from './exportSvg'
 import { ItemList } from './ItemList'
-import { layoutSchematic } from './layout'
+import { layoutSchematic, type SchematicItem } from './layout'
+import { PathDrawing } from './PathDrawing'
+import { layoutAlongPath, pointAt } from './pathLayout'
 import { depthRange, resolveWindow } from './scale'
 import { SchematicDrawing } from './SchematicDrawing'
 import { parseSchematicSearch, type SchematicSearch } from './search'
@@ -27,6 +31,21 @@ const hasEquipment = (bore: WellboreDetail) =>
   bore.strings.some((x) => x.isInHole) ||
   bore.plugs.some((x) => x.isInHole) ||
   bore.completions.some((x) => x.strings.some((s) => s.isInHole) || x.perforations.some((p) => p.isOpen))
+
+const angleFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+
+/** An item with where the survey puts it added to what is recorded about it. */
+function withPathFacts(item: SchematicItem, points: PathPoint[]): SchematicItem {
+  const [top, bottom] = [pointAt(points, item.top), pointAt(points, item.bottom)]
+  return {
+    ...item,
+    facts: [
+      ...item.facts,
+      { label: 'True vertical depth', value: `${tvdText(top.y, bottom.y)} ft${bottom.projected ? ' (projected)' : ''}` },
+      { label: 'Inclination there', value: `${angleFormat.format(top.inclination)}°` },
+    ],
+  }
+}
 
 /** One wellbore drawn from its records, as it stands today or stood on an earlier date. Nothing here changes data. */
 export function SchematicTab() {
@@ -62,14 +81,19 @@ export function SchematicTab() {
         : null,
     [detail, bore, search.from, search.to, showClosed],
   )
+  // The bent view needs somewhere to put things: a definitive survey that measured direction.
+  const path = bore?.path?.hasPositions && bore.path.points.length > 1 ? bore.path : null
+  const alongPath = search.view === 'path' && path !== null
+  const pathLayout = useMemo(() => (layout && path && alongPath ? layoutAlongPath(layout, path.points, drawingSize) : null), [layout, path, alongPath])
 
   if (!detail || !bore || !layout) {
     return <TabState isPending={query.isPending} error={query.error} />
   }
 
-  const title = ownerTitle('Wellbore', bore.number, bore.name)
+  const title = `${ownerTitle('Wellbore', bore.number, bore.name)}${pathLayout ? ', along the path' : ''}`
   const range = depthRange(detail, bore.id)
-  const selected = layout.items.find((x) => x.key === selectedKey) ?? null
+  const chosen = layout.items.find((x) => x.key === selectedKey) ?? null
+  const selected = chosen && path && alongPath ? withPathFacts(chosen, path.points) : chosen
   // "Kelly bushing (KB)" in the lists; just "kelly bushing" in a sentence.
   const reference = depthReferences.find((x) => x.value === bore.depthReference)?.label.replace(/ \(.*\)$/, '')
   const today = todayIso()
@@ -133,6 +157,27 @@ export function SchematicTab() {
                 </option>
               ))}
             </SelectField>
+          </div>
+        )}
+        {path && (
+          <div role="group" aria-label="View" className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium text-slate-700">View</span>
+            <div className="inline-flex overflow-hidden rounded-md border border-slate-300">
+              {[
+                { label: 'Straight', on: !alongPath, view: undefined },
+                { label: 'Along the path', on: alongPath, view: 'path' as const },
+              ].map((choice) => (
+                <button
+                  key={choice.label}
+                  type="button"
+                  aria-pressed={choice.on}
+                  className={`px-3 py-2 text-sm font-medium ${choice.on ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                  onClick={() => go({ view: choice.view })}
+                >
+                  {choice.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <div className="w-44">
@@ -243,7 +288,9 @@ export function SchematicTab() {
             {[
               `Depths are measured depths in feet${reference ? ` from ${reference.toLowerCase()}` : ''}, as recorded.`,
               bore.kellyBushingHeight !== null ? `Kelly bushing ${feet(bore.kellyBushingHeight)} above ground.` : null,
-              'The well is drawn straight; widths are in proportion to diameter.',
+              pathLayout
+                ? 'The same items as the straight view, laid along the definitive survey in its section view. Depth and distance are to one scale, so the curve is its true shape; widths are not to that scale. Point at anything for its name, or show the list.'
+                : 'The well is drawn straight; widths are in proportion to diameter.',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -253,6 +300,16 @@ export function SchematicTab() {
             <div className="rounded-xl border border-slate-200 bg-white p-2 print:border-0 print:p-0">
               {asList ? (
                 <ItemList layout={layout} selectedKey={selectedKey} onSelect={setSelectedKey} />
+              ) : pathLayout && path ? (
+                <PathDrawing
+                  ref={svg}
+                  title={title}
+                  layout={pathLayout}
+                  sectionAzimuth={path.verticalSectionAzimuth}
+                  selectedKey={selectedKey}
+                  onSelect={setSelectedKey}
+                  onZoom={(factor) => zoom(factor, 0.5)}
+                />
               ) : (
                 <SchematicDrawing ref={svg} title={title} layout={layout} selectedKey={selectedKey} onSelect={setSelectedKey} onZoom={zoom} onPan={pan} />
               )}

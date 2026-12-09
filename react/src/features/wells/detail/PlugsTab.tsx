@@ -10,6 +10,7 @@ import { useWellDetail, type Plug, type WellboreDetail } from './api'
 import { interval, num, ownerTitle } from './format'
 import { PlugDialog } from './PlugDialog'
 import { DeleteRecordDialog, RowActions } from './RecordDialog'
+import { TvdCell, TvdHead } from '../surveys/Tvd'
 import { Section, TabState } from './Section'
 
 type Open = { kind: 'edit'; wellbore: WellboreDetail; plug?: Plug } | { kind: 'delete'; plug: Plug }
@@ -66,6 +67,7 @@ export function PlugsTab() {
                     <TableHead>What</TableHead>
                     <TableHead className="text-right">Top (ft)</TableHead>
                     <TableHead className="text-right">Bottom (ft)</TableHead>
+                    {wellbore.path && <TvdHead path={wellbore.path} />}
                     <TableHead className="text-right">Diameter (in)</TableHead>
                     <TableHead>Set</TableHead>
                     <TableHead>Removed</TableHead>
@@ -86,6 +88,7 @@ export function PlugsTab() {
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{num(plug.top)}</TableCell>
                       <TableCell className="text-right tabular-nums">{num(plug.bottom)}</TableCell>
+                      {wellbore.path && <TvdCell top={plug.topTvd} bottom={plug.bottomTvd} projected={plug.tvdIsProjected} />}
                       <TableCell className="text-right tabular-nums">{num(plug.diameter)}</TableCell>
                       <TableCell>{plug.setDate && formatDate(plug.setDate)}</TableCell>
                       <TableCell>{plug.removedDate && formatDate(plug.removedDate)}</TableCell>

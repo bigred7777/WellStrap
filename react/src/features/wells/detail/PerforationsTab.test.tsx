@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { canAll, canEdit, viewOnly } from '../testData'
 import { PerforationsTab } from './PerforationsTab'
+import { wellPath } from '../surveys/testData'
 import { answerWellDetail, recordChanges, wellDetailWith } from './testData'
 
 const at = { route: '/wells/well-1/perforations' }
@@ -19,6 +20,32 @@ describe('PerforationsTab', () => {
 
     expect(await screen.findByText('No perforations are recorded for this well yet.')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Completion 1 · San Andres' })).getByRole('button', { name: 'Add perforations' })).toBeInTheDocument()
+  })
+
+  it('shows true vertical depth beside measured depth when the wellbore has a path, and marks what is projected', async () => {
+    answerWellDetail(
+      wellDetailWith((x) => {
+        x.wellbores[0].path = wellPath()
+        const [first, second] = x.wellbores[0].completions[0].perforations
+        Object.assign(first, { topTvd: 7972.4, bottomTvd: 7973.2, tvdIsProjected: false })
+        Object.assign(second, { topTvd: 7973.2, bottomTvd: 7973.2, tvdIsProjected: true })
+      }),
+    )
+    renderWithProviders(<PerforationsTab />, { ...viewOnly, ...at })
+
+    const table = (await screen.findAllByRole('table'))[0]
+    const rows = within(table).getAllByRole('row')
+    expect(within(rows[0]).getAllByRole('columnheader').map((x) => x.textContent).slice(0, 3)).toEqual(['Top (ft)', 'Bottom (ft)', 'TVD (ft)'])
+    expect(screen.getByText('7,972 to 7,973')).toBeInTheDocument()
+    const projected = screen.getByText('projected')
+    expect(projected.closest('tr')).toHaveTextContent('7,973 projected')
+  })
+
+  it('has no TVD column on a wellbore without a path', async () => {
+    answerWellDetail(wellDetailWith(() => undefined))
+    renderWithProviders(<PerforationsTab />, { ...viewOnly, ...at })
+    await screen.findAllByRole('table')
+    expect(screen.queryByRole('columnheader', { name: /TVD/ })).not.toBeInTheDocument()
   })
 
   it('shows open and closed perforations apart, per completion', async () => {

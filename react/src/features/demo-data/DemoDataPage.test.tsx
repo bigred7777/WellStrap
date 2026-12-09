@@ -257,6 +257,50 @@ describe('DemoDataPage', () => {
     expect(await screen.findByText('The demo wells already have well tests or injection readings.')).toBeInTheDocument()
   })
 
+  it('offers "Add demo surveys" once the demo wells have their detail, shows progress and then says where to look', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddDetail: false, canAddSurveys: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/surveys', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo surveys' }))
+    expect(screen.getByText(/loaded before wells had directional surveys/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Adding demo surveys…' })).toBeDisabled()
+
+    expect(await screen.findByText(/A few demo wells now have directional surveys/)).toHaveTextContent('Mesa Verde Unit # 2H')
+    expect(screen.getByRole('link', { name: 'Open the well list' })).toHaveAttribute('href', '/wells')
+    expect(screen.queryByRole('button', { name: /demo surveys/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('does not offer surveys while the well detail is still to be added, since surveys hang on wellbores', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddDetail: true, canAddSurveys: true })))
+    renderWithProviders(<DemoDataPage />, granted)
+
+    expect(await screen.findByRole('button', { name: 'Add demo well detail' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add demo surveys' })).not.toBeInTheDocument()
+  })
+
+  it('shows the refusal when surveys were already added', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddDetail: false, canAddSurveys: true })))
+    server.use(
+      http.post('*/api/app/demo-data/surveys', () =>
+        HttpResponse.json({ error: { code: 'WellStrap:DemoData:SurveysAlreadyLoaded', message: 'The demo wells already have surveys.' } }, { status: 403 }),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo surveys' }))
+    expect(await screen.findByText('The demo wells already have surveys.')).toBeInTheDocument()
+  })
+
   it('offers "Add demo allocations" when production was gauged before it was shared among wells, then links to Production', async () => {
     statusReturns(false, 300, false, false, false, true)
     let calls = 0

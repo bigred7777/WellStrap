@@ -9,6 +9,7 @@ import { useWellDetail, type CompletionDetail, type Perforation } from './api'
 import { interval, num, ownerTitle } from './format'
 import { PerforationDialog } from './PerforationDialog'
 import { DeleteRecordDialog, RowActions } from './RecordDialog'
+import { TvdCell, TvdHead } from '../surveys/Tvd'
 import { Section, TabState } from './Section'
 
 type Open =
@@ -34,6 +35,8 @@ export function PerforationsTab() {
   const actions = canEdit || canDelete
 
   function table(completion: CompletionDetail, rows: Perforation[], label: string) {
+    // True vertical depth is shown when the completion's wellbore has a path.
+    const path = query.data?.wellbores.find((x) => x.completions.some((c) => c.id === completion.id))?.path ?? null
     return (
       <div>
         <h3 className="mb-2 text-sm font-semibold text-slate-900">{label}</h3>
@@ -42,6 +45,7 @@ export function PerforationsTab() {
             <TableRow>
               <TableHead className="text-right">Top (ft)</TableHead>
               <TableHead className="text-right">Bottom (ft)</TableHead>
+              {path && <TvdHead path={path} />}
               <TableHead>Name</TableHead>
               <TableHead>Opened</TableHead>
               <TableHead>Closed</TableHead>
@@ -56,6 +60,7 @@ export function PerforationsTab() {
               <TableRow key={perforation.id}>
                 <TableCell className="text-right tabular-nums">{num(perforation.top)}</TableCell>
                 <TableCell className="text-right tabular-nums">{num(perforation.bottom)}</TableCell>
+                {path && <TvdCell top={perforation.topTvd} bottom={perforation.bottomTvd} projected={perforation.tvdIsProjected} />}
                 <TableCell>{[perforation.name, perforation.isOpenHole ? 'Open hole' : null].filter(Boolean).join(' · ')}</TableCell>
                 <TableCell>{perforation.openedDate && formatDate(perforation.openedDate)}</TableCell>
                 <TableCell>{perforation.closedDate && formatDate(perforation.closedDate)}</TableCell>

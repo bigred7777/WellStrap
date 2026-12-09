@@ -252,3 +252,14 @@ provides.
   thousands of wells.
 - Area office, engineer, well group, status and single-well assignments were
   left out of stage 5.
+- Stage 6 is built. A wellbore has directional surveys, one of them
+  definitive; positions are worked out by minimum curvature on every read
+  and nothing calculated is stored. True vertical depth appears beside
+  measured depth on perforations, plugs, formation tops and total depth, and
+  the schematic can be laid along the path.
+- Surveys carry no error model, no anti-collision check and no magnetic or
+  grid correction: azimuths are used as entered, and the reference they were
+  measured from is recorded but not applied. Lease-line and target checks
+  are not built.
+- Stage 6 was the last stage in section 6's list.
+

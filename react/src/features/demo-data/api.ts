@@ -9,6 +9,7 @@ import { apiFetch } from '@/lib/api/client'
  *   POST /api/app/demo-data/gauging
  *   POST /api/app/demo-data/tests
  *   POST /api/app/demo-data/allocations
+ *   POST /api/app/demo-data/surveys
  */
 export interface DemoDataStatus {
   /** True while the tenant has no wells. */
@@ -22,6 +23,8 @@ export interface DemoDataStatus {
   canAddTests?: boolean
   /** True when batteries have production figures and none of it has been shared among the wells yet. */
   canAddAllocations?: boolean
+  /** True when the tenant has demo wells and none of them has a directional survey yet. */
+  canAddSurveys?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -71,6 +74,15 @@ export function useAddDemoAllocations() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/allocations', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds directional surveys to a few demo wells that were loaded before surveys existed. */
+export function useAddDemoSurveys() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/surveys', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }

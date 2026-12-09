@@ -57,6 +57,17 @@ public class WellboreDetailDto
     public List<PlugDto> Plugs { get; set; } = new();
     public List<FormationTopDto> FormationTops { get; set; } = new();
     public List<CompletionDetailDto> Completions { get; set; } = new();
+
+    /// <summary>The wellbore's directional surveys, newest first.</summary>
+    public List<SurveyDto> Surveys { get; set; } = new();
+
+    /// <summary>The wellbore's path, from its definitive survey. Null when it has none.</summary>
+    public WellPathDto? Path { get; set; }
+
+    /// <summary>True vertical depth at total depth, when the wellbore has a path.</summary>
+    public double? TotalDepthTvd { get; set; }
+
+    public bool TotalDepthTvdIsProjected { get; set; }
 }
 
 public class CompletionDetailDto
@@ -292,6 +303,14 @@ public class SavePerforationDto
 
 public class PerforationDto : SavePerforationDto
 {
+    /// <summary>True vertical depth of the top and bottom, when the wellbore has a path. Worked out, never stored.</summary>
+    public double? TopTvd { get; set; }
+
+    public double? BottomTvd { get; set; }
+
+    /// <summary>Either depth is below the path's last station, so its true vertical depth is a projection.</summary>
+    public bool TvdIsProjected { get; set; }
+
     public Guid Id { get; set; }
 
     /// <summary>Open on the detail's as-of date.</summary>
@@ -319,6 +338,14 @@ public class SavePlugDto
 
 public class PlugDto : SavePlugDto
 {
+    /// <summary>True vertical depth of the top and bottom, when the wellbore has a path. Worked out, never stored.</summary>
+    public double? TopTvd { get; set; }
+
+    public double? BottomTvd { get; set; }
+
+    /// <summary>Either depth is below the path's last station, so its true vertical depth is a projection.</summary>
+    public bool TvdIsProjected { get; set; }
+
     public Guid Id { get; set; }
     public NamedRef PlugType { get; set; } = null!;
 
@@ -346,6 +373,14 @@ public class SaveFormationTopDto
 
 public class FormationTopDto : SaveFormationTopDto
 {
+    /// <summary>True vertical depth of the top and bottom, when the wellbore has a path. Worked out, never stored.</summary>
+    public double? TopTvd { get; set; }
+
+    public double? BottomTvd { get; set; }
+
+    /// <summary>Either depth is below the path's last station, so its true vertical depth is a projection.</summary>
+    public bool TvdIsProjected { get; set; }
+
     public Guid Id { get; set; }
     public NamedRef Formation { get; set; } = null!;
 }
