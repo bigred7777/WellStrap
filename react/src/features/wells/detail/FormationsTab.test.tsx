@@ -7,6 +7,7 @@ import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { canAll, canEdit, viewOnly } from '../testData'
 import { FormationsTab } from './FormationsTab'
+import { wellPath } from '../surveys/testData'
 import { answerWellDetail, recordChanges, wellDetailWith } from './testData'
 
 const at = { route: '/wells/well-1/formations' }
@@ -18,6 +19,19 @@ describe('FormationsTab', () => {
 
     expect(await screen.findByText('No formation tops are recorded for this well yet.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add a formation top' })).toBeInTheDocument()
+  })
+
+  it('shows true vertical depth of each top when the wellbore has a path', async () => {
+    answerWellDetail(
+      wellDetailWith((x) => {
+        x.wellbores[0].path = wellPath()
+        Object.assign(x.wellbores[0].formationTops[0], { topTvd: 4188.3, bottomTvd: null, tvdIsProjected: false })
+      }),
+    )
+    renderWithProviders(<FormationsTab />, { ...viewOnly, ...at })
+    const head = await screen.findByRole('columnheader', { name: /TVD \(ft\)/ })
+    expect(head).toHaveAttribute('title', 'True vertical depth, from the definitive survey.')
+    expect(within(screen.getAllByRole('row')[1]).getAllByRole('cell')[3]).toHaveTextContent('4,188')
   })
 
   it('lists its records with depths in feet', async () => {

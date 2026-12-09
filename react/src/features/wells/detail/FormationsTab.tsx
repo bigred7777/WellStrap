@@ -7,6 +7,7 @@ import { useWellDetail, type FormationTop, type WellboreDetail } from './api'
 import { num, ownerTitle } from './format'
 import { FormationTopDialog } from './FormationTopDialog'
 import { DeleteRecordDialog, RowActions } from './RecordDialog'
+import { TvdCell, TvdHead } from '../surveys/Tvd'
 import { Section, TabState } from './Section'
 
 type Open = { kind: 'edit'; wellbore: WellboreDetail; formationTop?: FormationTop } | { kind: 'delete'; formationTop: FormationTop }
@@ -54,6 +55,7 @@ export function FormationsTab() {
                   <TableHead>Formation</TableHead>
                   <TableHead className="text-right">Top (ft)</TableHead>
                   <TableHead className="text-right">Bottom (ft)</TableHead>
+                  {wellbore.path && <TvdHead path={wellbore.path} />}
                   <TableHead>Comments</TableHead>
                   {actions && <TableHead className="text-right">Actions</TableHead>}
                 </TableRow>
@@ -64,6 +66,7 @@ export function FormationsTab() {
                     <TableCell className="font-medium">{formationTop.formation.name}</TableCell>
                     <TableCell className="text-right tabular-nums">{num(formationTop.top)}</TableCell>
                     <TableCell className="text-right tabular-nums">{num(formationTop.bottom)}</TableCell>
+                    {wellbore.path && <TvdCell top={formationTop.topTvd} bottom={formationTop.bottomTvd} projected={formationTop.tvdIsProjected} />}
                     <TableCell>{formationTop.comments}</TableCell>
                     {actions && (
                       <TableCell className="text-right">
