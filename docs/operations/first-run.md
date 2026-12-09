@@ -589,8 +589,7 @@ administrator, in a tenant with demo data.
    filter by another route, open a well and copy its address.
 7. Sign out and sign in as `pumper.north`. Open **Wells**. Expected: a line
    "Your access is limited to: North Loop, South Loop (routes). Wells
-   elsewhere are not shown.", and the well count you noted in step 4. The
-   lease filter offers only the leases those wells are on.
+   elsewhere are not shown.", and the well count you noted in step 4.
 8. Paste the address from step 6. Expected: "Well not found", the same as
    for an address that does not exist.
 9. Open **Gauging**. Expected: only batteries on the two routes, or fed by a
