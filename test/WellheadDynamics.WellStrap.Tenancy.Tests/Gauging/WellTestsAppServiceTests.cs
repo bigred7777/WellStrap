@@ -49,6 +49,11 @@ public class WellTestsAppServiceTests : GaugingTestBase
             await AddWellAsync(s.B, "3", new AssignmentValues(s.B.Active, s.B.Oil, BatteryId: s.B.Battery2Id));
             await AddWellAsync(s.B, "4", new AssignmentValues(s.B.Active, s.B.Injection, BatteryId: s.B.BatteryId));
 
+            // A well that is shut in is not waiting for a test, unless it was tested that day anyway.
+            var shutIn = (await AddWellAsync(s.B, "6", s.B.ActiveValues with { StatusId = s.B.ShutIn })).completion;
+            await Tests.SetAsync(shutIn, Day(7), new WellTestValues(Oil: 1), true);
+            (await SheetAsync(s, 7)).Rows.Select(x => x.Name).ShouldContain("Arroyo State 6");
+
             var sheet = await SheetAsync(s, 1);
 
             sheet.BatteryId.ShouldBe(s.B.BatteryId);
@@ -271,6 +276,7 @@ public class WellTestsAppServiceTests : GaugingTestBase
             await AddWellAsync(s.B, "4", new AssignmentValues(s.B.Active, s.B.Injection, BatteryId: s.B.BatteryId));
             await TestsApp.SaveAsync(s.Two.Id, new SaveWellTestDto { Date = Day(40), Oil = 2 });
             await TestsApp.SaveAsync(s.One.Id, new SaveWellTestDto { Date = Day(60), Oil = 2 });
+            await AddWellAsync(s.B, "6", s.B.ActiveValues with { StatusId = s.B.ShutIn });
 
             var list = (await TestsApp.GetBatteriesAsync()).Items;
 

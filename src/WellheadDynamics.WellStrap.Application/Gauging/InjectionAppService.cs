@@ -178,12 +178,10 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
         var today = await _readings.GetListAsync(x => x.Date == date);
         var injecting = await _entryCompletions.ClassIdsAsync(injection: true);
 
-        // Completions that inject on the date, and any other that was read that day anyway.
-        var byClass = (await _entryCompletions.EverOfClassAsync(injecting)).Where(x =>
-        {
-            var classId = EntryDay.AssignmentOn(x, date)?.ClassId;
-            return classId != null && injecting.Contains(classId.Value);
-        }).ToList();
+        var waiting = await _entryCompletions.WaitingAsync(injection: true);
+
+        // Active completions that inject on the date, and any other that was read that day anyway.
+        var byClass = (await _entryCompletions.EverOfClassAsync(injecting)).Where(x => waiting(EntryDay.AssignmentOn(x, date))).ToList();
         var extraIds = today.Select(x => x.CompletionId).Except(byClass.Select(x => x.Id)).Distinct().ToList();
         var completions = byClass.Concat(await _entryCompletions.ByIdsAsync(extraIds)).ToList();
         var ids = completions.Select(x => x.Id).ToList();

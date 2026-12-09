@@ -50,6 +50,11 @@ public class InjectionAppServiceTests : GaugingTestBase
         {
             var s = await SeedSiteAsync();
 
+            // An injector that is shut in is not waiting to be read, unless it was read that day anyway.
+            var shutIn = (await AddWellAsync(s.B, "9", new AssignmentValues(s.B.ShutIn, s.B.Injection, RouteId: s.B.RouteId))).completion;
+            await InjectAsync(shutIn, 8, 500);
+            (await SheetAsync(8)).Rows.Select(x => x.Name).ShouldContain("Arroyo State 9");
+
             var sheet = await SheetAsync(1);
 
             sheet.Date.ShouldBe(Day(1));

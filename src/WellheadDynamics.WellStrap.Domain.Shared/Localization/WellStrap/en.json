@@ -56,6 +56,7 @@
     "WellStrap:DemoData:DetailAlreadyLoaded": "The demo wells already have downhole records.",
     "WellStrap:DemoData:NoDemoBatteries": "There are no demo batteries to add gauging to.",
     "WellStrap:DemoData:GaugingAlreadyLoaded": "The demo batteries already have tanks, meters or entries.",
+    "WellStrap:DemoData:TestsAlreadyLoaded": "The demo wells already have well tests or injection readings.",
     "WellStrap:Detail:InvalidDepth": "A depth is between 0 and 60,000 feet.",
     "WellStrap:Detail:InvalidDiameter": "A diameter is more than 0 and at most 60 inches.",
     "WellStrap:Detail:FutureDate": "The date cannot be in the future.",

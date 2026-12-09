@@ -94,7 +94,7 @@ public class TestBatteryDto : EntityDto<Guid>
     public string Name { get; set; } = null!;
     public string? RouteName { get; set; }
 
-    /// <summary>Producing completions flowing to the battery today.</summary>
+    /// <summary>Active producing completions flowing to the battery today.</summary>
     public int WellCount { get; set; }
 
     /// <summary>How many of them have a test in the last 35 days.</summary>

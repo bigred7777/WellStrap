@@ -16,6 +16,7 @@ public class EntryCompletions : ITransientDependency
     private readonly IRepository<Completion, Guid> _completions;
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
     private readonly IRepository<CompletionClass, Guid> _classes;
+    private readonly IRepository<CompletionStatus, Guid> _statuses;
     private readonly IRepository<Well, Guid> _wells;
     private readonly IRepository<Lease, Guid> _leases;
 
@@ -23,12 +24,14 @@ public class EntryCompletions : ITransientDependency
         IRepository<Completion, Guid> completions,
         IRepository<CompletionAssignment, Guid> assignments,
         IRepository<CompletionClass, Guid> classes,
+        IRepository<CompletionStatus, Guid> statuses,
         IRepository<Well, Guid> wells,
         IRepository<Lease, Guid> leases)
     {
         _completions = completions;
         _assignments = assignments;
         _classes = classes;
+        _statuses = statuses;
         _wells = wells;
         _leases = leases;
     }
@@ -41,6 +44,18 @@ public class EntryCompletions : ITransientDependency
     /// <summary>The ids of the classes that produce, or that inject.</summary>
     public async Task<HashSet<Guid>> ClassIdsAsync(bool injection) =>
         (await _classes.GetListAsync(x => injection ? x.IsInjection : x.IsProducing)).Select(x => x.Id).ToHashSet();
+
+    /// <summary>
+    /// Tells whether a completion, as it was assigned on some date, is waiting for an entry: active, and
+    /// of a class that produces (for tests) or injects (for readings). A well that is shut in or plugged
+    /// is not, though an entry made for it anyway still shows.
+    /// </summary>
+    public async Task<Func<CompletionAssignment?, bool>> WaitingAsync(bool injection)
+    {
+        var classIds = await ClassIdsAsync(injection);
+        var active = (await _statuses.GetListAsync(x => x.IsProducing)).Select(x => x.Id).ToHashSet();
+        return x => x?.ClassId != null && classIds.Contains(x.ClassId.Value) && active.Contains(x.StatusId);
+    }
 
     /// <summary>Completions that have ever flowed to the battery. The caller decides which of them did on its date.</summary>
     public async Task<List<Completion>> EverOnBatteryAsync(Guid batteryId)

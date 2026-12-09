@@ -15,6 +15,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when the tenant has demo batteries and none of them has a tank, a meter or a direct entry yet.</summary>
     public bool CanAddGauging { get; set; }
+
+    /// <summary>True when the tenant has demo wells and none of them has a well test or an injection reading yet.</summary>
+    public bool CanAddTests { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -29,4 +32,7 @@ public interface IDemoDataAppService : IApplicationService
 
     /// <summary>Adds tanks, meters and ninety days of gauging to demo batteries loaded before gauging existed. Refused once they have any.</summary>
     Task AddGaugingAsync();
+
+    /// <summary>Adds a year of well tests and ninety days of injection readings to demo wells loaded before those existed. Refused once they have any.</summary>
+    Task AddTestsAsync();
 }

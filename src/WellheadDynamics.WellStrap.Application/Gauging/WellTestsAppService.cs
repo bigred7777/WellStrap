@@ -114,10 +114,11 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         var routeIds = batteries.Select(x => x.RouteId).Where(x => x != null).Distinct().ToList();
         var routes = (await _items.GetListAsync(x => routeIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
         var producing = await _entryCompletions.ClassIdsAsync(injection: false);
+        var waiting = await _entryCompletions.WaitingAsync(injection: false);
 
-        // Producing completions by the battery they flow to today.
+        // Active producing completions by the battery they flow to today.
         var completions = (await _entryCompletions.EverOfClassAsync(producing))
-            .Where(x => x.Current.BatteryId != null && x.Current.ClassId != null && producing.Contains(x.Current.ClassId.Value))
+            .Where(x => x.Current.BatteryId != null && waiting(x.Current))
             .ToLookup(x => x.Current.BatteryId!.Value, x => x.Id);
         var ids = completions.SelectMany(x => x).ToList();
         var latest = (await _tests.GetListAsync(x => ids.Contains(x.CompletionId)))
@@ -207,14 +208,10 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         var onBattery = await OnBatteryAsync(battery.Id, date);
         var ids = onBattery.Keys.ToList();
         var today = (await TestsOnAsync(ids, date)).ToDictionary(x => x.CompletionId);
-        var producing = await _entryCompletions.ClassIdsAsync(injection: false);
+        var waiting = await _entryCompletions.WaitingAsync(injection: false);
 
-        // A row for each producing completion, and for any other that was tested that day anyway.
-        var shown = onBattery.Values.Where(x =>
-        {
-            var classId = EntryDay.AssignmentOn(x, date)!.ClassId;
-            return today.ContainsKey(x.Id) || (classId != null && producing.Contains(classId.Value));
-        }).ToList();
+        // A row for each active producing completion, and for any other that was tested that day anyway.
+        var shown = onBattery.Values.Where(x => today.ContainsKey(x.Id) || waiting(EntryDay.AssignmentOn(x, date))).ToList();
         var shownIds = shown.Select(x => x.Id).ToList();
         var names = await _entryCompletions.NamesAsync(shown);
         var earlier = (await _tests.GetListAsync(x => shownIds.Contains(x.CompletionId) && x.Date < date))

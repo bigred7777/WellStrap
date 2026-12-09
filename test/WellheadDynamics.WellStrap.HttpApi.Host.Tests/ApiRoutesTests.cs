@@ -60,7 +60,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
             "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail",
-            "POST /api/app/demo-data/gauging",
+            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests",
             "GET /api/app/battery-equipment/{id}",
             "POST /api/app/battery-equipment/{id}/tank", "PUT /api/app/battery-equipment/{id}/tank/{tankId}",
             "DELETE /api/app/battery-equipment/{id}/tank/{tankId}",
