@@ -33,6 +33,17 @@ describe('WellLayout', () => {
     expect(screen.getByText('Juniper Basin Oil')).toBeInTheDocument()
   })
 
+  it('adds the Tests tab for those who may see gauging', async () => {
+    wellReturns(overview())
+    answerWellDetail(wellDetail({ warnings: [] }))
+    renderWithProviders(<WellLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Gauging': true }, route: '/wells/well-1/tests' })
+
+    const links = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
+    expect(links.map((x) => x.textContent).slice(7)).toEqual(['Fluid levels', 'Tests'])
+    expect(links.at(-1)).toHaveAttribute('href', '/wells/well-1/tests')
+    expect(links.at(-1)).toHaveAttribute('aria-current', 'page')
+  })
+
   it('shows the eight tabs and marks the current one', async () => {
     wellReturns(overview())
     answerWellDetail(wellDetail({ warnings: [] }))

@@ -43,6 +43,8 @@ const fieldByCode: Record<string, string> = {
   'WellStrap:Gauging:MeterNameInUse': 'name',
   'WellStrap:Gauging:InvalidFactor': 'barrelsPerInch',
   'WellStrap:Gauging:CloseAfterToday': 'closedThrough',
+  'WellStrap:WellTests:InvalidHours': 'testHours',
+  'WellStrap:WellTests:GasInjectedNeedsHours': 'gasInjected',
 }
 
 export function errorField(error: unknown): string | undefined {
