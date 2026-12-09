@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Stations dialog</title><link rel="stylesheet" href="../mockup.css">
+<style>.tabs{display:flex;gap:18px;border-bottom:1px solid #e2e8f0;margin:10px 0 18px;font-size:13px}.tabs a{padding:6px 0;color:#475569;text-decoration:none}.tabs a.on{color:#0f172a;border-bottom:2px solid #1d4ed8;font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:13px}.facts div span{display:block;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.calc{background:#f8fafc}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;font-size:13px}.seg span{padding:4px 12px;background:#fff;color:#475569}.seg span.on{background:#0f172a;color:#fff}textarea{width:100%;font-family:ui-monospace,monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:6px;padding:8px}svg text{font-family:inherit}</style></head>
+<body>
+<div class="note">Mockup for stage 6. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Mesa Verde Unit # 12H</h1><span class="badge done">Active</span></div>
+  <div class="tabs"><a href="#">Overview</a><a href="#">Strings</a><a href="#">Hole and cement</a><a href="#">Perforations</a><a href="#">Plugs</a><a href="#">Formations</a><a class="on" href="#">Surveys</a><a  href="#">Schematic</a><a href="#">Tests</a><a href="#">Production</a></div>
+
+  <div class="dialogs">
+    <div>
+      <div class="dialog" style="max-width:560px">
+        <h3>Stations · MWD · Mar 14, 2025</h3>
+        <p class="desc">Paste rows copied from a spreadsheet: measured depth, inclination, azimuth. A heading row and blank lines are ignored.</p>
+        <div class="seg" style="margin-bottom:10px"><span class="on">Paste</span><span>Grid</span></div>
+        <textarea rows="11">MD	Incl	Azim
+7,000	0.3	355.0
+7,400	0.0	354.1
+7,500	9.6	354.7
+7,600	19.2	355.4
+7,700	28.8	356.0
+7,800	38.4	356.5
+7,900	48.0	356.9
+8,000	57.6	357.0
+8,200	ninety	355
+8,100	61.4	355.2</textarea>
+        <div class="alert" style="margin-top:10px"><b>10 lines read, 2 need attention. Nothing is saved until they are fixed.</b><br>Line 10: "ninety" is not an inclination.<br>Line 11: 8,100.00 ft is already in the list (line 9).</div>
+        <div class="info">8 stations from 7,400.00 to 8,100.00 ft. Saving replaces the survey's 74 stations with these.</div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary" disabled style="opacity:.5">Save stations</button></div>
+      </div>
+      <p class="caption">Pasting. Tabs, commas or spaces separate the columns; thousands separators are accepted. Every line that cannot be read is listed by number, and the table is taken whole or not at all.</p>
+    </div>
+    <div>
+      <div class="dialog" style="max-width:480px">
+        <h3>Stations · MWD · Mar 14, 2025</h3>
+        <p class="desc">74 stations. Change, add or remove rows; they are kept in depth order.</p>
+        <div class="seg" style="margin-bottom:10px"><span>Paste</span><span class="on">Grid</span></div>
+        <table><thead><tr><th>MD (ft)</th><th>Incl (°)</th><th>Azim (°)</th><th></th></tr></thead><tbody><tr><td colspan="4" class="muted">… 14 above</td></tr><tr><td><input value="7,000.00"></td><td><input value="0.30"></td><td><input value="355.00"></td><td class="r"><button class="btn small">Remove</button></td></tr><tr><td><input value="7,400.00"></td><td><input value="0.00"></td><td><input value="354.10"></td><td class="r"><button class="btn small">Remove</button></td></tr><tr><td><input value="7,500.00"></td><td><input value="9.60"></td><td><input value="354.70"></td><td class="r"><button class="btn small">Remove</button></td></tr><tr><td><input value="7,600.00"></td><td><input value="19.20"></td><td><input value="355.40"></td><td class="r"><button class="btn small">Remove</button></td></tr><tr><td><input value="7,700.00"></td><td><input value="28.80"></td><td><input value="356.00"></td><td class="r"><button class="btn small">Remove</button></td></tr><tr><td colspan="4" class="muted">… 55 below</td></tr></tbody></table>
+        <button class="btn small" style="margin-top:8px">Add a station</button>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save stations</button></div>
+      </div>
+      <p class="caption">The grid, for small fixes. Both ways save the same thing: the survey's whole list of stations.</p>
+      <div class="dialog" style="max-width:480px;margin-top:16px">
+        <h3>Add survey</h3>
+        <div class="row2"><div class="field"><label>Wellbore</label><select><option>1 · original hole</option></select></div><div class="field"><label>Survey date</label><input value="2025-03-14"></div></div>
+        <div class="row2"><div class="field"><label>Type</label><select><option>MWD</option><option>Gyro</option><option>Inclination only</option><option>Plan</option><option>Other</option></select></div><div class="field"><label>Company</label><input value="Ridgeline Directional"></div></div>
+        <div class="row2"><div class="field"><label>Azimuths are from</label><select><option>True north</option><option>Grid north</option><option>Magnetic north</option><option>Not known</option></select></div><div class="field"><label>Vertical section azimuth (°)</label><input placeholder="worked out if left empty"></div></div>
+        <label class="radio" style="display:flex;gap:8px;font-size:13px"><input type="checkbox" checked style="width:auto"> This is the wellbore's definitive survey</label>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save and enter stations</button></div>
+      </div>
+      <p class="caption">The header. One survey per wellbore is definitive; a plan cannot be.</p>
+    </div>
+  </div>
+</main></body></html>
