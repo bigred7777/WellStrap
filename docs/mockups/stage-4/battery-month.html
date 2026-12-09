@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Production, one battery's month</title><link rel="stylesheet" href="../mockup.css">
+<style>td.r,th.r{text-align:right;font-variant-numeric:tabular-nums} tr.total td{font-weight:600;border-top:2px solid #cbd5e1} .blank{color:#b45309;font-weight:600} .seg a{display:inline-block;padding:4px 12px;border:1px solid #cbd5e1;text-decoration:none;color:#475569} .seg a.on{background:#0f172a;color:#fff;border-color:#0f172a} .seg a:first-child{border-radius:6px 0 0 6px} .seg a:last-child{border-radius:0 6px 6px 0} tr.open td{background:#f8fafc}</style></head>
+<body>
+<div class="note">Mockup for stage 4. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a class='on' href="#">Production</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · foreman@caprock.example</span></header>
+<main>
+  <p><a href="#">← Production</a></p>
+  <div class="bar" style="align-items:flex-end">
+    <div><h1>Mesa Verde Central</h1><p class="sub">December 2026 · North route · 7 producing wells · closed through November 30</p></div>
+    <span style="margin-left:auto"></span>
+    <button class="btn">← November</button><div style="width:170px"><input type="month" value="2026-12" aria-label="Month"></div><button class="btn" disabled>Next month →</button>
+    <button class="btn">Recalculate</button>
+  </div>
+  <div class="alert">2 days were not allocated: a well on this battery has no test to share by. <a href="#">Open the test sheet</a></div>
+
+  <h2>Days</h2>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Day</th><th class="r">Oil (bbl)</th><th class="r">Sum of tests</th><th class="r">Difference</th><th class="r">Water (bbl)</th><th class="r">Gas (MCF)</th><th>Allocation</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#">Dec 1</a></td><td class="r">40.53</td><td class="r">43.00</td><td class="r">-5.7%</td><td class="r">125.64</td><td class="r">89</td><td><span class="badge done">allocated</span></td></tr>
+      <tr><td><a href="#">Dec 2</a></td><td class="r">39.50</td><td class="r">43.00</td><td class="r">-8.1%</td><td class="r">122.45</td><td class="r">86</td><td><span class="badge done">allocated</span></td></tr>
+      <tr><td><a href="#">Dec 3</a></td><td class="r">41.77</td><td class="r">—</td><td class="r">—</td><td class="r">129.49</td><td class="r">91</td><td><span class="badge partial">not allocated</span> <a href="#">MVU # 9 has no test</a></td></tr>
+      <tr><td><a href="#">Dec 4</a></td><td class="r">39.90</td><td class="r">—</td><td class="r">—</td><td class="r">123.69</td><td class="r">87</td><td><span class="badge partial">not allocated</span> <a href="#">MVU # 9 has no test</a></td></tr>
+      <tr><td><a href="#">Dec 5</a></td><td class="r">39.21</td><td class="r">43.00</td><td class="r">-8.8%</td><td class="r">121.55</td><td class="r">86</td><td><span class="badge done">allocated</span></td></tr>
+      <tr><td><a href="#">Dec 6</a></td><td class="r">41.81</td><td class="r">43.00</td><td class="r">-2.8%</td><td class="r">129.61</td><td class="r">91</td><td><span class="badge done">allocated</span></td></tr>
+      <tr><td><a href="#">Dec 7</a></td><td class="r">45.80</td><td class="r">43.00</td><td class="r">+6.5%</td><td class="r">141.98</td><td class="r">100</td><td><span class="badge done">allocated</span></td></tr>
+      <tr><td><a href="#">Dec 8</a></td><td class="r">44.90</td><td class="r">43.00</td><td class="r">+4.4%</td><td class="r">139.19</td><td class="r">98</td><td><span class="badge done">allocated</span></td></tr>
+      <tr class="total"><td>Month so far</td><td class="r">333.42</td><td></td><td></td><td class="r">1,033.60</td><td class="r">728</td><td><span class="muted">6 of 8 days allocated</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="bar" style="margin-top:22px;align-items:center"><h2 style="margin:0">By well</h2><span class="seg" style="margin-left:14px"><a class="on" href="#">Oil</a><a href="#">Water</a><a href="#">Gas</a></span><span class="muted" style="margin-left:auto">barrels of oil allocated to each well</span></div>
+  <div class="card" style="padding:8px 12px; overflow-x:auto">
+  <table>
+    <thead><tr><th>Day</th><th class="r">MVU # 1 Lower</th><th class="r">MVU # 1 Upper</th><th class="r">MVU # 2H</th><th class="r">MVU # 5</th><th class="r">MVU # 7</th><th class="r">MVU # 8</th><th class="r">MVU # 9</th><th class="r">Battery</th></tr></thead>
+    <tbody>
+      <tr><td>Dec 1</td><td class="r">4.60</td><td class="r">3.40</td><td class="r">20.15</td><td class="r">5.59</td><td class="r">3.61</td><td class="r">3.18</td><td class="r"><span class=muted>not on battery</span></td><td class="r">40.53</td></tr>
+      <tr><td>Dec 2</td><td class="r">4.48</td><td class="r">3.31</td><td class="r">19.65</td><td class="r">5.44</td><td class="r">3.52</td><td class="r">3.10</td><td class="r"><span class=muted>not on battery</span></td><td class="r">39.50</td></tr>
+      <tr><td>Dec 3</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r">41.77</td></tr>
+      <tr><td>Dec 4</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r blank">—</td><td class="r">39.90</td></tr>
+      <tr><td>Dec 5</td><td class="r">3.83</td><td class="r">2.83</td><td class="r">16.78</td><td class="r">4.65</td><td class="r">3.01</td><td class="r">2.64</td><td class="r">5.47</td><td class="r">39.21</td></tr>
+      <tr><td>Dec 6</td><td class="r">4.08</td><td class="r">3.01</td><td class="r">17.90</td><td class="r">4.96</td><td class="r">3.21</td><td class="r">2.82</td><td class="r">5.83</td><td class="r">41.81</td></tr>
+      <tr><td>Dec 7</td><td class="r">4.47</td><td class="r">3.30</td><td class="r">19.61</td><td class="r">5.43</td><td class="r">3.51</td><td class="r">3.09</td><td class="r">6.39</td><td class="r">45.80</td></tr>
+      <tr><td>Dec 8</td><td class="r">4.39</td><td class="r">3.24</td><td class="r">19.19</td><td class="r">5.33</td><td class="r">3.45</td><td class="r">3.03</td><td class="r">6.27</td><td class="r">44.90</td></tr>
+      <tr class="total"><td>Allocated days</td><td class="r">25.85</td><td class="r">19.09</td><td class="r">113.28</td><td class="r">31.40</td><td class="r">20.31</td><td class="r">17.86</td><td class="r">23.96</td><td class="r">251.75</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">Each allocated day's wells add up to the battery. The two days in amber are not in the totals.</p>
+  </div>
+
+  <h2>Tests the wells are running on</h2>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Well</th><th>Status</th><th>Test used today</th><th class="r">Oil</th><th class="r">Water</th><th class="r">Gas</th><th class="r">Share of oil</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 1 Lower</b></a></td><td>Active</td><td>Nov 30 · 8 days old</td><td class="r">4.20</td><td class="r">12.60</td><td class="r">8</td><td class="r">9.8%</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 1 Upper</b></a></td><td>Active</td><td>Nov 30 · 8 days old</td><td class="r">3.10</td><td class="r">9.30</td><td class="r">6</td><td class="r">7.2%</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 2H</b></a></td><td>Active</td><td>Dec 8 · today</td><td class="r">18.40</td><td class="r">55.20</td><td class="r">36</td><td class="r">42.8%</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 5</b></a></td><td>Active</td><td>Nov 21 · 17 days old</td><td class="r">5.10</td><td class="r">15.30</td><td class="r">10</td><td class="r">11.9%</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 7</b></a></td><td>Active</td><td>Dec 1 · 7 days old</td><td class="r">3.30</td><td class="r">9.90</td><td class="r">6</td><td class="r">7.7%</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 8</b></a></td><td>Active</td><td>Sep 14 · <span class='blank'>85 days old</span></td><td class="r">2.90</td><td class="r">8.70</td><td class="r">5</td><td class="r">6.7%</td></tr>
+      <tr><td><a href="#"><b>Mesa Verde Unit # 9</b></a></td><td>Active</td><td>Dec 5 · 3 days old</td><td class="r">6.00</td><td class="r">18.00</td><td class="r">12</td><td class="r">14.0%</td></tr>
+      <tr><td><b>Mesa Verde Unit # 3</b></td><td>Temporarily abandoned</td><td class="muted">Not producing: gets nothing</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r">0.0%</td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+</body></html>
