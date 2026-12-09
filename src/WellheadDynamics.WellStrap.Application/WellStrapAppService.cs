@@ -1,5 +1,8 @@
 ﻿using WellheadDynamics.WellStrap.Localization;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using Volo.Abp.Authorization;
+using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Application.Services;
 using WellheadDynamics.WellStrap.Access;
 
@@ -19,4 +22,23 @@ public abstract class WellStrapAppService : ApplicationService
     /// limited user gets "not found" outside their access.
     /// </summary>
     protected AccessScope Scope => LazyServiceProvider.GetRequiredService<AccessScope>();
+
+    /// <summary>
+    /// Passes when the caller holds any one of the permissions, and refuses otherwise as an [Authorize]
+    /// attribute would. For an action a narrower permission allows as well as a wider one.
+    /// </summary>
+    protected async Task CheckAnyAsync(params string[] permissions)
+    {
+        var checker = LazyServiceProvider.GetRequiredService<IPermissionChecker>();
+        foreach (var permission in permissions)
+        {
+            if (await checker.IsGrantedAsync(permission))
+            {
+                return;
+            }
+        }
+
+        throw new AbpAuthorizationException(code: AbpAuthorizationErrorCodes.GivenPolicyHasNotGrantedWithPolicyName)
+            .WithData("PolicyName", permissions[0]);
+    }
 }

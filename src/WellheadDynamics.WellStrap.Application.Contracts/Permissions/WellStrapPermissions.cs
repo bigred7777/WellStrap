@@ -15,6 +15,8 @@ public static class WellStrapPermissions
     public static class Wells
     {
         public const string Default = GroupName + ".Wells";
+        /// <summary>Fluid levels, and a wellbore's location and directions: what is measured or found in the field.</summary>
+        public const string FieldEntry = Default + ".FieldEntry";
         public const string Edit = Default + ".Edit";
         public const string Delete = Default + ".Delete";
     }

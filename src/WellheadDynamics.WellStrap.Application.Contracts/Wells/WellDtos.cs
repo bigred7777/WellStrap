@@ -227,6 +227,16 @@ public class CompletionDto : CompletionFieldsDto
     public List<AssignmentDto> History { get; set; } = new();
 }
 
+/// <summary>The part of a wellbore that someone in the field may correct.</summary>
+public class SaveWellboreLocationDto
+{
+    [StringLength(WellConsts.MaxLocationLength)]
+    public string? GeneralLocation { get; set; }
+
+    [StringLength(WellConsts.MaxDirectionsLength)]
+    public string? DrivingDirections { get; set; }
+}
+
 public class WellboreDto : SaveWellboreDto
 {
     public Guid Id { get; set; }
