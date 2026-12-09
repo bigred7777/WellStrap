@@ -1,5 +1,6 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Fragment } from 'react'
+import { AccessNote } from '@/features/access/AccessNote'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { Input } from '@/components/ui/input'
@@ -49,6 +50,7 @@ export function ProductionPage() {
         <h1 className="text-2xl font-semibold">Production</h1>
         <p className="mt-1 text-sm text-slate-600">What each battery made in the month, and whether every day could be shared out among its wells.</p>
       </div>
+      <AccessNote />
 
       <div className="flex flex-wrap items-end gap-3">
         <Button variant="outline" aria-label={`Previous month, ${monthLabel(addMonths(month, -1), 'short')}`} onClick={() => show({ ...search, month: addMonths(month, -1) })}>

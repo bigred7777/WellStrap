@@ -55,6 +55,19 @@ describe('NewWellPage', () => {
     expect(posted[0].apiNumber).toBe('30-015-91234')
   })
 
+  it('tells a limited user when the well would be outside their access', async () => {
+    answerFormData()
+    const sentence = 'You can only add wells inside your own access. Choose a route, battery, foreman, superintendent or lease that is assigned to you.'
+    server.use(http.post('*/api/app/wells', () => refusal('WellStrap:Access:OutsideYourAccess', sentence)))
+    renderWithProviders(<NewWellPage />, canEdit)
+
+    await fillRequired()
+    await userEvent.click(screen.getByRole('button', { name: 'Create well' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(sentence)
+    // Still on the form, with what was typed.
+    expect(screen.getByLabelText('Well number')).toHaveValue('14H')
+  })
+
   it('defaults the effective date to today and refuses a later one', async () => {
     answerFormData()
     renderWithProviders(<NewWellPage />, canEdit)

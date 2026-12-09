@@ -4,6 +4,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FormError } from '@/components/ui/field-error'
 import { useUpdateWell, type WellOverview } from './api'
 import { formToWell, WellFormFields, wellToForm } from './WellFormFields'
+import { wellName } from './format'
+import { LeaveAccessDialog } from './LeaveAccessDialog'
 
 export function IdentificationDialog({ well, onClose }: { well: WellOverview; onClose: () => void }) {
   const [form, setForm] = useState(wellToForm(well))
@@ -32,6 +34,7 @@ export function IdentificationDialog({ well, onClose }: { well: WellOverview; on
             </Button>
           </DialogFooter>
         </form>
+        <LeaveAccessDialog mutation={save} wellName={wellName(well.lease.name, well.wellNumber)} />
       </DialogContent>
     </Dialog>
   )

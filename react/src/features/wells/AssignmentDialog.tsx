@@ -5,10 +5,13 @@ import { FormError } from '@/components/ui/field-error'
 import { useCorrectAssignment, useRecordChange, type Assignment, type Completion } from './api'
 import { AssignmentFields, assignmentToForm, formToAssignment } from './AssignmentFields'
 import { todayIso } from './format'
+import { LeaveAccessDialog } from './LeaveAccessDialog'
 
 interface Props {
   wellId: string
   completion: Completion
+  /** The well's name, for the question asked when a change would take it out of the user's access. */
+  wellName?: string
   /**
    * "record" adds an entry to the history with a new effective date.
    * "correct" changes an entry that was recorded wrongly.
@@ -19,7 +22,7 @@ interface Props {
   onClose: () => void
 }
 
-export function AssignmentDialog({ wellId, completion, mode, entry, onClose }: Props) {
+export function AssignmentDialog({ wellId, completion, wellName, mode, entry, onClose }: Props) {
   const correcting = mode === 'correct' && entry !== undefined
   const original = assignmentToForm(correcting ? entry : completion.current)
   const [form, setForm] = useState(correcting ? original : { ...original, effectiveDate: todayIso(), comments: '' })
@@ -68,6 +71,7 @@ export function AssignmentDialog({ wellId, completion, mode, entry, onClose }: P
             </Button>
           </DialogFooter>
         </form>
+        <LeaveAccessDialog mutation={mutation} wellName={wellName ?? 'the well'} />
       </DialogContent>
     </Dialog>
   )

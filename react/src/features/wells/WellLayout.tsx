@@ -48,7 +48,7 @@ export function WellLayout() {
     return (
       <div className="space-y-4">
         {notFound ? <h1 className="text-2xl font-semibold">Well not found</h1> : <ErrorMessage error={query.error} />}
-        {notFound && <p className="text-sm text-slate-600">It may have been deleted, or the link may be wrong.</p>}
+        {notFound && <p className="text-sm text-slate-600">It may have been deleted, the link may be wrong, or it is not in your access.</p>}
         <Button asChild variant="outline">
           <Link to="/wells">Back to wells</Link>
         </Button>

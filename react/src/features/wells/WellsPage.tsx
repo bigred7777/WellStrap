@@ -11,6 +11,7 @@ import { formatApiNumber, wellName } from './format'
 import { hasFilters, nextSort, parseWellSearch } from './search'
 import { StatusBadge } from './StatusBadge'
 import { WellFilters } from './WellFilters'
+import { AccessNote } from '@/features/access/AccessNote'
 
 /** How long typing must pause before the list is asked for again. */
 const searchDelayMs = 300
@@ -83,6 +84,7 @@ export function WellsPage() {
           </Button>
         )}
       </div>
+      <AccessNote />
 
       <div role="search" className="mb-4 max-w-md">
         <Input

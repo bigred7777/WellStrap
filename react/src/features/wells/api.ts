@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiFetch } from '@/lib/api/client'
+import { useRef } from 'react'
+import { leavesAccessCode } from '@/features/access/myAccess'
+import { ApiError, apiFetch } from '@/lib/api/client'
 
 /*
  * WellStrap's wells API, as listed by the site's Swagger page:
@@ -219,27 +221,56 @@ export function useWell(id: string) {
   return useQuery({ queryKey: detailKey(id), queryFn: () => apiFetch<WellOverview>(`${base}/${id}`), retry: false })
 }
 
-/** Every change answers with the well as it now stands; that replaces what is on screen, and the list is read again. */
-function useWellMutation<TInput>(mutationFn: (input: TInput) => Promise<WellOverview>) {
+/**
+ * Every change answers with the well as it now stands; that replaces what is on screen, and the list is read again.
+ *
+ * A change can take the well out of a limited user's own access. The server refuses it the first time;
+ * `leavesAccess` is then true, and `saveAndLeave` sends the same change again saying the user knows. After
+ * that the well is no longer theirs to read, so what is held of it is dropped instead of replaced.
+ */
+function useWellMutation<TInput>(mutationFn: (input: TInput, confirmLeavesAccess: boolean) => Promise<WellOverview>) {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn,
+  const confirmed = useRef(false)
+  const mutation = useMutation({
+    mutationFn: (input: TInput) => mutationFn(input, confirmed.current),
     onSuccess: async (well) => {
-      queryClient.setQueryData(detailKey(well.id), well)
-      // Wellbores and completions carry the downhole records, so adding or deleting one changes those too.
-      await queryClient.invalidateQueries({ queryKey: downholeKey(well.id) })
+      if (confirmed.current) {
+        queryClient.removeQueries({ queryKey: detailKey(well.id) })
+        queryClient.removeQueries({ queryKey: downholeKey(well.id) })
+      } else {
+        queryClient.setQueryData(detailKey(well.id), well)
+        // Wellbores and completions carry the downhole records, so adding or deleting one changes those too.
+        await queryClient.invalidateQueries({ queryKey: downholeKey(well.id) })
+      }
+
       await queryClient.invalidateQueries({ queryKey: [...wellsKey, 'list'] })
       await queryClient.invalidateQueries({ queryKey: ['setup', 'leases'] })
     },
+    onSettled: () => {
+      confirmed.current = false
+    },
   })
+  return {
+    ...mutation,
+    leavesAccess: mutation.error instanceof ApiError && mutation.error.code === leavesAccessCode,
+    saveAndLeave: (onSaved: () => void) => {
+      confirmed.current = true
+      mutation.mutate(mutation.variables as TInput, { onSuccess: onSaved })
+    },
+  }
 }
+
+/** The query string that says the user knows the change takes the well out of their access. */
+const leaving = (confirm: boolean, first: boolean) => (confirm ? `${first ? '?' : '&'}confirmLeavesAccess=true` : '')
 
 export function useCreateWell() {
   return useWellMutation((input: CreateWellInput) => apiFetch<WellOverview>(base, { method: 'POST', body: input }))
 }
 
 export function useUpdateWell(id: string) {
-  return useWellMutation((input: WellFields) => apiFetch<WellOverview>(`${base}/${id}`, { method: 'PUT', body: input }))
+  return useWellMutation((input: WellFields, confirm) =>
+    apiFetch<WellOverview>(`${base}/${id}`, { method: 'PUT', body: confirm ? { ...input, confirmLeavesAccess: true } : input }),
+  )
 }
 
 export function useDeleteWell() {
@@ -264,8 +295,8 @@ export function useSaveWellbore(wellId: string) {
 }
 
 export function useDeleteWellbore(wellId: string) {
-  return useWellMutation((wellboreId: string) =>
-    apiFetch<WellOverview>(`${base}/${wellId}/wellbore/${wellboreId}`, { method: 'DELETE' }),
+  return useWellMutation((wellboreId: string, confirm) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/wellbore/${wellboreId}${leaving(confirm, true)}`, { method: 'DELETE' }),
   )
 }
 
@@ -285,29 +316,32 @@ export function useSaveCompletion(wellId: string) {
 }
 
 export function useDeleteCompletion(wellId: string) {
-  return useWellMutation((completionId: string) =>
-    apiFetch<WellOverview>(`${base}/${wellId}/completion/${completionId}`, { method: 'DELETE' }),
+  return useWellMutation((completionId: string, confirm) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/completion/${completionId}${leaving(confirm, true)}`, { method: 'DELETE' }),
   )
 }
 
 export function useRecordChange(wellId: string, completionId: string) {
-  return useWellMutation((input: AssignmentInput) =>
-    apiFetch<WellOverview>(`${base}/${wellId}/record-change/${completionId}`, { method: 'POST', body: input }),
+  return useWellMutation((input: AssignmentInput, confirm) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/record-change/${completionId}`, {
+      method: 'POST',
+      body: confirm ? { ...input, confirmLeavesAccess: true } : input,
+    }),
   )
 }
 
 export function useCorrectAssignment(wellId: string, completionId: string) {
-  return useWellMutation(({ assignmentId, ...input }: AssignmentInput & { assignmentId: string }) =>
+  return useWellMutation(({ assignmentId, ...input }: AssignmentInput & { assignmentId: string }, confirm) =>
     apiFetch<WellOverview>(
       `${base}/${wellId}/correct-assignment?completionId=${completionId}&assignmentId=${assignmentId}`,
-      { method: 'POST', body: input },
+      { method: 'POST', body: confirm ? { ...input, confirmLeavesAccess: true } : input },
     ),
   )
 }
 
 export function useDeleteAssignment(wellId: string, completionId: string) {
-  return useWellMutation((assignmentId: string) =>
-    apiFetch<WellOverview>(`${base}/${wellId}/assignment?completionId=${completionId}&assignmentId=${assignmentId}`, {
+  return useWellMutation((assignmentId: string, confirm) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/assignment?completionId=${completionId}&assignmentId=${assignmentId}${leaving(confirm, false)}`, {
       method: 'DELETE',
     }),
   )

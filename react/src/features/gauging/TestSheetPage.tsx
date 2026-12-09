@@ -259,7 +259,7 @@ function TestRow({ row, edits, problems, canChange, onChange }: RowProps) {
   return (
     <tr className={rowClass}>
       <th scope="row" className="px-2 py-2 text-left align-top font-medium whitespace-nowrap max-md:block max-md:px-0">
-        {canOpenWells ? (
+        {canOpenWells && row.wellId ? (
           <Link to="/wells/$wellId/tests" params={{ wellId: row.wellId }} className="text-brand-700 underline-offset-2 hover:underline">
             {row.name}
           </Link>

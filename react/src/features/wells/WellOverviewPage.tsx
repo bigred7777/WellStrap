@@ -23,6 +23,7 @@ import { DeleteWellDialog } from './DeleteWellDialog'
 import { formatApiNumber, formatDate, wellName } from './format'
 import { HistoryTable, RefName } from './HistoryTable'
 import { IdentificationDialog } from './IdentificationDialog'
+import { LeaveAccessDialog } from './LeaveAccessDialog'
 import { StatusBadge } from './StatusBadge'
 import { WellboreDialog } from './WellboreDialog'
 
@@ -155,43 +156,52 @@ function DeleteParts({ well, open, onClose }: { well: WellOverview; open: Open; 
 
   if (open.kind === 'delete-wellbore') {
     return (
-      <ConfirmDialog
-        title={`Delete wellbore ${open.wellbore.number}?`}
-        description={`This deletes the wellbore with its ${terms.completions.toLowerCase()} and their history.`}
-        confirmLabel="Delete wellbore"
-        error={removeWellbore.error}
-        busy={removeWellbore.isPending}
-        onConfirm={() => removeWellbore.mutate(open.wellbore.id, { onSuccess: onClose })}
-        onClose={onClose}
-      />
+      <>
+        <ConfirmDialog
+          title={`Delete wellbore ${open.wellbore.number}?`}
+          description={`This deletes the wellbore with its ${terms.completions.toLowerCase()} and their history.`}
+          confirmLabel="Delete wellbore"
+          error={removeWellbore.error}
+          busy={removeWellbore.isPending}
+          onConfirm={() => removeWellbore.mutate(open.wellbore.id, { onSuccess: onClose })}
+          onClose={onClose}
+        />
+        <LeaveAccessDialog mutation={removeWellbore} wellName={wellName(well.lease.name, well.wellNumber)} />
+      </>
     )
   }
 
   if (open.kind === 'delete-completion') {
     return (
-      <ConfirmDialog
-        title={`Delete ${terms.completion.toLowerCase()} ${open.completion.number}?`}
-        description="This deletes it with its history."
-        confirmLabel={`Delete ${terms.completion.toLowerCase()}`}
-        error={removeCompletion.error}
-        busy={removeCompletion.isPending}
-        onConfirm={() => removeCompletion.mutate(open.completion.id, { onSuccess: onClose })}
-        onClose={onClose}
-      />
+      <>
+        <ConfirmDialog
+          title={`Delete ${terms.completion.toLowerCase()} ${open.completion.number}?`}
+          description="This deletes it with its history."
+          confirmLabel={`Delete ${terms.completion.toLowerCase()}`}
+          error={removeCompletion.error}
+          busy={removeCompletion.isPending}
+          onConfirm={() => removeCompletion.mutate(open.completion.id, { onSuccess: onClose })}
+          onClose={onClose}
+        />
+        <LeaveAccessDialog mutation={removeCompletion} wellName={wellName(well.lease.name, well.wellNumber)} />
+      </>
     )
   }
 
   if (open.kind === 'delete-entry') {
     return (
-      <ConfirmDialog
-        title={`Delete the entry of ${formatDate(open.entry.effectiveDate)}?`}
-        description="Delete an entry only if it should never have been recorded. To record that something changed, add a new entry instead."
-        confirmLabel="Delete entry"
-        error={removeEntry.error}
-        busy={removeEntry.isPending}
-        onConfirm={() => removeEntry.mutate(open.entry.id, { onSuccess: onClose })}
-        onClose={onClose}
-      />
+      <>
+        <ConfirmDialog
+          title={`Delete the entry of ${formatDate(open.entry.effectiveDate)}?`}
+          description="Delete an entry only if it should never have been recorded. To record that something changed, add a new entry instead."
+          confirmLabel="Delete entry"
+          error={removeEntry.error}
+          busy={removeEntry.isPending}
+          onConfirm={() => removeEntry.mutate(open.entry.id, { onSuccess: onClose })}
+          onClose={onClose}
+        />
+        <LeaveAccessDialog mutation={removeEntry} wellName={wellName(well.lease.name, well.wellNumber)} />
+      </>
     )
   }
 
@@ -337,9 +347,9 @@ export function WellOverviewPage() {
       {open?.kind === 'completion' && (
         <CompletionDialog wellId={well.id} wellboreId={open.wellboreId} completion={open.completion} onClose={close} />
       )}
-      {open?.kind === 'record' && <AssignmentDialog wellId={well.id} completion={open.completion} mode="record" onClose={close} />}
+      {open?.kind === 'record' && <AssignmentDialog wellId={well.id} wellName={name} completion={open.completion} mode="record" onClose={close} />}
       {open?.kind === 'correct' && (
-        <AssignmentDialog wellId={well.id} completion={open.completion} mode="correct" entry={open.entry} onClose={close} />
+        <AssignmentDialog wellId={well.id} wellName={name} completion={open.completion} mode="correct" entry={open.entry} onClose={close} />
       )}
       {open?.kind === 'delete-well' && (
         <DeleteWellDialog wellId={well.id} name={name} onClose={close} onDeleted={() => void navigate({ to: '/wells' })} />
