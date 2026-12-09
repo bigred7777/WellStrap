@@ -119,7 +119,7 @@ public class TestSheetDto
 public class TestSheetRowDto
 {
     public Guid CompletionId { get; set; }
-    public Guid WellId { get; set; }
+    public Guid? WellId { get; set; }
     public string Name { get; set; } = null!;
     public string? LiftTypeName { get; set; }
 

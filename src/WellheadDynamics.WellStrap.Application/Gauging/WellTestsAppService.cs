@@ -68,7 +68,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
     [Authorize(WellStrapPermissions.Wells.Default)]
     public async Task<WellTestsDto> GetForWellAsync(Guid id)
     {
-        await _wells.GetAsync(id);
+        await Scope.WellAsync(id);
         var completions = await _entryCompletions.OfWellAsync(id);
         var names = await _entryCompletions.NamesAsync(completions);
         var producing = await _entryCompletions.ClassIdsAsync(injection: false);
@@ -99,6 +99,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
     public async Task<WellTestDto> SaveAsync(Guid id, SaveWellTestDto input)
     {
         var completion = await _completions.GetAsync(id);
+        await Scope.WellAsync(completion.WellId);
         var access = await AccessAsync();
         var test = await _manager.SetAsync(completion, input.Date, Values(input), access.MayChangeClosed);
         await Triggers.TestChangedAsync(completion, input.Date);
@@ -110,6 +111,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
     public async Task DeleteAsync(Guid id, DeleteEntryInput input)
     {
         var completion = await _completions.GetAsync(id);
+        await Scope.WellAsync(completion.WellId);
         await _manager.RemoveAsync(completion, input.Date, (await AccessAsync()).MayChangeClosed);
         await Triggers.TestChangedAsync(completion, input.Date);
     }
@@ -117,7 +119,8 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
     public async Task<ListResultDto<TestBatteryDto>> GetBatteriesAsync()
     {
         var today = Today;
-        var batteries = await _batteries.GetListAsync(x => x.IsActive);
+        var visible = await Scope.VisibleBatteryIdsAsync();
+        var batteries = (await _batteries.GetListAsync(x => x.IsActive)).Where(x => visible == null || visible.Contains(x.Id)).ToList();
         var routeIds = batteries.Select(x => x.RouteId).Where(x => x != null).Distinct().ToList();
         var routes = (await _items.GetListAsync(x => routeIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
         var producing = await _entryCompletions.ClassIdsAsync(injection: false);
@@ -150,7 +153,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
 
     public async Task<TestSheetDto> GetSheetAsync(Guid id, GetSheetInput input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         CheckNotFuture(input.Date);
         return await BuildSheetAsync(battery, input.Date);
     }
@@ -158,7 +161,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
     [Authorize(WellStrapPermissions.Gauging.Enter)]
     public async Task<TestSheetDto> SaveSheetAsync(Guid id, SaveTestSheetDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var date = input.Date;
         CheckNotFuture(date);
         var onBattery = await OnBatteryAsync(id, date);
@@ -231,6 +234,8 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         var earlier = (await _tests.GetListAsync(x => shownIds.Contains(x.CompletionId) && dates.Contains(x.Date)))
             .Where(x => lastDates[x.CompletionId] == x.Date).ToDictionary(x => x.CompletionId);
         var liftTypes = (await _liftTypes.GetListAsync()).ToDictionary(x => x.Id, x => x.Name);
+        // The sheet is the battery's, so every well on it is listed; only those the user can open are linked.
+        var openable = await Scope.VisibleWellIdsAsync();
         var access = await AccessAsync();
         var isClosed = battery.IsClosedOn(date);
         var canChange = access.MayEnter && (!isClosed || access.MayChangeClosed);
@@ -252,7 +257,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
                 return new TestSheetRowDto
                 {
                     CompletionId = x.Id,
-                    WellId = x.WellId,
+                    WellId = openable == null || openable.Contains(x.WellId) ? x.WellId : null,
                     Name = names[x.Id],
                     LiftTypeName = liftTypeId == null ? null : liftTypes.GetValueOrDefault(liftTypeId.Value),
                     LastDate = last?.Date,

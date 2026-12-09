@@ -61,7 +61,7 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
     [Authorize(WellStrapPermissions.Wells.Default)]
     public async Task<WellInjectionDto> GetForWellAsync(Guid id)
     {
-        await _wells.GetAsync(id);
+        await Scope.WellAsync(id);
         var completions = await _entryCompletions.OfWellAsync(id);
         var names = await _entryCompletions.NamesAsync(completions);
         var injecting = await _entryCompletions.ClassIdsAsync(injection: true);
@@ -102,6 +102,7 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
     public async Task<InjectionDayDto> SaveAsync(Guid id, SaveInjectionReadingDto input)
     {
         var completion = await _completions.GetAsync(id);
+        await Scope.WellAsync(completion.WellId);
         var reading = await _manager.SetAsync(completion, input.Product, input.Date, Values(input), (await AccessAsync()).MayChangeClosed);
         await _calculator.ChangedAsync(id, input.Product, input.Date);
         var volume = await _volumes.FirstOrDefaultAsync(x =>
@@ -114,6 +115,7 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
     public async Task DeleteAsync(Guid id, DeleteInjectionInput input)
     {
         var completion = await _completions.GetAsync(id);
+        await Scope.WellAsync(completion.WellId);
         await _manager.RemoveAsync(completion, input.Product, input.Date, (await AccessAsync()).MayChangeClosed);
         await _calculator.ChangedAsync(id, input.Product, input.Date);
     }
@@ -143,10 +145,16 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
         var access = await AccessAsync();
         var ids = input.Rows.Select(x => x.CompletionId).Distinct().ToList();
         var completions = (await _entryCompletions.ByIdsAsync(ids)).ToDictionary(x => x.Id);
+        var visible = await Scope.VisibleWellIdsAsync();
         foreach (var row in input.Rows)
         {
             var completion = completions.GetValueOrDefault(row.CompletionId)
                              ?? throw new Volo.Abp.Domain.Entities.EntityNotFoundException(typeof(Completion), row.CompletionId);
+            if (visible != null && !visible.Contains(completion.WellId))
+            {
+                throw new Volo.Abp.Domain.Entities.EntityNotFoundException(typeof(Completion), row.CompletionId);
+            }
+
             if (row.Remove)
             {
                 await _manager.RemoveAsync(completion, row.Product, date, access.MayChangeClosed, autoSave: false);
@@ -184,7 +192,10 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
         // Active completions that inject on the date, and any other that was read that day anyway.
         var byClass = (await _entryCompletions.EverOfClassAsync(injecting)).Where(x => waiting(EntryDay.AssignmentOn(x, date))).ToList();
         var extraIds = today.Select(x => x.CompletionId).Except(byClass.Select(x => x.Id)).Distinct().ToList();
-        var completions = byClass.Concat(await _entryCompletions.ByIdsAsync(extraIds)).ToList();
+        // The sheet is by well, not by battery: someone limited sees only their own wells on it.
+        var visible = await Scope.VisibleWellIdsAsync();
+        var completions = byClass.Concat(await _entryCompletions.ByIdsAsync(extraIds))
+            .Where(x => visible == null || visible.Contains(x.WellId)).ToList();
         var ids = completions.Select(x => x.Id).ToList();
         var names = await _entryCompletions.NamesAsync(completions);
 
