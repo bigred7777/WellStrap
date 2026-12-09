@@ -14,7 +14,17 @@ them in a browser from a checkout, or see the pictures in `images/`.
 The design they illustrate is
 `docs/superpowers/specs/2026-12-08-wellstrap-stage-3a-gauging-design.md`.
 Where a built screen differs from its mockup, the built screen and its tests
-are right and the mockup is history.
+are right and the mockup is history. What was built differently:
+
+- Strap tables are edited only in the dialog; the equipment page has no
+  inline strap-table card.
+- A run ticket is a block of labelled fields that wraps on a narrow screen,
+  the same on a desk and on a phone; there is no separate ticket dialog.
+- On the list the state column is headed "Entries", and the sheet's first
+  column of figures is "Last gauge" (with its date when it was not
+  yesterday) rather than "Yesterday".
+- "Leave without saving?" and the other prompts name the other person as
+  "someone else"; the sheet does not know who saved.
 
 The numbers on the entry sheet are worked by the rules in the design, so they
 can be checked by hand: tank 1 at 1.67 barrels per inch goes from 10' 2"

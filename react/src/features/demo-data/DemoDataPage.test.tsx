@@ -9,9 +9,9 @@ import { DemoDataPage } from './DemoDataPage'
 
 const granted = { grantedPolicies: { 'WellStrap.Setup': true, 'WellStrap.DemoData': true } }
 
-function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false) {
+function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false, canAddGauging = false) {
   server.use(
-    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail })),
+    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail, canAddGauging })),
     http.get('*/api/app/wells', () => HttpResponse.json({ totalCount: 0, items: [] })),
   )
 }
@@ -51,7 +51,7 @@ describe('DemoDataPage', () => {
 
     const busy = await screen.findByRole('button', { name: 'Loading demo data…' })
     expect(busy).toBeDisabled()
-    expect(screen.getByText(/Creating 300 wells and their downhole records/)).toBeInTheDocument()
+    expect(screen.getByText(/Creating 300 wells, their downhole records and the batteries. gauging/)).toBeInTheDocument()
     await userEvent.click(busy)
     await screen.findByText('Demo data is loaded.')
     expect(calls).toBe(1)
@@ -172,5 +172,62 @@ describe('DemoDataPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add demo well detail' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The demo wells already have downhole records.')
+  })
+
+  it('offers "Add demo gauging" when the tenant has demo batteries without it', async () => {
+    statusReturns(false, 300, false, true)
+    renderWithProviders(<DemoDataPage />, granted)
+
+    expect(await screen.findByRole('button', { name: 'Add demo gauging' })).toBeEnabled()
+    expect(screen.getByText(/Only the demo batteries are touched/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add demo well detail' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Load demo data/ })).not.toBeInTheDocument()
+  })
+
+  it('offers both additions to a tenant loaded before either existed', async () => {
+    statusReturns(false, 300, true, true)
+    renderWithProviders(<DemoDataPage />, granted)
+
+    expect(await screen.findByRole('button', { name: 'Add demo gauging' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Add demo well detail' })).toBeEnabled()
+  })
+
+  it('shows progress and then links to the gauging list', async () => {
+    statusReturns(false, 300, false, true)
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/gauging', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300, false, false)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo gauging' }))
+    expect(await screen.findByRole('button', { name: 'Adding demo gauging…' })).toBeDisabled()
+    expect(screen.getByText(/Adding tanks, meters and entries to the demo batteries/)).toBeInTheDocument()
+
+    expect(await screen.findByText('The demo batteries now have tanks, meters and ninety days of gauging.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the gauging list' })).toHaveAttribute('href', '/gauging')
+    expect(screen.queryByRole('button', { name: /Add demo gauging|Adding demo gauging/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('shows the refusal when gauging was already added', async () => {
+    statusReturns(false, 300, false, true)
+    server.use(
+      http.post('*/api/app/demo-data/gauging', () =>
+        HttpResponse.json(
+          { error: { code: 'WellStrap:DemoData:GaugingAlreadyLoaded', message: 'The demo batteries already have tanks, meters or entries.' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo gauging' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The demo batteries already have tanks, meters or entries.')
   })
 })

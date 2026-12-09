@@ -73,7 +73,8 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
     '/wells', '/wells/new', '/wells/$wellId',
     '/wells/$wellId/schematic', '/wells/$wellId/strings', '/wells/$wellId/hole', '/wells/$wellId/perforations', '/wells/$wellId/plugs',
     '/wells/$wellId/formations', '/wells/$wellId/fluid-levels',
-    '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/lists', '/setup/demo-data',
+    '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/batteries/$batteryId', '/setup/lists', '/setup/demo-data',
+    '/gauging', '/gauging/$batteryId/$date',
   ]
   const routeTree = rootRoute.addChildren(
     paths.map((path) => createRoute({ getParentRoute: () => rootRoute, path, component: () => null })),

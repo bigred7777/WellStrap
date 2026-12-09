@@ -39,6 +39,10 @@ const fieldByCode: Record<string, string> = {
   'WellStrap:Formations:Duplicate': 'formationId',
   'WellStrap:Formations:BottomAboveTop': 'bottom',
   'WellStrap:FluidLevels:Duplicate': 'date',
+  'WellStrap:Gauging:TankNameInUse': 'name',
+  'WellStrap:Gauging:MeterNameInUse': 'name',
+  'WellStrap:Gauging:InvalidFactor': 'barrelsPerInch',
+  'WellStrap:Gauging:CloseAfterToday': 'closedThrough',
 }
 
 export function errorField(error: unknown): string | undefined {

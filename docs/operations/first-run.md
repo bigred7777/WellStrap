@@ -307,6 +307,82 @@ administrator:
     named like `Mesa Verde Unit 2H schematic 2026-12-08.svg` that opens in a
     browser as the same drawing.
 
+## 12. Battery gauging (stage 3A)
+
+This stage adds tanks and meters to batteries, a daily entry sheet, and the
+daily oil, water and gas each battery makes. Stop the site, then from the
+repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds eleven tables and five columns on batteries, gives
+each tenant the run ticket dispositions, and grants each tenant's `admin` role
+the three new permissions (Gauging, entering, and closing periods). Expected:
+`OK   Host` and `OK   ded1`.
+
+Then sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator (sign out first if you were signed in, so the new permissions
+are picked up). Expected: a **Gauging** item in the menu beside **Wells**.
+
+1. Open **Setup**, then **Lists**. Expected: three new lists at the end of
+   the choice: **Meter types**, **Purchasers and transporters**, and **Run
+   ticket dispositions** (Sale, Transfer, Skim, Disposal, Other).
+2. Open **Setup**, then **Demo data**. If this tenant's demo data was loaded
+   before this stage, expected: **Add demo gauging**. Choose it and wait
+   (about a minute). In a tenant with no wells, **Load demo data** now loads
+   the gauging too.
+3. Choose **Open the gauging list**, then the **←** button once, for
+   yesterday. Expected: 12 batteries grouped by route, every one **Done**,
+   with oil, water and gas. Press **→** (or the right arrow key). Expected:
+   today, every battery **Not started**.
+4. Open **Mesa Verde Central** for today. Expected: three oil tanks and a
+   water tank, each with yesterday's gauge and barrels beside an empty cell,
+   and a gas meter with yesterday's reading.
+5. In the first tank's **Today** cell type a height a few inches above
+   yesterday's, as feet and inches with a space (`10 6`). Expected: the
+   height written back under the cell (`10' 6"`), its barrels beside it, and
+   under **The day** an oil figure with its parts: stock today, less stock
+   the day before. Press **Enter**. Expected: the cursor moves to the next
+   cell.
+6. Choose **Same as yesterday** on the other tanks, type a meter reading a
+   little above yesterday's, and choose **Save**. Expected: "Saved.", the
+   blue cells turn white, and **The day** reads "as saved" with the same
+   figures.
+7. Type `12 13` in a tank cell. Expected: the cell turns red with "Not a
+   height", and **Save** is off. Choose **Discard changes**.
+8. Choose **← Gauging**. Expected: Mesa Verde Central is **Done** for today
+   with the figures just saved.
+9. Open **Cottonwood North** for yesterday. Expected: no tanks or meters; its
+   oil, water and gas are typed under **Direct entry**.
+10. Open **Cottonwood South** and go back with the day button to a day about
+    two months ago where the tank cells are empty and the barrels show
+    **est.** (two days in a row, 59 and 60 days before the day you loaded).
+    Expected: **The day** marks oil **est.** on those days and on the day
+    after them, and not on the day before.
+11. Open **Sand Creek East** for a day in last month. Expected: a note that
+    the battery is closed through the end of last month. As the
+    administrator you may still change it; a user without "Close periods"
+    sees every cell read-only.
+12. Open **Setup**, **Batteries**, and choose **Mesa Verde Central** by its
+    name. Expected: its tanks (tank 1 on a strap table, "2 tables"), its
+    meters, and **Closing**. Choose **Strap tables** on tank 1. Expected: two
+    tables, the later one in force from 45 days before the load, with its
+    rows as text and as a table.
+13. Still there, choose **Recalculate this battery** and confirm. Expected:
+    "Recalculated. Nothing needed changing."
+
+Something to try once the above works: open one battery and day in two
+browser windows, type in both, save the first and then the second. Expected:
+the second is told the sheet was changed by someone else, and **Reload the
+sheet** shows the first window's entries beside what was typed.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

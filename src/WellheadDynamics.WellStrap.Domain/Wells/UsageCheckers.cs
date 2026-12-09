@@ -20,6 +20,7 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
     private readonly IRepository<FormationTop, Guid> _formationTops;
     private readonly IRepository<Battery, Guid> _batteries;
     private readonly IRepository<Meter, Guid> _meters;
+    private readonly IRepository<RunTicket, Guid> _tickets;
 
     public ListUsageChecker(
         IRepository<CompletionAssignment, Guid> assignments,
@@ -31,8 +32,10 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
         IRepository<CementJob, Guid> cementJobs,
         IRepository<FormationTop, Guid> formationTops,
         IRepository<Battery, Guid> batteries,
-        IRepository<Meter, Guid> meters)
+        IRepository<Meter, Guid> meters,
+        IRepository<RunTicket, Guid> tickets)
     {
+        _tickets = tickets;
         _batteries = batteries;
         _meters = meters;
         _plugs = plugs;
@@ -57,6 +60,8 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
             ListKind.Engineer => _assignments.AnyAsync(x => x.EngineerId == id),
             ListKind.Route => RouteInUseAsync(id),
             ListKind.MeterType => _meters.AnyAsync(x => x.MeterTypeId == id),
+            ListKind.RunTicketDisposition => _tickets.AnyAsync(x => x.DispositionId == id),
+            ListKind.PurchaserTransporter => _tickets.AnyAsync(x => x.PurchaserTransporterId == id),
             ListKind.Formation => _formationTops.AnyAsync(x => x.FormationId == id),
             _ => Task.FromResult(false)
         });
@@ -83,11 +88,26 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
 public class BatteryUsageChecker : IBatteryUsageChecker, ITransientDependency
 {
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
+    private readonly IRepository<Tank, Guid> _tanks;
+    private readonly IRepository<Meter, Guid> _meters;
+    private readonly IRepository<DirectEntry, Guid> _directs;
 
-    public BatteryUsageChecker(IRepository<CompletionAssignment, Guid> assignments)
+    public BatteryUsageChecker(
+        IRepository<CompletionAssignment, Guid> assignments,
+        IRepository<Tank, Guid> tanks,
+        IRepository<Meter, Guid> meters,
+        IRepository<DirectEntry, Guid> directs)
     {
         _assignments = assignments;
+        _tanks = tanks;
+        _meters = meters;
+        _directs = directs;
     }
 
-    public Task<bool> IsInUseAsync(Guid batteryId) => _assignments.AnyAsync(x => x.BatteryId == batteryId);
+    /// <summary>A battery is in use while a completion points at it, or it has a tank, a meter or a direct entry.</summary>
+    public async Task<bool> IsInUseAsync(Guid batteryId) =>
+        await _assignments.AnyAsync(x => x.BatteryId == batteryId)
+        || await _tanks.AnyAsync(x => x.BatteryId == batteryId)
+        || await _meters.AnyAsync(x => x.BatteryId == batteryId)
+        || await _directs.AnyAsync(x => x.BatteryId == batteryId);
 }

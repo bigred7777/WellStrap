@@ -59,12 +59,40 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/plug", "PUT /api/app/well-detail/{id}/plug/{plugId}", "DELETE /api/app/well-detail/{id}/plug/{plugId}",
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
-            "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail"
+            "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail",
+            "POST /api/app/demo-data/gauging",
+            "GET /api/app/battery-equipment/{id}",
+            "POST /api/app/battery-equipment/{id}/tank", "PUT /api/app/battery-equipment/{id}/tank/{tankId}",
+            "DELETE /api/app/battery-equipment/{id}/tank/{tankId}",
+            "POST /api/app/battery-equipment/{id}/save-strap-table/{tankId}",
+            "DELETE /api/app/battery-equipment/{id}/strap-table/{strapTableId}",
+            "POST /api/app/battery-equipment/{id}/meter", "PUT /api/app/battery-equipment/{id}/meter/{meterId}",
+            "DELETE /api/app/battery-equipment/{id}/meter/{meterId}",
+            "GET /api/app/gauging/batteries", "GET /api/app/gauging/{id}/sheet", "POST /api/app/gauging/{id}/save-sheet",
+            "POST /api/app/gauging/{id}/close", "POST /api/app/gauging/{id}/recalculate"
         };
 
         var missing = expected.Where(x => !actual.Contains(x)).ToList();
         missing.ShouldBeEmpty(
             "Missing: " + string.Join(", ", missing) + ". Present under /api/app: " +
             string.Join(", ", actual.Where(x => x.Contains("/api/app/")).OrderBy(x => x)));
+    }
+
+    /// <summary>The gauging list and sheet are asked for by date; the app sends it in the address.</summary>
+    [Fact]
+    public async Task The_gauging_addresses_take_their_date_from_the_query()
+    {
+        var json = await ClientFor("wellstrap.test").GetStringAsync("/swagger/v1/swagger.json");
+        using var document = JsonDocument.Parse(json);
+        var paths = document.RootElement.GetProperty("paths");
+
+        string[] Query(string path) => paths.GetProperty(path).GetProperty("get").GetProperty("parameters").EnumerateArray()
+            .Where(x => x.GetProperty("in").GetString() == "query")
+            .Select(x => x.GetProperty("name").GetString()!)
+            .OrderBy(x => x)
+            .ToArray();
+
+        Query("/api/app/gauging/batteries").ShouldBe(new[] { "Date", "Filter", "RouteId" });
+        Query("/api/app/gauging/{id}/sheet").ShouldBe(new[] { "Date" });
     }
 }

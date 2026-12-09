@@ -33,6 +33,12 @@ export const battery = (n: number, overrides: object = {}) => ({
   operatorName: 'Operator 1',
   name: `Battery ${n}`,
   isActive: true,
+  routeId: null,
+  routeName: null,
+  closedThrough: null,
+  latitude: null,
+  longitude: null,
+  comments: null,
   ...overrides,
 })
 
@@ -70,6 +76,9 @@ export const itemsByKind: Record<number, object[]> = {
   6: [listItem(6, 1, 'Route A'), listItem(6, 2, 'Route B')],
   7: [listItem(7, 1, 'Core')],
   8: [listItem(8, 1, 'San Andres'), listItem(8, 2, 'Wolfcamp')],
+  9: [listItem(9, 1, 'Orifice'), listItem(9, 2, 'Turbine')],
+  10: [listItem(10, 1, 'Plains Transport')],
+  11: [listItem(11, 1, 'Sale'), listItem(11, 2, 'Disposal')],
 }
 
 export const stringTypes = [

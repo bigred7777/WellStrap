@@ -44,11 +44,27 @@ public static class WellStrapDomainErrorCodes
         public const string InvalidFactor = "WellStrap:Gauging:InvalidFactor";
         public const string InvalidHeight = "WellStrap:Gauging:InvalidHeight";
         public const string NegativeValue = "WellStrap:Gauging:NegativeValue";
+        public const string OutOfRange = "WellStrap:Gauging:OutOfRange";
         public const string StrapRowsOutOfOrder = "WellStrap:Gauging:StrapRowsOutOfOrder";
         public const string StrapTableEmpty = "WellStrap:Gauging:StrapTableEmpty";
         public const string TankHasEntries = "WellStrap:Gauging:TankHasEntries";
         public const string MeterHasEntries = "WellStrap:Gauging:MeterHasEntries";
         public const string NotInThisBattery = "WellStrap:Gauging:NotInThisBattery";
+        public const string FutureDate = "WellStrap:Gauging:FutureDate";
+        public const string PeriodClosed = "WellStrap:Gauging:PeriodClosed";
+        public const string WaterInOilNotOilTank = "WellStrap:Gauging:WaterInOilNotOilTank";
+        public const string WaterInOilAboveVolume = "WellStrap:Gauging:WaterInOilAboveVolume";
+        public const string TicketNeedsHeightsOrBarrels = "WellStrap:Gauging:TicketNeedsHeightsOrBarrels";
+        public const string TicketClosingAboveOpening = "WellStrap:Gauging:TicketClosingAboveOpening";
+        public const string TicketNumberInUse = "WellStrap:Gauging:TicketNumberInUse";
+        public const string BsAndWOutOfRange = "WellStrap:Gauging:BsAndWOutOfRange";
+        public const string InactiveEquipment = "WellStrap:Gauging:InactiveEquipment";
+        public const string NotOnThisDay = "WellStrap:Gauging:NotOnThisDay";
+        public const string TicketNumberMissing = "WellStrap:Gauging:TicketNumberMissing";
+        public const string ReadingMissing = "WellStrap:Gauging:ReadingMissing";
+        public const string DuplicateRow = "WellStrap:Gauging:DuplicateRow";
+        public const string SheetChanged = "WellStrap:Gauging:SheetChanged";
+        public const string CloseAfterToday = "WellStrap:Gauging:CloseAfterToday";
         public const string UnknownReference = "WellStrap:Gauging:UnknownReference";
         public const string InactiveReference = "WellStrap:Gauging:InactiveReference";
     }
@@ -94,6 +110,8 @@ public static class WellStrapDomainErrorCodes
         public const string AlreadyRunning = "WellStrap:DemoData:AlreadyRunning";
         public const string NoDemoWells = "WellStrap:DemoData:NoDemoWells";
         public const string DetailAlreadyLoaded = "WellStrap:DemoData:DetailAlreadyLoaded";
+        public const string NoDemoBatteries = "WellStrap:DemoData:NoDemoBatteries";
+        public const string GaugingAlreadyLoaded = "WellStrap:DemoData:GaugingAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>

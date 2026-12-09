@@ -8,7 +8,7 @@ import { ListsPage } from './ListsPage'
 import { answerLists, setupGranted } from './testData'
 
 describe('ListsPage', () => {
-  it('switches between the fifteen lists', async () => {
+  it('switches between the eighteen lists', async () => {
     answerLists()
     renderWithProviders(<ListsPage />, setupGranted)
 
@@ -17,6 +17,7 @@ describe('ListsPage', () => {
     expect(within(choice).getAllByRole('option').map((x) => x.textContent)).toEqual([
       'Statuses', 'Classes', 'Lift types', 'Fields', 'Area offices', 'Superintendents', 'Foremen', 'Engineers', 'Routes', 'Well groups',
       'Formations', 'String types', 'Component types', 'Plug types', 'Cement top methods',
+      'Meter types', 'Purchasers and transporters', 'Run ticket dispositions',
     ])
 
     await userEvent.selectOptions(choice, 'Foremen')
@@ -26,6 +27,36 @@ describe('ListsPage', () => {
 
     await userEvent.selectOptions(choice, 'Lift types')
     expect(await screen.findByRole('row', { name: /Rod pump/ })).toBeInTheDocument()
+  })
+
+  it('offers meter types, purchasers and transporters, and run ticket dispositions', async () => {
+    answerLists()
+    const posted: unknown[] = []
+    server.use(
+      http.post('*/api/app/lists/item', async ({ request }) => {
+        posted.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    renderWithProviders(<ListsPage />, setupGranted)
+    await screen.findByRole('row', { name: /Shut-in/ })
+    const choice = screen.getByLabelText('List')
+
+    await userEvent.selectOptions(choice, 'Meter types')
+    expect(await screen.findByRole('row', { name: /Orifice/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'New meter type' })).toBeInTheDocument()
+
+    await userEvent.selectOptions(choice, 'Purchasers and transporters')
+    expect(await screen.findByRole('row', { name: /Plains Transport/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'New purchaser or transporter' })).toBeInTheDocument()
+
+    await userEvent.selectOptions(choice, 'Run ticket dispositions')
+    expect(await screen.findByRole('row', { name: /Sale/ })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'New disposition' }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Skim')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(posted).toEqual([{ name: 'Skim', isActive: true, sortOrder: 0, kind: 11 }]))
   })
 
   it('shows the flag columns only for statuses and classes', async () => {

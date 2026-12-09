@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoDetail, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
+import { showcase, useAddDemoDetail, useAddDemoGauging, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
 export function DemoDataPage() {
@@ -11,17 +11,21 @@ export function DemoDataPage() {
   const showcaseWell = useShowcaseWell(addDetail.isSuccess || load.isSuccess)
   // Offered to a tenant whose demo wells were loaded before wells had downhole records.
   const canAddDetail = !load.isSuccess && !addDetail.isSuccess && status.data?.canAddDetail === true
+  const addGauging = useAddDemoGauging()
+  // Offered to a tenant whose demo batteries were loaded before batteries had tanks and gauging.
+  const canAddGauging = !load.isSuccess && !addGauging.isSuccess && status.data?.canAddGauging === true
 
   return (
     <div className="max-w-2xl">
       <h1 className="mb-2 text-2xl font-semibold">Demo data</h1>
       <p className="mb-6 text-sm text-slate-600">
         Demo data is a fictional operator, Caprock Ridge Energy, with about 40 leases, 12 batteries and 300 wells, most of them with
-        casing, tubing, rods, cement and perforations. Every well&rsquo;s comments begin &ldquo;Demo data.&rdquo; Nothing in it
+        casing, tubing, rods, cement and perforations, and ninety days of tank gauges, meter readings and run tickets at the batteries.
+        Every well&rsquo;s comments begin &ldquo;Demo data.&rdquo; Nothing in it
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -29,7 +33,37 @@ export function DemoDataPage() {
           <p role="status">Demo data is loaded.</p>
           <Link to="/wells" className="font-medium underline">
             Open the well list
+          </Link>{' '}
+          ·{' '}
+          <Link to="/gauging" className="font-medium underline">
+            Open the gauging list
           </Link>
+        </div>
+      )}
+
+      {addGauging.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">The demo batteries now have tanks, meters and ninety days of gauging.</p>
+          <Link to="/gauging" className="font-medium underline">
+            Open the gauging list
+          </Link>
+        </div>
+      )}
+
+      {canAddGauging && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo batteries were loaded before batteries had tanks and gauging. You can add tanks, meters and ninety days of
+            gauges, readings and run tickets to them now. Only the demo batteries are touched; wells are left as they are.
+          </p>
+          <Button onClick={() => addGauging.mutate()} disabled={addGauging.isPending}>
+            {addGauging.isPending ? 'Adding demo gauging…' : 'Add demo gauging'}
+          </Button>
+          {addGauging.isPending && (
+            <p role="status" className="text-sm text-slate-600">
+              Adding tanks, meters and entries to the demo batteries. This can take up to a minute; stay on this page.
+            </p>
+          )}
         </div>
       )}
 
@@ -72,7 +106,8 @@ export function DemoDataPage() {
           </Button>
           {load.isPending && (
             <p role="status" className="text-sm text-slate-600">
-              Creating 300 wells and their downhole records. This can take a minute or two; stay on this page.
+              Creating 300 wells, their downhole records and the batteries&rsquo; gauging. This can take a few minutes; stay on this
+              page.
             </p>
           )}
         </div>

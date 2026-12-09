@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -7,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useBatteries, useDeleteBattery, useOperators, type Battery } from './api'
 import { BatteryDialog } from './BatteryDialog'
 
-/** Batteries, as far as a well needs one to point at. Tanks and meters come with gauging. */
+/** Batteries. Each one's name opens its tanks, strap tables and meters. */
 export function BatteriesPage() {
   const batteries = useBatteries()
   const operators = useOperators()
@@ -47,6 +48,7 @@ export function BatteriesPage() {
             <TableRow>
               <TableHead>Battery</TableHead>
               <TableHead>Operator</TableHead>
+              <TableHead>Route</TableHead>
               <TableHead>State</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -54,8 +56,18 @@ export function BatteriesPage() {
           <TableBody>
             {shown.map((battery) => (
               <TableRow key={battery.id}>
-                <TableCell className="font-medium">{battery.name}</TableCell>
+                <TableCell className="font-medium">
+                  <Link
+                    to="/setup/batteries/$batteryId"
+                    params={{ batteryId: battery.id }}
+                    className="text-brand-700 underline-offset-2 hover:underline"
+                    title="Tanks, strap tables and meters"
+                  >
+                    {battery.name}
+                  </Link>
+                </TableCell>
                 <TableCell>{battery.operatorName}</TableCell>
+                <TableCell>{battery.routeName ?? ''}</TableCell>
                 <TableCell>
                   <Badge variant={battery.isActive ? 'success' : 'muted'}>{battery.isActive ? 'Active' : 'Inactive'}</Badge>
                 </TableCell>

@@ -15,11 +15,14 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     private readonly IRepository<Well, Guid> _wells;
     private readonly DemoDataLoader _loader;
     private readonly DemoDetailLoader _detailLoader;
+    private readonly DemoGaugingLoader _gaugingLoader;
     private readonly IAbpDistributedLock _lock;
 
     public DemoDataAppService(
-        IRepository<Well, Guid> wells, DemoDataLoader loader, DemoDetailLoader detailLoader, IAbpDistributedLock distributedLock)
+        IRepository<Well, Guid> wells, DemoDataLoader loader, DemoDetailLoader detailLoader, DemoGaugingLoader gaugingLoader,
+        IAbpDistributedLock distributedLock)
     {
+        _gaugingLoader = gaugingLoader;
         _detailLoader = detailLoader;
         _wells = wells;
         _loader = loader;
@@ -30,11 +33,15 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     {
         var count = await _wells.GetCountAsync();
         var demoWells = count == 0 ? new System.Collections.Generic.List<Guid>() : await _detailLoader.GetDemoWellIdsAsync();
+        var demoBatteries = await _gaugingLoader.GetDemoBatteriesAsync();
         return new DemoDataStatusDto
         {
             CanLoad = count == 0,
             WellCount = count,
-            CanAddDetail = demoWells.Count > 0 && !await _detailLoader.AnyDetailAsync(demoWells)
+            CanAddDetail = demoWells.Count > 0 && !await _detailLoader.AnyDetailAsync(demoWells),
+
+            // Only beside demo wells: a battery that merely shares a demo battery's name is not demo data.
+            CanAddGauging = demoWells.Count > 0 && demoBatteries.Count > 0 && !await _gaugingLoader.AnyGaugingAsync(demoBatteries)
         };
     }
 
@@ -56,6 +63,37 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await _loader.LoadAsync(DemoDataPlanBuilder.Build(today));
         await CurrentUnitOfWork!.SaveChangesAsync();
         await AddDetailToDemoWellsAsync(today);
+        await AddGaugingToDemoBatteriesAsync(today);
+    }
+
+    public async Task AddGaugingAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoBatteries = await _gaugingLoader.GetDemoBatteriesAsync();
+        if (demoBatteries.Count == 0 || (await _detailLoader.GetDemoWellIdsAsync()).Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoBatteries);
+        }
+
+        if (await _gaugingLoader.AnyGaugingAsync(demoBatteries))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.GaugingAlreadyLoaded);
+        }
+
+        await AddGaugingToDemoBatteriesAsync(DateOnly.FromDateTime(Clock.Now));
+    }
+
+    /// <summary>Plans the gauging from the batteries and wells as the tenant has them now, as the detail is.</summary>
+    private async Task AddGaugingToDemoBatteriesAsync(DateOnly today)
+    {
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        var batteries = await _gaugingLoader.ReadBatteriesAsync();
+        await _gaugingLoader.LoadAsync(DemoGaugingPlanBuilder.Build(batteries, today));
     }
 
     public async Task AddDetailAsync()

@@ -281,6 +281,41 @@ public class BatteryEquipmentAppServiceTests : GaugingTestBase
     }
 
     [Fact]
+    public async Task A_battery_with_tanks_meters_or_entries_cannot_be_deleted()
+    {
+        var tenant = await NewTenantAsync("equip-batterydelete");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var batteries = GetRequiredService<IBatteriesAppService>();
+            var operatorId = b.OperatorId;
+            async Task<Guid> NewAsync(string name) => (await batteries.CreateAsync(new SaveBatteryDto { OperatorId = operatorId, Name = name })).Id;
+            async Task RefusedAsync(Guid id) =>
+                (await Should.ThrowAsync<BusinessException>(() => batteries.DeleteAsync(id))).Code.ShouldBe("WellStrap:Batteries:InUse");
+
+            var withTank = await NewAsync("With a tank");
+            var tank = await AddTankAsync(withTank, "1");
+            await RefusedAsync(withTank);
+
+            var withMeter = await NewAsync("With a meter");
+            await AddMeterAsync(withMeter, "Gas sales");
+            await RefusedAsync(withMeter);
+
+            var withDirect = await NewAsync("With a direct entry");
+            await DirectAsync(withDirect, 1, 5, 0, 0);
+            await RefusedAsync(withDirect);
+
+            // Once its equipment and entries are gone, so can the battery be.
+            await Equipment.DeleteTankAsync(withTank, tank.Id);
+            await batteries.DeleteAsync(withTank);
+            await Entries.RemoveDirectAsync(await BatteryAsync(withDirect), Day(1), true);
+            await Calculator.BatteryDayChangedAsync(withDirect, Day(1));
+            await batteries.DeleteAsync(withDirect);
+            (await batteries.GetListAsync(true)).Items.Select(x => x.Name).ShouldNotContain("With a tank");
+        });
+    }
+
+    [Fact]
     public async Task A_new_tenant_gets_the_run_ticket_dispositions()
     {
         var tenant = await NewTenantAsync("equip-lists");
