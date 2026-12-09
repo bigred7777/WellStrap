@@ -73,7 +73,8 @@ public class DemoDataAppServiceTests : WellsTestBase
         var second = RunAsync();
 
         var outcomes = await Task.WhenAll(Capture(first), Capture(second));
-        outcomes.Count(x => x == null).ShouldBe(1);
+        // Says what each load ended with, so a failure here names its cause.
+        outcomes.Count(x => x == null).ShouldBe(1, customMessage: string.Join(" | ", outcomes.Select(x => x?.ToString() ?? "loaded")));
         var refusal = outcomes.Single(x => x != null).ShouldBeOfType<BusinessException>();
         new[] { "WellStrap:DemoData:AlreadyRunning", "WellStrap:DemoData:TenantNotEmpty" }.ShouldContain(refusal.Code);
 

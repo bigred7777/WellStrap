@@ -9,9 +9,9 @@ import { DemoDataPage } from './DemoDataPage'
 
 const granted = { grantedPolicies: { 'WellStrap.Setup': true, 'WellStrap.DemoData': true } }
 
-function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false, canAddGauging = false, canAddTests = false) {
+function statusReturns(canLoad: boolean, wellCount: number, canAddDetail = false, canAddGauging = false, canAddTests = false, canAddAllocations = false) {
   server.use(
-    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail, canAddGauging, canAddTests })),
+    http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad, wellCount, canAddDetail, canAddGauging, canAddTests, canAddAllocations })),
     http.get('*/api/app/wells', () => HttpResponse.json({ totalCount: 0, items: [] })),
   )
 }
@@ -255,6 +255,55 @@ describe('DemoDataPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Add demo tests and injection' }))
     expect(await screen.findByText('The demo wells already have well tests or injection readings.')).toBeInTheDocument()
+  })
+
+  it('offers "Add demo allocations" when production was gauged before it was shared among wells, then links to Production', async () => {
+    statusReturns(false, 300, false, false, false, true)
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/allocations', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, { grantedPolicies: { 'WellStrap.DemoData': true, 'WellStrap.Production': true } })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo allocations' }))
+    expect(screen.getByText(/Nothing that was entered is changed/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Adding demo allocations…' })).toBeDisabled()
+    expect(screen.getByText(/Sharing each gauged day's production among the wells/)).toBeInTheDocument()
+
+    expect(await screen.findByText("Every gauged day's production is now shared among the wells.")).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open Production' })).toHaveAttribute('href', '/production')
+    expect(screen.queryByRole('button', { name: /demo allocations/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('does not offer allocations while tests are still to be added, since tests come first', async () => {
+    statusReturns(false, 300, false, false, true, true)
+    renderWithProviders(<DemoDataPage />, granted)
+
+    expect(await screen.findByRole('button', { name: 'Add demo tests and injection' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add demo allocations' })).not.toBeInTheDocument()
+  })
+
+  it('shows the refusal when allocations were already added', async () => {
+    statusReturns(false, 300, false, false, false, true)
+    server.use(
+      http.post('*/api/app/demo-data/allocations', () =>
+        HttpResponse.json(
+          { error: { code: 'WellStrap:DemoData:AllocationsAlreadyLoaded', message: 'Production has already been shared among the wells.' } },
+          { status: 403 },
+        ),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo allocations' }))
+    expect(await screen.findByText('Production has already been shared among the wells.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Open Production' })).not.toBeInTheDocument()
   })
 
   it('shows the refusal when gauging was already added', async () => {

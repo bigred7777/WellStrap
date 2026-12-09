@@ -20,5 +20,15 @@ What they are meant to settle:
 - The grid of days by wells shows one product at a time.
 - An old test is pointed out where the wells' tests are listed.
 
+What was built differently:
+
+- The well's month list opens one month at a time, under the month's rows.
+- With several completions, the well's chart adds them together per day and
+  leaves a gap when any of them was not allocated.
+- Recalculate always asks whether to include closed days, and including
+  them needs the permission to close periods.
+- A well deleted after its days were closed stays on those days as
+  "(deleted well)" so the day still adds up.
+
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.

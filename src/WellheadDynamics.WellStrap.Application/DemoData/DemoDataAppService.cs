@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using WellheadDynamics.WellStrap.Gauging;
+using WellheadDynamics.WellStrap.Production;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp;
@@ -18,6 +20,9 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     private readonly DemoDetailLoader _detailLoader;
     private readonly DemoGaugingLoader _gaugingLoader;
     private readonly DemoTestLoader _testLoader;
+    private IRepository<BatteryDailyProduction, Guid> _production => LazyServiceProvider.LazyGetRequiredService<IRepository<BatteryDailyProduction, Guid>>();
+    private IRepository<BatteryAllocationDay, Guid> _allocationDays => LazyServiceProvider.LazyGetRequiredService<IRepository<BatteryAllocationDay, Guid>>();
+    private AllocationCalculator Allocations => LazyServiceProvider.LazyGetRequiredService<AllocationCalculator>();
     private readonly IAbpDistributedLock _lock;
 
     public DemoDataAppService(
@@ -45,7 +50,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
 
             // Only beside demo wells: a battery that merely shares a demo battery's name is not demo data.
             CanAddGauging = demoWells.Count > 0 && demoBatteries.Count > 0 && !await _gaugingLoader.AnyGaugingAsync(demoBatteries),
-            CanAddTests = demoWells.Count > 0 && !await _testLoader.AnyEntriesAsync(demoWells)
+            CanAddTests = demoWells.Count > 0 && !await _testLoader.AnyEntriesAsync(demoWells),
+            CanAddAllocations = await _production.AnyAsync() && !await _allocationDays.AnyAsync()
         };
     }
 
@@ -67,8 +73,32 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await _loader.LoadAsync(DemoDataPlanBuilder.Build(today));
         await CurrentUnitOfWork!.SaveChangesAsync();
         await AddDetailToDemoWellsAsync(today);
-        await AddGaugingToDemoBatteriesAsync(today);
+
+        // Tests before gauging: each battery day is then shared among its wells as it is worked out.
         await AddTestsToDemoWellsAsync(today);
+        await AddGaugingToDemoBatteriesAsync(today);
+    }
+
+    public async Task AddAllocationsAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        if (!await _production.AnyAsync())
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NothingToAllocate);
+        }
+
+        if (await _allocationDays.AnyAsync())
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AllocationsAlreadyLoaded);
+        }
+
+        // Closed days too: they were closed before allocation existed, and have never been shared out.
+        await Allocations.AllChangedAsync(includeClosed: true);
     }
 
     public async Task AddTestsAsync()
@@ -91,6 +121,10 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         }
 
         await AddTestsToDemoWellsAsync(DateOnly.FromDateTime(Clock.Now));
+
+        // The loader writes tests in bulk without having each one's days allocated again; once is enough.
+        // Closed days too: the demo closed them before there was a test to share them by.
+        await Allocations.AllChangedAsync(includeClosed: true);
     }
 
     /// <summary>Plans tests and injection from the demo completions as the tenant has them now.</summary>

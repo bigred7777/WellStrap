@@ -10,6 +10,7 @@ using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Production;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -59,6 +60,15 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
 
     private WellDetailCleaner Cleaner => LazyServiceProvider.GetRequiredService<WellDetailCleaner>();
 
+    /// <summary>
+    /// A completion's status, class and battery over time decide which battery's production it shares
+    /// and whether it gets any: every change to that history has the batteries it touches allocated again.
+    /// </summary>
+    private AllocationTriggers Allocation => LazyServiceProvider.GetRequiredService<AllocationTriggers>();
+
+    private static List<Guid> BatteriesOf(Completion completion) =>
+        completion.Assignments.Where(x => x.BatteryId != null).Select(x => x.BatteryId!.Value).Distinct().ToList();
+
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> CreateAsync(CreateWellDto input)
     {
@@ -74,6 +84,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
 
         await _wells.InsertAsync(well, autoSave: true);
         await _completions.InsertAsync(completion, autoSave: true);
+        await Allocation.AssignmentsChangedAsync(completion.Id, input.Assignment.EffectiveDate, Array.Empty<Guid>());
         return await BuildAsync(well, new[] { completion });
     }
 
@@ -98,10 +109,12 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     {
         var well = await _wells.GetAsync(id);
         var completions = await _completions.GetListAsync(x => x.WellId == id, includeDetails: false);
+        var batteries = await Allocation.BatteriesOfAsync(completions.Select(x => x.Id).ToList());
         await Cleaner.DeleteForWellAsync(id, completions.Select(x => x.Id));
         await _completions.DeleteManyAsync(completions, autoSave: true);
         await _wellbores.DeleteManyAsync(well.Wellbores.ToList(), autoSave: true);
         await _wells.DeleteAsync(well, autoSave: true);
+        await Allocation.BatteriesChangedAsync(batteries, DateOnly.MinValue);
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
@@ -132,9 +145,11 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var wellbore = well.GetWellbore(wellboreId);
         well.RemoveWellbore(wellboreId);
         var completions = await _completions.GetListAsync(x => x.WellboreId == wellboreId, includeDetails: false);
+        var batteries = await Allocation.BatteriesOfAsync(completions.Select(x => x.Id).ToList());
         await Cleaner.DeleteForWellboreAsync(wellboreId, completions.Select(x => x.Id));
         await _completions.DeleteManyAsync(completions, autoSave: true);
         await _wellbores.DeleteAsync(wellbore, autoSave: true);
+        await Allocation.BatteriesChangedAsync(batteries, DateOnly.MinValue);
         return await BuildAsync(well);
     }
 
@@ -151,6 +166,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
             well, wellboreId, input.Name, input.FirstAssignment.EffectiveDate, ToValues(input.FirstAssignment));
         await ApplyAsync(completion, input);
         await _completions.InsertAsync(completion, autoSave: true);
+        await Allocation.AssignmentsChangedAsync(completion.Id, input.FirstAssignment.EffectiveDate, Array.Empty<Guid>());
         return await BuildAsync(well);
     }
 
@@ -168,8 +184,10 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     {
         var (well, completion) = await GetPairAsync(id, completionId);
         await _completionManager.CheckCanDeleteAsync(completion);
+        var batteries = BatteriesOf(completion);
         await Cleaner.DeleteForCompletionAsync(completionId);
         await _completions.DeleteAsync(completionId, autoSave: true);
+        await Allocation.BatteriesChangedAsync(batteries, DateOnly.MinValue);
         return await BuildAsync(well);
     }
 
@@ -177,8 +195,10 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     public async Task<WellOverviewDto> RecordChangeAsync(Guid id, Guid completionId, SaveAssignmentDto input)
     {
         var (well, completion) = await GetPairAsync(id, completionId);
+        var batteries = BatteriesOf(completion);
         await _completionManager.RecordChangeAsync(completion, input.EffectiveDate, ToValues(input));
         await _completions.UpdateAsync(completion, autoSave: true);
+        await Allocation.AssignmentsChangedAsync(completionId, input.EffectiveDate, batteries);
         return await BuildAsync(well);
     }
 
@@ -187,8 +207,11 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         Guid id, Guid completionId, Guid assignmentId, SaveAssignmentDto input)
     {
         var (well, completion) = await GetPairAsync(id, completionId);
+        var batteries = BatteriesOf(completion);
+        var was = completion.Assignments.FirstOrDefault(x => x.Id == assignmentId)?.EffectiveDate ?? input.EffectiveDate;
         await _completionManager.CorrectAsync(completion, assignmentId, input.EffectiveDate, ToValues(input));
         await _completions.UpdateAsync(completion, autoSave: true);
+        await Allocation.AssignmentsChangedAsync(completionId, was < input.EffectiveDate ? was : input.EffectiveDate, batteries);
         return await BuildAsync(well);
     }
 
@@ -196,8 +219,14 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     public async Task<WellOverviewDto> DeleteAssignmentAsync(Guid id, Guid completionId, Guid assignmentId)
     {
         var (well, completion) = await GetPairAsync(id, completionId);
+        var batteries = BatteriesOf(completion);
+        var from = completion.Assignments.FirstOrDefault(x => x.Id == assignmentId)?.EffectiveDate;
         completion.RemoveAssignment(assignmentId);
         await _completions.UpdateAsync(completion, autoSave: true);
+        if (from != null)
+        {
+            await Allocation.AssignmentsChangedAsync(completionId, from.Value, batteries);
+        }
         return await BuildAsync(well);
     }
 

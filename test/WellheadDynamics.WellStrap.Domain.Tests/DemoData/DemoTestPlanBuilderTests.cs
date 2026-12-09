@@ -21,7 +21,7 @@ public class DemoTestPlanBuilderTests
         var list = new List<DemoCompletionInfo>
         {
             new(Case, "1", 1, 1, true, true, false, "OIL", "ROD", LongAgo),
-            new(Case, "1", 1, 2, true, true, false, "OIL", "ROD", LongAgo),
+            new(Case, "1", 1, 2, true, true, false, "OIL", "ROD", (today ?? Today).AddDays(-DemoDataPlanBuilder.NewZoneDaysAgo)),
             new(Case, "2H", 1, 1, false, true, false, "OIL", null, LongAgo),
             new(Case, "2H", 2, 1, true, true, false, "OIL", "ESP", LongAgo),
             new(Case, "3", 1, 1, false, true, false, "OIL", null, LongAgo),
@@ -106,7 +106,7 @@ public class DemoTestPlanBuilderTests
         }
 
         // A well that came on a hundred days ago has only the tests since.
-        Of(plan, "Dry Fork State", "6").Tests.Count.ShouldBeInRange(2, 4);
+        Of(plan, "Dry Fork State", "6").Tests.Count.ShouldBeInRange(3, 5);
     }
 
     [Theory]
@@ -138,6 +138,51 @@ public class DemoTestPlanBuilderTests
         twice.Zip(twice.Skip(1), (a, b) => b.DayNumber - a.DayNumber).Count(x => x <= 7).ShouldBe(1);
         var ordinary = Of(plan, Case, "2H", 1, 2).Tests.Select(x => x.Date).OrderBy(x => x).ToList();
         ordinary.Zip(ordinary.Skip(1), (a, b) => b.DayNumber - a.DayNumber).ShouldAllBe(x => x >= 25 && x <= 35);
+    }
+
+    private static readonly DateOnly Forever = DateOnly.MaxValue;
+
+    [Fact]
+    public void A_well_is_tested_only_on_days_it_was_producing_and_on_the_day_it_came_back()
+    {
+        // Producing until 200 days ago, down for 140 days, producing again since.
+        var info = new DemoCompletionInfo("Dry Fork State", "8", 1, 1, true, true, false, "OIL", "ROD", Today.AddDays(-60),
+            new[] { new DemoPeriod(LongAgo, Today.AddDays(-200)), new DemoPeriod(Today.AddDays(-60), Forever) });
+
+        var tests = DemoTestPlanBuilder.Build(new[] { info }, Today).Completions.Single().Tests.Select(x => x.Date).ToList();
+
+        tests.ShouldAllBe(x => x <= Today.AddDays(-200) || x >= Today.AddDays(-60));
+        tests.Count(x => x <= Today.AddDays(-200)).ShouldBeGreaterThan(3);
+        // A test on the day it came back, so its battery never waits for one.
+        tests.ShouldContain(Today.AddDays(-60));
+        tests.ShouldBeUnique();
+    }
+
+    [Fact]
+    public void A_well_that_stopped_producing_keeps_the_tests_of_when_it_did()
+    {
+        var info = new DemoCompletionInfo("Dry Fork State", "9", 1, 1, false, true, false, "OIL", null, Today.AddDays(-30),
+            new[] { new DemoPeriod(LongAgo, Today.AddDays(-31)) });
+
+        var tests = DemoTestPlanBuilder.Build(new[] { info }, Today).Completions.Single().Tests;
+
+        tests.Count.ShouldBeGreaterThan(8);
+        tests.ShouldAllBe(x => x.Date <= Today.AddDays(-31));
+    }
+
+    [Theory]
+    [MemberData(nameof(Dates))]
+    public void The_new_zone_waits_some_days_for_its_first_test(DateOnly today)
+    {
+        var opened = today.AddDays(-DemoDataPlanBuilder.NewZoneDaysAgo);
+        var info = new DemoCompletionInfo(Case, DemoDataPlanBuilder.NewZoneCase, 1, 2, true, true, false, "OIL", "ROD", opened,
+            new[] { new DemoPeriod(opened, Forever) });
+
+        var tests = DemoTestPlanBuilder.Build(new[] { info }, today).Completions.Single().Tests.Select(x => x.Date).ToList();
+
+        tests.Min().ShouldBe(today.AddDays(-DemoTestPlanBuilder.FirstTestDaysAgo));
+        tests.ShouldAllBe(x => x < today);
+        DemoTestPlanBuilder.FirstTestDaysAgo.ShouldBeLessThan(DemoDataPlanBuilder.NewZoneDaysAgo - 5);
     }
 
     [Fact]

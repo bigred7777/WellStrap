@@ -18,6 +18,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when the tenant has demo wells and none of them has a well test or an injection reading yet.</summary>
     public bool CanAddTests { get; set; }
+
+    /// <summary>True when batteries have production figures and none of it has been shared among wells yet.</summary>
+    public bool CanAddAllocations { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -35,4 +38,10 @@ public interface IDemoDataAppService : IApplicationService
 
     /// <summary>Adds a year of well tests and ninety days of injection readings to demo wells loaded before those existed. Refused once they have any.</summary>
     Task AddTestsAsync();
+
+    /// <summary>
+    /// Shares out among the wells what batteries were gauged to have made before allocation existed.
+    /// Refused when there is nothing gauged, or once anything has been allocated.
+    /// </summary>
+    Task AddAllocationsAsync();
 }

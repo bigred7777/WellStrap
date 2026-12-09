@@ -205,6 +205,25 @@ public static class DemoDataPlanBuilder
             leaseNames.Select(x => new DemoLease(x, wellsByLease[x])).ToList());
     }
 
+    // Cases that show allocation at work. They are dated back from the day of the load, so that they fall
+    // inside the ninety days the demo gauging covers.
+
+    /// <summary>The well that goes to another battery for a while and comes back.</summary>
+    public const string MovedCase = "5";
+
+    public const int MovedAwayDaysAgo = 40;
+    public const int MovedBackDaysAgo = 20;
+
+    /// <summary>The well that is shut in for a week.</summary>
+    public const string ShutInCase = "7";
+
+    public const int ShutInDaysAgo = 30;
+
+    /// <summary>The well whose upper zone was opened a few weeks ago and waits some days for its first test.</summary>
+    public const string NewZoneCase = "1";
+
+    public const int NewZoneDaysAgo = 25;
+
     /// <summary>The wells on the first lease that each show one awkward case.</summary>
     public static readonly string[] CaseNumbers = { "1", "2H", "3", "4", "5", "6", "7", "8" };
 
@@ -229,7 +248,7 @@ public static class DemoDataPlanBuilder
                         bore(null, false, new List<DemoCompletion>
                         {
                             completion("Lower zone", Active()),
-                            completion("Upper zone", new List<DemoAssignment> { entry(new DateOnly(2019, 8, 1), "A", "OIL", "ROD", null, "Recompleted uphole.") })
+                            completion("Upper zone", new List<DemoAssignment> { entry(today.AddDays(-NewZoneDaysAgo), "A", "OIL", "ROD", null, "Recompleted uphole.") })
                         }, true)
                     }, api, group);
 
@@ -301,7 +320,9 @@ public static class DemoDataPlanBuilder
                             completion(null, new List<DemoAssignment>
                             {
                                 entry(start, "A", "OIL", "ROD", "Cottonwood North", null),
-                                entry(new DateOnly(2023, 3, 16), "A", "OIL", "ROD", "Mesa Verde Central", "Flowline rerouted.")
+                                entry(new DateOnly(2023, 3, 16), "A", "OIL", "ROD", "Mesa Verde Central", "Flowline rerouted."),
+                                entry(today.AddDays(-MovedAwayDaysAgo), "A", "OIL", "ROD", "Cottonwood North", "Back to Cottonwood North while the line is repaired."),
+                                entry(today.AddDays(-MovedBackDaysAgo), "A", "OIL", "ROD", "Mesa Verde Central", "Line repaired.")
                             })
                         }, true)
                     }, api, group);
@@ -321,9 +342,14 @@ public static class DemoDataPlanBuilder
                     }, api, group);
 
             case "7":
+            {
+                var history = Active();
+                history.Add(entry(today.AddDays(-ShutInDaysAgo), "SI", "OIL", "ROD", null, "Shut in for a flowline leak."));
+                history.Add(entry(today.AddDays(-ShutInDaysAgo + 7), "A", "OIL", "ROD", null, "Returned to production."));
                 return (CommentPrefix + " No API number on record.",
-                    new List<DemoWellbore> { bore(null, false, new List<DemoCompletion> { completion(null, Active()) }, true) },
+                    new List<DemoWellbore> { bore(null, false, new List<DemoCompletion> { completion(null, history) }, true) },
                     null, group);
+            }
 
             default:
                 return (CommentPrefix + " No coordinates on record.",

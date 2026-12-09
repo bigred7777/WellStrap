@@ -464,6 +464,88 @@ administrator.
     Expected: the note that the battery is closed. An administrator may
     still change it; a user without **Close periods** sees it read-only.
 
+## 14. Production and allocation (stage 4)
+
+This stage says what each well made: every gauged day's battery production
+is shared among the battery's wells by their latest tests. It adds a
+**Production** page and a **Production** tab on a well. Stop the site, then
+from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds two tables and one permission, **Production**,
+which the tenant administrator role holds. Expected: `OK   Host` and
+`OK   ded1`.
+
+Two things a tenant created before this stage needs once:
+
+- Open **Setup**, **Lists**, **Well statuses**. Tick **Include in
+  allocation** on **Shut-in** and **Temporarily abandoned** and save each.
+  New tenants have this already. With it ticked, a well shut in during a
+  month stays on its battery's sheet with zero, and takes the battery's
+  small volumes on the day after it went down if nothing else is producing.
+- Days gauged before this stage are not shared out until something changes
+  them. Either choose **Add demo allocations** (step 1 below), or open a
+  battery's month under **Production** and choose **Recalculate**.
+
+Then sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator (sign out first if you were signed in, so the new permission
+takes effect).
+
+1. Open **Setup**, then **Demo data**. If this tenant's demo data was loaded
+   before this stage, expected: **Add demo allocations** (after **Add demo
+   tests and injection**, if that is still offered: tests come first).
+   Choose it and wait (up to a minute). In a tenant with no wells, **Load
+   demo data** now does this too.
+2. Open **Production** in the navigation. Expected: this month, the 12
+   batteries by route, each with its count of wells, oil, water and gas
+   allocated so far, and how many days were gauged. Use **←** for last
+   month.
+3. Open **Mesa Verde Central**. Expected: three parts. **Days** lists each
+   day's battery production with the sum of the wells' tests and the
+   difference beside it. **By well** is a grid of days by wells, with
+   **Oil**, **Water** and **Gas** buttons; each day's row adds up to the
+   battery's figure exactly. **Tests the wells are running on** lists each
+   well's test in use and its share of oil.
+4. Sign in to a tenant with a fresh demo load for the named cases (a tenant
+   loaded before this stage has allocations but not these). On Mesa Verde
+   Central, looking back over this month and last:
+   - **Mesa Verde Unit # 5** reads "not here" for twenty days, starting
+     about forty days ago: it was on Cottonwood North, whose month shows it
+     for those days.
+   - **Mesa Verde Unit # 7** shows zero for a week starting about thirty
+     days ago: shut in.
+   - About twenty-five days ago the upper zone of **Mesa Verde Unit # 1**
+     was opened and waited ten days for its first test. Those days are amber
+     on every well, with "a well has no test" and a link to the well tests
+     sheet. Their production is not in any total, and the page says how
+     many days its totals cover.
+5. Choose **Recalculate**. Expected: a question with **Open days only**,
+   **Closed days too** and **Cancel**. Choose **Open days only**. Expected:
+   the same figures, since nothing changed.
+6. Choose a well's name in the grid. Expected: its **Production** tab. A
+   line chart of the last ninety days with **Oil**, **Water** and **Gas**
+   buttons, with a shaded gap on any day that was not allocated; and **By
+   month**, newest first, each month with its volumes and "N of M" days
+   allocated (amber when some days are missing).
+7. Choose a month's name. Expected: its days, each with the battery, the
+   volumes, the test used and the share of oil. Open **Mesa Verde Unit # 1**
+   and its **Production** tab. Expected: a **Completion** column with both
+   zones.
+8. Open **Gauging**, **Well tests**, and save a test for today on a Mesa
+   Verde Central well with rates well above its last. Open the battery's
+   month under **Production** again. Expected: from today on, that well's
+   share is larger; earlier days are unchanged.
+9. A user whose role does not hold **Production** sees neither the
+   Production page nor the well's Production tab.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

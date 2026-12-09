@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Threading.Tasks;
+using Volo.Abp.Application.Dtos;
+using Volo.Abp.Application.Services;
+
+namespace WellheadDynamics.WellStrap.Production;
+
+public class GetMonthInput
+{
+    /// <summary>A year and month, like 2026-12.</summary>
+    [Required]
+    public string Month { get; set; } = null!;
+}
+
+/// <summary>Every battery's production for a month.</summary>
+public class ProductionMonthDto
+{
+    public string Month { get; set; } = null!;
+
+    /// <summary>The days of the month that have come: all of a past month, up to today for this one.</summary>
+    public int Days { get; set; }
+
+    /// <summary>By route, then name.</summary>
+    public List<BatteryMonthSummaryDto> Batteries { get; set; } = new();
+}
+
+public class BatteryMonthSummaryDto : EntityDto<Guid>
+{
+    public string Name { get; set; } = null!;
+    public Guid? RouteId { get; set; }
+    public string? RouteName { get; set; }
+
+    /// <summary>Completions taking part in the battery's allocation on the last day of the month it has a figure for.</summary>
+    public int Wells { get; set; }
+
+    public decimal Oil { get; set; }
+    public decimal Water { get; set; }
+    public decimal Gas { get; set; }
+
+    /// <summary>Days the battery has a production figure for.</summary>
+    public int DaysGauged { get; set; }
+
+    /// <summary>Of those, the days on which oil, water or gas could not be shared among the wells.</summary>
+    public int DaysNotAllocated { get; set; }
+}
+
+/// <summary>One battery's month: its days, and what each well was allocated on each.</summary>
+public class BatteryMonthDto
+{
+    public Guid BatteryId { get; set; }
+    public string BatteryName { get; set; } = null!;
+    public string? RouteName { get; set; }
+    public string Month { get; set; } = null!;
+    public int Days { get; set; }
+    public DateOnly? ClosedThrough { get; set; }
+
+    /// <summary>Whether this user may have the month allocated again.</summary>
+    public bool CanRecalculate { get; set; }
+
+    /// <summary>The days the battery has a figure for, oldest first.</summary>
+    public List<BatteryDayDto> BatteryDays { get; set; } = new();
+
+    /// <summary>The wells that took part on any of them, by name.</summary>
+    public List<BatteryMonthWellDto> Wells { get; set; } = new();
+}
+
+public class BatteryDayDto
+{
+    public DateOnly Date { get; set; }
+    public decimal Oil { get; set; }
+    public decimal Water { get; set; }
+    public decimal Gas { get; set; }
+    public AllocationStatus OilStatus { get; set; }
+    public AllocationStatus WaterStatus { get; set; }
+    public AllocationStatus GasStatus { get; set; }
+    public int Participants { get; set; }
+    public int Producing { get; set; }
+
+    /// <summary>How many wells had no test, when that is why a product was not allocated.</summary>
+    public int LackingTest { get; set; }
+
+    /// <summary>The sum of the rates the wells shared by; null when the product was not shared by rates.</summary>
+    public decimal? OilTestTotal { get; set; }
+
+    public decimal? WaterTestTotal { get; set; }
+    public decimal? GasTestTotal { get; set; }
+}
+
+public class BatteryMonthWellDto
+{
+    public Guid CompletionId { get; set; }
+    public Guid? WellId { get; set; }
+    public string Name { get; set; } = null!;
+
+    /// <summary>As of the last day in the month it took part.</summary>
+    public string? StatusName { get; set; }
+
+    public bool IsProducing { get; set; }
+
+    /// <summary>The test it shared by on that day.</summary>
+    public DateOnly? TestDate { get; set; }
+
+    public decimal? TestOilRate { get; set; }
+    public decimal? TestWaterRate { get; set; }
+    public decimal? TestGasRate { get; set; }
+
+    /// <summary>Its share of oil on that day, when oil was allocated.</summary>
+    public decimal? OilShare { get; set; }
+
+    /// <summary>The days it took part. A day it was on another battery, or not yet on any, is absent.</summary>
+    public List<WellVolumesDto> Days { get; set; } = new();
+}
+
+/// <summary>What a completion was allocated on a day. A volume is null when that product was not allocated.</summary>
+public class WellVolumesDto
+{
+    public DateOnly Date { get; set; }
+    public Guid CompletionId { get; set; }
+    public decimal? Oil { get; set; }
+    public decimal? Water { get; set; }
+    public decimal? Gas { get; set; }
+}
+
+/// <summary>A well's production: by month, and day by day for the last ninety days.</summary>
+public class WellProductionDto
+{
+    public List<WellProductionCompletionDto> Completions { get; set; } = new();
+
+    /// <summary>Newest first, then by completion. At most the last thirty-six months.</summary>
+    public List<WellMonthDto> Months { get; set; } = new();
+
+    /// <summary>Oldest first.</summary>
+    public List<WellVolumesDto> Recent { get; set; } = new();
+}
+
+public class WellProductionCompletionDto
+{
+    public Guid CompletionId { get; set; }
+    public string Name { get; set; } = null!;
+}
+
+public class WellMonthDto
+{
+    public string Month { get; set; } = null!;
+    public Guid CompletionId { get; set; }
+
+    /// <summary>The batteries it flowed to in the month, in order.</summary>
+    public List<string> BatteryNames { get; set; } = new();
+
+    /// <summary>Sums over the days that were allocated.</summary>
+    public decimal Oil { get; set; }
+
+    public decimal Water { get; set; }
+    public decimal Gas { get; set; }
+
+    /// <summary>Days it took part in a battery's allocation.</summary>
+    public int Days { get; set; }
+
+    /// <summary>Of those, the days on which all three products were allocated.</summary>
+    public int DaysAllocated { get; set; }
+
+    public int DaysProducing { get; set; }
+}
+
+public class WellDayDto : WellVolumesDto
+{
+    public Guid BatteryId { get; set; }
+    public string BatteryName { get; set; } = null!;
+    public decimal? OilShare { get; set; }
+    public AllocationStatus OilStatus { get; set; }
+    public AllocationStatus WaterStatus { get; set; }
+    public AllocationStatus GasStatus { get; set; }
+    public DateOnly? TestDate { get; set; }
+    public decimal? TestOilRate { get; set; }
+    public decimal? TestWaterRate { get; set; }
+    public decimal? TestGasRate { get; set; }
+    public bool IsProducing { get; set; }
+}
+
+public class RecalculateInput : GetMonthInput
+{
+    /// <summary>Also work out the month's closed days again, as things now stand.</summary>
+    public bool IncludeClosed { get; set; }
+}
+
+/// <summary>What batteries made and how it was shared among their wells.</summary>
+public interface IProductionAppService : IApplicationService
+{
+    Task<ProductionMonthDto> GetMonthAsync(GetMonthInput input);
+
+    Task<BatteryMonthDto> GetBatteryMonthAsync(Guid id, GetMonthInput input);
+
+    /// <summary>By the well's id.</summary>
+    Task<WellProductionDto> GetForWellAsync(Guid id);
+
+    /// <summary>A well's days in one month, newest first.</summary>
+    Task<ListResultDto<WellDayDto>> GetWellMonthAsync(Guid id, GetMonthInput input);
+
+    /// <summary>Has a battery's month allocated again, and answers the month as it then is.</summary>
+    Task<BatteryMonthDto> RecalculateAsync(Guid id, RecalculateInput input);
+}

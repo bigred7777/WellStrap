@@ -1,6 +1,6 @@
 # WellStrap Stage 4: Production views and allocation
 
-**Status:** Draft for the owner's approval.
+**Status:** Approved by the owner on 2026-12-09.
 **Parent design:** `2026-12-07-wellstrap-design.md`. This document refines its
 stage 4 and builds on the stage 3A and 3B designs. Where they disagree, this
 one wins.
@@ -242,3 +242,32 @@ were complete: the total is marked partial.
 File layout, names of services and routes, the exact wording of reasons, the
 chart's drawing, how many months the well tab offers, and which demo wells
 carry the named cases.
+
+## As built
+
+Where this section and the ones above disagree, this section is right.
+
+- A zero battery figure is shared as zero to every well before anything
+  else is looked at, so a day nothing was made is allocated even when a
+  well has no test.
+- A battery with one producing well gives it everything, test or no test.
+- Rows are stored for the wells on days that could not be allocated, with
+  empty volumes, so the screens can show who was there and why.
+- The battery's day stores the figures it was shared from. A closed day is
+  redone by itself only when its stored figure no longer matches what
+  gauging gives.
+- A test saved for an earlier date redoes the days from that date up to the
+  next usable test of the same completion, open days only.
+- Recalculate needs the permission to close periods whether or not closed
+  days are included.
+- A well deleted after its days were closed stays on those days, named
+  "(deleted well)", so the closed day still adds up.
+- The well's Production tab covers thirty-six months and charts ninety
+  days. Months open one at a time.
+- Demo data: the three named cases are on existing Mesa Verde Unit wells
+  (# 5 moves to Cottonwood North and back, # 7 is shut in for a week, the
+  upper zone of # 1 is opened and waits ten days for its first test). The
+  battery left with a single producing well was not built as a demo case;
+  the rule is covered by tests.
+- **Add demo allocations** works for any tenant that has gauged production
+  and no allocations, demo or not, and includes closed days.

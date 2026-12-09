@@ -60,7 +60,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
             "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail",
-            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests",
+            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests", "POST /api/app/demo-data/allocations",
             "GET /api/app/battery-equipment/{id}",
             "POST /api/app/battery-equipment/{id}/tank", "PUT /api/app/battery-equipment/{id}/tank/{tankId}",
             "DELETE /api/app/battery-equipment/{id}/tank/{tankId}",
@@ -73,7 +73,9 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/well-tests/{id}/for-well", "POST /api/app/well-tests/{id}/save", "DELETE /api/app/well-tests/{id}",
             "GET /api/app/well-tests/batteries", "GET /api/app/well-tests/{id}/sheet", "POST /api/app/well-tests/{id}/save-sheet",
             "GET /api/app/injection/{id}/for-well", "POST /api/app/injection/{id}/save", "DELETE /api/app/injection/{id}",
-            "GET /api/app/injection/sheet", "POST /api/app/injection/save-sheet"
+            "GET /api/app/injection/sheet", "POST /api/app/injection/save-sheet",
+            "GET /api/app/production/month", "GET /api/app/production/{id}/battery-month", "GET /api/app/production/{id}/for-well",
+            "GET /api/app/production/{id}/well-month", "POST /api/app/production/{id}/recalculate"
         };
 
         var missing = expected.Where(x => !actual.Contains(x)).ToList();
@@ -100,6 +102,9 @@ public class ApiRoutesTests : WellStrapHostTestBase
         Query("/api/app/gauging/{id}/sheet").ShouldBe(new[] { "Date" });
         Query("/api/app/well-tests/{id}/sheet").ShouldBe(new[] { "Date" });
         Query("/api/app/injection/sheet").ShouldBe(new[] { "Date" });
+        Query("/api/app/production/month").ShouldBe(new[] { "Month" });
+        Query("/api/app/production/{id}/battery-month").ShouldBe(new[] { "Month" });
+        Query("/api/app/production/{id}/well-month").ShouldBe(new[] { "Month" });
         Query("/api/app/well-tests/{id}", "delete").ShouldBe(new[] { "Date" });
         Query("/api/app/injection/{id}", "delete").ShouldBe(new[] { "Date", "Product" });
     }

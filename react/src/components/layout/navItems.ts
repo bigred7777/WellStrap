@@ -2,6 +2,7 @@
 export const navItems = [
   { label: 'Wells', to: '/wells', permission: 'WellStrap.Wells' },
   { label: 'Gauging', to: '/gauging', permission: 'WellStrap.Gauging' },
+  { label: 'Production', to: '/production', permission: 'WellStrap.Production' },
   { label: 'Setup', to: '/setup/operators', permission: 'WellStrap.Setup' },
   { label: 'Tenants', to: '/tenants', permission: 'WellStrap.Tenants' },
   { label: 'Users', to: '/users', permission: 'AbpIdentity.Users' },

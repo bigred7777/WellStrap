@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Production;
 
 namespace WellheadDynamics.WellStrap.Lists;
 
@@ -100,8 +102,10 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         await CheckCodedAsync(_statuses, input, id, x => x.Code, x => x.Name);
         entity.SetCode(input.Code);
         entity.SetName(input.Name);
+        var allocationChanges = entity.IsProducing != input.IsProducing || entity.IncludeInAllocation != input.IncludeInAllocation;
         Apply(entity, input);
-        await _statuses.UpdateAsync(entity);
+        await _statuses.UpdateAsync(entity, autoSave: true);
+        await AllocateAgainAsync(allocationChanges);
         return Map(entity);
     }
 
@@ -138,8 +142,10 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         await CheckCodedAsync(_classes, input, id, x => x.Code, x => x.Name);
         entity.SetCode(input.Code);
         entity.SetName(input.Name);
+        var allocationChanges = entity.IsProducing != input.IsProducing;
         Apply(entity, input);
-        await _classes.UpdateAsync(entity);
+        await _classes.UpdateAsync(entity, autoSave: true);
+        await AllocateAgainAsync(allocationChanges);
         return Map(entity);
     }
 
@@ -223,6 +229,18 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         if (others.Any(x => string.Equals(name(x), newName, StringComparison.OrdinalIgnoreCase)))
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Lists.DuplicateName).WithData("Name", newName);
+        }
+    }
+
+    /// <summary>
+    /// Which wells share a battery's production, and which of them count as producing, hangs on these
+    /// flags: when one changes, every battery's open days are allocated again in the same save.
+    /// </summary>
+    private async Task AllocateAgainAsync(bool flagsChanged)
+    {
+        if (flagsChanged)
+        {
+            await LazyServiceProvider.GetRequiredService<AllocationTriggers>().FlagsChangedAsync();
         }
     }
 

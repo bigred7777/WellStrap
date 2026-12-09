@@ -28,8 +28,13 @@ public class DemoDetailPlanBuilderTests
             .Concat(bore.Completions.SelectMany(c => c.Strings.Select(s => (Owner: $"bore {bore.Number} completion {c.Number}", OnCompletion: true, String: s))))
         select (well, entry.Owner, entry.OnCompletion, entry.String);
 
+    private static DemoWell WithCompletions(DemoWell well, Func<DemoCompletion, int, DemoCompletion> change) => well with
+    {
+        Wellbores = well.Wellbores.Select(b => b with { Completions = b.Completions.Select(change).ToList() }).ToList()
+    };
+
     [Fact]
-    public void The_wells_plan_changes_only_by_the_sidetrack_parent()
+    public void The_wells_plan_changes_only_by_the_sidetrack_parent_and_the_allocation_cases()
     {
         static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
@@ -55,6 +60,20 @@ public class DemoDetailPlanBuilderTests
                         : b with { ParentNumber = null, KickOffPoint = null, PlugBackDepth = original.PlugBackDepth }).ToList()
                 }).ToList()
             }).ToList()
+        };
+        // Stage 4 dated three histories back from the day of the load; they too are put back as they were.
+        DemoWell Earlier(DemoWell well) => well.WellNumber switch
+        {
+            DemoDataPlanBuilder.NewZoneCase => WithCompletions(well, (c, i) => i == 0
+                ? c
+                : c with { Assignments = c.Assignments.Select(a => a with { EffectiveDate = new DateOnly(2019, 8, 1) }).ToList() }),
+            DemoDataPlanBuilder.MovedCase or DemoDataPlanBuilder.ShutInCase =>
+                WithCompletions(well, (c, _) => c with { Assignments = c.Assignments.SkipLast(2).ToList() }),
+            _ => well
+        };
+        restored = restored with
+        {
+            Leases = restored.Leases.Select((l, i) => i == 0 ? l with { Wells = l.Wells.Select(Earlier).ToList() } : l).ToList()
         };
         var before = JsonSerializer.Serialize(restored).Replace(",\"ParentNumber\":null,\"KickOffPoint\":null", "");
         Hash(before).ShouldBe("3C3D2A4E3A39A557EBC9B3696A23B9256BEFAE7AD1E88E6CF930B52C2B342930");
