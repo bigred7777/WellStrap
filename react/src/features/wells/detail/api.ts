@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/client'
 import type { ComponentSymbol, PlugSymbol, StringKind } from '@/features/setup/api'
 import { downholeKey, type DepthReference, type NamedRef } from '../api'
+import type { Survey, WellPath } from '../surveys/api'
 
 /*
  * WellStrap's well detail API, as listed by the site's Swagger page. Every call answers with the
@@ -121,6 +122,11 @@ export interface PerforationFields {
 
 export interface Perforation extends PerforationFields {
   id: string
+  /** True vertical depth of the top and bottom, when the wellbore has a path. Worked out by the server. */
+  topTvd?: number | null
+  bottomTvd?: number | null
+  /** Either depth is below the path's last station. */
+  tvdIsProjected?: boolean
   isOpen: boolean
 }
 
@@ -138,6 +144,11 @@ export interface PlugFields {
 
 export interface Plug extends PlugFields {
   id: string
+  /** True vertical depth of the top and bottom, when the wellbore has a path. Worked out by the server. */
+  topTvd?: number | null
+  bottomTvd?: number | null
+  /** Either depth is below the path's last station. */
+  tvdIsProjected?: boolean
   plugType: NamedRef
   /** How the schematic draws it, from its plug type. */
   symbol: PlugSymbol
@@ -154,6 +165,11 @@ export interface FormationTopFields {
 
 export interface FormationTop extends FormationTopFields {
   id: string
+  /** True vertical depth of the top and bottom, when the wellbore has a path. Worked out by the server. */
+  topTvd?: number | null
+  bottomTvd?: number | null
+  /** Either depth is below the path's last station. */
+  tvdIsProjected?: boolean
   formation: NamedRef
 }
 
@@ -202,10 +218,16 @@ export interface WellboreDetail {
   plugs: Plug[]
   formationTops: FormationTop[]
   completions: CompletionDetail[]
+  /** Directional surveys, newest first. */
+  surveys?: Survey[]
+  /** The path from the definitive survey; null or absent when there is none. */
+  path?: WellPath | null
+  totalDepthTvd?: number | null
+  totalDepthTvdIsProjected?: boolean
 }
 
 /** The tab of the well page a warning's record is on. */
-export type WarningTab = 'strings' | 'hole' | 'perforations' | 'plugs'
+export type WarningTab = 'strings' | 'hole' | 'perforations' | 'plugs' | 'surveys'
 
 export interface WellWarning {
   kind: number
@@ -259,7 +281,7 @@ export function useWellDetail(wellId: string, asOf?: string) {
  * Every change answers with the detail as it stands today; that replaces what is on screen.
  * Views of the well as of another date are read again.
  */
-function useDetailMutation<TInput>(wellId: string, mutationFn: (input: TInput) => Promise<WellDetail>) {
+export function useDetailMutation<TInput>(wellId: string, mutationFn: (input: TInput) => Promise<WellDetail>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,

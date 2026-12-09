@@ -6,6 +6,7 @@ export const warningTabs: Record<WarningTab, { label: string; to: string }> = {
   hole: { label: 'Hole and cement', to: '/wells/$wellId/hole' },
   perforations: { label: 'Perforations', to: '/wells/$wellId/perforations' },
   plugs: { label: 'Plugs and junk', to: '/wells/$wellId/plugs' },
+  surveys: { label: 'Surveys', to: '/wells/$wellId/surveys' },
 }
 
 /** Things about the well's downhole records that look wrong. They never stop a save. */
