@@ -20,7 +20,7 @@ public class LeaseWellCounter : ILeaseWellCounter, ITransientDependency
         _executer = executer;
     }
 
-    public async Task<Dictionary<Guid, int>> CountAsync(IEnumerable<Guid> leaseIds)
+    public async Task<Dictionary<Guid, int>> CountAsync(IEnumerable<Guid> leaseIds, IReadOnlyCollection<Guid>? onlyWellIds = null)
     {
         var ids = leaseIds.Distinct().ToList();
         if (ids.Count == 0)
@@ -29,7 +29,7 @@ public class LeaseWellCounter : ILeaseWellCounter, ITransientDependency
         }
 
         var query = (await _wells.GetQueryableAsync())
-            .Where(x => ids.Contains(x.LeaseId))
+            .Where(x => ids.Contains(x.LeaseId) && (onlyWellIds == null || onlyWellIds.Contains(x.Id)))
             .GroupBy(x => x.LeaseId)
             .Select(g => new { LeaseId = g.Key, Count = g.Count() });
         return (await _executer.ToListAsync(query)).ToDictionary(x => x.LeaseId, x => x.Count);

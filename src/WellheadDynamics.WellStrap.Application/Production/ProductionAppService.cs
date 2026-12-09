@@ -69,7 +69,9 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         var days = (await _batteryDays.GetListAsync(x => x.Date >= from && x.Date <= to)).ToLookup(x => x.BatteryId);
 
         // Active batteries, and any other that made something in the month.
-        var batteries = (await _batteries.GetListAsync()).Where(x => x.IsActive || figures.Contains(x.Id)).ToList();
+        var visible = await Scope.VisibleBatteryIdsAsync();
+        var batteries = (await _batteries.GetListAsync())
+            .Where(x => (x.IsActive || figures.Contains(x.Id)) && (visible == null || visible.Contains(x.Id))).ToList();
         var routes = await RouteNamesAsync(batteries);
         var rows = batteries.Select(battery => new BatteryMonthSummaryDto
         {
@@ -96,7 +98,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
 
     public async Task<BatteryMonthDto> GetBatteryMonthAsync(Guid id, GetMonthInput input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var (from, to) = Range(input.Month);
         return await BuildBatteryMonthAsync(battery, input.Month, from, to);
     }
@@ -104,7 +106,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
     [Authorize(WellStrapPermissions.Wells.Default)]
     public async Task<WellProductionDto> GetForWellAsync(Guid id)
     {
-        await _wells.GetAsync(id);
+        await Scope.WellAsync(id);
         var completions = await _completions.OfWellAsync(id);
         var names = await _completions.NamesAsync(completions);
         var ids = completions.Select(x => x.Id).ToList();
@@ -140,7 +142,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
     [Authorize(WellStrapPermissions.Wells.Default)]
     public async Task<ListResultDto<WellDayDto>> GetWellMonthAsync(Guid id, GetMonthInput input)
     {
-        await _wells.GetAsync(id);
+        await Scope.WellAsync(id);
         var (from, to) = Range(input.Month);
         var completions = await _completions.OfWellAsync(id);
         var ids = completions.Select(x => x.Id).ToList();
@@ -181,7 +183,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
     [Authorize(WellStrapPermissions.Gauging.Close)]
     public async Task<BatteryMonthDto> RecalculateAsync(Guid id, RecalculateInput input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var (from, to) = Range(input.Month);
         await _calculator.DaysChangedAsync(id, from, to, input.IncludeClosed);
         return await BuildBatteryMonthAsync(battery, input.Month, from, to);
@@ -193,6 +195,9 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         var figures = (await _production.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to)).OrderBy(x => x.Date).ToList();
         var days = (await _batteryDays.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to)).ToDictionary(x => x.Date);
         var rows = await _wellDays.GetListAsync(x => x.BatteryId == id && x.Date >= from && x.Date <= to);
+
+        // The month is the battery's, so every well on it is listed; only those the user can open are linked.
+        var openable = await Scope.VisibleWellIdsAsync();
 
         // A completion deleted since still has the rows of its closed days; it is named as what it is.
         var completions = (await _completions.ByIdsAsync(rows.Select(x => x.CompletionId).Distinct().ToList())).ToDictionary(x => x.Id);
@@ -240,7 +245,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
                     return new BatteryMonthWellDto
                     {
                         CompletionId = x.Key,
-                        WellId = completion?.WellId,
+                        WellId = completion != null && (openable == null || openable.Contains(completion.WellId)) ? completion.WellId : null,
                         Name = completion == null ? "(deleted well)" : names[x.Key],
                         StatusName = statusId == null ? null : statuses.GetValueOrDefault(statusId.Value),
                         IsProducing = last.IsProducing,

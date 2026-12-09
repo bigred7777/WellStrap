@@ -100,6 +100,31 @@ public class AccessScope : DomainService
         return selection.IsLimited ? (await ReachAsync(selection)).Batteries : null;
     }
 
+    /// <summary>
+    /// The leases the current user may pick from: those assigned, those of an assigned operator, and those
+    /// of the wells they can see. Null means every lease.
+    /// </summary>
+    public async Task<HashSet<Guid>?> VisibleLeaseIdsAsync()
+    {
+        var selection = await CurrentAsync();
+        if (!selection.IsLimited)
+        {
+            return null;
+        }
+
+        var leases = new HashSet<Guid>(selection.Of(AccessKind.Lease));
+        var operators = selection.Of(AccessKind.Operator);
+        if (operators.Count > 0)
+        {
+            leases.UnionWith((await _leases.GetListAsync(x => operators.Contains(x.OperatorId))).Select(x => x.Id));
+        }
+
+        var wells = (await ReachAsync(selection)).Wells;
+        var query = (await _wells.GetQueryableAsync()).Where(x => wells.Contains(x.Id)).Select(x => x.LeaseId).Distinct();
+        leases.UnionWith(await AsyncExecuter.ToListAsync(query));
+        return leases;
+    }
+
     public async Task<bool> CanSeeWellAsync(Guid id)
     {
         var visible = await VisibleWellIdsAsync();

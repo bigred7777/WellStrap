@@ -14,5 +14,6 @@ public interface IBatteryUsageChecker
 /// <summary>Counts the wells on each of the given leases. Leases without wells are absent from the result.</summary>
 public interface ILeaseWellCounter
 {
-    Task<Dictionary<Guid, int>> CountAsync(IEnumerable<Guid> leaseIds);
+    /// <summary>Wells per lease; with <paramref name="onlyWellIds"/>, counting only those wells.</summary>
+    Task<Dictionary<Guid, int>> CountAsync(IEnumerable<Guid> leaseIds, IReadOnlyCollection<Guid>? onlyWellIds = null);
 }
