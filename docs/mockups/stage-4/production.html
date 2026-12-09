@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Production, batteries for a month</title><link rel="stylesheet" href="../mockup.css">
+<style>td.r,th.r{text-align:right;font-variant-numeric:tabular-nums} tr.total td{font-weight:600;border-top:2px solid #cbd5e1} .blank{color:#b45309;font-weight:600} .seg a{display:inline-block;padding:4px 12px;border:1px solid #cbd5e1;text-decoration:none;color:#475569} .seg a.on{background:#0f172a;color:#fff;border-color:#0f172a} .seg a:first-child{border-radius:6px 0 0 6px} .seg a:last-child{border-radius:0 6px 6px 0} tr.open td{background:#f8fafc}</style></head>
+<body>
+<div class="note">Mockup for stage 4. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a class='on' href="#">Production</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · foreman@caprock.example</span></header>
+<main>
+  <h1>Production</h1>
+  <p class="sub">What each battery made in the month, and whether every day could be shared out among its wells.</p>
+  <div class="bar" style="align-items:flex-end">
+    <button class="btn">← November</button><div style="width:170px"><label>Month<input type="month" value="2026-12"></label></div><button class="btn" disabled>Next month →</button>
+    <div style="width:180px"><label>Route<select><option>All routes</option><option>North route</option><option>South route</option></select></label></div>
+    <span style="margin-left:auto" class="muted">December 2026 so far: 8 days</span>
+  </div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Battery</th><th class="r">Wells</th><th class="r">Oil (bbl)</th><th class="r">Water (bbl)</th><th class="r">Gas (MCF)</th><th class="r">Days gauged</th><th>Allocation</th></tr></thead>
+    <tbody>
+      <tr><th colspan="7" class="group">North route</th></tr>
+      <tr><td><a href="#"><b>Mesa Verde Central</b></a></td><td class="r">7</td><td class="r">333.42</td><td class="r">1,033.60</td><td class="r">728</td><td class="r">8 of 8</td><td><span class="badge partial">2 days not allocated</span></td></tr>
+      <tr><td><a href="#"><b>Cottonwood North</b></a></td><td class="r">6</td><td class="r">401.15</td><td class="r">2,210.60</td><td class="r">640</td><td class="r">8 of 8</td><td><span class="badge done">all days allocated</span></td></tr>
+      <tr><td><a href="#"><b>Cottonwood South</b></a></td><td class="r">5</td><td class="r">288.90</td><td class="r">960.25</td><td class="r">410</td><td class="r">8 of 8</td><td><span class="badge done">all days allocated</span></td></tr>
+      <tr><th colspan="7" class="group">South route</th></tr>
+      <tr><td><a href="#"><b>Red Bluff Battery</b></a></td><td class="r">7</td><td class="r">455.05</td><td class="r">1,502.80</td><td class="r">3,120</td><td class="r">8 of 8</td><td><span class="badge done">all days allocated</span></td></tr>
+      <tr><td><a href="#"><b>Sand Creek East</b></a></td><td class="r">1</td><td class="r">96.20</td><td class="r">310.40</td><td class="r">88</td><td class="r">8 of 8</td><td><span class="badge done">all days allocated</span></td></tr>
+      <tr><td><a href="#"><b>Dry Fork Battery</b></a></td><td class="r">4</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">0 of 8</td><td><span class="badge none">not gauged</span></td></tr>
+      <tr class="total"><td>All batteries</td><td></td><td class="r">1,574.72</td><td class="r">6,017.65</td><td class="r">4,986</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">A battery opens its month. "Not allocated" days are days the battery was gauged but its production could not be shared among its wells; the battery's month says why.</p>
+</main>
+</body></html>

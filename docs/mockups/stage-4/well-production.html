@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: A well's Production tab</title><link rel="stylesheet" href="../mockup.css">
+<style>td.r,th.r{text-align:right;font-variant-numeric:tabular-nums} tr.total td{font-weight:600;border-top:2px solid #cbd5e1} .blank{color:#b45309;font-weight:600} .seg a{display:inline-block;padding:4px 12px;border:1px solid #cbd5e1;text-decoration:none;color:#475569} .seg a.on{background:#0f172a;color:#fff;border-color:#0f172a} .seg a:first-child{border-radius:6px 0 0 6px} .seg a:last-child{border-radius:0 6px 6px 0} tr.open td{background:#f8fafc}</style></head>
+<body>
+<div class="note">Mockup for stage 4. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class='on' href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · foreman@caprock.example</span></header>
+<main>
+  <p><a href="#">← Wells</a></p>
+  <h1>Mesa Verde Unit # 5</h1><p class="sub">Caprock Ridge Energy · Active oil well · Rod pump · Mesa Verde Central</p>
+  <div class="tabs"><a href="#">Overview</a><a href="#">Schematic</a><a href="#">Tubulars</a><a href="#">Cement</a><a href="#">Perforations</a><a href="#">Plugs</a><a href="#">Formations</a><a href="#">Fluid levels</a><a href="#">Tests</a><a class="on" href="#">Production</a></div>
+
+  <div class="card">
+    <div class="bar"><h2 style="margin:0">Last 90 days</h2><span class="seg" style="margin-left:14px"><a class="on" href="#">Oil</a><a href="#">Water</a><a href="#">Gas</a></span><span class="muted" style="margin-left:auto">allocated barrels of oil per day</span></div>
+    <svg viewBox="0 0 900 180" style="width:100%;height:180px;margin-top:8px" role="img" aria-label="Allocated oil per day for the last 90 days">
+      <line x1="40" y1="150" x2="890" y2="150" stroke="#cbd5e1"/><line x1="40" y1="95" x2="890" y2="95" stroke="#e2e8f0"/><line x1="40" y1="40" x2="890" y2="40" stroke="#e2e8f0"/>
+      <text x="34" y="154" font-size="11" text-anchor="end" fill="#64748b">0</text><text x="34" y="99" font-size="11" text-anchor="end" fill="#64748b">3</text><text x="34" y="44" font-size="11" text-anchor="end" fill="#64748b">6</text>
+      <rect x="609" y="30" width="9" height="120" fill="#fef3c7"/>
+      <rect x="619" y="30" width="9" height="120" fill="#fef3c7"/>
+      <polyline fill="none" stroke="#0f766e" stroke-width="2" points="40,54 50,57 59,48 69,59 78,51 88,54 97,60 107,51 116,60 126,53 136,60 145,59 155,53 164,46 174,59 183,57 193,50 202,44 212,51 221,54 231,44 241,61 250,46 260,57 269,59 279,60 288,56 298,47 307,59 317,52 327,51 336,56 346,52 355,61 365,62 374,59 384,50 393,55 403,150 412,150 422,150 432,150 441,150 451,150 460,150 470,53 479,54 489,48 498,50 508,58 518,46 527,62 537,56 546,50 556,61 565,55 575,64 584,52 594,50 603,54"/>
+<polyline fill="none" stroke="#0f766e" stroke-width="2" points="632,52 642,54 651,54 661,57 670,50 680,48 689,56 699,53 709,64 718,53 728,54 737,47 747,51 756,60 766,59 775,54 785,65 794,57 804,63 814,64 823,65 833,52 842,64 852,62 861,59 871,51 880,65 890,58"/>
+      <text x="40" y="170" font-size="11" fill="#64748b">Sep 10</text><text x="890" y="170" font-size="11" text-anchor="end" fill="#64748b">Dec 8</text>
+      <text x="430" y="24" font-size="11" fill="#64748b" text-anchor="middle">shut in Oct 18 to 24</text><text x="612" y="24" font-size="11" fill="#b45309" text-anchor="middle">not allocated</text>
+    </svg>
+  </div>
+
+  <h2>By month</h2>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Month</th><th>Battery</th><th class="r">Oil (bbl)</th><th class="r">Water (bbl)</th><th class="r">Gas (MCF)</th><th class="r">Days allocated</th><th class="r">Days producing</th></tr></thead>
+    <tbody>
+      <tr class="open"><td><a href="#"><b>▾ December 2026</b></a></td><td>Mesa Verde Central</td><td class="r">31.84</td><td class="r">98.20</td><td class="r">66</td><td class="r"><span class="blank">6 of 8</span></td><td class="r">8</td></tr>
+      <tr class="open"><td colspan="7" style="padding:0 0 8px 28px">
+        <table>
+          <thead><tr><th>Day</th><th class="r">Oil</th><th class="r">Water</th><th class="r">Gas</th><th>Test used</th><th class="r">Share of oil</th></tr></thead>
+          <tbody>
+            <tr><td>Dec 8</td><td class="r">5.21</td><td class="r">16.10</td><td class="r">11</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">11.9%</td></tr>
+            <tr><td>Dec 7</td><td class="r">5.38</td><td class="r">16.62</td><td class="r">11</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">11.9%</td></tr>
+            <tr><td>Dec 6</td><td class="r">5.02</td><td class="r">15.49</td><td class="r">10</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">11.9%</td></tr>
+            <tr><td>Dec 5</td><td class="r">5.44</td><td class="r">16.80</td><td class="r">11</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">11.9%</td></tr>
+            <tr><td>Dec 4</td><td class="r blank" colspan="3" style="text-align:left">Not allocated: a well on Mesa Verde Central has no test</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">—</td></tr>
+            <tr><td>Dec 3</td><td class="r blank" colspan="3" style="text-align:left">Not allocated: a well on Mesa Verde Central has no test</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">—</td></tr>
+            <tr><td>Dec 2</td><td class="r">5.47</td><td class="r">16.90</td><td class="r">12</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">13.8%</td></tr>
+            <tr><td>Dec 1</td><td class="r">5.32</td><td class="r">16.29</td><td class="r">11</td><td>Nov 21 · 5.10 / 15.30 / 10</td><td class="r">13.8%</td></tr>
+          </tbody>
+        </table></td></tr>
+      <tr><td><a href="#">▸ November 2026</a></td><td>Mesa Verde Central</td><td class="r">158.10</td><td class="r">481.25</td><td class="r">322</td><td class="r">30 of 30</td><td class="r">30</td></tr>
+      <tr><td><a href="#">▸ October 2026</a></td><td>Mesa Verde Central</td><td class="r">127.44</td><td class="r">390.02</td><td class="r">258</td><td class="r">31 of 31</td><td class="r">24</td></tr>
+      <tr><td><a href="#">▸ September 2026</a></td><td>Cottonwood North, then Mesa Verde Central from Sep 16</td><td class="r">161.90</td><td class="r">502.77</td><td class="r">331</td><td class="r">21 of 21</td><td class="r">21</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">A month with days not allocated shows what was allocated and says how many days that covers. Figures begin with the first day the well's battery was gauged.</p>
+  </div>
+</main>
+</body></html>
