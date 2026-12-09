@@ -81,3 +81,76 @@ export function useDeleteInjectionReading() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: injectionKey }),
   })
 }
+
+/** One meter on the day's injection sheet. */
+export interface InjectionSheetRow {
+  completionId: string
+  wellId: string
+  name: string
+  product: InjectionProduct
+  routeId: string | null
+  routeName: string | null
+  /** Set when the row's day is closed by the battery the completion flows to. */
+  closedThrough: string | null
+  canChange: boolean
+  /** The latest reading before the day. */
+  lastDate: string | null
+  lastReading: number | null
+  reading: number | null
+  adjustment: number | null
+  tubingPressure: number | null
+  casingPressure: number | null
+  comments: string | null
+  volume: number | null
+  isEstimated: boolean
+}
+
+export interface InjectionSheet {
+  date: string
+  /** Whether this user may enter readings at all. */
+  canEnter: boolean
+  version: string
+  /** By route, then well, then product. */
+  rows: InjectionSheetRow[]
+}
+
+export interface SaveInjectionRow extends Partial<Omit<SaveInjectionReading, 'date' | 'product'>> {
+  completionId: string
+  product: InjectionProduct
+  remove?: boolean
+}
+
+export interface SaveInjectionSheet {
+  date: string
+  version: string
+  /** Only the rows that changed. */
+  rows: SaveInjectionRow[]
+}
+
+const sheetKey = (date: string) => [...injectionKey, 'sheet', date] as const
+
+export function useInjectionSheet(date: string) {
+  return useQuery({
+    queryKey: sheetKey(date),
+    queryFn: () => apiFetch<InjectionSheet>(`/api/app/injection/sheet?Date=${date}`),
+    // What is on screen is being typed over; it is read again when asked, not behind the user's back.
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  })
+}
+
+/** Saves what changed. The answer is the sheet as it now is, which replaces the one on screen. */
+export function useSaveInjectionSheet(date: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: SaveInjectionSheet) => apiFetch<InjectionSheet>('/api/app/injection/save-sheet', { method: 'POST', body: input }),
+    onSuccess: async (sheet) => {
+      queryClient.setQueryData(sheetKey(date), sheet)
+      // Later days measure from this day's readings, and the wells' tabs show them.
+      await queryClient.invalidateQueries({
+        queryKey: injectionKey,
+        predicate: (query) => !(query.queryKey[1] === 'sheet' && query.queryKey[2] === date),
+      })
+    },
+  })
+}

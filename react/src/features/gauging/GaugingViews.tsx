@@ -13,7 +13,7 @@ export function GaugingViews() {
       {views.map((view) => (
         <Link
           key={view.to}
-          to={view.to as never}
+          to={view.to}
           activeOptions={{ exact: view.exact, includeSearch: false }}
           className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           activeProps={{ className: 'bg-slate-100 text-slate-900' }}

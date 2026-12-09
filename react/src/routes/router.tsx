@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/re
 import { AppLayout } from '@/components/layout/AppLayout'
 import { DemoDataPage } from '@/features/demo-data/DemoDataPage'
 import { GaugingPage } from '@/features/gauging/GaugingPage'
+import { InjectionSheetPage } from '@/features/gauging/InjectionSheetPage'
 import { parseGaugingSearch } from '@/features/gauging/search'
 import { SheetPage } from '@/features/gauging/SheetPage'
 import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
@@ -124,6 +125,13 @@ const sheetRoute = createRoute({
   path: '/gauging/$batteryId/$date',
   component: SheetPage,
 })
+const injectionSheetRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/gauging/injection',
+  component: InjectionSheetPage,
+  // The day, route and filter live in the address, as on the battery list.
+  validateSearch: parseGaugingSearch,
+})
 const testBatteriesRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/gauging/tests', component: TestBatteriesPage })
 const testSheetRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -158,6 +166,7 @@ const routeTree = rootRoute.addChildren([
     wellRoute.addChildren(wellRoutes),
     gaugingRoute,
     testBatteriesRoute,
+    injectionSheetRoute,
     testSheetRoute,
     sheetRoute,
     setupRoute.addChildren(setupRoutes),
