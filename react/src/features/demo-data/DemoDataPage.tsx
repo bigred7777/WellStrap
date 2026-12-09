@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
 export function DemoDataPage() {
@@ -21,6 +21,10 @@ export function DemoDataPage() {
   // Offered once tests are in: allocation shares production by the wells' tests, so the tests are added first.
   const canAddAllocations =
     !load.isSuccess && !addAllocations.isSuccess && !canAddTests && !addTests.isPending && status.data?.canAddAllocations === true
+  const addSurveys = useAddDemoSurveys()
+  // Offered once the well detail is in: a survey belongs to a wellbore, and the detail is what gives the demo wells theirs.
+  const canAddSurveys =
+    !load.isSuccess && !addSurveys.isSuccess && !canAddDetail && !addDetail.isPending && status.data?.canAddSurveys === true
 
   return (
     <div className="max-w-2xl">
@@ -33,7 +37,7 @@ export function DemoDataPage() {
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addSurveys.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -96,6 +100,35 @@ export function DemoDataPage() {
           {addAllocations.isPending && (
             <p role="status" className="text-sm text-slate-600">
               Sharing each gauged day&apos;s production among the wells. This can take up to a minute; stay on this page.
+            </p>
+          )}
+        </div>
+      )}
+
+      {addSurveys.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">
+            A few demo wells now have directional surveys. Start with Mesa Verde Unit # 2H: its Surveys tab, and &ldquo;Along the
+            path&rdquo; on its Schematic tab.
+          </p>
+          <Link to="/wells" className="font-medium underline">
+            Open the well list
+          </Link>
+        </div>
+      )}
+
+      {canAddSurveys && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo wells were loaded before wells had directional surveys. You can add surveys to a few of them now: two
+            horizontal wells, a sidetrack, a deviated well and one surveyed for inclination only. Only the demo wells are touched.
+          </p>
+          <Button onClick={() => addSurveys.mutate()} disabled={addSurveys.isPending}>
+            {addSurveys.isPending ? 'Adding demo surveys…' : 'Add demo surveys'}
+          </Button>
+          {addSurveys.isPending && (
+            <p role="status" className="text-sm text-slate-600">
+              Adding surveys to the demo wells. This takes a few seconds; stay on this page.
             </p>
           )}
         </div>

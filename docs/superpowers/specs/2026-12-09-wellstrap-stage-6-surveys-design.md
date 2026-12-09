@@ -309,3 +309,35 @@ fresh load. Generated, deterministic, nothing from the research data:
 - The plotting code (plain SVG, as the production chart is).
 - How bands are offset from the path and joined at bends.
 - The paste parser's tolerance beyond what section 9 lists.
+
+## As built
+
+Where this section and the ones above disagree, this section is right.
+
+- A sidetrack's path is its parent's stations above the kick-off point, one
+  station on the parent's path at that point, and its own stations below.
+  Stations a sidetrack's survey repeats at or above the kick-off point are
+  ignored.
+- A survey's type cannot be changed to one its stations do not suit.
+- A definitive survey with no stations gives the wellbore no path.
+- A sidetrack survey's summary speaks of its own stations; kick-off, landing
+  and lateral length come from the whole path from the wellhead.
+- The server rounds what it hands the screens to the hundredth and samples
+  the path at every station and at most 50 ft apart.
+- A plan and a parent wellbore are drawn on the chosen survey's vertical
+  section, not their own.
+- The routes are `POST .../save-survey-stations/{surveyId}` and
+  `POST .../make-survey-definitive/{surveyId}`.
+- The demo has six surveys, not five: the sidetrack's parent has a gyro
+  survey so that the sidetrack can be placed on it.
+- The Surveys tab comes after Fluid levels. One survey is shown at a time.
+- Schematic along the path: widths are the straight view's, scaled down so
+  the widest is 16 units either side of the hole; the drawing is only as
+  tall as the path's shape needs; the view is in the address (`view=path`);
+  Ctrl and the wheel zoom about the middle of the depths shown and dragging
+  does not move the view; items carry their names as hover titles instead
+  of side labels; a component or plug too short to see is drawn long enough
+  to click. The details panel's TVD and inclination are read from the
+  path's points.
+- The demo page's note after adding surveys names Mesa Verde Unit # 2H only;
+  the second horizontal has to be found.

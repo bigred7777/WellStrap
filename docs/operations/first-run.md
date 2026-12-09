@@ -618,6 +618,89 @@ Two things to know:
 - Wells are matched on where they are today. A well moved off a route
   leaves that route's users, history included.
 
+## 16. Surveys and trajectory (stage 6)
+
+This stage records directional surveys and works out where each wellbore
+goes: true vertical depth, how far north and east, and how sharply it turns.
+Stop the site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade command adds two tables. There are no new permissions: surveys
+are part of a well, so they follow the wells' view, edit and delete
+permissions, and a limited user sees them only on wells they can see.
+
+1. Open **Setup**, **Demo data**. Expected: an **Add demo surveys** button.
+   (A tenant loaded fresh at this stage already has them and shows no
+   button.) Choose it. Expected within a few seconds: a note that a few demo
+   wells now have surveys, naming Mesa Verde Unit # 2H.
+2. Open **Mesa Verde Unit # 2H** and its **Surveys** tab. Expected: a gyro
+   survey under wellbore 1, and under the sidetrack a plan and an MWD survey,
+   the MWD marked **Definitive**.
+3. Choose the sidetrack's MWD survey. Expected: a summary (deepest station,
+   greatest inclination close to 90°, greatest dogleg, "kicks off about",
+   "lands about", lateral length), a **Section view** and a **Plan view**
+   with the plan dashed and the original hole in grey, and the stations
+   table with the entered columns (MD, inclination, azimuth) apart from the
+   calculated ones (TVD, north, east, vertical section, dogleg).
+4. Choose **Add a survey**: wellbore 1, type MWD, any date, and save. On
+   the new survey's row choose **Stations**, paste these four lines and
+   choose **Save stations**:
+
+   ```
+   MD	Incl	Azim
+   0	0	0
+   1000	1.5	45
+   2000	abc	45
+   ```
+
+   Expected: nothing is saved; the dialog says `Line 4: "abc" is not a
+   number.` Change `abc` to `3` and save. Expected: the survey lists 3
+   stations. Delete that survey again.
+5. Open the **Perforations** tab. Expected: a **TVD (ft)** column; for
+   perforations out in the lateral the two ends come to nearly the same
+   depth. Anything below the last survey station is marked **projected**.
+   The **Overview** tab shows total depth with its TVD, and a line saying
+   where the survey kicks off and lands.
+6. Open the **Schematic** tab and choose the sidetrack. Expected: a **View**
+   switch, **Straight** chosen and the drawing as before. Choose **Along the
+   path**. Expected: the same casing, tubing and perforations laid along the
+   curve and the lateral, with measured depth marked every 1,000 ft, true
+   vertical depth up the side and vertical section along the bottom. It is
+   to one scale, so a long lateral is a long thin drawing: type a **From**
+   and **To** around the curve to look closer.
+7. Choose anything on the bent drawing. Expected: the details panel ends
+   with its true vertical depth and the inclination there. Tick **Show as a
+   list**: the same items as in the straight view. **Download SVG** saves
+   the bent drawing.
+8. Open **Mesa Verde Unit # 3**, **Surveys**. Expected: one gyro survey that
+   builds to about 35° and holds it; its perforations have TVDs several
+   hundred feet less than their measured depths.
+9. Open **Mesa Verde Unit # 4**, **Surveys**. Expected: an inclination-only
+   survey with no azimuth, north or east columns and no plots. Its
+   **Schematic** tab has no **View** switch: without direction there is
+   nowhere to put the well except straight down. Its perforations still
+   have TVDs.
+10. One more demo well, a horizontal drilled as one hole, has a plan and a
+    survey. The page does not name it: it is on another lease, among the
+    wells whose numbers end in H. This step is optional.
+
+Two things to know:
+
+- A wellbore's path comes from the one survey marked definitive. A plan can
+  never be definitive. Changing which survey is definitive changes every
+  TVD shown for that wellbore at once; nothing is stored.
+- A sidetrack's survey starts at its kick-off point and is placed on the
+  parent's definitive survey. If the parent has none, the sidetrack is
+  worked out as if it started at surface and the well shows a warning.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
