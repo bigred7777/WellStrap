@@ -10,7 +10,7 @@ The AGPL requires that if you modify Dealer Dynamo and let others use it over a 
 
 ## Commercial license
 
-A commercial license lets you use and modify Dealer Dynamo without the AGPL's source-sharing obligations. It suits:
+A commercial license lets you use and modify WellStrap without the AGPL's source-sharing obligations. It suits:
 
 - software vendors building a proprietary product on Dealer Dynamo;
 - dealer groups that want to keep their customisations private;
