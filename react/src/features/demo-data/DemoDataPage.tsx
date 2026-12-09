@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoDetail, useAddDemoGauging, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
 export function DemoDataPage() {
@@ -17,6 +17,10 @@ export function DemoDataPage() {
   const addTests = useAddDemoTests()
   // Offered to a tenant whose demo wells were loaded before wells had tests and injection readings.
   const canAddTests = !load.isSuccess && !addTests.isSuccess && status.data?.canAddTests === true
+  const addAllocations = useAddDemoAllocations()
+  // Offered once tests are in: allocation shares production by the wells' tests, so the tests are added first.
+  const canAddAllocations =
+    !load.isSuccess && !addAllocations.isSuccess && !canAddTests && !addTests.isPending && status.data?.canAddAllocations === true
 
   return (
     <div className="max-w-2xl">
@@ -24,12 +28,12 @@ export function DemoDataPage() {
       <p className="mb-6 text-sm text-slate-600">
         Demo data is a fictional operator, Caprock Ridge Energy, with about 40 leases, 12 batteries and 300 wells, most of them with
         casing, tubing, rods, cement and perforations, ninety days of tank gauges, meter readings and run tickets at the batteries, a
-        year of well tests, and ninety days of injection readings.
+        year of well tests, and ninety days of injection readings. Each gauged day&rsquo;s production is shared among the wells.
         Every well&rsquo;s comments begin &ldquo;Demo data.&rdquo; Nothing in it
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -66,6 +70,32 @@ export function DemoDataPage() {
           {addGauging.isPending && (
             <p role="status" className="text-sm text-slate-600">
               Adding tanks, meters and entries to the demo batteries. This can take up to a minute; stay on this page.
+            </p>
+          )}
+        </div>
+      )}
+
+      {addAllocations.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">Every gauged day&apos;s production is now shared among the wells.</p>
+          <Link to="/production" className="font-medium underline">
+            Open Production
+          </Link>
+        </div>
+      )}
+
+      {canAddAllocations && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            The batteries were gauged before production was shared among wells. You can share every gauged day&apos;s production among
+            the wells now, closed days included. Nothing that was entered is changed.
+          </p>
+          <Button onClick={() => addAllocations.mutate()} disabled={addAllocations.isPending}>
+            {addAllocations.isPending ? 'Adding demo allocations…' : 'Add demo allocations'}
+          </Button>
+          {addAllocations.isPending && (
+            <p role="status" className="text-sm text-slate-600">
+              Sharing each gauged day&apos;s production among the wells. This can take up to a minute; stay on this page.
             </p>
           )}
         </div>

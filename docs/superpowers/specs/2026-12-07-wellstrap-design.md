@@ -229,3 +229,16 @@ provides.
 - Stage 3B is built. Well tests carry a "use for allocation" mark that
   stage 4 reads; run time (down time) was left out of 3B and belongs with
   stage 4's production views.
+- Stage 4 is built: each gauged day's battery production is shared among
+  the battery's wells by their tests in use, stored per well per day, and
+  redone by the save that changes a figure, a test, an assignment or a
+  status flag. Closed days are redone only when their battery figure
+  changes or when someone who may close periods asks for it.
+- Run time (down time) was not built in stage 4 either: a well that is down
+  is shown by its status, and a status change is how a day is taken out of
+  a well's share. Hours down within a day remain an open item.
+- The default Shut-in and Temporarily abandoned statuses take part in
+  allocation for new tenants. A tenant created earlier keeps its flags and
+  ticks them in Setup (guide step 14).
+- Monthly figures on the production screens are sums of the stored days;
+  there are no stored month totals, and no regulatory report yet.
