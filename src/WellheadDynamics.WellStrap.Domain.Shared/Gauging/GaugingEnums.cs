@@ -36,3 +36,12 @@ public enum DayState
     Partial = 1,
     Done = 2
 }
+
+/// <summary>What is put into an injection well. Water and other are measured in barrels, gas and CO2 in MCF.</summary>
+public enum InjectionProduct
+{
+    Water = 1,
+    Gas = 2,
+    CarbonDioxide = 3,
+    Other = 4
+}
