@@ -76,7 +76,9 @@ public class GaugingAppService : WellStrapAppService, IGaugingAppService
     {
         var date = input.Date;
         var filter = input.Filter?.Trim();
+        var visible = await Scope.VisibleBatteryIdsAsync();
         var batteries = (await _batteries.GetListAsync(x => x.IsActive && (input.RouteId == null || x.RouteId == input.RouteId)))
+            .Where(x => visible == null || visible.Contains(x.Id))
             .Where(x => filter.IsNullOrEmpty() || x.Name.Contains(filter!, StringComparison.OrdinalIgnoreCase))
             .ToList();
         var ids = batteries.Select(x => x.Id).ToList();
@@ -137,7 +139,7 @@ public class GaugingAppService : WellStrapAppService, IGaugingAppService
 
     public async Task<SheetDto> GetSheetAsync(Guid id, GetSheetInput input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         CheckNotFuture(input.Date);
         return await BuildSheetAsync(battery, input.Date);
     }
@@ -145,7 +147,7 @@ public class GaugingAppService : WellStrapAppService, IGaugingAppService
     [Authorize(WellStrapPermissions.Gauging.Enter)]
     public async Task<SheetDto> SaveSheetAsync(Guid id, SaveSheetDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var date = input.Date;
         CheckNotFuture(date);
         if (Version(await LoadDayAsync(id, date)) != input.Version)
@@ -267,7 +269,7 @@ public class GaugingAppService : WellStrapAppService, IGaugingAppService
     [Authorize(WellStrapPermissions.Gauging.Close)]
     public async Task<ClosingDto> CloseAsync(Guid id, CloseDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         if (input.ClosedThrough > Today)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Gauging.CloseAfterToday);
@@ -281,7 +283,7 @@ public class GaugingAppService : WellStrapAppService, IGaugingAppService
     [Authorize(WellStrapPermissions.Gauging.Close)]
     public async Task<RecalculateResultDto> RecalculateAsync(Guid id)
     {
-        await _batteries.GetAsync(id);
+        await Scope.BatteryAsync(id);
         return new RecalculateResultDto { RowsChanged = await _calculator.RebuildBatteryAsync(id) };
     }
 

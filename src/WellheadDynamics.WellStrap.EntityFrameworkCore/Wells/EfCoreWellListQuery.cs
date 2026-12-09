@@ -43,6 +43,12 @@ public class EfCoreWellListQuery : IWellListQuery, ITransientDependency
             join o in db.Operators on l.OperatorId equals o.Id
             select new { w, l, o };
 
+        if (filter.OnlyWellIds != null)
+        {
+            var only = filter.OnlyWellIds;
+            query = query.Where(x => only.Contains(x.w.Id));
+        }
+
         if (filter.OperatorId != null)
         {
             query = query.Where(x => x.l.OperatorId == filter.OperatorId);

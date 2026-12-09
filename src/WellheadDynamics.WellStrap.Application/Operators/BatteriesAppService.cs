@@ -1,3 +1,6 @@
+using Volo.Abp.Authorization.Permissions;
+using WellheadDynamics.WellStrap.Access;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,14 +40,30 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
 
     public async Task<ListResultDto<BatteryDto>> GetListAsync(bool includeInactive = false)
     {
-        var list = await _batteries.GetListAsync(x => includeInactive || x.IsActive);
+        var only = await PickableAsync();
+        var list = (await _batteries.GetListAsync(x => includeInactive || x.IsActive)).Where(x => only == null || only.Contains(x.Id)).ToList();
         return new ListResultDto<BatteryDto>((await MapAsync(list)).OrderBy(x => x.Name).ToList());
     }
 
     public async Task<BatteryDto> GetAsync(Guid id)
     {
+        var only = await PickableAsync();
+        if (only != null && !only.Contains(id))
+        {
+            throw new Volo.Abp.Domain.Entities.EntityNotFoundException(typeof(Battery), id);
+        }
+
         return (await MapAsync(new[] { await _batteries.GetAsync(id) })).Single();
     }
+
+    /// <summary>
+    /// The batteries someone limited may see here; null is all of them. Holding Setup means managing every
+    /// battery, so the list is whole for them.
+    /// </summary>
+    private async Task<HashSet<Guid>?> PickableAsync() =>
+        await LazyServiceProvider.GetRequiredService<IPermissionChecker>().IsGrantedAsync(WellStrapPermissions.Setup)
+            ? null
+            : await Scope.VisibleBatteryIdsAsync();
 
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryDto> CreateAsync(SaveBatteryDto input)
@@ -83,6 +102,7 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
         }
 
         await _batteries.DeleteAsync(id);
+        await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(AccessKind.Battery, id);
     }
 
     private async Task ApplyAsync(Battery entity, SaveBatteryDto input)

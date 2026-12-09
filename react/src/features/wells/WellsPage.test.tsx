@@ -27,6 +27,22 @@ function listReturns(items: object[] | ((params: URLSearchParams) => object[]), 
 }
 
 describe('WellsPage', () => {
+  it('tells a limited user what their access is limited to', async () => {
+    listReturns([row(1)])
+    server.use(
+      http.get('*/api/app/user-access/mine', () => HttpResponse.json({ isLimited: true, assigned: [{ kind: 3, name: 'North Loop' }] })),
+    )
+    renderWithProviders(<WellsPage />, viewOnly)
+    expect(await screen.findByRole('note')).toHaveTextContent('Your access is limited to: North Loop (route).')
+  })
+
+  it('shows no note to someone who sees everything', async () => {
+    listReturns([row(1)])
+    renderWithProviders(<WellsPage />, viewOnly)
+    await screen.findAllByRole('row')
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
   it('shows lease and well number, operator, API, county, status, lift, battery, route and foreman', async () => {
     listReturns([row(7)])
     renderWithProviders(<WellsPage />, viewOnly)

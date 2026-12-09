@@ -116,7 +116,8 @@ export interface TestBattery {
 
 export interface TestSheetRow {
   completionId: string
-  wellId: string
+  /** Null when the well is on the battery's sheet but outside the user's own access: named, not opened. */
+  wellId: string | null
   name: string
   liftTypeName: string | null
   /** The latest test before the day. */

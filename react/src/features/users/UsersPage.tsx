@@ -4,7 +4,11 @@ import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAppConfig } from '@/lib/api/appConfig'
 import { usePermission } from '@/lib/permissions'
+import { useAccessSummaries } from './accessApi'
+import { AccessDialog } from './AccessDialog'
+import { accessSummaryText, nothingAssigned } from './accessText'
 import { usersPageSize, useUsers, type User } from './api'
 import { UserDialog } from './UserDialog'
 
@@ -19,7 +23,13 @@ export function UsersPage() {
   /** `'new'` while creating, a user while editing, `null` when the dialog is closed. */
   const [editing, setEditing] = useState<User | 'new' | null>(null)
 
+  /** The user whose access is being set, or null. */
+  const [accessOf, setAccessOf] = useState<User | null>(null)
+  const me = useAppConfig().data?.currentUser.userName
+
   const users = useUsers(filter, page)
+  // What each user can see, for whoever may change it.
+  const access = useAccessSummaries(canUpdate)
   const total = users.data?.totalCount ?? 0
   const first = total === 0 ? 0 : page * usersPageSize + 1
   const last = Math.min((page + 1) * usersPageSize, total)
@@ -50,7 +60,7 @@ export function UsersPage() {
       </form>
 
       <div className="mb-4">
-        <ErrorMessage error={users.error} />
+        <ErrorMessage error={users.error ?? access.error} />
       </div>
 
       {users.isPending && <p role="status" className="text-sm text-slate-500">Loading users…</p>}
@@ -65,6 +75,7 @@ export function UsersPage() {
                 <TableHead>User name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>State</TableHead>
+                {canUpdate && <TableHead>Access</TableHead>}
                 {canUpdate && <TableHead className="text-right">Actions</TableHead>}
               </TableRow>
             </TableHeader>
@@ -77,7 +88,22 @@ export function UsersPage() {
                     <Badge variant={user.isActive ? 'success' : 'muted'}>{user.isActive ? 'Active' : 'Inactive'}</Badge>
                   </TableCell>
                   {canUpdate && (
-                    <TableCell className="text-right">
+                    <TableCell>
+                      {access.data && (
+                        <span className={accessSummaryText(access.data.get(user.id)) === nothingAssigned ? 'font-semibold text-amber-700' : undefined}>
+                          {accessSummaryText(access.data.get(user.id))}
+                        </span>
+                      )}
+                    </TableCell>
+                  )}
+                  {canUpdate && (
+                    <TableCell className="space-x-2 text-right">
+                      {/* Nobody changes their own access. */}
+                      {user.userName !== me && (
+                        <Button variant="outline" size="sm" onClick={() => setAccessOf(user)}>
+                          Access
+                        </Button>
+                      )}
                       <Button variant="outline" size="sm" onClick={() => setEditing(user)}>
                         Edit
                       </Button>
@@ -103,6 +129,8 @@ export function UsersPage() {
           </div>
         </>
       )}
+
+      {accessOf !== null && <AccessDialog key={accessOf.id} user={accessOf} onClose={() => setAccessOf(null)} />}
 
       {editing !== null && (
         <UserDialog

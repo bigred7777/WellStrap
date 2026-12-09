@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
+import { AccessNote } from '@/features/access/AccessNote'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate, todayIso } from '@/features/wells/format'
@@ -27,6 +28,9 @@ export function TestBatteriesPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold">Gauging</h1>
+      <div className="mt-3">
+        <AccessNote />
+      </div>
       <GaugingViews />
       <p className="my-4 text-sm text-slate-600">
         Well tests by battery. Open a battery to enter the tests of its wells for a day. A well counts as tested recently when it has

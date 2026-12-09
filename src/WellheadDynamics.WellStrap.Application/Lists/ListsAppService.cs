@@ -1,3 +1,4 @@
+using WellheadDynamics.WellStrap.Access;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
@@ -74,6 +75,19 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         var item = await _items.GetAsync(id);
         ThrowIfInUse(await _usage.IsInUseAsync(item.Kind, id));
         await _items.DeleteAsync(item);
+
+        // Users assigned to a route or a person that no longer exists lose that assignment and stay limited.
+        AccessKind? kind = item.Kind switch
+        {
+            ListKind.Route => AccessKind.Route,
+            ListKind.Foreman => AccessKind.Foreman,
+            ListKind.Superintendent => AccessKind.Superintendent,
+            _ => null
+        };
+        if (kind != null)
+        {
+            await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(kind.Value, id);
+        }
     }
 
     // Statuses

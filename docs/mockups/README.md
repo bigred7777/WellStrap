@@ -7,3 +7,4 @@ picture of each in the stage's `images/` folder.
 - [Stage 3A: battery gauging](stage-3a/README.md)
 - [Stage 3B: well tests and injection](stage-3b/README.md)
 - [Stage 4: production views and allocation](stage-4/README.md)
+- [Stage 5: access restrictions](stage-5/README.md)

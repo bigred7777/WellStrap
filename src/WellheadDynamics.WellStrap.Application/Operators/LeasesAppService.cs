@@ -1,3 +1,6 @@
+using Volo.Abp.Authorization.Permissions;
+using WellheadDynamics.WellStrap.Access;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,14 +35,30 @@ public class LeasesAppService : WellStrapAppService, ILeasesAppService
         var leases = operatorId == null
             ? await _leases.GetListAsync()
             : await _leases.GetListAsync(x => x.OperatorId == operatorId);
-        var dtos = await MapAsync(leases);
+        var only = await PickableAsync();
+        var dtos = await MapAsync(leases.Where(x => only == null || only.Contains(x.Id)).ToList());
         return new ListResultDto<LeaseDto>(dtos.OrderBy(x => x.OperatorName).ThenBy(x => x.Name).ToList());
     }
 
     public async Task<LeaseDto> GetAsync(Guid id)
     {
+        var only = await PickableAsync();
+        if (only != null && !only.Contains(id))
+        {
+            throw new Volo.Abp.Domain.Entities.EntityNotFoundException(typeof(Lease), id);
+        }
+
         return (await MapAsync(new[] { await _leases.GetAsync(id) })).Single();
     }
+
+    /// <summary>
+    /// The leases someone limited may see here; null is all of them. Holding Setup means managing every
+    /// lease, so the list is whole for them.
+    /// </summary>
+    private async Task<HashSet<Guid>?> PickableAsync() =>
+        await LazyServiceProvider.GetRequiredService<IPermissionChecker>().IsGrantedAsync(WellStrapPermissions.Setup)
+            ? null
+            : await Scope.VisibleLeaseIdsAsync();
 
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<LeaseDto> CreateAsync(SaveLeaseDto input)
@@ -75,6 +94,7 @@ public class LeasesAppService : WellStrapAppService, ILeasesAppService
         }
 
         await _leases.DeleteAsync(id);
+        await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(AccessKind.Lease, id);
     }
 
     private async Task CheckNameAsync(Guid operatorId, string name, Guid? exceptId)
@@ -101,7 +121,8 @@ public class LeasesAppService : WellStrapAppService, ILeasesAppService
     {
         var operatorIds = leases.Select(x => x.OperatorId).Distinct().ToList();
         var names = (await _operators.GetListAsync(x => operatorIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.Name);
-        var counts = await _wellCounter.CountAsync(leases.Select(x => x.Id));
+        // Someone limited is told how many of a lease's wells are theirs; with Setup, how many it has.
+        var counts = await _wellCounter.CountAsync(leases.Select(x => x.Id), await PickableAsync() == null ? null : await Scope.VisibleWellIdsAsync());
         return leases.Select(x => new LeaseDto
         {
             Id = x.Id,

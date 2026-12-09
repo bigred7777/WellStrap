@@ -1,5 +1,6 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Fragment, useEffect } from 'react'
+import { AccessNote } from '@/features/access/AccessNote'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
 import { Input } from '@/components/ui/input'
@@ -104,6 +105,9 @@ export function GaugingPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold">Gauging</h1>
+      <div className="mt-3">
+        <AccessNote />
+      </div>
       <GaugingViews />
       <p className="mt-4 text-sm text-slate-600">
         Batteries for {date === today ? 'today' : 'one day'}: {longDayText(date)}. Open a battery to enter its readings.

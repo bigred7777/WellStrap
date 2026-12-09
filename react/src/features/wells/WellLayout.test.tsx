@@ -185,6 +185,7 @@ describe('WellLayout', () => {
     renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1' })
 
     expect(await screen.findByRole('heading', { name: 'Well not found' })).toBeInTheDocument()
+    expect(screen.getByText('It may have been deleted, the link may be wrong, or it is not in your access.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to wells' })).toHaveAttribute('href', '/wells')
     expect(screen.queryByRole('navigation', { name: 'Well' })).not.toBeInTheDocument()
   })

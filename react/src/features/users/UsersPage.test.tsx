@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
+import { accessSummary, answerPickers, userAccess } from './accessTestData'
 import { UsersPage } from './UsersPage'
 
 const view = { grantedPolicies: { 'AbpIdentity.Users': true } }
@@ -39,6 +40,50 @@ function listReturns(items: object[], totalCount = items.length) {
 }
 
 describe('UsersPage', () => {
+  it('says what each user can see, and marks a limited user with nothing assigned', async () => {
+    listReturns([user(1), user(2), user(3)])
+    server.use(
+      http.get('*/api/app/user-access', () =>
+        HttpResponse.json({ items: [accessSummary('id-2', { routes: 2, foremen: 1 }), accessSummary('id-3')] }),
+      ),
+    )
+    renderWithProviders(<UsersPage />, all)
+
+    expect(await screen.findByRole('columnheader', { name: 'Access' })).toBeInTheDocument()
+    expect(within(await screen.findByRole('row', { name: /user1@/ })).getByText('Everything')).toBeInTheDocument()
+    expect(await screen.findByText('Limited: 2 routes, 1 foreman')).toBeInTheDocument()
+    expect(screen.getByText('Limited: nothing assigned')).toHaveClass('text-amber-700')
+  })
+
+  it('offers Access on every row but your own, and opens the dialog for that user', async () => {
+    // The signed-in user in tests is "admin".
+    listReturns([user(1, { userName: 'admin' }), user(2)])
+    server.use(
+      http.get('*/api/app/user-access', () => HttpResponse.json({ items: [] })),
+      http.get('*/api/app/user-access/id-2', () => HttpResponse.json(userAccess())),
+    )
+    answerPickers()
+    renderWithProviders(<UsersPage />, all)
+
+    const mine = await screen.findByRole('row', { name: /admin/ })
+    expect(within(mine).queryByRole('button', { name: 'Access' })).not.toBeInTheDocument()
+    expect(within(mine).getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('row', { name: /user2@/ })).getByRole('button', { name: 'Access' }))
+    expect(await screen.findByRole('dialog', { name: 'Access for user2' })).toBeInTheDocument()
+  })
+
+  it('has no Access column or action for someone who may not edit users', async () => {
+    listReturns([user(1), user(2)])
+    let asked = 0
+    server.use(http.get('*/api/app/user-access', () => (asked++, HttpResponse.json({ items: [] }))))
+    renderWithProviders(<UsersPage />, view)
+
+    await screen.findByRole('row', { name: /user1@/ })
+    expect(screen.queryByRole('columnheader', { name: 'Access' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Access' })).not.toBeInTheDocument()
+    expect(asked).toBe(0)
+  })
+
   it('lists users with name, email and active state', async () => {
     listReturns([user(1), user(2, { isActive: false })])
     renderWithProviders(<UsersPage />, view)

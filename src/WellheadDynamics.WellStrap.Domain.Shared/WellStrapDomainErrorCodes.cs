@@ -112,6 +112,14 @@ public static class WellStrapDomainErrorCodes
         public const string InterestOutOfRange = "WellStrap:Completions:InterestOutOfRange";
     }
 
+    public static class Access
+    {
+        public const string NotYourOwn = "WellStrap:Access:NotYourOwn";
+        public const string UnknownAssignment = "WellStrap:Access:UnknownAssignment";
+        public const string OutsideYourAccess = "WellStrap:Access:OutsideYourAccess";
+        public const string WouldLeaveYourAccess = "WellStrap:Access:WouldLeaveYourAccess";
+    }
+
     public static class Production
     {
         public const string InvalidMonth = "WellStrap:Production:InvalidMonth";

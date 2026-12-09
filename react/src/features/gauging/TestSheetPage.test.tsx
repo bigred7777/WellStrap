@@ -105,6 +105,14 @@ describe('TestSheetPage', () => {
     expect(await screen.findByRole('link', { name: 'Mesa Verde Unit 1' })).toHaveAttribute('href', '/wells/well-1/tests')
   })
 
+  it('names a well outside the user\'s access without a link', async () => {
+    answer(sheet({ rows: [row(1), row(2, { name: 'Juniper Flat 3', wellId: null })] }))
+    renderWithProviders(<TestSheetPage />, { grantedPolicies: { ...gaugingGranted.grantedPolicies, 'WellStrap.Wells': true }, ...at() })
+    expect(await screen.findByRole('link', { name: 'Mesa Verde Unit 1' })).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: /Juniper Flat 3/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Juniper Flat 3' })).not.toBeInTheDocument()
+  })
+
   it('takes rates as typed, and with hours shows the rates the volumes work out to', async () => {
     answer()
     renderWithProviders(<TestSheetPage />, { ...gaugingGranted, ...at() })

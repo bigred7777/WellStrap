@@ -242,3 +242,13 @@ provides.
   ticks them in Setup (guide step 14).
 - Monthly figures on the production screens are sums of the stored days;
   there are no stored month totals, and no regulatory report yet.
+- Stage 5 is built. A user is unlimited until an administrator limits them
+  to operators, leases, routes, batteries, foremen or superintendents; every
+  application service asks one scope service, and a test fails for any
+  service method that has not been decided as scoped or open.
+- A limited user's scope is worked out on each request from every
+  completion's current history row. That is a tenant-wide read; it wants a
+  cache or a stored "current assignment" before tenants with tens of
+  thousands of wells.
+- Area office, engineer, well group, status and single-well assignments were
+  left out of stage 5.

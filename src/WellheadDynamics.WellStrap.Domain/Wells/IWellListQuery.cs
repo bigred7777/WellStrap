@@ -4,7 +4,10 @@ using System.Threading.Tasks;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
-/// <summary>What the well list may be narrowed by. The completion filters must all be met by the same completion.</summary>
+/// <summary>
+/// What the well list may be narrowed by. The completion filters must all be met by the same completion.
+/// <c>OnlyWellIds</c> is what a limited user can see; null is everything.
+/// </summary>
 public record WellListFilter(
     string? Text = null,
     Guid? OperatorId = null,
@@ -14,7 +17,8 @@ public record WellListFilter(
     Guid? LiftTypeId = null,
     Guid? RouteId = null,
     Guid? ForemanId = null,
-    string? State = null);
+    string? State = null,
+    IReadOnlyCollection<Guid>? OnlyWellIds = null);
 
 public enum WellListSort
 {

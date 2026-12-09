@@ -81,6 +81,10 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var completion = await _completionManager.CreateAsync(
             well, wellbore.Id, input.Completion.Name, input.Assignment.EffectiveDate, ToValues(input.Assignment));
         await ApplyAsync(completion, input.Completion);
+        if (!await Scope.WouldSeeAsync(well, new[] { completion }))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Access.OutsideYourAccess);
+        }
 
         await _wells.InsertAsync(well, autoSave: true);
         await _completions.InsertAsync(completion, autoSave: true);
@@ -90,16 +94,17 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
 
     public async Task<WellOverviewDto> GetAsync(Guid id)
     {
-        return await BuildAsync(await _wells.GetAsync(id));
+        return await BuildAsync(await Scope.WellAsync(id));
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> UpdateAsync(Guid id, UpdateWellDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _wellManager.MoveToLeaseAsync(well, input.LeaseId);
         await _wellManager.ChangeIdentityAsync(well, input.WellNumber, input.ApiNumber);
         await ApplyAsync(well, input);
+        await CheckStaysAsync(well, input.ConfirmLeavesAccess);
         await _wells.UpdateAsync(well, autoSave: true);
         return await BuildAsync(well);
     }
@@ -107,7 +112,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task DeleteAsync(Guid id)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var completions = await _completions.GetListAsync(x => x.WellId == id, includeDetails: false);
         var batteries = await Allocation.BatteriesOfAsync(completions.Select(x => x.Id).ToList());
         await Cleaner.DeleteForWellAsync(id, completions.Select(x => x.Id));
@@ -120,7 +125,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> AddWellboreAsync(Guid id, SaveWellboreDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var wellbore = well.AddWellbore(GuidGenerator.Create());
         Apply(wellbore, input);
         well.SetWellboreParent(wellbore.Id, input.ParentWellboreId);
@@ -131,7 +136,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> UpdateWellboreAsync(Guid id, Guid wellboreId, SaveWellboreDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         Apply(well.GetWellbore(wellboreId), input);
         well.SetWellboreParent(wellboreId, input.ParentWellboreId);
         await _wells.UpdateAsync(well, autoSave: true);
@@ -139,12 +144,13 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     }
 
     [Authorize(WellStrapPermissions.Wells.Delete)]
-    public async Task<WellOverviewDto> DeleteWellboreAsync(Guid id, Guid wellboreId)
+    public async Task<WellOverviewDto> DeleteWellboreAsync(Guid id, Guid wellboreId, bool confirmLeavesAccess = false)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var wellbore = well.GetWellbore(wellboreId);
         well.RemoveWellbore(wellboreId);
         var completions = await _completions.GetListAsync(x => x.WellboreId == wellboreId, includeDetails: false);
+        await CheckStaysAsync(well, confirmLeavesAccess, without: completions.Select(x => x.Id).ToHashSet());
         var batteries = await Allocation.BatteriesOfAsync(completions.Select(x => x.Id).ToList());
         await Cleaner.DeleteForWellboreAsync(wellboreId, completions.Select(x => x.Id));
         await _completions.DeleteManyAsync(completions, autoSave: true);
@@ -156,7 +162,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> AddCompletionAsync(Guid id, Guid wellboreId, SaveCompletionDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         if (input.FirstAssignment == null)
         {
             throw new UserFriendlyException(L["WellStrap:Completions:FirstAssignmentRequired"]);
@@ -180,10 +186,11 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
     }
 
     [Authorize(WellStrapPermissions.Wells.Delete)]
-    public async Task<WellOverviewDto> DeleteCompletionAsync(Guid id, Guid completionId)
+    public async Task<WellOverviewDto> DeleteCompletionAsync(Guid id, Guid completionId, bool confirmLeavesAccess = false)
     {
         var (well, completion) = await GetPairAsync(id, completionId);
         await _completionManager.CheckCanDeleteAsync(completion);
+        await CheckStaysAsync(well, confirmLeavesAccess, without: new HashSet<Guid> { completionId });
         var batteries = BatteriesOf(completion);
         await Cleaner.DeleteForCompletionAsync(completionId);
         await _completions.DeleteAsync(completionId, autoSave: true);
@@ -197,6 +204,7 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var (well, completion) = await GetPairAsync(id, completionId);
         var batteries = BatteriesOf(completion);
         await _completionManager.RecordChangeAsync(completion, input.EffectiveDate, ToValues(input));
+        await CheckStaysAsync(well, input.ConfirmLeavesAccess);
         await _completions.UpdateAsync(completion, autoSave: true);
         await Allocation.AssignmentsChangedAsync(completionId, input.EffectiveDate, batteries);
         return await BuildAsync(well);
@@ -210,18 +218,20 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         var batteries = BatteriesOf(completion);
         var was = completion.Assignments.FirstOrDefault(x => x.Id == assignmentId)?.EffectiveDate ?? input.EffectiveDate;
         await _completionManager.CorrectAsync(completion, assignmentId, input.EffectiveDate, ToValues(input));
+        await CheckStaysAsync(well, input.ConfirmLeavesAccess);
         await _completions.UpdateAsync(completion, autoSave: true);
         await Allocation.AssignmentsChangedAsync(completionId, was < input.EffectiveDate ? was : input.EffectiveDate, batteries);
         return await BuildAsync(well);
     }
 
     [Authorize(WellStrapPermissions.Wells.Delete)]
-    public async Task<WellOverviewDto> DeleteAssignmentAsync(Guid id, Guid completionId, Guid assignmentId)
+    public async Task<WellOverviewDto> DeleteAssignmentAsync(Guid id, Guid completionId, Guid assignmentId, bool confirmLeavesAccess = false)
     {
         var (well, completion) = await GetPairAsync(id, completionId);
         var batteries = BatteriesOf(completion);
         var from = completion.Assignments.FirstOrDefault(x => x.Id == assignmentId)?.EffectiveDate;
         completion.RemoveAssignment(assignmentId);
+        await CheckStaysAsync(well, confirmLeavesAccess);
         await _completions.UpdateAsync(completion, autoSave: true);
         if (from != null)
         {
@@ -230,9 +240,30 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         return await BuildAsync(well);
     }
 
+    /// <summary>
+    /// Someone limited is about to save a change. If the well, as it now stands in memory, would no
+    /// longer be in their access, the change is refused until they have said they know; the screen asks
+    /// and sends the change again. Completions being deleted are left out of the reckoning.
+    /// </summary>
+    private async Task CheckStaysAsync(Well well, bool confirmed, HashSet<Guid>? without = null)
+    {
+        if (confirmed || !(await Scope.CurrentAsync()).IsLimited)
+        {
+            return;
+        }
+
+        // The repository hands back the tracked completions, so the one just changed is as changed.
+        var completions = (await _completions.GetListAsync(x => x.WellId == well.Id, includeDetails: true))
+            .Where(x => without == null || !without.Contains(x.Id));
+        if (!await Scope.WouldSeeAsync(well, completions))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Access.WouldLeaveYourAccess);
+        }
+    }
+
     private async Task<(Well well, Completion completion)> GetPairAsync(Guid wellId, Guid completionId)
     {
-        var well = await _wells.GetAsync(wellId);
+        var well = await Scope.WellAsync(wellId);
         var completion = await _completions.GetAsync(completionId);
         if (completion.WellId != wellId)
         {

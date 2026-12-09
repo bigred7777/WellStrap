@@ -45,13 +45,13 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
 
     public async Task<BatteryEquipmentDto> GetAsync(Guid id)
     {
-        return await MapAsync(await _batteries.GetAsync(id));
+        return await MapAsync(await Scope.BatteryAsync(id));
     }
 
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> CreateTankAsync(Guid id, SaveTankDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         await _equipment.AddTankAsync(battery, Values(input));
         return await MapAsync(battery);
     }
@@ -59,7 +59,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> UpdateTankAsync(Guid id, Guid tankId, SaveTankDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var tank = await GetTankAsync(battery, tankId);
         var before = (tank.BarrelsPerInch, tank.UsesStrapTable, tank.Product);
         await _equipment.ChangeTankAsync(tank, Values(input));
@@ -75,7 +75,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> DeleteTankAsync(Guid id, Guid tankId)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         await _equipment.RemoveTankAsync(await GetTankAsync(battery, tankId));
         return await MapAsync(battery);
     }
@@ -83,7 +83,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> SaveStrapTableAsync(Guid id, Guid tankId, SaveStrapTableDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var tank = await GetTankAsync(battery, tankId);
         await _equipment.SetStrapTableAsync(
             tank, input.EffectiveDate, input.Rows.Select(x => new StrapRow(x.Height, x.Barrels, x.BarrelsPerInch)));
@@ -94,7 +94,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> DeleteStrapTableAsync(Guid id, Guid strapTableId)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var table = await _strapTables.GetAsync(strapTableId);
         await GetTankAsync(battery, table.TankId);
         await _equipment.RemoveStrapTableAsync(table);
@@ -105,7 +105,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> CreateMeterAsync(Guid id, SaveMeterDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         await _equipment.AddMeterAsync(battery, Values(input));
         return await MapAsync(battery);
     }
@@ -113,7 +113,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> UpdateMeterAsync(Guid id, Guid meterId, SaveMeterDto input)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         var meter = await GetMeterAsync(battery, meterId);
         var before = (meter.Product, meter.Counts);
         await _equipment.ChangeMeterAsync(meter, Values(input));
@@ -128,7 +128,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
     [Authorize(WellStrapPermissions.Setup)]
     public async Task<BatteryEquipmentDto> DeleteMeterAsync(Guid id, Guid meterId)
     {
-        var battery = await _batteries.GetAsync(id);
+        var battery = await Scope.BatteryAsync(id);
         await _equipment.RemoveMeterAsync(await GetMeterAsync(battery, meterId));
         return await MapAsync(battery);
     }

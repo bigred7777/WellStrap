@@ -68,7 +68,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
 
     public async Task<WellDetailDto> GetAsync(Guid id, DateOnly? asOf = null)
     {
-        return await BuildAsync(await _wells.GetAsync(id), asOf);
+        return await BuildAsync(await Scope.WellAsync(id), asOf);
     }
 
     // Strings
@@ -76,7 +76,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> RunStringAsync(Guid id, RunStringDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var created = await _stringManager.RunAsync(
             well, input.WellboreId, input.CompletionId, input.StringTypeId, input.RunDate, input.TopDepth,
             input.CopyComponentsFromStringId);
@@ -160,7 +160,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddHoleSectionAsync(Guid id, SaveHoleSectionDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var section = await _downhole.AddHoleSectionAsync(well, input.WellboreId, input.Top, input.Bottom, input.Diameter);
         section.Comments = DetailRules.Clean(input.Comments);
         await _holeSections.InsertAsync(section, autoSave: true);
@@ -170,7 +170,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdateHoleSectionAsync(Guid id, Guid holeSectionId, SaveHoleSectionDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var section = Owned(await _holeSections.GetAsync(holeSectionId), x => x.WellId, id);
         await _downhole.ChangeHoleSectionAsync(section, input.Top, input.Bottom, input.Diameter);
         section.Comments = DetailRules.Clean(input.Comments);
@@ -181,7 +181,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeleteHoleSectionAsync(Guid id, Guid holeSectionId)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _holeSections.DeleteAsync(Owned(await _holeSections.GetAsync(holeSectionId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);
     }
@@ -191,7 +191,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddCementJobAsync(Guid id, SaveCementJobDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var job = await _downhole.AddCementJobAsync(
             well, input.WellboreId, input.StringId, input.Top, input.Bottom, input.TopMethodId, input.JobDate);
         job.Comments = DetailRules.Clean(input.Comments);
@@ -203,7 +203,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdateCementJobAsync(Guid id, Guid cementJobId, SaveCementJobDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var job = Owned(await _cementJobs.GetAsync(cementJobId), x => x.WellId, id);
         await _downhole.ChangeCementJobAsync(job, input.StringId, input.Top, input.Bottom, input.TopMethodId, input.JobDate);
         job.Comments = DetailRules.Clean(input.Comments);
@@ -215,7 +215,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeleteCementJobAsync(Guid id, Guid cementJobId)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _cementJobs.DeleteAsync(Owned(await _cementJobs.GetAsync(cementJobId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);
     }
@@ -225,7 +225,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddPerforationAsync(Guid id, SavePerforationDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var perforation = await _downhole.AddPerforationAsync(well, input.CompletionId, ToValues(input));
         await _perforations.InsertAsync(perforation, autoSave: true);
         return await BuildAsync(well);
@@ -234,7 +234,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdatePerforationAsync(Guid id, Guid perforationId, SavePerforationDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var perforation = Owned(await _perforations.GetAsync(perforationId), x => x.WellId, id);
         await _downhole.ChangePerforationAsync(perforation, ToValues(input));
         await _perforations.UpdateAsync(perforation, autoSave: true);
@@ -244,7 +244,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeletePerforationAsync(Guid id, Guid perforationId)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _perforations.DeleteAsync(Owned(await _perforations.GetAsync(perforationId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);
     }
@@ -254,7 +254,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddPlugAsync(Guid id, SavePlugDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var plug = await _downhole.AddPlugAsync(well, input.WellboreId, ToValues(input));
         await _plugs.InsertAsync(plug, autoSave: true);
         return await BuildAsync(well);
@@ -263,7 +263,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdatePlugAsync(Guid id, Guid plugId, SavePlugDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var plug = Owned(await _plugs.GetAsync(plugId), x => x.WellId, id);
         await _downhole.ChangePlugAsync(plug, ToValues(input));
         await _plugs.UpdateAsync(plug, autoSave: true);
@@ -273,7 +273,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeletePlugAsync(Guid id, Guid plugId)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _plugs.DeleteAsync(Owned(await _plugs.GetAsync(plugId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);
     }
@@ -283,7 +283,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddFormationTopAsync(Guid id, SaveFormationTopDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var top = await _downhole.AddFormationTopAsync(well, input.WellboreId, input.FormationId, input.Top, input.Bottom);
         top.Comments = DetailRules.Clean(input.Comments);
         await _formationTops.InsertAsync(top, autoSave: true);
@@ -293,7 +293,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdateFormationTopAsync(Guid id, Guid formationTopId, SaveFormationTopDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var top = Owned(await _formationTops.GetAsync(formationTopId), x => x.WellId, id);
         await _downhole.ChangeFormationTopAsync(top, input.FormationId, input.Top, input.Bottom);
         top.Comments = DetailRules.Clean(input.Comments);
@@ -304,7 +304,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeleteFormationTopAsync(Guid id, Guid formationTopId)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _formationTops.DeleteAsync(Owned(await _formationTops.GetAsync(formationTopId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);
     }
@@ -314,7 +314,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddFluidLevelAsync(Guid id, SaveFluidLevelDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var level = await _downhole.AddFluidLevelAsync(well, input.CompletionId, ToValues(input));
         await _fluidLevels.InsertAsync(level, autoSave: true);
         return await BuildAsync(well);
@@ -323,7 +323,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdateFluidLevelAsync(Guid id, Guid fluidLevelId, SaveFluidLevelDto input)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         var level = Owned(await _fluidLevels.GetAsync(fluidLevelId), x => x.WellId, id);
         await _downhole.ChangeFluidLevelAsync(level, ToValues(input));
         await _fluidLevels.UpdateAsync(level, autoSave: true);
@@ -333,7 +333,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeleteFluidLevelAsync(Guid id, Guid fluidLevelId)
     {
-        var well = await _wells.GetAsync(id);
+        var well = await Scope.WellAsync(id);
         await _fluidLevels.DeleteAsync(Owned(await _fluidLevels.GetAsync(fluidLevelId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);
     }
@@ -342,7 +342,7 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
 
     private async Task<(Well well, TubularString s)> GetStringAsync(Guid wellId, Guid stringId)
     {
-        var well = await _wells.GetAsync(wellId);
+        var well = await Scope.WellAsync(wellId);
         return (well, Owned(await _strings.GetAsync(stringId), x => x.WellId, wellId));
     }
 
