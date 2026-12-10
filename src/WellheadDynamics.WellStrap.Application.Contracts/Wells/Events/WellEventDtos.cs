@@ -99,6 +99,9 @@ public class WellEventDetailDto : WellEventDto
     /// <summary>The number of the job's approved budget: a reference. Its amount is with the job costs, for those who may see them.</summary>
     public string? AfeNumber { get; set; }
 
+    /// <summary>Set for an event of the Drilling category.</summary>
+    public WellheadDynamics.WellStrap.Drilling.DrillingJobDto? Drilling { get; set; }
+
     /// <summary>The daily log, in the order the work was done.</summary>
     public List<WellEventDayDto> Days { get; set; } = new();
 
@@ -147,6 +150,9 @@ public class SaveWellEventDto
     public string? Comments { get; set; }
 
     public ExpenseClass? ExpenseClass { get; set; }
+
+    /// <summary>Needed when the category is Drilling; ignored otherwise.</summary>
+    public WellheadDynamics.WellStrap.Drilling.SaveDrillingJobDto? Drilling { get; set; }
 }
 
 /// <summary>The part of an event entered from the field.</summary>

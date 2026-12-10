@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210184016_AddDrillingOperations";
+    public override string LastMigrationId => "20261210184452_AddDrillingJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2089,6 +2089,46 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("WsUserAccessAssignments");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingJob", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("ProposedDepth")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<string>("Rig")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<string>("Supervisor")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellboreId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellEventId")
+                    .IsUnique();
+
+                b.HasIndex("WellboreId");
+
+                b.ToTable("WsDrillingJobs");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingOperation", b =>
@@ -5873,9 +5913,16 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(9, 2)
                     .HasColumnType("decimal(9,2)");
 
+                b.Property<decimal?>("ProposedDepth")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
                 b.Property<string>("Section")
                     .HasMaxLength(64)
                     .HasColumnType("nvarchar(64)");
+
+                b.Property<DateOnly?>("SpudDate")
+                    .HasColumnType("date");
 
                 b.Property<string>("Survey")
                     .HasMaxLength(64)
@@ -5888,6 +5935,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("TotalDepth")
                     .HasPrecision(9, 2)
                     .HasColumnType("decimal(9,2)");
+
+                b.Property<DateOnly?>("TotalDepthDate")
+                    .HasColumnType("date");
 
                 b.Property<Guid>("WellId")
                     .HasColumnType("uniqueidentifier");

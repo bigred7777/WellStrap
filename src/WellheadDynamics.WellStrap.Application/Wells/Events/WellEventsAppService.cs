@@ -231,7 +231,8 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
 
     private static WellEventValues ToValues(SaveWellEventDto x) => new(
         x.Category, x.Summary, x.ReasonId, x.StatusId, x.DownFrom, x.BackOn, x.WorkStarted, x.WorkEnded, x.Contractor, x.WhatFailed, x.FailureCause,
-        x.FailureDepth, x.Comments, x.ExpenseClass);
+        x.FailureDepth, x.Comments, x.ExpenseClass,
+        x.Drilling == null ? null : new Drilling.DrillingJobValues(x.Drilling.WellboreId, x.Drilling.Rig, x.Drilling.Supervisor, x.Drilling.ProposedDepth));
 
     private async Task<List<WellEventDto>> MapAsync(IReadOnlyList<WellEvent> events)
     {
@@ -254,7 +255,25 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         dto.Days = e.Days.OrderBy(x => x.WorkDate)
             .Select(x => new WellEventDayDto { Id = x.Id, WorkDate = x.WorkDate, Hours = x.Hours, Narrative = x.Narrative }).ToList();
         dto.ClosedDaysLeft = await ClosedDaysLeftAsync(e);
+        dto.Drilling = await DrillingAsync(e);
         return dto;
+    }
+
+    private async Task<Drilling.DrillingJobDto?> DrillingAsync(WellEvent e)
+    {
+        var job = e.Category != WellEventCategory.Drilling ? null
+            : await LazyServiceProvider.LazyGetRequiredService<IRepository<Drilling.DrillingJob, Guid>>().FirstOrDefaultAsync(x => x.WellEventId == e.Id);
+        if (job == null)
+        {
+            return null;
+        }
+
+        var bore = (await _wells.GetAsync(e.WellId)).GetWellbore(job.WellboreId);
+        return new Drilling.DrillingJobDto
+        {
+            WellboreId = bore.Id, WellboreName = Reports.ReportText.Wellbore(bore), Rig = job.Rig, Supervisor = job.Supervisor,
+            ProposedDepth = job.ProposedDepth, SpudDate = bore.SpudDate, TotalDepthDate = bore.TotalDepthDate
+        };
     }
 
     private record Names(Dictionary<Guid, string> Wells, Dictionary<Guid, string?> Routes, Dictionary<Guid, string> Items, HashSet<Guid> WithCosts);

@@ -324,6 +324,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         wellbore.KellyBushingHeight = input.KellyBushingHeight;
         wellbore.DepthReference = input.DepthReference;
         wellbore.KickOffPoint = input.KickOffPoint;
+        wellbore.SpudDate = input.SpudDate;
+        wellbore.TotalDepthDate = input.TotalDepthDate;
+        wellbore.ProposedDepth = input.ProposedDepth;
         wellbore.EndOfCurve = input.EndOfCurve;
         wellbore.IsHorizontal = input.IsHorizontal;
         wellbore.Comments = Clean(input.Comments);
@@ -466,6 +469,9 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
                 TotalDepth = b.TotalDepth,
                 PlugBackDepth = b.PlugBackDepth,
                 KickOffPoint = b.KickOffPoint,
+                SpudDate = b.SpudDate,
+                TotalDepthDate = b.TotalDepthDate,
+                ProposedDepth = b.ProposedDepth,
                 ParentWellboreId = b.ParentWellboreId,
                 EndOfCurve = b.EndOfCurve,
                 IsHorizontal = b.IsHorizontal,

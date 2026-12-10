@@ -47,6 +47,15 @@ public class Wellbore : FullAuditedEntity<Guid>, IMultiTenant
 
     public decimal? KickOffPoint { get; set; }
 
+    /// <summary>The day drilling began.</summary>
+    public DateOnly? SpudDate { get; set; }
+
+    /// <summary>The day total depth was reached.</summary>
+    public DateOnly? TotalDepthDate { get; set; }
+
+    /// <summary>How deep the wellbore is meant to go, in feet of measured depth.</summary>
+    public decimal? ProposedDepth { get; set; }
+
     /// <summary>
     /// The wellbore this one was sidetracked from, at <see cref="KickOffPoint"/>. Set through
     /// <see cref="Well.SetWellboreParent"/>, which keeps it inside the well and free of loops.

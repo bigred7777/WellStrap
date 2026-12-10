@@ -74,6 +74,7 @@ public class WellStrapDbContext :
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ServiceCompany> ServiceCompanies { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.EventCost> EventCosts { get; set; }
     public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingOperation> DrillingOperations { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingJob> DrillingJobs { get; set; }
     public DbSet<WellEvent> WellEvents { get; set; }
     public DbSet<WellEventDay> WellEventDays { get; set; }
 
@@ -311,6 +312,7 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.TotalDepth).HasPrecision(9, 2);
             b.Property(x => x.PlugBackDepth).HasPrecision(9, 2);
             b.Property(x => x.KickOffPoint).HasPrecision(9, 2);
+            b.Property(x => x.ProposedDepth).HasPrecision(9, 2);
             b.Property(x => x.EndOfCurve).HasPrecision(9, 2);
             b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
             b.HasIndex(x => new { x.WellId, x.Number }).IsUnique().HasFilter(NotDeleted);
@@ -562,6 +564,17 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.Name).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxOperationNameLength);
             b.Property(x => x.Code).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxOperationCodeLength);
             b.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingJob>(b =>
+        {
+            b.ToTable("WsDrillingJobs", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Rig).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxRigLength);
+            b.Property(x => x.Supervisor).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxSupervisorLength);
+            b.Property(x => x.ProposedDepth).HasPrecision(7, 1);
+            b.HasIndex(x => x.WellEventId).IsUnique();
+            b.HasIndex(x => x.WellboreId);
         });
 
         builder.Entity<WellEvent>(b =>

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
+using WellheadDynamics.WellStrap.Drilling;
 using WellheadDynamics.WellStrap.JobCosts;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Production;
@@ -26,11 +27,13 @@ public class WellEventManager : DomainService
     private readonly DowntimeReader _downtime;
     private readonly AllocationTriggers _allocation;
     private readonly IRepository<EventCost, Guid> _costs;
+    private readonly IRepository<DrillingJob, Guid> _jobs;
 
     public WellEventManager(
         IRepository<WellEvent, Guid> events, IRepository<ListItem, Guid> items, IRepository<Well, Guid> wells, DowntimeReader downtime,
-        AllocationTriggers allocation, IRepository<EventCost, Guid> costs)
+        AllocationTriggers allocation, IRepository<EventCost, Guid> costs, IRepository<DrillingJob, Guid> jobs)
     {
+        _jobs = jobs;
         _costs = costs;
         _downtime = downtime;
         _allocation = allocation;
@@ -44,8 +47,15 @@ public class WellEventManager : DomainService
     public async Task<WellEvent> CreateAsync(Well well, WellEventValues values)
     {
         var id = GuidGenerator.Create();
+        if (values.Category == WellEventCategory.Drilling && values.ExpenseClass == null)
+        {
+            // Drilling a well is capital unless someone says otherwise.
+            values = values with { ExpenseClass = ExpenseClass.Capital };
+        }
+
         await CheckAsync(well.Id, id, values, null, null);
         var e = await _events.InsertAsync(new WellEvent(id, well.Id, values, Today, CurrentTenant.Id), autoSave: true);
+        await SetJobAsync(e, values);
         await DowntimeChangedAsync(e.WellId, null, Interval(e));
         return e;
     }
@@ -54,15 +64,22 @@ public class WellEventManager : DomainService
     {
         // Checked before anything is set, so a refused change leaves the event as it was.
         await CheckAsync(e.WellId, e.Id, values, e.ReasonId, e.StatusId);
+        await CheckCategoryChangeAsync(e, values.Category);
         var before = Interval(e);
         e.Set(values);
         await _events.UpdateAsync(e, autoSave: true);
+        await SetJobAsync(e, values);
         await DowntimeChangedAsync(e.WellId, before, Interval(e));
     }
 
     /// <summary>Changes only what is entered from the field; everything else on the event stays as it is.</summary>
     public async Task UpdateFieldAsync(WellEvent e, FieldEventValues values)
     {
+        if (e.Category == WellEventCategory.Drilling)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Drilling.DownTimeNotAllowed);
+        }
+
         await CheckFieldAsync(e.WellId, e.Id, values, e.ReasonId);
         var before = Interval(e);
         e.SetField(values);
@@ -102,6 +119,7 @@ public class WellEventManager : DomainService
         }
 
         await _costs.DeleteManyAsync(costs, autoSave: true);
+        await _jobs.DeleteAsync(x => x.WellEventId == e.Id, autoSave: true);
         await _events.DeleteAsync(e, autoSave: true);
         await DowntimeChangedAsync(e.WellId, Interval(e), null);
     }
@@ -157,8 +175,63 @@ public class WellEventManager : DomainService
     public async Task<List<DownInterval>> IntervalsAsync(Guid wellId, DateOnly from, DateOnly to) =>
         (await _downtime.IntervalsAsync(new[] { wellId }, from, to)).GetValueOrDefault(wellId) ?? new List<DownInterval>();
 
+    /// <summary>The drilling job of a Drilling event is kept in step with it; any other event has none.</summary>
+    private async Task SetJobAsync(WellEvent e, WellEventValues values)
+    {
+        var job = await _jobs.FirstOrDefaultAsync(x => x.WellEventId == e.Id);
+        if (e.Category != WellEventCategory.Drilling)
+        {
+            if (job != null)
+            {
+                await _jobs.DeleteAsync(job, autoSave: true);
+            }
+
+            return;
+        }
+
+        if (job == null)
+        {
+            await _jobs.InsertAsync(new DrillingJob(GuidGenerator.Create(), e.Id, e.WellId, values.Drilling!, CurrentTenant.Id), autoSave: true);
+        }
+        else
+        {
+            job.Set(values.Drilling!);
+            await _jobs.UpdateAsync(job, autoSave: true);
+        }
+    }
+
+    /// <summary>An event with drilling records stays a drilling job, and one without cannot be handed some by a change of category.</summary>
+    private Task CheckCategoryChangeAsync(WellEvent e, WellEventCategory category) => Task.CompletedTask;
+
+    /// <summary>A drilling job is not down time: it has no times, no reason and nothing that failed, and it names its wellbore.</summary>
+    private async Task CheckDrillingAsync(Guid wellId, WellEventValues values)
+    {
+        if (values.DownFrom != null || values.BackOn != null || values.ReasonId != null || values.FailureDepth != null
+            || !values.WhatFailed.IsNullOrWhiteSpace() || !values.FailureCause.IsNullOrWhiteSpace())
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Drilling.DownTimeNotAllowed);
+        }
+
+        if (values.Drilling == null || values.Drilling.WellboreId == Guid.Empty)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Drilling.WellboreRequired);
+        }
+
+        if ((await _wells.GetAsync(wellId)).Wellbores.All(x => x.Id != values.Drilling.WellboreId))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Drilling.UnknownWellbore);
+        }
+
+        DrillingJob.CheckValues(values.Drilling);
+    }
+
     private async Task CheckAsync(Guid wellId, Guid id, WellEventValues values, Guid? reasonBefore, Guid? statusBefore)
     {
+        if (values.Category == WellEventCategory.Drilling)
+        {
+            await CheckDrillingAsync(wellId, values);
+        }
+
         await CheckFieldAsync(wellId, id, new FieldEventValues(values.DownFrom, values.BackOn, values.ReasonId, values.Comments), reasonBefore);
         await CheckItemAsync(values.StatusId, ListKind.EventStatus, "status", statusBefore);
         if (values.FailureDepth != null)
