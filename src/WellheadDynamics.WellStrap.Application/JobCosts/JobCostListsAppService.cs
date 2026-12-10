@@ -33,7 +33,7 @@ public class JobCostListsAppService : WellStrapAppService, IJobCostListsAppServi
     public async Task<ExpenseItemDto> CreateExpenseItemAsync(SaveExpenseItemDto input)
     {
         await CheckItemNameAsync(input.Name, null);
-        var item = new ExpenseItem(GuidGenerator.Create(), input.Name, input.Code, CurrentTenant.Id) { IsActive = input.IsActive, SortOrder = input.SortOrder };
+        var item = new ExpenseItem(GuidGenerator.Create(), input.Name, input.Code, CurrentTenant.Id) { IsActive = input.IsActive, SortOrder = input.SortOrder, DrillingClass = input.DrillingClass };
         await _items.InsertAsync(item, autoSave: true);
         return Map(item);
     }
@@ -46,6 +46,7 @@ public class JobCostListsAppService : WellStrapAppService, IJobCostListsAppServi
         item.Set(input.Name, input.Code);
         item.IsActive = input.IsActive;
         item.SortOrder = input.SortOrder;
+        item.DrillingClass = input.DrillingClass;
         await _items.UpdateAsync(item, autoSave: true);
         return Map(item);
     }
@@ -121,7 +122,7 @@ public class JobCostListsAppService : WellStrapAppService, IJobCostListsAppServi
         }
     }
 
-    private static ExpenseItemDto Map(ExpenseItem x) => new() { Id = x.Id, Name = x.Name, Code = x.Code, IsActive = x.IsActive, SortOrder = x.SortOrder };
+    private static ExpenseItemDto Map(ExpenseItem x) => new() { Id = x.Id, Name = x.Name, Code = x.Code, IsActive = x.IsActive, SortOrder = x.SortOrder, DrillingClass = x.DrillingClass };
 
     private static ServiceCompanyDto Map(ServiceCompany x) =>
         new() { Id = x.Id, Name = x.Name, ShortName = x.ShortName, VendorNumber = x.VendorNumber, Phone = x.Phone, IsActive = x.IsActive };

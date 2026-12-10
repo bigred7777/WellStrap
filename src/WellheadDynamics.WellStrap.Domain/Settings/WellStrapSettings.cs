@@ -12,4 +12,7 @@ public static class WellStrapSettings
 
     /// <summary>"true" once a tenant has been given its starting expense items, so they are offered only once.</summary>
     public const string ExpenseItemsOffered = Prefix + ".ExpenseItemsOffered";
+
+    /// <summary>"true" once a tenant has been given its starting drilling operations.</summary>
+    public const string DrillingOperationsOffered = Prefix + ".DrillingOperationsOffered";
 }

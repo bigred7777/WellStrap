@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210143900_AddProductionTargets";
+    public override string LastMigrationId => "20261210184016_AddDrillingOperations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2091,6 +2091,65 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsUserAccessAssignments");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingOperation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Name");
+
+                b.ToTable("WsDrillingOperations");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.BatteryDailyProduction", b =>
             {
                 b.Property<Guid>("Id")
@@ -3168,6 +3227,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatorId")
                     .HasColumnType("uniqueidentifier")
                     .HasColumnName("CreatorId");
+
+                b.Property<int?>("DrillingClass")
+                    .HasColumnType("int");
 
                 b.Property<string>("ExtraProperties")
                     .IsRequired()

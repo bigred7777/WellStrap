@@ -73,6 +73,7 @@ public class WellStrapDbContext :
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ExpenseItem> ExpenseItems { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ServiceCompany> ServiceCompanies { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.EventCost> EventCosts { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingOperation> DrillingOperations { get; set; }
     public DbSet<WellEvent> WellEvents { get; set; }
     public DbSet<WellEventDay> WellEventDays { get; set; }
 
@@ -551,6 +552,15 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.ShortName).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
             b.Property(x => x.VendorNumber).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
             b.Property(x => x.Phone).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
+            b.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingOperation>(b =>
+        {
+            b.ToTable("WsDrillingOperations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxOperationNameLength);
+            b.Property(x => x.Code).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxOperationCodeLength);
             b.HasIndex(x => new { x.TenantId, x.Name });
         });
 
