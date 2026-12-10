@@ -256,6 +256,13 @@ public abstract class ReportTestBase : AccessTestBase
             }
         }
 
+        // An event on a well of each route, down for the first minute of today: dated today whenever this runs.
+        foreach (var down in new[] { well, other })
+        {
+            var midnight = Today.ToDateTime(TimeOnly.MinValue);
+            await GetRequiredService<WellEventManager>().CreateAsync(down, new WellEventValues(WellEventCategory.Surface, "Breaker tripped", DownFrom: midnight, BackOn: midnight.AddMinutes(1)));
+        }
+
         var world = new World(b, well.Id, completion.Id, other.Id);
         world.Records["string"] = downhole.Tubing;
         return world;

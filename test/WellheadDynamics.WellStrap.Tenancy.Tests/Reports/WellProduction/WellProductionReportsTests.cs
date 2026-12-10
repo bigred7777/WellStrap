@@ -112,7 +112,7 @@ public class WellProductionReportsTests : ReportTestBase
 
             var daily = await RunAsync("well-allocations-daily", Days(1, 4));
             daily.Info.GroupLabel.ShouldBe("Battery");
-            Lines(daily)[0].ShouldBe("Arroyo Central | 2025-03-01 | Arroyo State # 1 | 12 | 4 | 60 | 2025-02-20 | 9 | 60 | 100 | 75 | Yes");
+            Lines(daily)[0].ShouldBe("Arroyo Central | 2025-03-01 | Arroyo State # 1 | 12 | 4 | 60 | 2025-02-20 | 9 | 60 | 100 | 75 | Yes | 0");
             var first = daily.Groups[0].Rows.Where(x => (string)x.Cells[At(daily, "well")]! == "Arroyo State # 1").ToList();
             first.Select(x => x.Cells[At(daily, "oil")]).ShouldBe(one.Values.OrderBy(x => x.Date).Select(x => (object?)x.Oil));
             first.Last().Cells[At(daily, "oilShare")].ShouldBe(100m);
