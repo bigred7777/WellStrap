@@ -36,7 +36,19 @@ function sharedInWords(costs: EventCosts): string | null {
  * What an event has cost: its AFE, each day's lines and total, and the spending by expense item.
  * Rendered only for someone who holds Job costs; the buttons are for someone who may edit them.
  */
-export function CostsCard({ eventId, summary, wellName }: { eventId: string; summary: string; wellName: string }) {
+export function CostsCard({
+  eventId,
+  summary,
+  wellName,
+  byClass,
+}: {
+  eventId: string
+  summary: string
+  wellName: string
+  /** A drilling job's costs by drilling class. With it the right-hand table can be switched between items and classes. */
+  byClass?: { label: string; amount: number }[]
+}) {
+  const [grouping, setGrouping] = useState<'item' | 'class'>('item')
   const canEdit = usePermission('WellStrap.JobCosts.Edit')
   const query = useEventCosts(eventId)
   const [open, setOpen] = useState<Open | null>(null)
@@ -173,8 +185,46 @@ export function CostsCard({ eventId, summary, wellName }: { eventId: string; sum
             </table>
           </div>
 
-          {costs.byExpenseItem.length > 0 && (
-            <table aria-label="By expense item" className="w-full self-start text-sm">
+          <div className="self-start">
+          {byClass && costs.byExpenseItem.length > 0 && (
+            <div className="mb-2 inline-flex overflow-hidden rounded-md border border-slate-300 text-xs">
+              {(['item', 'class'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={grouping === value}
+                  className={cn('px-3 py-1', grouping === value ? 'bg-brand-600 text-white' : 'bg-white text-slate-700')}
+                  onClick={() => setGrouping(value)}
+                >
+                  {value === 'item' ? 'By expense item' : 'By class'}
+                </button>
+              ))}
+            </div>
+          )}
+          {byClass && grouping === 'class' && costs.byExpenseItem.length > 0 && (
+            <table aria-label="By class" className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-200">
+                  <th className={th}>Class</th>
+                  <th className={cn(th, 'text-right')}>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byClass.map((item) => (
+                  <tr key={item.label} className="border-b border-slate-100">
+                    <td className={td}>{item.label}</td>
+                    <td className={cn(td, 'text-right tabular-nums')}>{amount(item.amount)}</td>
+                  </tr>
+                ))}
+                <tr className="font-semibold">
+                  <td className={td}>Total</td>
+                  <td className={cn(td, 'text-right tabular-nums')}>{money(costs.spent)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
+          {costs.byExpenseItem.length > 0 && !(byClass && grouping === 'class') && (
+            <table aria-label="By expense item" className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200">
                   <th className={th}>By expense item</th>
@@ -198,6 +248,7 @@ export function CostsCard({ eventId, summary, wellName }: { eventId: string; sum
               </tbody>
             </table>
           )}
+          </div>
         </div>
       )}
 

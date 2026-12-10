@@ -4,6 +4,8 @@ import { listKinds, useListItems } from '@/features/setup/api'
 import { numeric, RecordDialog } from '../detail/RecordDialog'
 import { numberOrNull, textOrNull } from '../format'
 import { categoryLabels, eventCategories, useSaveEvent, useSaveFieldEvent, type EventCategory, type WellEventDetail } from './api'
+import { useWell } from '../api'
+import { ownerTitle } from '../detail/format'
 import { expenseClassLabels } from './costs/api'
 import { joinTime, splitTime } from './format'
 import { TimeFields, useReasonOptions } from './MarkDialogs'
@@ -40,6 +42,24 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
   const [failureDepth, setFailureDepth] = useState(event?.failureDepth == null ? '' : String(event.failureDepth))
   const [comments, setComments] = useState(event?.comments ?? '')
   const [expenseClass, setExpenseClass] = useState(event?.expenseClass == null ? '' : String(event.expenseClass))
+  const [wellboreId, setWellboreId] = useState(event?.drilling?.wellboreId ?? '')
+  const [rig, setRig] = useState(event?.drilling?.rig ?? '')
+  const [supervisor, setSupervisor] = useState(event?.drilling?.supervisor ?? '')
+  const [proposedDepth, setProposedDepth] = useState(event?.drilling?.proposedDepth == null ? '' : String(event.drilling.proposedDepth))
+  const drilling = Number(category) === eventCategories.drilling
+  // The well is read only for a drilling job's wellbore picker.
+  const wellbores = useWell(wellId, drilling && !fieldOnly).data?.wellbores ?? []
+  // A well with one wellbore needs no choosing.
+  const chosenWellbore = wellboreId || (wellbores.length === 1 ? wellbores[0].id : '')
+
+  /** Drilling a well is capital until someone says otherwise; a job has no down time to carry over. */
+  function changeCategory(next: string) {
+    if (Number(next) === eventCategories.drilling && !drilling && expenseClass === '') {
+      setExpenseClass('3')
+    }
+
+    setCategory(next)
+  }
   const statuses = useListItems(listKinds.eventStatus, !fieldOnly).data ?? []
   const reasons = useReasonOptions(event?.reasonId)
   const save = useSaveEvent(wellId)
@@ -59,18 +79,22 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
         id: event?.id,
         category: Number(category) as EventCategory,
         summary: summary.trim(),
-        reasonId: field.reasonId,
+        // A drilling job has no down time, reason or failure: what was typed for another category is not sent.
+        reasonId: drilling ? null : field.reasonId,
         statusId: textOrNull(statusId),
-        downFrom: field.downFrom,
-        backOn: field.backOn,
+        downFrom: drilling ? null : field.downFrom,
+        backOn: drilling ? null : field.backOn,
         workStarted: textOrNull(workStarted),
         workEnded: textOrNull(workEnded),
         contractor: textOrNull(contractor),
-        whatFailed: textOrNull(whatFailed),
-        failureCause: textOrNull(failureCause),
-        failureDepth: numberOrNull(failureDepth),
+        whatFailed: drilling ? null : textOrNull(whatFailed),
+        failureCause: drilling ? null : textOrNull(failureCause),
+        failureDepth: drilling ? null : numberOrNull(failureDepth),
         comments: field.comments,
         expenseClass: expenseClass === '' ? null : (Number(expenseClass) as 1 | 2 | 3),
+        drilling: drilling
+          ? { wellboreId: chosenWellbore, rig: textOrNull(rig), supervisor: textOrNull(supervisor), proposedDepth: numberOrNull(proposedDepth) }
+          : null,
       },
       { onSuccess: onClose },
     )
@@ -92,7 +116,13 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
   return (
     <RecordDialog
       title={event ? (fieldOnly ? 'Edit times and reason' : 'Edit event') : 'Add an event'}
-      description={fieldOnly ? 'When the well went down and came back on, and why. The rest of the event is kept by someone who may edit wells.' : 'What happened to the well. Leave the down time empty if it kept producing.'}
+      description={
+        fieldOnly
+          ? 'When the well went down and came back on, and why. The rest of the event is kept by someone who may edit wells.'
+          : drilling
+            ? 'A drilling job. Each day added to it is a daily drilling report.'
+            : 'What happened to the well. Leave the down time empty if it kept producing.'
+      }
       error={used.error}
       fields={[]}
       busy={used.isPending}
@@ -110,14 +140,14 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
         <>
           <TextField id="event-summary" label="Summary" required maxLength={120} value={summary} onChange={setSummary} />
           <div className="grid grid-cols-3 gap-4">
-            <SelectField id="event-category" label="Category" value={category} onChange={setCategory}>
+            <SelectField id="event-category" label="Category" value={category} onChange={changeCategory}>
               {Object.entries(categoryLabels).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
             </SelectField>
-            {reason}
+            {!drilling && reason}
             <SelectField id="event-status" label="Status" value={statusId} onChange={setStatusId} empty="">
               {statuses
                 .filter((x) => x.isActive || x.id === event?.statusId)
@@ -128,17 +158,36 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
                 ))}
             </SelectField>
           </div>
-          <div className="grid grid-cols-2 gap-4">{times}</div>
+          {!drilling && <div className="grid grid-cols-2 gap-4">{times}</div>}
+          {drilling && (
+            <div className="grid grid-cols-2 gap-4">
+              <SelectField id="event-wellbore" label="Wellbore" required value={chosenWellbore} onChange={setWellboreId} empty="">
+                {wellbores.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {ownerTitle('Wellbore', x.number, x.name)}
+                  </option>
+                ))}
+              </SelectField>
+              <TextField id="event-proposed-depth" label="Proposed depth (ft)" {...numeric} value={proposedDepth} onChange={setProposedDepth} />
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-4">
             <TextField id="event-work-started" label="Work started" type="date" value={workStarted} onChange={setWorkStarted} />
             <TextField id="event-work-ended" label="Work ended" type="date" value={workEnded} onChange={setWorkEnded} />
-            <TextField id="event-contractor" label="Rig or contractor" maxLength={80} value={contractor} onChange={setContractor} />
+            <TextField id="event-contractor" label={drilling ? 'Rig contractor' : 'Rig or contractor'} maxLength={80} value={contractor} onChange={setContractor} />
           </div>
-          <div className="grid grid-cols-3 gap-4">
-            <TextField id="event-failed" label="What failed" maxLength={120} value={whatFailed} onChange={setWhatFailed} />
-            <TextField id="event-cause" label="Cause" maxLength={120} value={failureCause} onChange={setFailureCause} />
-            <TextField id="event-depth" label="Depth (ft)" {...numeric} value={failureDepth} onChange={setFailureDepth} />
-          </div>
+          {drilling ? (
+            <div className="grid grid-cols-2 gap-4">
+              <TextField id="event-rig" label="Rig" maxLength={40} value={rig} onChange={setRig} />
+              <TextField id="event-supervisor" label="Supervisor" maxLength={80} value={supervisor} onChange={setSupervisor} />
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-4">
+              <TextField id="event-failed" label="What failed" maxLength={120} value={whatFailed} onChange={setWhatFailed} />
+              <TextField id="event-cause" label="Cause" maxLength={120} value={failureCause} onChange={setFailureCause} />
+              <TextField id="event-depth" label="Depth (ft)" {...numeric} value={failureDepth} onChange={setFailureDepth} />
+            </div>
+          )}
           <SelectField id="event-class" label="Expense class" value={expenseClass} onChange={setExpenseClass} empty="Not set" help="How the job's cost is budgeted.">
             {Object.entries(expenseClassLabels).map(([value, label]) => (
               <option key={value} value={value}>

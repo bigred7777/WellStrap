@@ -14,6 +14,8 @@ export interface ExpenseItem {
   code: string | null
   isActive: boolean
   sortOrder: number
+  /** How a drilling job groups this item's costs: 1 to 4, or none. */
+  drillingClass?: number | null
 }
 
 /** Who did the work or sold the part. */

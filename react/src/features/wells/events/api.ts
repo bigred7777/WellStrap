@@ -18,9 +18,9 @@ import { apiFetch } from '@/lib/api/client'
  */
 const base = '/api/app/well-events'
 
-export const eventCategories = { subsurface: 1, surface: 2, other: 3 } as const
+export const eventCategories = { subsurface: 1, surface: 2, other: 3, drilling: 4 } as const
 export type EventCategory = (typeof eventCategories)[keyof typeof eventCategories]
-export const categoryLabels: Record<EventCategory, string> = { 1: 'Subsurface', 2: 'Surface', 3: 'Other' }
+export const categoryLabels: Record<EventCategory, string> = { 1: 'Subsurface', 2: 'Surface', 3: 'Other', 4: 'Drilling' }
 
 export const eventViews = { downNow: 0, open: 1, all: 2 } as const
 export type EventView = (typeof eventViews)[keyof typeof eventViews]
@@ -70,6 +70,19 @@ export interface WellEventDetail extends WellEvent {
   days: EventDay[]
   /** Closed days this event's downtime covers that were left as they were. */
   closedDaysLeft: string[]
+  /** Set for an event of the Drilling category: a drilling job. */
+  drilling?: DrillingJob | null
+}
+
+/** What a drilling job says beyond what every event says. The spud and TD dates are the wellbore's own. */
+export interface DrillingJob {
+  wellboreId: string
+  wellboreName: string
+  rig: string | null
+  supervisor: string | null
+  proposedDepth: number | null
+  spudDate: string | null
+  totalDepthDate: string | null
 }
 
 export interface EventFields {
@@ -87,6 +100,8 @@ export interface EventFields {
   failureDepth: number | null
   comments: string | null
   expenseClass: 1 | 2 | 3 | null
+  /** Needed for the Drilling category; null for any other. */
+  drilling: Pick<DrillingJob, 'wellboreId' | 'rig' | 'supervisor' | 'proposedDepth'> | null
 }
 
 export type FieldEventFields = Pick<EventFields, 'downFrom' | 'backOn' | 'reasonId' | 'comments'>

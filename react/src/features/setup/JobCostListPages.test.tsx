@@ -50,7 +50,7 @@ describe('ExpenseItemsPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     await screen.findByRole('row', { name: /Rig time/ })
-    expect(saved).toEqual([{ name: 'Crane', code: '8380', isActive: true, sortOrder: 40 }])
+    expect(saved).toEqual([{ name: 'Crane', code: '8380', isActive: true, sortOrder: 40, drillingClass: null }])
   })
 
   it('edits one, keeping its place, and shows a duplicate name beside the field', async () => {
@@ -75,7 +75,7 @@ describe('ExpenseItemsPage', () => {
     const alert = await within(dialog).findByRole('alert')
     expect(alert).toHaveTextContent("There is already an entry named 'Rig time'.")
     expect(name.parentElement).toContainElement(alert)
-    expect(saved).toEqual([{ name: 'Rig time', code: null, isActive: false, sortOrder: 20 }])
+    expect(saved).toEqual([{ name: 'Rig time', code: null, isActive: false, sortOrder: 20, drillingClass: null }])
   })
 
   it('says why an item used on a cost cannot be deleted', async () => {
