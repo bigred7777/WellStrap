@@ -29,6 +29,8 @@ export interface DemoDataStatus {
   canAddEvents?: boolean
   /** The demo wells have rig jobs and none has a cost. */
   canAddCosts?: boolean
+  /** There are demo wells and none has a partner or a target. */
+  canAddPartners?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -122,6 +124,15 @@ export function useAddDemoCosts() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/costs', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds partners to the demo wells and targets to some, for a tenant loaded before wells had them. */
+export function useAddDemoPartners() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/partners', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }

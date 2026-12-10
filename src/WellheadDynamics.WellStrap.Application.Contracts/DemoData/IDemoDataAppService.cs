@@ -30,6 +30,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when the demo wells have rig jobs (events with a log of two days or more) and none of them has a cost.</summary>
     public bool CanAddCosts { get; set; }
+
+    /// <summary>True when there are demo wells and none of them has a partner or a target.</summary>
+    public bool CanAddPartners { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -68,4 +71,10 @@ public interface IDemoDataAppService : IApplicationService
     /// are overspent, and three service companies. Refused when the demo wells already have costs.
     /// </summary>
     Task AddCostsAsync();
+
+    /// <summary>
+    /// Adds a dozen partners, one to three of them to every demo well, and quarterly targets to about a
+    /// fifth of the producing ones. Refused when the demo wells already have partners or targets.
+    /// </summary>
+    Task AddPartnersAsync();
 }

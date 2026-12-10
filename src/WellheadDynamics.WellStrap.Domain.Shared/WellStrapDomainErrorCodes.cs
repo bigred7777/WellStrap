@@ -140,6 +140,7 @@ public static class WellStrapDomainErrorCodes
         public const string EventsAlreadyLoaded = "WellStrap:DemoData:EventsAlreadyLoaded";
         public const string CostsAlreadyLoaded = "WellStrap:DemoData:CostsAlreadyLoaded";
         public const string NoDemoJobs = "WellStrap:DemoData:NoDemoJobs";
+        public const string PartnersAlreadyLoaded = "WellStrap:DemoData:PartnersAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>

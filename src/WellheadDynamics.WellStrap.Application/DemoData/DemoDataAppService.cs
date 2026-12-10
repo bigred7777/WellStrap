@@ -55,7 +55,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             CanAddAllocations = await _production.AnyAsync() && !await _allocationDays.AnyAsync(),
             CanAddSurveys = demoWells.Count > 0 && !await SurveyLoader.AnySurveysAsync(demoWells),
             CanAddEvents = demoWells.Count > 0 && !await EventLoader.AnyEventsAsync(demoWells),
-            CanAddCosts = demoWells.Count > 0 && !await CostLoader.AnyCostsAsync(demoWells) && (await CostLoader.ReadJobsAsync(demoWells)).Count > 0
+            CanAddCosts = demoWells.Count > 0 && !await CostLoader.AnyCostsAsync(demoWells) && (await CostLoader.ReadJobsAsync(demoWells)).Count > 0,
+            CanAddPartners = demoWells.Count > 0 && !await PartnerLoader.AnyAsync(demoWells)
         };
     }
 
@@ -85,6 +86,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await AddEventsToDemoWellsAsync();
         await AddGaugingToDemoBatteriesAsync(today);
         await AddCostsToDemoJobsAsync(await _detailLoader.GetDemoWellIdsAsync());
+        await AddPartnersToDemoWellsAsync(await _detailLoader.GetDemoWellIdsAsync());
     }
 
     public async Task AddAllocationsAsync()
@@ -197,6 +199,37 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         }
 
         await AddEventsToDemoWellsAsync();
+    }
+
+    private DemoPartnerLoader PartnerLoader => LazyServiceProvider.GetRequiredService<DemoPartnerLoader>();
+
+    public async Task AddPartnersAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        if (await PartnerLoader.AnyAsync(demoWells))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.PartnersAlreadyLoaded);
+        }
+
+        await AddPartnersToDemoWellsAsync(demoWells);
+    }
+
+    /// <summary>Plans partners and targets from the demo wells as the tenant has them now, tests and all.</summary>
+    private async Task AddPartnersToDemoWellsAsync(System.Collections.Generic.List<Guid> demoWells)
+    {
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        await PartnerLoader.LoadAsync(DemoPartnerPlanBuilder.Build(await PartnerLoader.ReadWellsAsync(demoWells), DateOnly.FromDateTime(Clock.Now)));
     }
 
     private DemoCostLoader CostLoader => LazyServiceProvider.GetRequiredService<DemoCostLoader>();
