@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -59,5 +60,11 @@ public class ReportsAppService : WellStrapAppService, IReportsAppService
 
     public Task<ReportResultDto> RunAsync(RunReportDto input) => _runner.RunAsync(input, ReportConsts.ScreenRows);
 
-    public Task<IRemoteStreamContent> DownloadAsync(RunReportDto input) => throw new NotImplementedException();
+    public async Task<IRemoteStreamContent> DownloadAsync(RunReportDto input)
+    {
+        var result = await _runner.RunAsync(input, ReportConsts.WorkbookRows);
+        var bytes = ReportWorkbook.Write(result, CurrentTenant.Name, CurrentUser.UserName);
+        return new RemoteStreamContent(
+            new MemoryStream(bytes), ReportWorkbook.FileName(result.Info.Title, result.Dates, result.From, result.To), ReportWorkbook.ContentType);
+    }
 }

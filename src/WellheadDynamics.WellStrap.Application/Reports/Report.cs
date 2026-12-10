@@ -52,6 +52,9 @@ public abstract class Report : ITransientDependency
     /// <summary>The dates it asks for under the option chosen, when an option changes that.</summary>
     public virtual ReportDates DatesFor(string? option) => Dates;
 
+    /// <summary>What its rows are grouped by, as a column heading; null when they are not grouped.</summary>
+    public virtual string? GroupLabel => null;
+
     /// <summary>True when its rows are counts of several wells or batteries and so name none.</summary>
     public virtual bool IsAggregate => false;
 

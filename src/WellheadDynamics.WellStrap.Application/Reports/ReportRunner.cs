@@ -57,6 +57,7 @@ public class ReportRunner : ITransientDependency
         NeedsWell = report.NeedsWell,
         NeedsRecord = report.NeedsRecord,
         OptionLabel = report.OptionLabel,
+        GroupLabel = report.GroupLabel,
         Options = report.Options.Select(x => new ReportOptionDto { Value = x.Value, Label = x.Label }).ToList(),
         Columns = report.Columns.Select(x => new ReportColumnDto { Key = x.Key, Label = x.Label, Type = x.Type, Decimals = x.Decimals, Total = x.Total }).ToList()
     };
@@ -85,13 +86,17 @@ public class ReportRunner : ITransientDependency
     public async Task<ReportResultDto> RunAsync(RunReportDto input, int cap)
     {
         var run = await RowsAsync(input);
-        var result = new ReportResultDto { Info = Describe(run.Report), RanAt = _clock.Now, FiltersText = run.FiltersText };
+        var result = new ReportResultDto
+        {
+            Info = Describe(run.Report), RanAt = _clock.Now, FiltersText = run.FiltersText, Dates = run.Dates,
+            From = run.Dates == ReportDates.None ? null : run.From, To = run.Dates == ReportDates.None ? null : run.To
+        };
         ReportTable.Fill(result, run.Report.Columns, run.Rows, cap);
         return result;
     }
 
     /// <summary>A report's rows as it gave them, each still naming the well or battery it is about.</summary>
-    public record Run(Report Report, IReadOnlyList<ReportRow> Rows, string FiltersText);
+    public record Run(Report Report, IReadOnlyList<ReportRow> Rows, string FiltersText, ReportDates Dates, DateOnly From, DateOnly To);
 
     /// <summary>Checks the caller and the request, and has the report list its rows.</summary>
     public async Task<Run> RowsAsync(RunReportDto input)
@@ -151,7 +156,7 @@ public class ReportRunner : ITransientDependency
         }
 
         var context = new ReportContext(_world, filters, from, to, today, option);
-        return new Run(report, await report.RunAsync(context), Words(report, filters, dates, from, to, option));
+        return new Run(report, await report.RunAsync(context), Words(report, filters, dates, from, to, option), dates, from, to);
     }
 
     private string Words(Report report, RunReportDto filters, ReportDates dates, DateOnly from, DateOnly to, string? option)

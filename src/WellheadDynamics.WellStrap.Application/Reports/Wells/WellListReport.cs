@@ -15,6 +15,7 @@ public class WellListReport : Report
     public override string Description => "Wells with lease, operator, status, lift and identifiers.";
     public override string DataPermission => WellStrapPermissions.Wells.Default;
     public override ReportDates Dates => ReportDates.None;
+    public override string GroupLabel => "Lease";
 
     public override IReadOnlyList<ReportColumn> Columns { get; } = new ReportColumn[]
     {

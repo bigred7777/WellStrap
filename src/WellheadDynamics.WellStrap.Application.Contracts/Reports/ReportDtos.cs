@@ -108,6 +108,10 @@ public class ReportInfoDto
     public string? OptionLabel { get; set; }
 
     public List<ReportOptionDto> Options { get; set; } = new();
+
+    /// <summary>What the rows are grouped by, as a column heading: "Lease", "Battery". Null when they are not grouped.</summary>
+    public string? GroupLabel { get; set; }
+
     public List<ReportColumnDto> Columns { get; set; } = new();
 }
 
@@ -158,6 +162,12 @@ public class ReportResultDto
 {
     public ReportInfoDto Info { get; set; } = null!;
     public DateTime RanAt { get; set; }
+
+    /// <summary>The dates the report asked for under the choices made, and the days it covered; null when it takes no dates.</summary>
+    public ReportDates Dates { get; set; }
+
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
 
     /// <summary>The dates and filters in words: "Dec 1 to Dec 3, 2026 · Route: North Loop".</summary>
     public string FiltersText { get; set; } = "";
