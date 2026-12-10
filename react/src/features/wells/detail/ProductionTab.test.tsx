@@ -137,4 +137,79 @@ describe('ProductionTab', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'November 2026' }))
     expect(await screen.findByText('The server is busy.')).toBeInTheDocument()
   })
+
+  describe('Net and targets', () => {
+    const net = { netOil: 133.98, netWater: 498.6, netGas: 278.85, oilTarget: 165, netOilTarget: 136.13, oilDifference: -2.6, oilPercent: 98.4, netOilDifference: -2.15, netOilPercent: 98.4, daysWithoutTarget: 0 }
+    const withNet = (overrides: Partial<WellProduction> = {}) =>
+      wellProduction({
+        completions: [{ completionId: 'comp-1', name: 'Mesa Verde Unit # 5', workingInterest: 1, netOilInterest: 0.825, netGasInterest: 0.825, missingInterests: null, hasTargets: true }],
+        months: [
+          wellMonth('2026-11', { oil: 162.4, water: 498.6, gas: 338, ...net }),
+          wellMonth('2026-09', { oil: 171.6, water: 511.9, gas: 352, netOil: 141.57, netWater: 511.9, netGas: 290.4, oilTarget: 165, netOilTarget: 136.13, oilDifference: 6.6, oilPercent: 104, netOilDifference: 5.44, netOilPercent: 104, daysWithoutTarget: 3 }),
+          wellMonth('2026-08', { oil: 168.5, water: 520.44, gas: 345, netOil: 139.01, netWater: 520.44, netGas: 284.63, oilTarget: null, netOilTarget: null, oilDifference: null, oilPercent: null, netOilDifference: null, netOilPercent: null }),
+        ],
+        recent: [{ date: '2026-12-07', completionId: 'comp-1', oil: 5.4, water: 16.6, gas: 11, hoursDown: 0, netOil: 4.455, netWater: 16.6, netGas: 9.075 }],
+        ...overrides,
+      })
+    const targets = () => server.use(http.get('*/api/app/targets/well-1/for-well', () => HttpResponse.json({ items: [] })))
+    const headers = (region: HTMLElement) => within(within(region).getAllByRole('row')[0]).getAllByRole('columnheader').map((x) => x.textContent)
+
+    it('is gross until Net is chosen, and then shows net volumes, the interests used and the net target', async () => {
+      answer(withNet())
+      targets()
+      const { router } = renderWithProviders(<ProductionTab />, granted)
+
+      const region = await screen.findByRole('region', { name: 'By month' })
+      expect(screen.getByRole('button', { name: 'Gross' })).toHaveAttribute('aria-pressed', 'true')
+      expect(headers(region)).toEqual(['Month', 'Battery', 'Oil (bbl)', 'Water (bbl)', 'Gas (MCF)', 'Days allocated', 'Days producing', 'Oil target', 'Against target'])
+      let rows = within(region).getAllByRole('row')
+      expect(cells(rows[1])).toEqual(['November 2026', 'Mesa Verde Central', '162.40', '498.60', '338', '30 of 30', '30', '165.00', '−2.60 · 98.4%'])
+      expect(screen.queryByText(/^Net at/)).not.toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Net' }))
+      expect(router.state.location.search).toEqual({ view: 'net' })
+      expect(screen.getByText('Net at 82.5% of oil, 82.5% of gas and 100% of water (the working interest).')).toBeInTheDocument()
+      expect(headers(region)).toEqual(['Month', 'Battery', 'Net oil (bbl)', 'Net water (bbl)', 'Net gas (MCF)', 'Days allocated', 'Days producing', 'Net oil target', 'Against target'])
+      rows = within(region).getAllByRole('row')
+      expect(cells(rows[1])).toEqual(['November 2026', 'Mesa Verde Central', '133.98', '498.60', '278.85', '30 of 30', '30', '136.13', '−2.15 · 98.4%'])
+      expect(within(rows[1]).getByText('−2.15 · 98.4%')).toHaveClass('text-red-700')
+      // Over target is green; days in the month that had no target are said; a month with no target is blank.
+      expect(cells(rows[2]).slice(7)).toEqual(['136.13', '+5.44 · 104.0%3 days had no target'])
+      expect(within(rows[2]).getByText('+5.44 · 104.0%')).toHaveClass('text-emerald-700')
+      expect(cells(rows[3]).slice(7)).toEqual(['', ''])
+      // The chart follows the switch.
+      expect(screen.getByRole('img', { name: /4\.46 bbl/ })).toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Gross' }))
+      expect(router.state.location.search).toEqual({})
+    })
+
+    it('opens in Net from a link, with the days of a month net too', async () => {
+      answer(withNet(), [wellDay('2026-11-30', { oil: 5.4, water: 16.6, gas: 11, netOil: 4.455, netWater: 16.6, netGas: 9.075 })])
+      targets()
+      renderWithProviders(<ProductionTab />, { ...granted, route: '/wells/well-1/production?view=net' })
+
+      await userEvent.click(await screen.findByRole('button', { name: 'November 2026' }))
+      const days = await screen.findByRole('table', { name: 'Days of November 2026' })
+      expect(within(days).getAllByRole('columnheader').map((x) => x.textContent).slice(2, 5)).toEqual(['Net oil', 'Net water', 'Net gas'])
+      expect(cells(within(days).getAllByRole('row')[1]).slice(2, 5)).toEqual(['4.46', '16.60', '9.08'])
+    })
+
+    it('never shows gross under a net heading: a missing interest is blank and is said', async () => {
+      answer(withNet({
+        completions: [{ completionId: 'comp-1', name: 'Mesa Verde Unit # 5', workingInterest: 1, netOilInterest: null, netGasInterest: null, missingInterests: 'net oil and net gas', hasTargets: false }],
+        months: [wellMonth('2026-11', { oil: 162.4, water: 498.6, gas: 338, netOil: null, netWater: 498.6, netGas: null })],
+        recent: [{ date: '2026-12-07', completionId: 'comp-1', oil: 5.4, water: 16.6, gas: 11, hoursDown: 0, netOil: null, netWater: 16.6, netGas: null }],
+      }))
+      targets()
+      renderWithProviders(<ProductionTab />, { ...granted, route: '/wells/well-1/production?view=net' })
+
+      const region = await screen.findByRole('region', { name: 'By month' })
+      expect(screen.getByRole('alert')).toHaveTextContent('No net oil and net gas interest is entered for this well, so those net volumes are blank. Interests are entered on the Overview.')
+      expect(cells(within(region).getAllByRole('row')[1])).toEqual(['November 2026', 'Mesa Verde Central', '—', '498.60', '—', '30 of 30', '30'])
+      expect(region).not.toHaveTextContent('162.40')
+      // No target columns when no month has a target.
+      expect(headers(region)).toHaveLength(7)
+    })
+  })
 })

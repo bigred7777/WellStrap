@@ -21,6 +21,7 @@ import { AssignmentDialog } from './AssignmentDialog'
 import { CompletionDialog } from './CompletionDialog'
 import { DeleteWellDialog } from './DeleteWellDialog'
 import { formatApiNumber, formatDate, wellName } from './format'
+import { PartnersCard } from './PartnersCard'
 import { HistoryTable, RefName } from './HistoryTable'
 import { IdentificationDialog } from './IdentificationDialog'
 import { LeaveAccessDialog } from './LeaveAccessDialog'
@@ -371,6 +372,8 @@ export function WellOverviewPage() {
           />
         )),
       )}
+
+      <PartnersCard wellId={well.id} wellName={wellName(well.lease.name, well.wellNumber)} />
 
       {canDelete && (
         <div className="border-t border-slate-200 pt-6">

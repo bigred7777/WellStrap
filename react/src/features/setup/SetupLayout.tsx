@@ -6,6 +6,7 @@ const pages = [
   { label: 'Leases', to: '/setup/leases' },
   { label: 'Batteries', to: '/setup/batteries' },
   { label: 'Lists', to: '/setup/lists' },
+  { label: 'Partners', to: '/setup/partners' },
   { label: 'Expense items', to: '/setup/expense-items' },
   { label: 'Service companies', to: '/setup/service-companies' },
 ] as const

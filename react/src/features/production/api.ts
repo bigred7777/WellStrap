@@ -64,6 +64,14 @@ export interface WellVolumes {
   gas: number | null
   /** How much of the day the well was down, from its events. Zero when it was not. */
   hoursDown: number
+  /**
+   * The completion's share of the day: oil by its net oil interest, gas by its net gas interest, water by
+   * its working interest. Null when the volume or its interest is missing; it is never the gross figure.
+   * Sent with a well's own production; absent on a battery's pages.
+   */
+  netOil?: number | null
+  netWater?: number | null
+  netGas?: number | null
 }
 
 export interface BatteryMonthWell {
@@ -103,10 +111,36 @@ export interface WellMonth {
   days: number
   daysAllocated: number
   daysProducing: number
+  /** The month's net volumes; null when the interest is not entered. */
+  netOil?: number | null
+  netWater?: number | null
+  netGas?: number | null
+  /** The oil target over the days oil was allocated; null when no such day had one. */
+  oilTarget?: number | null
+  netOilTarget?: number | null
+  /** Oil made on the days that had a target, less the target, and as a percentage of it. */
+  oilDifference?: number | null
+  oilPercent?: number | null
+  netOilDifference?: number | null
+  netOilPercent?: number | null
+  /** Days with production on which the completion was producing and had no target. */
+  daysWithoutTarget?: number
+}
+
+export interface WellProductionCompletion {
+  completionId: string
+  name: string
+  /** Fractions from 0 to 1, as entered on the completion. */
+  workingInterest?: number | null
+  netOilInterest?: number | null
+  netGasInterest?: number | null
+  /** Which interests are not entered, in words, or null when all are. */
+  missingInterests?: string | null
+  hasTargets?: boolean
 }
 
 export interface WellProduction {
-  completions: { completionId: string; name: string }[]
+  completions: WellProductionCompletion[]
   /** Newest first, then by completion. */
   months: WellMonth[]
   /** The last ninety days, oldest first. */
