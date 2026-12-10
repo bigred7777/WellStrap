@@ -5,7 +5,20 @@ import { numberOrNull, textOrNull, todayIso } from '../format'
 import { useSaveDay, type EventDay } from './api'
 
 /** One line of an event's daily log: the date, the hours, and what was done. */
-export function DayDialog({ eventId, summary, day, onClose }: { eventId: string; summary: string; day?: EventDay; onClose: () => void }) {
+export function DayDialog({
+  eventId,
+  summary,
+  day,
+  hoursFromLog = false,
+  onClose,
+}: {
+  eventId: string
+  summary: string
+  day?: EventDay
+  /** A drilling job's day: its hours follow its time log once it has one. */
+  hoursFromLog?: boolean
+  onClose: () => void
+}) {
   const [workDate, setWorkDate] = useState(day?.workDate ?? todayIso())
   const [hours, setHours] = useState(day?.hours == null ? '' : String(day.hours))
   const [narrative, setNarrative] = useState(day?.narrative ?? '')
@@ -23,7 +36,17 @@ export function DayDialog({ eventId, summary, day, onClose }: { eventId: string;
     >
       <div className="grid grid-cols-2 gap-4">
         <TextField id="day-date" label="Date" type="date" required value={workDate} onChange={setWorkDate} />
-        <TextField id="day-hours" label="Hours" type="number" step="any" min={0} max={24} value={hours} onChange={setHours} />
+        <TextField
+          id="day-hours"
+          label="Hours"
+          type="number"
+          step="any"
+          min={0}
+          max={24}
+          value={hours}
+          onChange={setHours}
+          help={hoursFromLog ? 'Once the day has a time log, its hours are where the log ends.' : undefined}
+        />
       </div>
       <div>
         <label htmlFor="day-narrative" className="mb-1 block text-sm font-medium text-slate-700">

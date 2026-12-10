@@ -150,6 +150,12 @@ public class WellEventManager : DomainService
 
     public async Task<WellEventDay> SetDayAsync(WellEvent e, Guid? dayId, DateOnly workDate, decimal? hours, string? narrative)
     {
+        // A drilling day's hours are where its time log ends, once it has one: hours typed beside it would only disagree.
+        if (dayId != null && e.Category == WellEventCategory.Drilling)
+        {
+            hours = await _drilling.LogHoursAsync(dayId.Value) ?? hours;
+        }
+
         var day = e.SetDay(dayId, GuidGenerator.Create(), workDate, hours, narrative);
         await _events.UpdateAsync(e, autoSave: true);
         return day;

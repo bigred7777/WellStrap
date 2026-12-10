@@ -228,12 +228,14 @@ export function EventPage() {
       )}
 
       {open?.kind === 'edit' && <EventDialog wellId={wellId} event={event} fieldOnly={fieldOnly} onClose={close} />}
-      {open?.kind === 'day' && <DayDialog eventId={event.id} summary={event.summary} day={open.day} onClose={close} />}
+      {open?.kind === 'day' && <DayDialog eventId={event.id} summary={event.summary} day={open.day} hoursFromLog={isDrilling} onClose={close} />}
       {open?.kind === 'delete' && (
         <ConfirmDialog
           title={`Delete ${event.summary}?`}
           description={
-            event.downFrom
+            isDrilling
+              ? `The job is removed with its daily reports, time logs and bits.${costsGoing(eventLines, costs?.spent ?? 0)} This cannot be undone from the screen.`
+              : event.downFrom
               ? `The event and its log are removed, and the open days its downtime covered are allocated again as if the well had been up.${costsGoing(eventLines, costs?.spent ?? 0)} This cannot be undone from the screen.`
               : `The event and its log are removed.${costsGoing(eventLines, costs?.spent ?? 0)} This cannot be undone from the screen.`
           }
@@ -247,7 +249,7 @@ export function EventPage() {
       {open?.kind === 'delete-day' && (
         <ConfirmDialog
           title={`Delete the log for ${formatDate(open.day.workDate)}?`}
-          description={`The line is removed from the event's log.${(() => {
+          description={`${isDrilling ? 'The day is removed from the job with its drilling figures, time log and bit runs.' : "The line is removed from the event's log."}${(() => {
             const day = costs?.days.find((x) => x.dayId === open.day.id)
             return costsGoing(day?.lines.length ?? 0, day?.total ?? 0)
           })()} This cannot be undone from the screen.`}

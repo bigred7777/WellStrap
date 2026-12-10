@@ -38,6 +38,10 @@ public class DrillingRecords : DomainService
         await _days.AnyAsync(x => x.WellEventId == wellEventId) || await _lines.AnyAsync(x => x.WellEventId == wellEventId)
         || await _bits.AnyAsync(x => x.WellEventId == wellEventId) || await _runs.AnyAsync(x => x.WellEventId == wellEventId);
 
+    /// <summary>The hours the day's time log covers; null when it has no line.</summary>
+    public async Task<decimal?> LogHoursAsync(Guid wellEventDayId) =>
+        DrillingRules.DayHours((await _lines.GetListAsync(x => x.WellEventDayId == wellEventDayId)).Select(x => x.EndMinutes));
+
     public async Task RemoveDayAsync(Guid wellEventDayId)
     {
         await _lines.DeleteAsync(x => x.WellEventDayId == wellEventDayId, autoSave: true);

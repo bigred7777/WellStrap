@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Shouldly;
 using Volo.Abp;
 using WellheadDynamics.WellStrap.Drilling;
+using WellheadDynamics.WellStrap.Wells;
 using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.Drilling;
@@ -45,6 +46,24 @@ public class TimeLogTests : DrillingTestBase
         {
             (await EventService.GetAsync(r.EventId)).Days[0].Hours.ShouldBe(24.0m);
             (await Drilling.GetAsync(r.EventId)).Days[0].Hours.ShouldBe(24.0m);
+        });
+    }
+
+    [Fact]
+    public async Task Hours_typed_on_the_days_own_dialog_give_way_to_the_log_once_it_has_a_line()
+    {
+        var tenant = await NewTenantAsync("drl-log-typed");
+        await InTenantAsync(tenant, async () =>
+        {
+            var r = await SeedJobAsync();
+            // With no log, the hours typed are the day's hours.
+            (await EventService.UpdateDayAsync(r.EventId, r.Days[0], new SaveWellEventDayDto { WorkDate = March(2), Hours = 10, Narrative = "Rigging up" }))
+                .Days[0].Hours.ShouldBe(10m);
+
+            await Drilling.AddLineAsync(r.EventId, r.Days[0], await LineAsync("14:30"));
+            var saved = await EventService.UpdateDayAsync(r.EventId, r.Days[0], new SaveWellEventDayDto { WorkDate = March(2), Hours = 3, Narrative = "Drilling ahead" });
+            (saved.Days[0].Hours, saved.Days[0].Narrative).ShouldBe((8.5m, "Drilling ahead"));
+            (await Drilling.GetDayAsync(r.EventId, r.Days[0])).Hours.ShouldBe(8.5m);
         });
     }
 

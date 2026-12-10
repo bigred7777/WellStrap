@@ -112,6 +112,32 @@ describe('A drilling job', () => {
     expect(sent[1]).toEqual({ method: 'DELETE', path: 'ev-9/bit/bit-3', body: undefined })
   })
 
+  it('says in the day dialog that hours follow the time log', async () => {
+    answerEvents(wellEvents(), drillingEvent())
+    answerDrilling()
+    renderWithProviders(<EventPage />, { ...canAll, ...at })
+
+    await userEvent.click(within(await reports()).getByRole('button', { name: 'Edit Mar 6, 2026' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Hours')).toHaveAccessibleDescription('Once the day has a time log, its hours are where the log ends.')
+  })
+
+  it('says what goes with a day and with the job before deleting either', async () => {
+    answerEvents(wellEvents(), drillingEvent())
+    answerDrilling()
+    renderWithProviders(<EventPage />, { ...canAll, ...at })
+
+    await userEvent.click(within(await reports()).getByRole('button', { name: 'Delete Mar 6, 2026' }))
+    let dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent("The day is removed from the job with its drilling figures, time log and bit runs. This cannot be undone from the screen.")
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await closed()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('The job is removed with its daily reports, time logs and bits. This cannot be undone from the screen.')
+  })
+
   it('shows a refused bit in its dialog', async () => {
     answerEvents(wellEvents(), drillingEvent())
     answerDrilling(drillingJob(), undefined, () => refusal('WellStrap:Drilling:DuplicateBitNumber', 'This job already has a bit numbered 2.'))
