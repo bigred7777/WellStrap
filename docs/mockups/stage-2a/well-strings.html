@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Strings and their components</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;margin:0}.facts dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b}.facts dd{margin:0}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.ded{background:#dbeafe;color:#1e40af}.tabs{margin:6px 0 14px}.check{display:flex;gap:8px;align-items:center;font-size:13px;margin:3px 0}.check input{width:auto}.tree{margin-left:22px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.strhead{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;margin-bottom:6px}.strhead span{color:#64748b;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 2A, drawn after the stage was built, from the built screens. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Setup</a> <a href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Mesa Verde Unit # 5</h1><span class="badge done">Active</span></div>
+  <div class="tabs"><a  href="#">Overview</a> <a  href="#">Schematic</a> <a class="on" href="#">Strings</a> <a href="#">Hole and cement</a> <a  href="#">Perforations</a> <a href="#">Plugs and junk</a> <a href="#">Formations</a> <a href="#">Fluid levels</a></div>
+  <div class="bar" style="margin-top:0"><span class="sub">Casing and liners belong to a wellbore; tubing and rods to a completion. Depths are in feet.</span><label class="check" style="margin-left:auto"><input type="checkbox"> Show pulled strings</label></div>
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Wellbore 1 · Original hole</h2><button class="btn primary small" style="margin-left:auto">Run a string</button></div>
+    <div class="strhead"><b>Production casing</b><span>Run Mar 1, 2010</span><span>0 to 6,240 ft</span><div style="margin-left:auto"><button class="btn small">Edit</button> <button class="btn small">Pull string</button> <button class="btn small">Delete</button></div></div>
+    <table>
+      <thead><tr><th>Component</th><th class="r">Qty</th><th class="r">Length (ft)</th><th class="r">OD (in)</th><th class="r">ID (in)</th><th class="r">Weight (lb/ft)</th><th>Grade</th><th class="r">Top (ft)</th><th class="r">Bottom (ft)</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Casing</td><td class="r">201</td><td class="r">6,238.5</td><td class="r">5.5</td><td class="r">4.892</td><td class="r">17</td><td>N-80</td><td class="r">0</td><td class="r">6,238.5</td><td class="r"><button class="btn small">↑</button> <button class="btn small">↓</button> <button class="btn small">Edit</button></td></tr>
+        <tr><td>Float shoe</td><td class="r">1</td><td class="r">1.5</td><td class="r">5.5</td><td class="r"></td><td class="r"></td><td></td><td class="r">6,238.5</td><td class="r">6,240</td><td class="r"><button class="btn small">↑</button> <button class="btn small">↓</button> <button class="btn small">Edit</button></td></tr>
+      </tbody>
+    </table>
+    <div class="strhead" style="margin-top:14px"><b>Surface casing</b><span>Run Feb 10, 2010</span><span>0 to 500 ft</span><div style="margin-left:auto"><button class="btn small">Show components</button> <button class="btn small">Edit</button></div></div>
+  </div>
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Completion 1 · San Andres</h2><button class="btn primary small" style="margin-left:auto">Run a string</button></div>
+    <div class="strhead"><b>Tubing</b><span>Run Jun 2, 2024</span><span>14 to 5,861.6 ft</span><div style="margin-left:auto"><button class="btn small">Edit</button> <button class="btn small">Pull string</button> <button class="btn small">Delete</button></div></div>
+    <table>
+      <thead><tr><th>Component</th><th class="r">Qty</th><th class="r">Length (ft)</th><th class="r">OD (in)</th><th class="r">ID (in)</th><th class="r">Weight (lb/ft)</th><th>Grade</th><th class="r">Top (ft)</th><th class="r">Bottom (ft)</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Tubing</td><td class="r">186</td><td class="r">5,840.4</td><td class="r">2.875</td><td class="r">2.441</td><td class="r">6.5</td><td>J-55</td><td class="r">14</td><td class="r">5,854.4</td><td class="r"><button class="btn small">↑</button> <button class="btn small">↓</button> <button class="btn small">Edit</button></td></tr>
+        <tr><td>Packer</td><td class="r">1</td><td class="r">7.2</td><td class="r">5.5</td><td class="r"></td><td class="r"></td><td></td><td class="r">5,854.4</td><td class="r">5,861.6</td><td class="r"><button class="btn small">↑</button> <button class="btn small">↓</button> <button class="btn small">Edit</button></td></tr>
+      </tbody>
+    </table>
+    <button class="btn small" style="margin-top:10px">Add a component</button>
+  </div>
+  <p class="caption">A string is run on a date and may be pulled on a later one; nothing is erased, so the well can be read as it stood on any day. Each component's top and bottom are worked out from the string's top and the lengths above it.</p>
+</main></body></html>

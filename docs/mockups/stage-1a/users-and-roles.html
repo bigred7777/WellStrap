@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Users and roles</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;margin:0}.facts dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b}.facts dd{margin:0}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.ded{background:#dbeafe;color:#1e40af}.tabs{margin:6px 0 14px}.check{display:flex;gap:8px;align-items:center;font-size:13px;margin:3px 0}.check input{width:auto}.tree{margin-left:22px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.strhead{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;margin-bottom:6px}.strhead span{color:#64748b;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 1A, drawn after the stage was built, from the built screens. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Setup</a> <a class="on" href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Users</h1><button class="btn primary" style="margin-left:auto">New user</button></div>
+  <div class="card" style="padding:8px 12px">
+    <table>
+      <thead><tr><th>User name</th><th>Email</th><th>Roles</th><th>State</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>admin</td><td>admin@caprock.example</td><td>admin</td><td><span class="badge done">Active</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+        <tr><td>dana.ortiz</td><td>dana.ortiz@caprock.example</td><td>Foreman</td><td><span class="badge done">Active</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+        <tr><td>pumper.north</td><td>pumper.north@caprock.example</td><td>Pumper</td><td><span class="badge done">Active</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+        <tr><td>lee.tran</td><td>lee.tran@caprock.example</td><td>Engineer</td><td><span class="badge none">Inactive</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">A tenant's own administrator keeps its users and roles. They see only their tenant's.</p>
+
+  <h2 style="margin-top:28px">Roles and what each may do</h2>
+  <div class="two">
+    <div class="card" style="padding:8px 12px">
+      <div class="bar" style="margin:4px 0 8px"><b>Roles</b><button class="btn primary" style="margin-left:auto">New role</button></div>
+      <table>
+        <thead><tr><th>Name</th><th>Kind</th><th class="r">Actions</th></tr></thead>
+        <tbody>
+          <tr><td>admin</td><td>Built in</td><td class="r"><button class="btn small">Permissions</button></td></tr>
+          <tr><td>Foreman</td><td></td><td class="r"><button class="btn small">Permissions</button> <button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+          <tr><td>Pumper</td><td>Given to new users</td><td class="r"><button class="btn small">Permissions</button> <button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="dialog">
+      <h3>Permissions · Foreman</h3>
+      <p class="desc">Tick what holders of this role may do.</p>
+      <label class="check"><input type="checkbox" checked> Wells</label>
+      <div class="tree"><label class="check"><input type="checkbox" checked> Edit wells</label><label class="check"><input type="checkbox"> Delete wells</label></div>
+      <label class="check"><input type="checkbox"> Setup</label>
+      <label class="check"><input type="checkbox"> Users</label>
+      <label class="check"><input type="checkbox"> Roles</label>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    </div>
+  </div>
+  <p class="caption">Later stages add their own permissions to this dialog: gauging, production, reports, field entry, job costs.</p>
+</main></body></html>

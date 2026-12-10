@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Tenants</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;margin:0}.facts dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b}.facts dd{margin:0}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.ded{background:#dbeafe;color:#1e40af}.tabs{margin:6px 0 14px}.check{display:flex;gap:8px;align-items:center;font-size:13px;margin:3px 0}.check input{width:auto}.tree{margin-left:22px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.strhead{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;margin-bottom:6px}.strhead span{color:#64748b;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 1A, drawn after the stage was built, from the built screens. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Tenants</a> <a href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Host · admin</span></header>
+<main>
+  <div class="bar"><h1>Tenants</h1><button class="btn primary" style="margin-left:auto">New tenant</button></div>
+  <div class="card" style="padding:8px 12px">
+    <table>
+      <thead><tr><th>Name</th><th>Tier</th><th>State</th><th>Connection string</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>caprock</td><td><span class="badge ded">Dedicated</span></td><td><span class="badge done">Active</span></td><td class="mono">Server=db1;Database=WellStrap_caprock;Password=****</td><td class="r"><button class="btn small">Change connection string</button> <button class="btn small">Deactivate</button></td></tr>
+        <tr><td>juniper</td><td><span class="badge none">Shared</span></td><td><span class="badge done">Active</span></td><td></td><td class="r"><button class="btn small">Deactivate</button></td></tr>
+        <tr><td>highplains</td><td><span class="badge none">Shared</span></td><td><span class="badge none">Inactive</span></td><td></td><td class="r"><button class="btn small">Activate</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">The host administrator's page, at the site's own address. Each tenant signs in at its own subdomain: <span class="mono">caprock.wellstrap.example</span>. A password in a connection string is never sent to the browser; it shows as stars.</p>
+
+  <h2 style="margin-top:28px">Creating a tenant</h2>
+  <div class="dialogs">
+    <div class="dialog">
+      <h3>New tenant</h3>
+      <p class="desc">An operator and where its data is kept.</p>
+      <div class="field"><label>Name</label><input value="mesaverde"><div class="hint">Becomes the subdomain. Letters, digits and hyphens.</div></div>
+      <div class="field"><label>Tier</label><select><option>Dedicated: its own database</option><option>Shared: the central database</option></select></div>
+      <div class="field"><label>Connection string</label><input class="mono" value="Server=db2;Database=WellStrap_mesaverde;User Id=ws;Password=••••••••"></div>
+      <div class="field"><button class="btn small">Test connection</button> <span class="badge done">The database can be reached</span></div>
+      <div class="row2"><div class="field"><label>Administrator's email</label><input value="admin@mesaverde.example"></div><div class="field"><label>Administrator's password</label><input value="••••••••••"></div></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Create tenant</button></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>What creating a tenant does</h2>
+        <p class="sub" style="margin:0 0 6px">Shared: the tenant's rows live in the central database beside other tenants', kept apart by the tenant's id.</p>
+        <p class="sub" style="margin:0 0 6px">Dedicated: its tables are made in its own database, and its connection string is stored encrypted with the tenant.</p>
+        <p class="sub" style="margin:0">Either way it gets an administrator, its starting lists, and nothing of any other tenant's.</p>
+      </div>
+    </div>
+  </div>
+</main></body></html>
