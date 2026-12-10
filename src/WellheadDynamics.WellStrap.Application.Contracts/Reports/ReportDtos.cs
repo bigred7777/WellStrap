@@ -161,6 +161,33 @@ public class ReportGroupDto
     public int RowCount { get; set; }
 }
 
+public class ReportFactDto
+{
+    public string Label { get; set; } = null!;
+    public string? Value { get; set; }
+}
+
+public class ReportSectionDto
+{
+    /// <summary>The heading of the group of rows that is this section.</summary>
+    public string Title { get; set; } = null!;
+
+    /// <summary>What to say when the section has no rows; null when it has some.</summary>
+    public string? EmptyText { get; set; }
+}
+
+/// <summary>
+/// For a report that is a sheet about one thing rather than a list: a heading, some facts, and the
+/// sections in order. The sections' rows are the report's ordinary groups, found by title.
+/// </summary>
+public class ReportSheetDto
+{
+    public string Heading { get; set; } = null!;
+    public string? Subheading { get; set; }
+    public List<ReportFactDto> Facts { get; set; } = new();
+    public List<ReportSectionDto> Sections { get; set; } = new();
+}
+
 public class ReportResultDto
 {
     public ReportInfoDto Info { get; set; } = null!;
@@ -183,6 +210,9 @@ public class ReportResultDto
     public int RowCount { get; set; }
     public int ShownCount { get; set; }
     public bool CutOff { get; set; }
+
+    /// <summary>Set when the report is a sheet about one thing; the screen and the printer lay it out as one.</summary>
+    public ReportSheetDto? Sheet { get; set; }
 }
 
 public class ReportChoiceDto

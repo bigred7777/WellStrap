@@ -66,6 +66,16 @@ export interface ReportResult {
   rowCount: number
   shownCount: number
   cutOff: boolean
+  /** Set when the report is a sheet about one thing rather than a list. */
+  sheet?: ReportSheet | null
+}
+
+export interface ReportSheet {
+  heading: string
+  subheading: string | null
+  facts: { label: string; value: string | null }[]
+  /** In order. A section's rows are the group with the same heading; `emptyText` says what to show when it has none. */
+  sections: { title: string; emptyText: string | null }[]
 }
 
 export interface Choice {

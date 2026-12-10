@@ -37,7 +37,7 @@ public class ReportWorkbookTests : ReportTestBase
     private static ReportRow Row(string? group, int day, decimal? oil, string? comments = null, string? note = null) =>
         new(new object?[] { new DateOnly(2026, 12, day), oil, 1, new DateOnly(2026, 12, 1), comments }, Group: group, Note: note);
 
-    private static IXLWorksheet Open(byte[] bytes) => new XLWorkbook(new MemoryStream(bytes)).Worksheets.Single();
+    private static IXLWorksheet Open(byte[] bytes) => new XLWorkbook(new MemoryStream(bytes)).Worksheets.First();
 
     private static byte[] Write(ReportResultDto result) => ReportWorkbook.Write(result, "Caprock Ridge Energy", "admin");
 
@@ -165,5 +165,30 @@ public class ReportWorkbookTests : ReportTestBase
             sheet.Cell(6, 2).GetString().ShouldBe("2");
             sheet.LastRowUsed()!.RowNumber().ShouldBe(6);
         });
+    }
+
+    [Fact]
+    public void A_report_that_is_a_sheet_of_facts_carries_them_on_a_second_sheet()
+    {
+        var result = Result(new[] { Row("Tubing · run Jun 2, 2024", 1, 1m) }, groupLabel: "Section");
+        result.Sheet = new ReportSheetDto
+        {
+            Heading = "Arroyo State # 1", Subheading = "As of Dec 9, 2026",
+            Facts = { new ReportFactDto { Label = "Total depth", Value = "6,240 ft" }, new ReportFactDto { Label = "Status", Value = "=Active" } },
+            Sections = { new ReportSectionDto { Title = "Tubing · run Jun 2, 2024" }, new ReportSectionDto { Title = "Rods", EmptyText = "None in the hole." } }
+        };
+
+        var book = new XLWorkbook(new MemoryStream(Write(result)));
+        book.Worksheets.Select(x => x.Name).ShouldBe(new[] { "Daily production", "Well" });
+        var facts = book.Worksheet("Well");
+        facts.Cell(1, 1).GetString().ShouldBe("Arroyo State # 1");
+        facts.Cell(2, 1).GetString().ShouldBe("As of Dec 9, 2026");
+        facts.Cell(4, 1).GetString().ShouldBe("Total depth");
+        facts.Cell(4, 2).GetString().ShouldBe("6,240 ft");
+        facts.Cell(5, 2).HasFormula.ShouldBeFalse();
+        facts.Cell(5, 2).GetString().ShouldBe("=Active");
+        // Sections with nothing in them are said, so their absence from the rows is not read as an oversight.
+        facts.Cell(7, 1).GetString().ShouldBe("Rods");
+        facts.Cell(7, 2).GetString().ShouldBe("None in the hole.");
     }
 }

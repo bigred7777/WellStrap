@@ -155,4 +155,72 @@ public class DownholeReportsTests : ReportTestBase
             });
         });
     }
+
+    [Fact]
+    public async Task Pre_pull_is_one_sheet_of_what_is_in_the_well_on_the_date()
+    {
+        var tenant = await NewTenantAsync("rd-prepull");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var (well, completion) = await AddWellAsync(b, "1");
+            await SeedDownholeAsync(well, completion);
+
+            var result = await RunAsync("pre-pull", x => x.WellId = well.Id);
+
+            var sheet = result.Sheet.ShouldNotBeNull();
+            sheet.Heading.ShouldBe("Arroyo State # 1");
+            sheet.Facts.Select(x => $"{x.Label}: {x.Value}").ShouldBe(new[]
+            {
+                "Total depth: 6,240 ft", "Plug-back depth: 6,180 ft", "Kelly bushing above ground: 14 ft", "Status: Active", "Lift type: Rod pump",
+                "Battery: Arroyo Central", "Route: Route A", "Foreman: Dana Ortiz"
+            });
+            sheet.Sections.Select(x => x.Title).ShouldBe(new[]
+            {
+                "Surface casing · run Aug 1, 2019", "Production casing · run Aug 8, 2019", "Production liner · run Jul 1, 2024", "Tubing · run Jun 2, 2024",
+                "Rods · run Jun 3, 2024", "Open perforations", "Plugs and junk", "Last fluid level"
+            });
+            // The sections are the report's groups, in the same order, so the workbook and the screen say the same.
+            result.Groups.Select(x => x.Heading).ShouldBe(sheet.Sections.Where(x => x.Title != "Production liner · run Jul 1, 2024").Select(x => x.Title));
+            sheet.Sections.Single(x => x.Title.StartsWith("Production liner")).EmptyText.ShouldBe("Nothing entered for this string yet. It starts at 6,000 ft.");
+
+            var lines = Lines(result);
+            lines.ShouldContain("Tubing · run Jun 2, 2024 | Packer | 1 | 5.5 |  |  | 7.2 | 5854.4 | 5861.6 |  | ");
+            lines.ShouldContain("Open perforations | Completion 1 |  |  |  |  |  | 5990 | 6040 | 2019-08-20 | 4 shots per foot");
+            lines.ShouldContain("Plugs and junk | Cast iron bridge plug |  |  |  |  |  | 6060 |  | 2023-03-01 | Isolates lower set.");
+            lines.Count(x => x.StartsWith("Open perforations")).ShouldBe(1);
+            lines.Single(x => x.StartsWith("Last fluid level")).ShouldStartWith("Last fluid level | Producing |  |  |  |  |  | 4180 |  | ");
+
+            // In May 2024 the first tubing string was still in the hole, and there were no rods.
+            var before = await RunAsync("pre-pull", x => { x.WellId = well.Id; x.To = Before; });
+            before.Sheet!.Subheading.ShouldBe("As of May 1, 2024");
+            before.Sheet.Sections.Select(x => x.Title).ShouldContain("Tubing · run Aug 12, 2019");
+            before.Sheet.Sections.Single(x => x.Title == "Rods").EmptyText.ShouldBe("None in the hole.");
+            before.Sheet.Sections.Single(x => x.Title == "Last fluid level").EmptyText.ShouldBe("None recorded.");
+            before.Sheet.Sections.Select(x => x.Title).ShouldNotContain("Production liner · run Jul 1, 2024");
+        });
+    }
+
+    [Fact]
+    public async Task Pre_pull_of_a_well_with_nothing_recorded_says_so_section_by_section()
+    {
+        var tenant = await NewTenantAsync("rd-prepull-empty");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var (well, _) = await AddWellAsync(b, "1");
+
+            var result = await RunAsync("pre-pull", x => x.WellId = well.Id);
+            result.RowCount.ShouldBe(0);
+            result.Sheet!.Sections.Select(x => $"{x.Title}: {x.EmptyText}").ShouldBe(new[]
+            {
+                "Casing: None in the hole.", "Tubing: None in the hole.", "Rods: None in the hole.", "Open perforations: None.", "Plugs and junk: None in the hole.",
+                "Last fluid level: None recorded."
+            });
+
+            var user = Guid.NewGuid();
+            await LimitAsync(user);
+            await AsUserAsync(user, () => Should.ThrowAsync<EntityNotFoundException>(() => RunAsync("pre-pull", x => x.WellId = well.Id)));
+        });
+    }
 }

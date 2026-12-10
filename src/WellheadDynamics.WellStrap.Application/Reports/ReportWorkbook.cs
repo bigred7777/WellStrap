@@ -140,9 +140,39 @@ public static class ReportWorkbook
             column.AdjustToContents(HeaderRow, last, 6, 60);
         }
 
+        if (result.Sheet != null)
+        {
+            Facts(workbook.Worksheets.Add("Well"), result.Sheet);
+        }
+
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
         return stream.ToArray();
+    }
+
+    /// <summary>A second sheet for a report about one thing: what it is, its facts, and the sections that have nothing in them.</summary>
+    private static void Facts(IXLWorksheet sheet, ReportSheetDto about)
+    {
+        Text(sheet.Cell(1, 1), about.Heading).Style.Font.SetBold().Font.SetFontSize(14);
+        Text(sheet.Cell(2, 1), about.Subheading);
+        var at = 4;
+        foreach (var fact in about.Facts)
+        {
+            Text(sheet.Cell(at, 1), fact.Label).Style.Font.SetBold();
+            Text(sheet.Cell(at, 2), fact.Value);
+            at++;
+        }
+
+        at++;
+        foreach (var section in about.Sections.Where(x => x.EmptyText != null))
+        {
+            Text(sheet.Cell(at, 1), section.Title).Style.Font.SetBold();
+            Text(sheet.Cell(at, 2), section.EmptyText);
+            at++;
+        }
+
+        sheet.Column(1).AdjustToContents(4, Math.Max(at, 4), 10, 50);
+        sheet.Column(2).AdjustToContents(4, Math.Max(at, 4), 10, 80);
     }
 
     /// <summary>The report's title and dates, in letters, digits, spaces, dots, dashes and underscores only.</summary>

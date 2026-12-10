@@ -11,6 +11,7 @@ import { useAppConfig } from '@/lib/api/appConfig'
 import { downloadReport, reportDates, useReportChoices, useReportRun, useReports, type FilterName, type ReportChoices, type ReportDatesValue, type ReportInfo, type ReportInput } from './api'
 import { count, ranAt } from './format'
 import { StringPicker, WellPicker } from './ReportPickers'
+import { PrePullSheet } from './PrePullSheet'
 import { ReportTable } from './ReportTable'
 import { parseReportSearch, type ReportSearch } from './search'
 
@@ -170,7 +171,7 @@ function OpenReport({ info }: { info: ReportInfo }) {
       {/* A table with many columns needs the long side of the paper. */}
       {info.columns.length > 8 && <style data-print="landscape">{'@media print { @page { size: landscape; } }'}</style>}
       {/* Only on paper: who the report is for and what it covers. */}
-      <div className="hidden print:block" data-testid="print-header">
+      <div className={result?.sheet ? 'hidden' : 'hidden print:block'} data-testid="print-header">
         <p className="text-xs">{tenant}</p>
         <p className="text-lg font-semibold">{info.title}</p>
         <p className="text-sm">{result?.filtersText}</p>
@@ -272,7 +273,9 @@ function OpenReport({ info }: { info: ReportInfo }) {
           <p data-testid="report-summary" className="mb-3 text-sm text-slate-600 print:hidden">
             {[result.filtersText, `${count(result.rowCount)} ${result.rowCount === 1 ? 'row' : 'rows'}`, `Run ${ranAt(result.ranAt)}`].filter(Boolean).join(' · ')}
           </p>
-          {result.rowCount === 0 ? (
+          {result.sheet ? (
+            <PrePullSheet result={result} />
+          ) : result.rowCount === 0 ? (
             <p className="text-sm text-slate-700">Nothing found{result.filtersText ? ` for ${result.filtersText}` : ''}.</p>
           ) : (
             <ReportTable result={result} />
