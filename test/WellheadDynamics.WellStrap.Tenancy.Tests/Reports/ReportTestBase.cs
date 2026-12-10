@@ -279,6 +279,20 @@ public abstract class ReportTestBase : AccessTestBase
             await GetRequiredService<WellheadDynamics.WellStrap.JobCosts.JobCostManager>().AddAsync(e, day.Id, new WellheadDynamics.WellStrap.JobCosts.CostValues(item, 185m));
         }
 
+        // A drilling job on each, with a day today that has a log line and a bit that ran.
+        foreach (var drilled in new[] { well, other })
+        {
+            var events = GetRequiredService<WellEventManager>();
+            var job = await events.CreateAsync(drilled, new WellEventValues(
+                WellEventCategory.Drilling, "Deepen", Drilling: new WellheadDynamics.WellStrap.Drilling.DrillingJobValues(drilled.Wellbores.First().Id)));
+            var day = await events.SetDayAsync(job, null, Today, null, null);
+            var drilling = GetRequiredService<WellheadDynamics.WellStrap.Drilling.DrillingManager>();
+            var operation = (await StoredAsync<WellheadDynamics.WellStrap.Drilling.DrillingOperation>(x => x.Name == "Drilling")).Single().Id;
+            await drilling.SetLineAsync(job, day.Id, null, new WellheadDynamics.WellStrap.Drilling.TimeLineValues(new TimeOnly(18, 0), operation));
+            var bit = await drilling.SetBitAsync(job, null, new WellheadDynamics.WellStrap.Drilling.BitValues(1));
+            await drilling.SetRunAsync(job, day.Id, null, new WellheadDynamics.WellStrap.Drilling.BitRunValues(bit.Id, 12, 300));
+        }
+
         var world = new World(b, well.Id, completion.Id, other.Id);
         world.Records["string"] = downhole.Tubing;
         return world;

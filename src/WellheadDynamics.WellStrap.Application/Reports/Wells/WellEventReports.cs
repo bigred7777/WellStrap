@@ -131,6 +131,7 @@ public class WellEventsListReport : WellEventsReport
     {
         WellEventCategory.Subsurface => "Subsurface",
         WellEventCategory.Surface => "Surface",
+        WellEventCategory.Drilling => "Drilling",
         _ => "Other"
     };
 }
