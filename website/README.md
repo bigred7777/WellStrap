@@ -8,7 +8,7 @@ The public landing page for WellStrap: a single static page with no build step.
 |---|---|
 | `index.html` | The page. Layout and colors are written inline on each element. |
 | `css/styles.css` | Page basics: background, link colors, focus outline. |
-| `images/` | Photos, app screen mockups (`screen-*.webp`), the logo and the favicon. |
+| `images/` | Photos, app screen mockups (`screen-*.png`), the logo and the favicon. |
 | `images/CREDITS.md` | Where each photo came from and its license status. |
 
 ## View it locally
@@ -30,5 +30,5 @@ Upload the folder as it is to any static host (GitHub Pages, Cloudflare Pages, N
 - **Photo licenses.** Read `images/CREDITS.md`. Most of the photos are Unsplash+ files, which need an active Unsplash+ subscription, and this repository is public.
 - **Address.** The page has no canonical URL, sitemap or share image yet, because the domain is not confirmed. Add them once it is.
 - **Fonts.** Barlow Condensed and Inter load from Google Fonts.
-- **App screens.** The `screen-*.webp` images are crops of the mockups in `docs/mockups`, with fictional demo data. Replace them with real screenshots when the app is ready to show.
+- **App screens.** The `screen-*.png` images are crops of the mockups in `docs/mockups`, with fictional demo data. Replace them with real screenshots when the app is ready to show.
 - **Contact.** Licensing enquiries go to sales@wellheaddynamics.com, matching `COMMERCIAL.md`.
