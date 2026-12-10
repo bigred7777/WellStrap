@@ -85,7 +85,11 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/production/month", "GET /api/app/production/{id}/battery-month", "GET /api/app/production/{id}/for-well",
             "GET /api/app/production/{id}/well-month", "POST /api/app/production/{id}/recalculate",
             "GET /api/app/user-access", "GET /api/app/user-access/{id}", "PUT /api/app/user-access/{id}",
-            "POST /api/app/user-access/preview", "GET /api/app/user-access/mine"
+            "POST /api/app/user-access/preview", "GET /api/app/user-access/mine",
+            "GET /api/app/well-events", "GET /api/app/well-events/{id}", "GET /api/app/well-events/{id}/for-well",
+            "POST /api/app/well-events/{id}", "PUT /api/app/well-events/{id}", "PUT /api/app/well-events/{id}/field", "DELETE /api/app/well-events/{id}",
+            "POST /api/app/well-events/{id}/mark-down", "POST /api/app/well-events/{id}/mark-back-on",
+            "POST /api/app/well-events/{id}/day", "PUT /api/app/well-events/{id}/day/{dayId}", "DELETE /api/app/well-events/{id}/day/{dayId}"
         };
 
         var missing = expected.Where(x => !actual.Contains(x)).ToList();
