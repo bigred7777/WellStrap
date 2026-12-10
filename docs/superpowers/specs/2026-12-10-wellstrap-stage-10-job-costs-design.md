@@ -235,6 +235,54 @@ this stage gets them from an **Add demo costs** button, once.
 - Screens: the costs card appears only with Job costs; its buttons only
   with Edit job costs; totals on screen are the sums of the lines shown.
 
+## As built
+
+Where this section and the ones above or below disagree, this section is
+right.
+
+- **Cost lines are their own records**, not part of the event, so reading
+  an event never brings an amount with it. Each carries its well, its
+  event and the day of the log it is on.
+- **Routes** are under `/api/app/job-costs`; every id is the event's
+  unless said. `GET /{id}`; `GET /{id}/for-well` (the well's id: each
+  event's total); `POST /{id}/cost/{dayId}` adds a line to a day;
+  `PUT` and `DELETE /{id}/cost/{costId}`;
+  `POST /{id}/copy-day?dayId=&fromDayId=`; `POST /{id}/set-afe`. Every
+  change answers with the event's costs as they now are. The two lists
+  are under `/api/app/job-cost-lists`.
+- **Amounts** are stored as `decimal(12,2)`: never zero, at most
+  9,999,999.99 either way, and refused rather than rounded when they have
+  more than two decimals. An AFE amount is more than zero and needs a
+  number; taking the number away takes the amount with it.
+- **An AFE number** is stored trimmed and as typed. Two events share an AFE
+  when their numbers are the same without regard to case.
+- **Percent spent** is to one decimal. Totals are plain sums and are
+  worked out when asked for; nothing is stored.
+- **Only a mark.** An event with an expense class, an AFE number or a cost
+  line is no longer "only a mark", so field entry alone cannot delete it.
+  That an event has costs shows through that flag to someone without Job
+  costs; no amount does.
+- **Copying a day** refuses when the source day has no lines, then when
+  the target has some. A copied line keeps an item or company that has
+  since been made inactive.
+- **Expense class** is set in the event's Edit dialog with Edit wells. The
+  AFE number is set only from the Costs card, with Edit job costs.
+- **Reports.** Costs by expense item adds up several wells in each row, so
+  it names none; it reads only the wells the user may see, and a test of
+  its own holds it to that. The summary lists a job by the event's date
+  with all its costs; the other two go by the date of the work. Days
+  worked is the number of days in the job's log.
+- **Starter items** are twenty, from Rig time to Other, with made-up codes
+  from 8310 to 8399.
+- **Demo data.** The cost plan is built from the rig jobs the tenant has
+  (events with a log of two days or more). Thirteen get an AFE under
+  twelve numbers; two are overspent; the shared AFE's amount is on the
+  first of its two jobs. Three service companies are added when absent.
+- **Not built:** a currency, taxes, invoices or vendor tickets, approval
+  of an AFE, supplements to an AFE, AFE lines by expense item, a cost that
+  is not on a day of a log, budgets by lease or month, and export to an
+  accounting system.
+
 ## 14. Left to the builder
 
 - Whether cost lines are stored under the event or as their own records.

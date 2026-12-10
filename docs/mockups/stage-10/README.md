@@ -25,3 +25,25 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+## What was built differently
+
+- Each cost line has Edit and Delete, and a delete asks first. The mockup
+  drew Edit only.
+- "Copy from…" is a button on a day that has no lines, shown when another
+  day has some. It opens a small dialog to choose the day to copy.
+- An overspent job shows an **Over** tile in place of Remaining.
+- The shared-AFE line says "events you can see" to a user whose access is
+  limited, so the figure is not read as the whole.
+- The amount box is a text box. It reads commas, a dollar sign, a minus
+  sign or the parentheses of a credit, and refuses anything else on the
+  screen.
+- Remove AFE is in the AFE dialog.
+- The event's own facts show Expense class and AFE number, to everyone who
+  can open the event. The mockup drew the class as a badge by the title.
+- The two Setup pages follow the other Setup pages: a "New expense item"
+  button and an Active or Inactive badge, not "Add an expense item" and
+  Yes or No.
+- In the reports a negative Remaining prints with a minus sign, like any
+  negative number in a report, not in red parentheses.
+- The demo data button reads "Add demo job costs".

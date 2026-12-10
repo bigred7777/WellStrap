@@ -47,6 +47,15 @@ public class JobCostsAccessTests : JobCostTestBase
                 (await EventService.GetAsync(job.EventId)).AfeNumber.ShouldBe("W-2611");
             }
 
+            // All of it also needs Wells: job costs alone open nothing.
+            using (Permissions.Deny(WellStrapPermissions.Wells.Default))
+            {
+                await DeniedAsync(() => Service.GetAsync(job.EventId));
+                await DeniedAsync(() => Service.GetForWellAsync(wellId));
+                await DeniedAsync(() => Service.AddCostAsync(job.EventId, job.Day1, cost));
+                await DeniedAsync(() => Service.SetAfeAsync(job.EventId, new SetAfeDto { AfeNumber = "X" }));
+            }
+
             // Seeing is not changing.
             using (Permissions.Deny(Edit))
             {
