@@ -171,7 +171,8 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
             await CheckAnyAsync(WellStrapPermissions.Wells.Delete);
         }
 
-        await _manager.DeleteAsync(e);
+        // Until the job costs service says who may remove costs (the next task), nobody may through here.
+        await _manager.DeleteAsync(e, mayRemoveCosts: false);
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
@@ -194,7 +195,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
     public async Task<WellEventDetailDto> DeleteDayAsync(Guid id, Guid dayId)
     {
         var (e, _) = await EventAsync(id);
-        await _manager.RemoveDayAsync(e, dayId);
+        await _manager.RemoveDayAsync(e, dayId, mayRemoveCosts: false);
         return await DetailAsync(e);
     }
 

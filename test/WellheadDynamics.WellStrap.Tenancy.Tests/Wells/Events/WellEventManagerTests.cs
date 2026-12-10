@@ -136,7 +136,7 @@ public class WellEventManagerTests : WellEventTestBase
             await RefusedAsync("DayTaken", () => Events.SetDayAsync(e, second.Id, new DateOnly(2026, 6, 2), 3, null));
             await Events.SetDayAsync(e, second.Id, new DateOnly(2026, 6, 4), 3, "Hung on.");
             (await StoredEventAsync(e.Id)).Days.OrderBy(x => x.WorkDate).Select(x => (x.WorkDate, x.Hours)).ShouldBe(new[] { (new DateOnly(2026, 6, 2), (decimal?)9.5m), (new DateOnly(2026, 6, 4), 3m) });
-            await Events.RemoveDayAsync(e, day.Id);
+            await Events.RemoveDayAsync(e, day.Id, mayRemoveCosts: false);
             (await StoredEventAsync(e.Id)).Days.Count.ShouldBe(1);
         });
     }
@@ -181,7 +181,7 @@ public class WellEventManagerTests : WellEventTestBase
             var kept = await Events.CreateAsync(other, Job());
             var gone = await Events.CreateAsync(other, Job("Mistake"));
 
-            await Events.DeleteAsync(gone);
+            await Events.DeleteAsync(gone, mayRemoveCosts: false);
             (await EventRepository.GetListAsync()).Select(x => x.Id).ShouldBe(new[] { e.Id, kept.Id }, ignoreOrder: true);
 
             await GetRequiredService<IWellsAppService>().DeleteAsync(well.Id);

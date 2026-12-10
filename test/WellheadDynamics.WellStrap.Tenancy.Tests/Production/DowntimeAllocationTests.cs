@@ -97,10 +97,10 @@ public class DowntimeAllocationTests : ProductionTestBase
             // A second event over the same hours is not counted twice.
             var again = await Events.CreateAsync(s.Well, Down(At(5, 14), At(5, 16)));
             (await OnAsync(s, 5)).ShouldBe((10.59m, 9.41m, 6m));
-            await Events.DeleteAsync(again);
+            await Events.DeleteAsync(again, mayRemoveCosts: false);
 
             // The event was a mistake: everything is as it was before it.
-            await Events.DeleteAsync(e);
+            await Events.DeleteAsync(e, mayRemoveCosts: false);
             for (var day = 6; day >= 1; day--)
             {
                 (await OnAsync(s, day)).ShouldBe((12m, 8m, 0m));

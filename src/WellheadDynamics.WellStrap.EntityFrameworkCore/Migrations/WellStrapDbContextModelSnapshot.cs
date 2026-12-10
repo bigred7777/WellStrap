@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210084154_AddJobCostLists";
+    public override string LastMigrationId => "20261210084945_AddEventCosts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3070,6 +3070,81 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsWellTests");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.JobCosts.EventCost", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
+                b.Property<string>("Comment")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<Guid>("ExpenseItemId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("ServiceCompanyId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("WellEventDayId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpenseItemId");
+
+                b.HasIndex("ServiceCompanyId");
+
+                b.HasIndex("WellEventDayId");
+
+                b.HasIndex("WellEventId");
+
+                b.HasIndex("WellId");
+
+                b.ToTable("WsEventCosts");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.JobCosts.ExpenseItem", b =>
             {
                 b.Property<Guid>("Id")
@@ -5289,6 +5364,14 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<decimal?>("AfeAmount")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
+                b.Property<string>("AfeNumber")
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
                 b.Property<DateTime?>("BackOn")
                     .HasColumnType("datetime2");
 
@@ -5323,6 +5406,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime?>("DownFrom")
                     .HasColumnType("datetime2");
+
+                b.Property<int?>("ExpenseClass")
+                    .HasColumnType("int");
 
                 b.Property<string>("ExtraProperties")
                     .IsRequired()
@@ -5381,6 +5467,8 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ReasonId");
 
                 b.HasIndex("StatusId");
+
+                b.HasIndex("TenantId", "AfeNumber");
 
                 b.HasIndex("WellId", "Date");
 
@@ -5921,6 +6009,38 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
                     .WithMany()
                     .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.JobCosts.EventCost", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.JobCosts.ExpenseItem", null)
+                    .WithMany()
+                    .HasForeignKey("ExpenseItemId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.JobCosts.ServiceCompany", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceCompanyId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.WellEventDay", null)
+                    .WithMany()
+                    .HasForeignKey("WellEventDayId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.WellEvent", null)
+                    .WithMany()
+                    .HasForeignKey("WellEventId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

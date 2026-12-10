@@ -220,6 +220,18 @@ public static class WellStrapDomainErrorCodes
     {
         public const string DuplicateName = "WellStrap:JobCosts:DuplicateName";
         public const string InUse = "WellStrap:JobCosts:InUse";
+        public const string AmountZero = "WellStrap:JobCosts:AmountZero";
+        public const string AmountOutOfRange = "WellStrap:JobCosts:AmountOutOfRange";
+        public const string AmountTooFine = "WellStrap:JobCosts:AmountTooFine";
+        public const string UnknownReference = "WellStrap:JobCosts:UnknownReference";
+        public const string InactiveReference = "WellStrap:JobCosts:InactiveReference";
+        public const string DayNotOfEvent = "WellStrap:JobCosts:DayNotOfEvent";
+        public const string AfeAmountNeedsNumber = "WellStrap:JobCosts:AfeAmountNeedsNumber";
+        public const string AfeAmountNotPositive = "WellStrap:JobCosts:AfeAmountNotPositive";
+        public const string CopyTargetHasCosts = "WellStrap:JobCosts:CopyTargetHasCosts";
+        public const string CopySourceEmpty = "WellStrap:JobCosts:CopySourceEmpty";
+        public const string DayHasCosts = "WellStrap:JobCosts:DayHasCosts";
+        public const string EventHasCosts = "WellStrap:JobCosts:EventHasCosts";
     }
 
     public static class WellEvents

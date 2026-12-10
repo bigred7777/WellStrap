@@ -69,6 +69,7 @@ public class WellStrapDbContext :
     public DbSet<FluidLevel> FluidLevels { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ExpenseItem> ExpenseItems { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ServiceCompany> ServiceCompanies { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.JobCosts.EventCost> EventCosts { get; set; }
     public DbSet<WellEvent> WellEvents { get; set; }
     public DbSet<WellEventDay> WellEventDays { get; set; }
 
@@ -517,6 +518,9 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.WhatFailed).HasMaxLength(WellEventConsts.MaxFailureLength);
             b.Property(x => x.FailureCause).HasMaxLength(WellEventConsts.MaxFailureLength);
             b.Property(x => x.FailureDepth).HasPrecision(9, 2);
+            b.Property(x => x.AfeNumber).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxAfeNumberLength);
+            b.Property(x => x.AfeAmount).HasPrecision(12, 2);
+            b.HasIndex(x => new { x.TenantId, x.AfeNumber });
             b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
             b.Ignore(x => x.IsDown);
             b.Ignore(x => x.IsOpen);
@@ -529,6 +533,21 @@ builder.Entity<StringType>(b =>
             b.HasIndex(x => new { x.WellId, x.Date });
             // Finding who is down now, and the downtime that touches a range of days.
             b.HasIndex(x => new { x.TenantId, x.DownFrom, x.BackOn });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.JobCosts.EventCost>(b =>
+        {
+            b.ToTable("WsEventCosts", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Amount).HasPrecision(12, 2);
+            b.Property(x => x.Comment).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<WellEvent>().WithMany().HasForeignKey(x => x.WellEventId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<WellEventDay>().WithMany().HasForeignKey(x => x.WellEventDayId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<WellheadDynamics.WellStrap.JobCosts.ExpenseItem>().WithMany().HasForeignKey(x => x.ExpenseItemId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<WellheadDynamics.WellStrap.JobCosts.ServiceCompany>().WithMany().HasForeignKey(x => x.ServiceCompanyId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => x.WellEventId);
+            b.HasIndex(x => x.WellEventDayId);
         });
 
         builder.Entity<WellEventDay>(b =>

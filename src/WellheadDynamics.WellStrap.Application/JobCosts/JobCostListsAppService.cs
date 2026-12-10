@@ -14,9 +14,11 @@ public class JobCostListsAppService : WellStrapAppService, IJobCostListsAppServi
 {
     private readonly IRepository<ExpenseItem, Guid> _items;
     private readonly IRepository<ServiceCompany, Guid> _companies;
+    private readonly IRepository<EventCost, Guid> _costs;
 
-    public JobCostListsAppService(IRepository<ExpenseItem, Guid> items, IRepository<ServiceCompany, Guid> companies)
+    public JobCostListsAppService(IRepository<ExpenseItem, Guid> items, IRepository<ServiceCompany, Guid> companies, IRepository<EventCost, Guid> costs)
     {
+        _costs = costs;
         _items = items;
         _companies = companies;
     }
@@ -51,7 +53,13 @@ public class JobCostListsAppService : WellStrapAppService, IJobCostListsAppServi
     [Authorize(WellStrapPermissions.Setup)]
     public async Task DeleteExpenseItemAsync(Guid id)
     {
-        await _items.DeleteAsync(await _items.GetAsync(id), autoSave: true);
+        var item = await _items.GetAsync(id);
+        if (await _costs.AnyAsync(x => x.ExpenseItemId == id))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.JobCosts.InUse);
+        }
+
+        await _items.DeleteAsync(item, autoSave: true);
     }
 
     public async Task<ListResultDto<ServiceCompanyDto>> GetServiceCompaniesAsync(bool includeInactive = false)
@@ -84,7 +92,13 @@ public class JobCostListsAppService : WellStrapAppService, IJobCostListsAppServi
     [Authorize(WellStrapPermissions.Setup)]
     public async Task DeleteServiceCompanyAsync(Guid id)
     {
-        await _companies.DeleteAsync(await _companies.GetAsync(id), autoSave: true);
+        var company = await _companies.GetAsync(id);
+        if (await _costs.AnyAsync(x => x.ServiceCompanyId == id))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.JobCosts.InUse);
+        }
+
+        await _companies.DeleteAsync(company, autoSave: true);
     }
 
     // A name is taken whatever its capitals. The lists are short, so they are read whole.
