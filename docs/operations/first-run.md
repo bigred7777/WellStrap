@@ -787,9 +787,9 @@ Sign in to `https://shared1.dev.localhost:44355` as that tenant's
 administrator.
 
 1. Expected: **Reports** in the navigation after Production. Open it.
-   Expected: thirty reports under five headings (Wells, Downhole, Well
-   production, Battery production, Injection), each with a line saying what
-   it shows.
+   Expected: thirty reports under five headings (Battery production, Well
+   production, Injection, Wells, Downhole), each with a line saying what it
+   shows.
 2. Open **Well list** and choose **Run**. Expected: the tenant's wells,
    with the number of rows above the table. Choose an operator or a lease in
    the filter bar and run again. Expected: fewer rows, and the filter named
