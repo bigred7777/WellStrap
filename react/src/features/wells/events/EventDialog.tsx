@@ -5,7 +5,7 @@ import { numeric, RecordDialog } from '../detail/RecordDialog'
 import { numberOrNull, textOrNull } from '../format'
 import { categoryLabels, eventCategories, useSaveEvent, useSaveFieldEvent, type EventCategory, type WellEventDetail } from './api'
 import { joinTime, splitTime } from './format'
-import { ReasonOptions, TimeFields } from './MarkDialogs'
+import { TimeFields, useReasonOptions } from './MarkDialogs'
 
 interface Props {
   wellId: string
@@ -39,6 +39,7 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
   const [failureDepth, setFailureDepth] = useState(event?.failureDepth == null ? '' : String(event.failureDepth))
   const [comments, setComments] = useState(event?.comments ?? '')
   const statuses = useListItems(listKinds.eventStatus, !fieldOnly).data ?? []
+  const reasons = useReasonOptions(event?.reasonId)
   const save = useSaveEvent(wellId)
   const saveField = useSaveFieldEvent(event?.id ?? '')
   const used = fieldOnly ? saveField : save
@@ -80,7 +81,7 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
   )
   const reason = (
     <SelectField id="event-reason" label="Reason" value={reasonId} onChange={setReasonId} empty="">
-      <ReasonOptions current={event?.reasonId} />
+      {reasons}
     </SelectField>
   )
   const notes = <TextField id="event-comments" label="Comments" maxLength={2000} value={comments} onChange={setComments} />

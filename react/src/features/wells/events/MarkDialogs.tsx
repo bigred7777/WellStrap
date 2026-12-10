@@ -6,20 +6,20 @@ import { textOrNull } from '../format'
 import { useMarkBackOn, useMarkDown, type WellEvent } from './api'
 import { formatTime, joinTime, nowLocal } from './format'
 
-/** The reasons still in use, and the one already chosen even if it no longer is. */
-export function ReasonOptions({ current }: { current?: string | null }) {
+/**
+ * The reasons still in use, and the one already chosen even if it no longer is, as options. A hook and
+ * not a component: the options must be rendered by the component that renders the select, or the select
+ * does not show a value whose option arrived after it did.
+ */
+export function useReasonOptions(current?: string | null) {
   const reasons = useListItems(listKinds.eventReason).data ?? []
-  return (
-    <>
-      {reasons
-        .filter((x) => x.isActive || x.id === current)
-        .map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.name}
-          </option>
-        ))}
-    </>
-  )
+  return reasons
+    .filter((x) => x.isActive || x.id === current)
+    .map((x) => (
+      <option key={x.id} value={x.id}>
+        {x.name}
+      </option>
+    ))
 }
 
 /** A date and a time side by side: one moment, with no time zone. */
@@ -50,6 +50,7 @@ export function MarkDownDialog({ wellId, wellName, onClose }: { wellId: string; 
   const [reasonId, setReasonId] = useState('')
   const [comments, setComments] = useState('')
   const mark = useMarkDown(wellId)
+  const reasons = useReasonOptions()
 
   return (
     <RecordDialog
@@ -64,7 +65,7 @@ export function MarkDownDialog({ wellId, wellName, onClose }: { wellId: string; 
     >
       <TimeFields id="down" label="Down from" date={date} time={time} onDate={setDate} onTime={setTime} required />
       <SelectField id="down-reason" label="Reason" value={reasonId} onChange={setReasonId} empty="">
-        <ReasonOptions />
+        {reasons}
       </SelectField>
       <TextField id="down-comments" label="Comments" maxLength={2000} value={comments} onChange={setComments} />
     </RecordDialog>
