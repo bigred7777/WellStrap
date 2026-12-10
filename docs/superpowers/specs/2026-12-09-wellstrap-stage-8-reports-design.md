@@ -250,3 +250,49 @@ against its screen, prints one and opens one workbook.
   data already appears on.
 - The order of building: the runner and one report per group first, then
   the rest group by group.
+
+## As built
+
+Where this section and the ones above disagree, this section is right.
+
+- Thirty reports in five groups; a test holds the count and that every key
+  is its own.
+- The routes are `GET /api/app/reports`, `GET /api/app/reports/choices`,
+  `POST /api/app/reports/run` and `POST /api/app/reports/download`.
+- Every report is run by a guard test as an unlimited user, as a user
+  limited to one route, and as a user assigned nothing. Each row names the
+  well or battery it is about, and the guard fails for a row the user
+  cannot see or a report it has no data to prove. The one report whose rows
+  are counts (Active wells by month) has a test of its own, named in the
+  guard.
+- A day's row belongs where the well was on that day. A well that changed
+  battery or route inside the range appears under each for its own days;
+  "most recent" choices go by where the well is today.
+- A battery matches the Route filter by its own route, and the Foreman and
+  Superintendent filters when a well of theirs flows to it on the report's
+  last day.
+- An "active" well in Active wells by month is one in a status marked as
+  producing. The month still running is counted as wells stand today.
+- Assignment changes lists a change when the well was where the filters ask
+  either before or after it.
+- Last test of month takes only tests marked for allocation.
+- Days allocated counts days on which something was credited to the well.
+- Missing gauges chases a tank or meter from its first entry to the last
+  day asked for, never past today; one never used is not chased.
+- Stock on hand shows each active tank's latest known volume on or before
+  the day, with the date it is known as of.
+- Production against average averages over the days that have production
+  in the window.
+- Daily production's comments are the comments written on that day's
+  entries.
+- Injection, daily has a row per stored daily volume, estimated days
+  included; Injection, monthly has separate barrels and MCF columns and, by
+  battery, puts each day under the battery the well was on.
+- Text in a workbook is always written as text, so a cell that starts with
+  `=`, `+`, `-` or `@` is not a formula. Characters a workbook cannot hold
+  are dropped, and text is cut at the cell limit.
+- The time a report was run is the server's.
+- Limits: 2,000 rows on screen, 100,000 in a workbook, 366 days, 60 months.
+- The four starter roles hold Reports in new tenants. Existing roles are
+  not changed.
+- No new tables.

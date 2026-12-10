@@ -69,9 +69,13 @@ public class ReportWorld : ITransientDependency
 
     public IEnumerable<CompletionInfo> CompletionsOf(Guid wellId) => Completions.Values.Where(x => x.Well.Id == wellId).OrderBy(x => x.Completion.Number);
 
+    /// <summary>True when the user sees only some of the tenant's wells and batteries.</summary>
+    public bool Limited { get; private set; }
+
     /// <summary>Reads the world. Null for either set means the user is not limited.</summary>
     public async Task LoadAsync(HashSet<Guid>? visibleWells, HashSet<Guid>? visibleBatteries)
     {
+        Limited = visibleWells != null || visibleBatteries != null;
         Operators = (await AllAsync<Operator>()).ToDictionary(x => x.Id);
         Leases = (await AllAsync<Lease>()).ToDictionary(x => x.Id);
         Batteries = (await AllAsync<Battery>()).Where(x => visibleBatteries == null || visibleBatteries.Contains(x.Id)).ToDictionary(x => x.Id);

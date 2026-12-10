@@ -103,4 +103,36 @@ public class ReportsAppServiceTests : ReportTestBase
             });
         });
     }
+
+    [Fact]
+    public async Task A_filter_the_caller_was_not_offered_is_not_named_back_to_them()
+    {
+        var tenant = await NewTenantAsync("rp-handsent");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            await AddWellAsync(b, "1");
+            await AddWellAsync(b, "2", new AssignmentValues(b.Active, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.Foreman2Id, RouteId: b.Route2Id), leaseId: b.Lease2Id);
+
+            // Someone unlimited sees what they chose in words.
+            (await RunAsync("well-list", x => { x.LeaseId = b.Lease2Id; x.BatteryId = b.Battery2Id; })).FiltersText.ShouldContain("Lease: Bluff Unit · Battery: Bluff North");
+
+            var user = Guid.NewGuid();
+            await LimitAsync(user, (AccessKind.Route, b.RouteId));
+            await AsUserAsync(user, async () =>
+            {
+                // Ids sent by hand for a lease and a battery outside their access: no rows, and no names.
+                var result = await RunAsync("well-list", x => { x.LeaseId = b.Lease2Id; x.BatteryId = b.Battery2Id; });
+                result.RowCount.ShouldBe(0);
+                result.FiltersText.ShouldNotContain("Bluff");
+                result.FiltersText.ShouldContain("Lease: not found · Battery: not found");
+
+                // Their own are named as usual.
+                (await RunAsync("well-list", x => { x.LeaseId = b.LeaseId; x.BatteryId = b.BatteryId; })).FiltersText.ShouldContain("Lease: Arroyo State · Battery: Arroyo Central");
+            });
+
+            // A choice the report does not have is refused, not guessed at.
+            (await Should.ThrowAsync<BusinessException>(() => RunAsync("rods-and-tubing", x => x.Option = "everything"))).Code.ShouldBe(ReportRunner.UnknownOption);
+        });
+    }
 }

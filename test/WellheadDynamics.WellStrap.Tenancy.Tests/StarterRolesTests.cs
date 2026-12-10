@@ -49,21 +49,21 @@ public class StarterRolesTests : WellsTestBase
             (await GrantedAsync("Pumper")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Enter, WellStrapPermissions.Production.Default,
-                WellStrapPermissions.Wells.Default, WellStrapPermissions.Wells.FieldEntry
+                WellStrapPermissions.Wells.Default, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports
             }, ignoreOrder: true);
             (await GrantedAsync("Engineer")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default,
-                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry
+                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports
             }, ignoreOrder: true);
             (await GrantedAsync("Production clerk")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Close, WellStrapPermissions.Gauging.Enter,
-                WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default
+                WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports
             }, ignoreOrder: true);
             (await GrantedAsync("Read only")).ShouldBe(new[]
             {
-                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default
+                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports
             }, ignoreOrder: true);
 
             // None of them is given anything outside WellStrap's own permissions: no users, no roles.

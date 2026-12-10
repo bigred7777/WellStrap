@@ -171,17 +171,20 @@ public class ReportRunner : ITransientDependency
             parts.Add(about);
         }
 
-        void Add(string label, Guid? id)
+        void Add(string label, Guid? id, bool known = true)
         {
             if (id != null)
             {
-                parts.Add($"{label}: {_world.Name(id) ?? "not found"}");
+                parts.Add($"{label}: {(known ? _world.Name(id) : null) ?? "not found"}");
             }
         }
 
-        Add("Operator", filters.OperatorId);
-        Add("Lease", filters.LeaseId);
-        Add("Battery", filters.BatteryId);
+        // An id sent by hand for something outside a limited user's wells and batteries is not named back to them.
+        var all = !_world.Limited;
+        Add("Operator", filters.OperatorId, all || _world.Wells.Values.Any(x => x.Lease.OperatorId == filters.OperatorId)
+                                            || _world.Batteries.Values.Any(x => x.OperatorId == filters.OperatorId));
+        Add("Lease", filters.LeaseId, all || _world.Wells.Values.Any(x => x.Lease.Id == filters.LeaseId));
+        Add("Battery", filters.BatteryId, all || _world.Batteries.ContainsKey(filters.BatteryId ?? Guid.Empty));
         Add("Route", filters.RouteId);
         Add("Foreman", filters.ForemanId);
         Add("Superintendent", filters.SuperintendentId);
