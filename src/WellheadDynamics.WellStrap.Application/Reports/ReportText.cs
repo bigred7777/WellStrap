@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.Reports;
 
@@ -27,6 +28,9 @@ public static class ReportText
 
         return string.Join("-", parts);
     }
+
+    /// <summary>A wellbore as it is headed on the well's page: "Wellbore 2 · Sidetrack".</summary>
+    public static string Wellbore(Wellbore bore) => bore.Name.IsNullOrWhiteSpace() ? $"Wellbore {bore.Number}" : $"Wellbore {bore.Number} · {bore.Name}";
 
     public static string YesNo(bool value) => value ? "Yes" : "No";
 

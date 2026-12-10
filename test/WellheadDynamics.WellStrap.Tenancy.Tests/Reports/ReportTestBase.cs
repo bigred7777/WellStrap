@@ -32,6 +32,17 @@ public abstract class ReportTestBase : AccessTestBase
         _ => cell.ToString() ?? ""
     };
 
+    /// <summary>Records a change of assignment from a given date on.</summary>
+    protected async Task ChangeOnAsync(Completion completion, DateOnly date, AssignmentValues values)
+    {
+        await GetRequiredService<CompletionManager>().RecordChangeAsync(completion, date, values);
+        await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<Completion, Guid>>().UpdateAsync(completion, autoSave: true);
+    }
+
+    protected static AssignmentValues On(Basics b, Guid status, int place = 1, Guid? lift = null, Guid? superintendent = null, Guid? engineer = null) => new(
+        status, b.Oil, lift ?? b.Rod, place == 1 ? b.BatteryId : b.Battery2Id, SuperintendentId: superintendent,
+        ForemanId: place == 1 ? b.ForemanId : b.Foreman2Id, EngineerId: engineer, RouteId: place == 1 ? b.RouteId : b.Route2Id);
+
     /// <summary>The cells of one column, by its key, over every row shown.</summary>
     protected static List<object?> Column(ReportResultDto result, string key)
     {
@@ -62,8 +73,14 @@ public abstract class ReportTestBase : AccessTestBase
     {
         var b = await SeedBasicsAsync();
         var (well, completion) = await AddWellAsync(b, "1");
-        await AddWellAsync(b, "2");
-        var (other, _) = await AddWellAsync(b, "1", new AssignmentValues(b.Active, b.Oil, b.Rod, b.Battery2Id, ForemanId: b.Foreman2Id, RouteId: b.Route2Id), leaseId: b.Lease2Id);
+        var (other, _) = await AddWellAsync(b, "1", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
+
+        // A well on each route whose status and foreman change today, the one day sure to be in any report's default dates.
+        var (_, changed) = await AddWellAsync(b, "2");
+        await ChangeOnAsync(changed, Today, On(b, b.ShutIn) with { ForemanId = b.Foreman2Id });
+        var (_, changedElsewhere) = await AddWellAsync(b, "2", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
+        await ChangeOnAsync(changedElsewhere, Today, On(b, b.ShutIn, place: 2) with { ForemanId = b.ForemanId });
+
         return new World(b, well.Id, completion.Id, other.Id);
     }
 }

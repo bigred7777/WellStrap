@@ -78,7 +78,10 @@ public class ReportWorld : ITransientDependency
         Statuses = (await AllAsync<CompletionStatus>()).ToDictionary(x => x.Id);
         ListItems = await AllAsync<ListItem>();
 
-        var wells = visibleWells == null ? await AllAsync<Well>() : await ListAsync<Well>(x => visibleWells.Contains(x.Id));
+        // With their wellbores: depths and locations are on the wellbore.
+        var wells = visibleWells == null
+            ? await _services.LazyGetRequiredService<IRepository<Well, Guid>>().GetListAsync(includeDetails: true)
+            : await ListAsync<Well>(x => visibleWells.Contains(x.Id), includeDetails: true);
         Wells = wells.Where(x => Leases.ContainsKey(x.LeaseId))
             .Select(x => new WellInfo(x, Leases[x.LeaseId], Operators.GetValueOrDefault(Leases[x.LeaseId].OperatorId)?.Name ?? ""))
             .ToDictionary(x => x.Id);

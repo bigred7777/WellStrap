@@ -21,7 +21,10 @@ namespace WellheadDynamics.WellStrap.Tenancy.Reports;
 public class EveryReportTests : ReportTestBase
 {
     /// <summary>Reports whose rows are counts of several wells or batteries, and the test that holds their counts to the user's access.</summary>
-    private static readonly Dictionary<string, string> Aggregates = new();
+    private static readonly Dictionary<string, string> Aggregates = new()
+    {
+        ["active-wells-by-month"] = "WellsReportsTests.Active_wells_by_month_counts_only_what_the_user_can_see"
+    };
 
     private IEnumerable<Report> All => GetRequiredService<IEnumerable<Report>>();
 
