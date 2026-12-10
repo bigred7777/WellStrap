@@ -113,7 +113,7 @@ describe('EventsTab', () => {
       method: 'POST', path: 'well-1',
       body: {
         category: 1, summary: 'Pump change', reasonId: null, statusId: null, downFrom: null, backOn: null, workStarted: '2026-06-02', workEnded: null,
-        contractor: null, whatFailed: 'Insert pump', failureCause: null, failureDepth: 5848, comments: null, expenseClass: 2,
+        contractor: null, whatFailed: 'Insert pump', failureCause: null, failureDepth: 5848, comments: null, expenseClass: 2, drilling: null,
       },
     })
   })

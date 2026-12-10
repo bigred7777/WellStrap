@@ -12,6 +12,7 @@ public class ExpenseItemDto : EntityDto<Guid>
     public string? Code { get; set; }
     public bool IsActive { get; set; }
     public int SortOrder { get; set; }
+    public WellheadDynamics.WellStrap.Drilling.DrillingClass? DrillingClass { get; set; }
 }
 
 public class SaveExpenseItemDto
@@ -25,6 +26,9 @@ public class SaveExpenseItemDto
 
     public bool IsActive { get; set; } = true;
     public int SortOrder { get; set; }
+
+    [EnumDataType(typeof(WellheadDynamics.WellStrap.Drilling.DrillingClass))]
+    public WellheadDynamics.WellStrap.Drilling.DrillingClass? DrillingClass { get; set; }
 }
 
 public class ServiceCompanyDto : EntityDto<Guid>

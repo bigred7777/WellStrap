@@ -39,6 +39,20 @@ describe('ReportsPage', () => {
     expect(within(groups[4]).getByRole('link', { name: 'Job cost summary' })).toHaveAttribute('href', '/reports/job-cost-summary')
   })
 
+  it('puts the drilling reports in a group of their own after Job costs', async () => {
+    answerReports()
+    server.use(
+      http.get('*/api/app/reports', () =>
+        HttpResponse.json([...reportList(), info('bit-record', { group: reportGroups.drilling, title: 'Bit record', description: 'Each bit of each drilling job.' })]),
+      ),
+    )
+    renderWithProviders(<ReportsPage />, { ...canReport, route: '/reports' })
+
+    const groups = await screen.findAllByRole('region')
+    expect(groups.map((x) => x.getAttribute('aria-label'))).toEqual(['Battery production', 'Well production', 'Injection', 'Wells', 'Drilling', 'Downhole'])
+    expect(within(groups[4]).getByRole('link', { name: 'Bit record' })).toHaveAttribute('href', '/reports/bit-record')
+  })
+
   it('finds a report by its title or by what it says it is', async () => {
     answerReports()
     renderWithProviders(<ReportsPage />, { ...canReport, route: '/reports' })

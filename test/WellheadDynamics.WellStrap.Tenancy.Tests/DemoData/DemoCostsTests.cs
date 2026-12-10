@@ -23,8 +23,10 @@ public class DemoCostsTests : ProductionTestBase
         (await Demo.GetStatusAsync()).CanAddCosts.ShouldBeFalse();
         (await Should.ThrowAsync<BusinessException>(() => Demo.AddCostsAsync())).Code.ShouldBe("WellStrap:DemoData:CostsAlreadyLoaded");
 
-        var events = await EventRepository.GetListAsync(includeDetails: true);
-        var costs = await CostRepository.GetListAsync();
+        // The rig jobs of the demo events. A demo drilling job keeps its own costs, which DemoDrillingTests checks.
+        var drilling = (await EventRepository.GetListAsync(x => x.Category == WellEventCategory.Drilling)).Select(x => x.Id).ToHashSet();
+        var events = (await EventRepository.GetListAsync(includeDetails: true)).Where(x => !drilling.Contains(x.Id)).ToList();
+        var costs = (await CostRepository.GetListAsync()).Where(x => !drilling.Contains(x.WellEventId)).ToList();
         var jobs = events.Where(x => x.Days.Count >= 2).ToList();
         jobs.Count.ShouldBeGreaterThan(15);
 
@@ -40,7 +42,8 @@ public class DemoCostsTests : ProductionTestBase
         }
 
         var companies = await GetRequiredService<IJobCostListsAppService>().GetServiceCompaniesAsync(true);
-        companies.Items.Count.ShouldBe(3);
+        // Three for the rig jobs, and the contractor of each drilling job.
+        companies.Items.Count.ShouldBe(3 + drilling.Count);
         costs.Count(x => x.ServiceCompanyId != null).ShouldBeGreaterThan(jobs.Count);
 
         var withAfe = jobs.Where(x => x.AfeNumber != null).ToList();

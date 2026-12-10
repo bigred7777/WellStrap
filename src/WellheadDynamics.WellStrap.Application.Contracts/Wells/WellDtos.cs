@@ -106,6 +106,12 @@ public class SaveWellboreDto
     [Range(0, 60000)]
     public decimal? KickOffPoint { get; set; }
 
+    public DateOnly? SpudDate { get; set; }
+    public DateOnly? TotalDepthDate { get; set; }
+
+    [Range(0, 60000)]
+    public decimal? ProposedDepth { get; set; }
+
     /// <summary>The wellbore of the same well this one was sidetracked from, at the kick-off point.</summary>
     public Guid? ParentWellboreId { get; set; }
 

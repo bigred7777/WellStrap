@@ -146,6 +146,10 @@ export interface WellboreFields {
   totalDepth: number | null
   plugBackDepth: number | null
   kickOffPoint: number | null
+  /** The day drilling began, the day total depth was reached, and how deep the wellbore was meant to go. */
+  spudDate?: string | null
+  totalDepthDate?: string | null
+  proposedDepth?: number | null
   /** The wellbore of the same well this one was sidetracked from, at the kick-off point. */
   parentWellboreId: string | null
   endOfCurve: number | null
@@ -222,8 +226,8 @@ export function useWells(query: WellQuery) {
   })
 }
 
-export function useWell(id: string) {
-  return useQuery({ queryKey: detailKey(id), queryFn: () => apiFetch<WellOverview>(`${base}/${id}`), retry: false })
+export function useWell(id: string, enabled = true) {
+  return useQuery({ queryKey: detailKey(id), queryFn: () => apiFetch<WellOverview>(`${base}/${id}`), retry: false, enabled })
 }
 
 /**

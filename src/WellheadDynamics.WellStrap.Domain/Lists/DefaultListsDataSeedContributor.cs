@@ -32,6 +32,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly ICurrentTenant _currentTenant;
     private readonly ISettingManager _settings;
     private readonly IRepository<ExpenseItem, Guid> _expenseItems;
+    private readonly IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> _drillingOperations;
 
     public DefaultListsDataSeedContributor(
         IRepository<CompletionStatus, Guid> statuses,
@@ -45,8 +46,10 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         IGuidGenerator guids,
         ICurrentTenant currentTenant,
         ISettingManager settings,
-        IRepository<ExpenseItem, Guid> expenseItems)
+        IRepository<ExpenseItem, Guid> expenseItems,
+        IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> drillingOperations)
     {
+        _drillingOperations = drillingOperations;
         _expenseItems = expenseItems;
         _settings = settings;
         _statuses = statuses;
@@ -150,6 +153,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             await SeedGaugingListsAsync(context.TenantId);
             await SeedEventListsAsync(context.TenantId.Value);
             await SeedExpenseItemsAsync(context.TenantId.Value);
+            await SeedDrillingOperationsAsync(context.TenantId.Value);
         }
     }
 
@@ -236,6 +240,37 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         ("Chemicals", "8340"), ("Hot oil", "8342"), ("Trucking", "8350"), ("Water hauling", "8352"), ("Roustabout labour", "8360"),
         ("Wireline", "8362"), ("Cementing", "8364"), ("Rental tools", "8370"), ("Fishing tools", "8372"), ("Supervision", "8390"), ("Other", "8399")
     };
+
+    /// <summary>What a rig's hours go on, in the order a well is drilled.</summary>
+    public static readonly string[] DefaultDrillingOperations =
+    {
+        "Rig up and rig down", "Drilling", "Sliding", "Reaming", "Circulating", "Tripping", "Surveying", "Rig service", "Rig repair",
+        "Running casing", "Cementing", "Waiting on cement", "Nipple up BOP", "Testing BOP", "Logging", "Coring", "Fishing", "Well control",
+        "Waiting on orders", "Waiting on weather", "Other"
+    };
+
+    /// <summary>A tenant is given the drilling operations once; they are its own afterwards.</summary>
+    private async Task SeedDrillingOperationsAsync(Guid tenantId)
+    {
+        if (await _settings.GetOrNullForTenantAsync(WellStrapSettings.DrillingOperationsOffered, tenantId, fallback: false) == "true")
+        {
+            return;
+        }
+
+        var existing = (await _drillingOperations.GetListAsync()).Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var order = 0;
+        foreach (var name in DefaultDrillingOperations)
+        {
+            order += 10;
+            if (!existing.Contains(name))
+            {
+                await _drillingOperations.InsertAsync(
+                    new WellheadDynamics.WellStrap.Drilling.DrillingOperation(_guids.Create(), name, (order / 10).ToString("00"), tenantId) { SortOrder = order });
+            }
+        }
+
+        await _settings.SetForTenantAsync(tenantId, WellStrapSettings.DrillingOperationsOffered, "true");
+    }
 
     /// <summary>A tenant is given the expense items once; they are its own afterwards.</summary>
     private async Task SeedExpenseItemsAsync(Guid tenantId)

@@ -18,6 +18,7 @@ import { parseReportSearch } from '@/features/reports/search'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
+import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
 import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
 import { ListsPage } from '@/features/setup/ListsPage'
@@ -34,6 +35,7 @@ import { InjectionTab } from '@/features/wells/detail/InjectionTab'
 import { ProductionTab } from '@/features/wells/detail/ProductionTab'
 import { SurveysTab } from '@/features/wells/surveys/SurveysTab'
 import { EventsTab } from '@/features/wells/events/EventsTab'
+import { DrillingDayPage } from '@/features/wells/events/drilling/DrillingDayPage'
 import { EventPage } from '@/features/wells/events/EventPage'
 import { TestsTab } from '@/features/wells/detail/TestsTab'
 import { FormationsTab } from '@/features/wells/detail/FormationsTab'
@@ -124,6 +126,7 @@ const wellProductionRoute = createRoute({
 const wellSurveysRoute = createRoute({ getParentRoute: () => wellRoute, path: 'surveys', component: SurveysTab })
 const wellEventsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events', component: EventsTab })
 const wellEventRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events/$eventId', component: EventPage })
+const wellDrillingDayRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events/$eventId/days/$dayId', component: DrillingDayPage })
 
 const wellRoutes = [
   wellOverviewRoute,
@@ -140,6 +143,7 @@ const wellRoutes = [
   wellSurveysRoute,
   wellEventsRoute,
   wellEventRoute,
+  wellDrillingDayRoute,
 ]
 
 const gaugingRoute = createRoute({
@@ -211,7 +215,8 @@ const demoDataRoute = createRoute({ getParentRoute: () => setupRoute, path: '/se
 const partnersRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/partners', component: PartnersPage })
 const expenseItemsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/expense-items', component: ExpenseItemsPage })
 const serviceCompaniesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/service-companies', component: ServiceCompaniesPage })
-const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const drillingOperationsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/drilling-operations', component: DrillingOperationsPage })
+const setupRoutes = [drillingOperationsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

@@ -13,7 +13,7 @@ public record WellEventValues(
     WellEventCategory Category, string Summary, Guid? ReasonId = null, Guid? StatusId = null,
     DateTime? DownFrom = null, DateTime? BackOn = null, DateOnly? WorkStarted = null, DateOnly? WorkEnded = null,
     string? Contractor = null, string? WhatFailed = null, string? FailureCause = null, decimal? FailureDepth = null, string? Comments = null,
-    ExpenseClass? ExpenseClass = null);
+    ExpenseClass? ExpenseClass = null, WellheadDynamics.WellStrap.Drilling.DrillingJobValues? Drilling = null);
 
 /// <summary>The part of an event that is entered from the field: when the well went down and came back, and why.</summary>
 public record FieldEventValues(DateTime? DownFrom, DateTime? BackOn, Guid? ReasonId, string? Comments);
@@ -80,7 +80,7 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public bool IsFieldOnly =>
         StatusId == null && WorkStarted == null && WorkEnded == null && Contractor == null && WhatFailed == null && FailureCause == null
-        && FailureDepth == null && ExpenseClass == null && AfeNumber == null && _days.Count == 0;
+        && FailureDepth == null && ExpenseClass == null && AfeNumber == null && _days.Count == 0 && Category != WellEventCategory.Drilling;
 
     protected WellEvent()
     {

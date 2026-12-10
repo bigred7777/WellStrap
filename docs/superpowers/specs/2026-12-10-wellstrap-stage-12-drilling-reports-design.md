@@ -324,6 +324,64 @@ one. Nothing existing changes value.
 - The three reports' figures agree with the pages.
 - A workover's event page is unchanged.
 
+## As built
+
+Where this section and the ones above or below disagree, this section is
+right.
+
+- **One rule class.** `DrillingRules` holds every calculation: a clock
+  time as minutes after the day's start, a line's hours, the day's hours,
+  made today, days from spud, a bit's totals and feet per hour, and
+  whether a change of start time fits. The pages and the reports call it.
+- **Where records hang.** A `DrillingJob` sits beside the event and is
+  saved, changed and removed with it by the event's own manager. Time-log
+  lines and bit runs hang on the event's day, not on the day's figures,
+  so a log can be keyed before any figure. The figures row is made with a
+  6:00 start the first time it is needed.
+- **The time log.** An end time must be on the quarter hour
+  (`OffTheQuarterHour`). Two lines of a day cannot end together; that is
+  refused by the manager and is not a database constraint. A change of
+  start is refused (`PastTheDay`) when any line, kept at its clock time,
+  would end before the new start or more than a day after it; otherwise
+  every line keeps its clock time. Deleting the last line leaves the
+  day's hours as they were.
+- **Routes** under `/api/app/drilling`, each beginning with the event's
+  id: `GET /{id}`, `GET` and `PUT /{id}/day/{dayId}`,
+  `POST /{id}/line/{dayId}`, `PUT` and `DELETE /{id}/line/{lineId}`,
+  `POST /{id}/bit`, `PUT` and `DELETE /{id}/bit/{bitId}`,
+  `POST /{id}/run/{dayId}`, `PUT` and `DELETE /{id}/run/{runId}`. The
+  operations list is at `/api/app/drilling-operations`.
+- **Two more refusals** than section 7 lists: `UnknownBit` (a run naming
+  a bit of another job) and `OffTheQuarterHour`.
+- **Field entry.** Every field-entry change to a drilling job is refused,
+  its comments included, and the page offers such a user no Edit button.
+- **Deleting a wellbore** removes the drilling jobs of that wellbore:
+  their events, days, logs, bits and costs.
+- **Costs.** A holder of Job costs sees 0.00 for a day with no cost
+  lines. Costs by class list the classes in their own order with "No
+  class" last. The Costs card's By class switch is there only on a
+  drilling job.
+- **Operations** are offered to a tenant once, as expense items are; a
+  tenant that deletes them is not given them again, except that the demo
+  button puts back the ones its jobs name.
+- **The wellbore's proposed depth** takes 0 to 60,000 ft like its other
+  depths; the job's takes 0 to 40,000.
+- **The screens.** The job's page shows chart and bits side by side only
+  on a wide screen, and the day's page stacks Bits that ran and Costs
+  today at full width. Print needed no style sheet of its own: the day
+  page's buttons and action columns are left off the paper.
+- **The reports.** Drilling days and Bit record are grouped by lease with
+  the well's number. In Drilling time by operation the share is of the
+  hours logged in the range, the column is "% of logged hours" and it has
+  no total; "All jobs together" gives one line an operation. The existing
+  Well events report now says Drilling for a drilling job.
+- **Demo data.** The two wells are the first two, by lease and number,
+  that have one wellbore and a total depth. Each job ends three weeks
+  before its well's first status date. The expense items its costs name
+  are added when missing and given a drilling class when they have none;
+  a tenant with no expense items gets the jobs without costs. A full demo
+  load includes the jobs.
+
 ## 14. Left to the builder
 
 - Whether drilling days load with the event or by their own request.

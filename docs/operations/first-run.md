@@ -1101,6 +1101,93 @@ Three things to know:
   down shows a shortfall. A day the battery was not gauged counts on
   neither side.
 
+## 22. Daily drilling reports (stage 12)
+
+This stage records the drilling of a well: a drilling job is a well event
+with a daily report for each day, a time log, a bit record and stage 10's
+costs. Stop the site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds six tables (drilling operations, drilling jobs, drilling
+days, time-log lines, bits and bit runs), three columns to a wellbore and
+one to an expense item. It gives each tenant the list of drilling
+operations. It changes nothing else that exists, adds no permission and
+changes no role. Expected: `OK   Host` and `OK   ded1`.
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Setup**, **Demo data**. Expected: **Add demo drilling jobs**.
+   Choose it and wait for the green note.
+2. Open **Setup**. Expected: **Drilling operations** after Service
+   companies, with twenty-one operations. Open **Expense items**, edit
+   one. Expected: a **Drilling class** picker.
+3. From the green note open the **Drilling days** report and run it for
+   the last three years (a year at a time if it asks for less). Expected:
+   two wells, nine to twelve days each. Open one of those wells, its
+   **Events** tab. Expected: an event **Drill new well** with Drilling in
+   the Category column and nothing in the down-time columns.
+4. Open it. Expected: the job's facts (wellbore, rig contractor, rig,
+   supervisor, spud, reached TD, proposed depth), then **Daily reports**
+   with a line a day: depth, made today, present operations, mud weight,
+   hours of 24.0, cost and cost to date. Then a **Depth against days**
+   chart with the proposed depth dashed, **Bits** with three bits and
+   their feet, hours and feet per hour, and **Costs** with an AFE.
+5. On the Costs card choose **By class**. Expected: Intangible drilling
+   and Tangible drilling, adding up to Spent.
+6. Choose a report number. Expected: the day's page, **Report 5** and its
+   date, the rig below it, then The day, Mud check, Time log, Bits that
+   ran and Costs today. The time log's hours add up to 24.00 and the last
+   lines are marked **next day**.
+7. Choose **Add a line** on a day whose log you first shorten by deleting
+   its last line. Type an end time earlier than the day's start, say
+   `05:30`. Expected: under the field, "Next day" and the hours it adds,
+   before you save. Save. Expected: the line is last, and the day's hours
+   on the job's page follow.
+8. Try a second line ending at the same time. Expected: refused, in
+   words. Try `05:40`. Expected: refused: the log is kept to the quarter
+   hour.
+9. Choose **Edit** on the day and move **Day starts** to `07:00` on a day
+   that has a line ending at 6:30 AM. Expected: refused. On a day without
+   one it saves, and every line keeps its clock time.
+10. Choose **Print**. Expected: the morning report, with no buttons.
+11. Back on the job, **Edit** a bit and give it a depth out 40 ft deeper.
+    Expected: it saves, and a line under the table says its runs add up
+    to less than depth in to depth out.
+12. Choose **Edit** on the job and try to change its Category. Expected:
+    refused: it has drilling records.
+13. On any other well choose **Add an event**, Category **Drilling**.
+    Expected: Wellbore (chosen already when the well has one), Rig
+    contractor, Rig, Supervisor and Proposed depth, and no down time,
+    reason or failure fields. Save, add a day, and open it from its
+    number.
+14. Open that well's **Overview**, edit its wellbore and give a **Spud
+    date**. Expected: the date on the wellbore's card, and on the job's
+    page days counted from it.
+15. Run **Drilling time by operation** and **Bit record**. Expected:
+    hours by operation with each one's share of the job, and the three
+    bits. Forty-four reports in all, three of them under **Drilling**.
+16. Sign in as a user without Job costs (the Pumper role). Expected: the
+    job's page has no Cost columns and no Costs card, the day's page no
+    Costs today, and its print none either.
+
+Three things to know:
+
+- A drilling job is not down time. It takes no part in allocation, and a
+  pumper cannot change it.
+- Hours are never typed in a time log. A line runs from the end of the
+  line before it, and the day's hours are where the last line ends.
+- A report's number is its place among the job's days by date. Adding a
+  day in between renumbers the days after it.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

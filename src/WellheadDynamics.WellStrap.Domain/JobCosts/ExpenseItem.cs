@@ -19,6 +19,9 @@ public class ExpenseItem : AuditedAggregateRoot<Guid>, IMultiTenant
 
     public int SortOrder { get; set; }
 
+    /// <summary>How a drilling job groups this item's costs. Most items have none.</summary>
+    public WellheadDynamics.WellStrap.Drilling.DrillingClass? DrillingClass { get; set; }
+
     protected ExpenseItem()
     {
     }

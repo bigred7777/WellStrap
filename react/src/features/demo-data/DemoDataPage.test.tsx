@@ -421,6 +421,34 @@ describe('DemoDataPage', () => {
     expect(await screen.findByText('The demo wells already have partners or targets.')).toBeInTheDocument()
   })
 
+  it('offers "Add demo drilling jobs" to a tenant loaded before wells had them, once, and shows a refusal', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddDrilling: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/drilling', async () => {
+        calls++
+        if (calls === 1) {
+          return HttpResponse.json({ error: { code: 'WellStrap:DemoData:DrillingAlreadyLoaded', message: 'The demo wells already have a drilling job.' } }, { status: 403 })
+        }
+
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo drilling jobs' }))
+    expect(await screen.findByText('The demo wells already have a drilling job.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add demo drilling jobs' }))
+    expect(await screen.findByRole('button', { name: 'Adding demo drilling jobs…' })).toBeDisabled()
+    expect(await screen.findByText(/Two demo wells now have a drilling job/)).toHaveTextContent('Events tab')
+    expect(screen.getByRole('link', { name: 'Open the drilling days report' })).toHaveAttribute('href', '/reports/drilling-days')
+    expect(screen.queryByRole('button', { name: /demo drilling/ })).not.toBeInTheDocument()
+    expect(calls).toBe(2)
+  })
+
   it('offers "Add demo job costs" once the events are there, and then says where to look', async () => {
     server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddCosts: true })))
     let calls = 0

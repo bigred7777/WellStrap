@@ -131,6 +131,9 @@ export interface WellboreForm {
   totalDepth: string
   plugBackDepth: string
   kickOffPoint: string
+  spudDate: string
+  totalDepthDate: string
+  proposedDepth: string
   parentWellboreId: string
   endOfCurve: string
   isHorizontal: boolean
@@ -156,6 +159,9 @@ export function wellboreToForm(bore?: Partial<WellboreFields>): WellboreForm {
     totalDepth: text(bore?.totalDepth),
     plugBackDepth: text(bore?.plugBackDepth),
     kickOffPoint: text(bore?.kickOffPoint),
+    spudDate: bore?.spudDate ?? '',
+    totalDepthDate: bore?.totalDepthDate ?? '',
+    proposedDepth: text(bore?.proposedDepth),
     parentWellboreId: bore?.parentWellboreId ?? '',
     endOfCurve: text(bore?.endOfCurve),
     isHorizontal: bore?.isHorizontal ?? false,
@@ -180,6 +186,9 @@ export function formToWellbore(form: WellboreForm): WellboreFields {
     totalDepth: numberOrNull(form.totalDepth),
     plugBackDepth: numberOrNull(form.plugBackDepth),
     kickOffPoint: numberOrNull(form.kickOffPoint),
+    spudDate: form.spudDate || null,
+    totalDepthDate: form.totalDepthDate || null,
+    proposedDepth: numberOrNull(form.proposedDepth),
     parentWellboreId: form.parentWellboreId || null,
     endOfCurve: numberOrNull(form.endOfCurve),
     isHorizontal: form.isHorizontal,
@@ -213,6 +222,9 @@ export function WellboreFormFields({ idPrefix, value, onChange, error }: FieldsP
       </SelectField>
       <TextField id={id('kickoff')} label="Kick-off point (ft)" {...feet} value={value.kickOffPoint} onChange={(kickOffPoint) => set({ kickOffPoint })} />
       <TextField id={id('end-of-curve')} label="End of curve (ft)" {...feet} value={value.endOfCurve} onChange={(endOfCurve) => set({ endOfCurve })} />
+      <TextField id={id('spud')} label="Spud date" type="date" value={value.spudDate} onChange={(spudDate) => set({ spudDate })} />
+      <TextField id={id('td-date')} label="Reached TD on" type="date" value={value.totalDepthDate} onChange={(totalDepthDate) => set({ totalDepthDate })} />
+      <TextField id={id('proposed-depth')} label="Proposed depth (ft)" {...feet} value={value.proposedDepth} onChange={(proposedDepth) => set({ proposedDepth })} />
       <TextField id={id('section')} label="Section" maxLength={64} value={value.section} onChange={(section) => set({ section })} />
       <TextField id={id('block')} label="Block" maxLength={64} value={value.block} onChange={(block) => set({ block })} />
       <TextField id={id('survey')} label="Survey" maxLength={64} value={value.survey} onChange={(survey) => set({ survey })} />

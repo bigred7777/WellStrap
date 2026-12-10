@@ -73,6 +73,12 @@ public class WellStrapDbContext :
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ExpenseItem> ExpenseItems { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ServiceCompany> ServiceCompanies { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.EventCost> EventCosts { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingOperation> DrillingOperations { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingJob> DrillingJobs { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingDay> DrillingDays { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillingTimeLine> DrillingTimeLines { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.DrillBit> DrillBits { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Drilling.BitRun> BitRuns { get; set; }
     public DbSet<WellEvent> WellEvents { get; set; }
     public DbSet<WellEventDay> WellEventDays { get; set; }
 
@@ -310,6 +316,7 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.TotalDepth).HasPrecision(9, 2);
             b.Property(x => x.PlugBackDepth).HasPrecision(9, 2);
             b.Property(x => x.KickOffPoint).HasPrecision(9, 2);
+            b.Property(x => x.ProposedDepth).HasPrecision(9, 2);
             b.Property(x => x.EndOfCurve).HasPrecision(9, 2);
             b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
             b.HasIndex(x => new { x.WellId, x.Number }).IsUnique().HasFilter(NotDeleted);
@@ -552,6 +559,82 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.VendorNumber).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
             b.Property(x => x.Phone).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
             b.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingOperation>(b =>
+        {
+            b.ToTable("WsDrillingOperations", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxOperationNameLength);
+            b.Property(x => x.Code).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxOperationCodeLength);
+            b.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingJob>(b =>
+        {
+            b.ToTable("WsDrillingJobs", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Rig).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxRigLength);
+            b.Property(x => x.Supervisor).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxSupervisorLength);
+            b.Property(x => x.ProposedDepth).HasPrecision(7, 1);
+            b.HasIndex(x => x.WellEventId).IsUnique();
+            b.HasIndex(x => x.WellboreId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingDay>(b =>
+        {
+            b.ToTable("WsDrillingDays", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Depth).HasPrecision(7, 1);
+            b.Property(x => x.TrueVerticalDepth).HasPrecision(7, 1);
+            b.Property(x => x.PresentOperations).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxPresentOperationsLength);
+            b.Property(x => x.MudType).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxMudTypeLength);
+            b.Property(x => x.MudWeight).HasPrecision(5, 2);
+            b.Property(x => x.Viscosity).HasPrecision(5, 0);
+            b.Property(x => x.PlasticViscosity).HasPrecision(5, 0);
+            b.Property(x => x.YieldPoint).HasPrecision(5, 0);
+            b.Property(x => x.WaterLoss).HasPrecision(5, 1);
+            b.Property(x => x.Chlorides).HasPrecision(7, 0);
+            b.Property(x => x.Solids).HasPrecision(5, 1);
+            b.Property(x => x.Comments).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxCommentsLength);
+            b.HasIndex(x => x.WellEventDayId).IsUnique();
+            b.HasIndex(x => x.WellEventId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillingTimeLine>(b =>
+        {
+            b.ToTable("WsDrillingTimeLines", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Description).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxDescriptionLength);
+            b.Property(x => x.Depth).HasPrecision(7, 1);
+            b.HasOne<WellheadDynamics.WellStrap.Drilling.DrillingOperation>().WithMany().HasForeignKey(x => x.DrillingOperationId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => x.WellEventDayId);
+            b.HasIndex(x => x.WellEventId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.DrillBit>(b =>
+        {
+            b.ToTable("WsDrillBits", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Size).HasPrecision(6, 3);
+            b.Property(x => x.Make).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxBitTextLength);
+            b.Property(x => x.Type).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxBitTextLength);
+            b.Property(x => x.SerialNumber).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxBitTextLength);
+            b.Property(x => x.DepthIn).HasPrecision(7, 1);
+            b.Property(x => x.DepthOut).HasPrecision(7, 1);
+            b.Property(x => x.Comments).HasMaxLength(WellheadDynamics.WellStrap.Drilling.DrillingConsts.MaxBitCommentsLength);
+            b.HasIndex(x => new { x.WellEventId, x.Number }).IsUnique();
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Drilling.BitRun>(b =>
+        {
+            b.ToTable("WsBitRuns", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Hours).HasPrecision(4, 1);
+            b.Property(x => x.Feet).HasPrecision(7, 1);
+            b.Property(x => x.WeightOnBit).HasPrecision(5, 1);
+            b.HasIndex(x => new { x.DrillBitId, x.WellEventDayId }).IsUnique();
+            b.HasIndex(x => x.WellEventId);
         });
 
         builder.Entity<WellEvent>(b =>

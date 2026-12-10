@@ -45,6 +45,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IPartnersAppService.CreateAsync"] = "The tenant's list: Setup.",
         ["IPartnersAppService.UpdateAsync"] = "The tenant's list: Setup.",
         ["IPartnersAppService.DeleteAsync"] = "The tenant's list: Setup. In use on any well refuses.",
+        ["IDrillingOperationsAppService.*"] = "Drilling operations: names for pickers, and Setup to change.",
         ["IJobCostListsAppService.*"] = "Expense items and service companies: names for pickers, and Setup to change.",
         ["IReportsAppService.*"] = "Takes a report's key, not a record's id. Every report is held to the user's access by EveryReportTests, and the list of choices by ReportsAppServiceTests.",
         ["IWellsAppService.CreateAsync"] = "Creates; refused outside one's access by its own rule (WellsAccessTests)."
@@ -78,7 +79,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
         ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
-        ["IJobCostsAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
+        ["IJobCostsAppService"] = "event", ["IDrillingAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>

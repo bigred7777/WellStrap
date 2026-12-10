@@ -328,6 +328,9 @@ export function WellOverviewPage() {
                 </>
               )}
             </Fact>
+            <Fact label="Spud date">{wellbore.spudDate ? formatDate(wellbore.spudDate) : null}</Fact>
+            <Fact label="Reached TD on">{wellbore.totalDepthDate ? formatDate(wellbore.totalDepthDate) : null}</Fact>
+            <Fact label="Proposed depth">{feet(wellbore.proposedDepth ?? null)}</Fact>
             <Fact label="Latitude, longitude">
               {wellbore.latitude !== null && wellbore.longitude !== null && `${wellbore.latitude}, ${wellbore.longitude}`}
             </Fact>

@@ -31,6 +31,8 @@ export interface DemoDataStatus {
   canAddCosts?: boolean
   /** There are demo wells and none has a partner or a target. */
   canAddPartners?: boolean
+  /** There are demo wells and none of them has a drilling job. */
+  canAddDrilling?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -133,6 +135,15 @@ export function useAddDemoPartners() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/partners', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds a finished drilling job to two of the demo wells, for a tenant loaded before wells had them. */
+export function useAddDemoDrilling() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/drilling', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }

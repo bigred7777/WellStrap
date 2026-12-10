@@ -141,6 +141,7 @@ public static class WellStrapDomainErrorCodes
         public const string CostsAlreadyLoaded = "WellStrap:DemoData:CostsAlreadyLoaded";
         public const string NoDemoJobs = "WellStrap:DemoData:NoDemoJobs";
         public const string PartnersAlreadyLoaded = "WellStrap:DemoData:PartnersAlreadyLoaded";
+        public const string DrillingAlreadyLoaded = "WellStrap:DemoData:DrillingAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>
@@ -256,6 +257,28 @@ public static class WellStrapDomainErrorCodes
         public const string CopySourceEmpty = "WellStrap:JobCosts:CopySourceEmpty";
         public const string DayHasCosts = "WellStrap:JobCosts:DayHasCosts";
         public const string EventHasCosts = "WellStrap:JobCosts:EventHasCosts";
+    }
+
+    public static class Drilling
+    {
+        public const string WellboreRequired = "WellStrap:Drilling:WellboreRequired";
+        public const string UnknownWellbore = "WellStrap:Drilling:UnknownWellbore";
+        public const string NotADrillingEvent = "WellStrap:Drilling:NotADrillingEvent";
+        public const string DownTimeNotAllowed = "WellStrap:Drilling:DownTimeNotAllowed";
+        public const string CategoryFixed = "WellStrap:Drilling:CategoryFixed";
+        public const string OutOfRange = "WellStrap:Drilling:OutOfRange";
+        public const string TooFine = "WellStrap:Drilling:TooFine";
+        public const string SameEndTime = "WellStrap:Drilling:SameEndTime";
+        public const string PastTheDay = "WellStrap:Drilling:PastTheDay";
+        public const string UnknownOperation = "WellStrap:Drilling:UnknownOperation";
+        public const string InactiveOperation = "WellStrap:Drilling:InactiveOperation";
+        public const string DuplicateOperationName = "WellStrap:Drilling:DuplicateOperationName";
+        public const string OperationInUse = "WellStrap:Drilling:OperationInUse";
+        public const string DuplicateBitNumber = "WellStrap:Drilling:DuplicateBitNumber";
+        public const string OutBeforeIn = "WellStrap:Drilling:OutBeforeIn";
+        public const string BitAlreadyRanThatDay = "WellStrap:Drilling:BitAlreadyRanThatDay";
+        public const string UnknownBit = "WellStrap:Drilling:UnknownBit";
+        public const string OffTheQuarterHour = "WellStrap:Drilling:OffTheQuarterHour";
     }
 
     public static class WellEvents

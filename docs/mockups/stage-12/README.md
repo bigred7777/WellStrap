@@ -24,3 +24,23 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+## What was built differently
+
+- The job's facts are one card across the page, in two columns, above the
+  daily reports.
+- The chart and the bits sit side by side only on a wide screen, and the
+  chart has no title of its own inside the card.
+- On the day's page Bits that ran and Costs today are each the full
+  width, one above the other.
+- A line that ends the next day is marked in the To column; the dialog
+  says "Next day" or "Same day" with the hours it adds.
+- The time-log dialog has no "Delete this line"; a line is deleted from
+  its row.
+- Drilling days and Bit record are grouped by lease and show the well's
+  number. Drilling time by operation heads its share "% of logged hours"
+  and gives it no total.
+- A bit whose runs disagree with its depths gets a line under the table
+  rather than a mark in its row.
+- The Setup page offers Delete only for an operation that is on no time
+  log.

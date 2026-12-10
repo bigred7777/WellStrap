@@ -8,6 +8,8 @@ import { FieldError, FormError } from '@/components/ui/field-error'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Select } from '@/components/ui/select'
+import { drillingClassLabels } from '@/features/wells/events/drilling/api'
 import { cn } from '@/lib/utils'
 import { useDeleteExpenseItem, useExpenseItems, useSaveExpenseItem, type ExpenseItem } from './jobCostLists'
 
@@ -102,11 +104,15 @@ function ExpenseItemDialog({ item, sortOrder, onClose }: { item?: ExpenseItem; s
   const [name, setName] = useState(item?.name ?? '')
   const [code, setCode] = useState(item?.code ?? '')
   const [isActive, setIsActive] = useState(item?.isActive ?? true)
+  const [drillingClass, setDrillingClass] = useState(item?.drillingClass == null ? '' : String(item.drillingClass))
   const save = useSaveExpenseItem()
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    save.mutate({ id: item?.id, name: name.trim(), code: code.trim() || null, isActive, sortOrder }, { onSuccess: onClose })
+    save.mutate(
+      { id: item?.id, name: name.trim(), code: code.trim() || null, isActive, sortOrder, drillingClass: drillingClass === '' ? null : Number(drillingClass) },
+      { onSuccess: onClose },
+    )
   }
 
   return (
@@ -124,6 +130,18 @@ function ExpenseItemDialog({ item, sortOrder, onClose }: { item?: ExpenseItem; s
           <div>
             <Label htmlFor="expense-item-code">Code</Label>
             <Input id="expense-item-code" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="expense-item-class">Drilling class</Label>
+            <Select id="expense-item-class" value={drillingClass} onChange={(e) => setDrillingClass(e.target.value)}>
+              <option value="">None</option>
+              {Object.entries(drillingClassLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+            <p className="mt-1 text-xs text-slate-500">Groups a drilling job&apos;s costs. Leave it at None for items a drilling job does not use.</p>
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" className="size-4 rounded border-slate-300" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />

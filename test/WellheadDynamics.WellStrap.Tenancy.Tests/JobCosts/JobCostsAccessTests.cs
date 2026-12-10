@@ -97,7 +97,7 @@ public class JobCostsAccessTests : JobCostTestBase
         types.ShouldContain(typeof(WellEventDetailDto));
         types.ShouldContain(typeof(WellEventDayDto));
         var money = types.SelectMany(x => x.GetProperties().Select(p => $"{x.Name}.{p.Name}"))
-            .Where(x => new[] { "Amount", "Cost", "Spent", "Total", "Budget", "Remaining" }.Any(word => x.Split('.')[1].Contains(word) && !x.EndsWith(".TotalCount")));
+            .Where(x => new[] { "Amount", "Cost", "Spent", "Total", "Budget", "Remaining" }.Any(word => x.Split('.')[1].Contains(word) && !x.EndsWith(".TotalCount") && !x.EndsWith(".TotalDepthDate")));
         money.ShouldBeEmpty();
     }
 
