@@ -63,7 +63,11 @@ public class DrillingOperationsAppService : WellStrapAppService, IDrillingOperat
     }
 
     /// <summary>The operations on any time-log line.</summary>
-    private Task<HashSet<Guid>> UsedAsync() => Task.FromResult(new HashSet<Guid>());
+    private async Task<HashSet<Guid>> UsedAsync()
+    {
+        var lines = await LazyServiceProvider.LazyGetRequiredService<IRepository<DrillingTimeLine, Guid>>().GetQueryableAsync();
+        return (await AsyncExecuter.ToListAsync(lines.Select(x => x.DrillingOperationId).Distinct())).ToHashSet();
+    }
 
     private async Task CheckNameAsync(string name, Guid? exceptId)
     {

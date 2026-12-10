@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210184452_AddDrillingJobs";
+    public override string LastMigrationId => "20261210185952_AddDrillingDays";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2091,6 +2091,188 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsUserAccessAssignments");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.BitRun", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("DrillBitId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Feet")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<decimal?>("Hours")
+                    .HasPrecision(4, 1)
+                    .HasColumnType("decimal(4,1)");
+
+                b.Property<int?>("MotorRpm")
+                    .HasColumnType("int");
+
+                b.Property<int?>("RotaryRpm")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal?>("WeightOnBit")
+                    .HasPrecision(5, 1)
+                    .HasColumnType("decimal(5,1)");
+
+                b.Property<Guid>("WellEventDayId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellEventId");
+
+                b.HasIndex("DrillBitId", "WellEventDayId")
+                    .IsUnique();
+
+                b.ToTable("WsBitRuns");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillBit", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
+
+                b.Property<decimal?>("DepthIn")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<decimal?>("DepthOut")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<string>("Make")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<int>("Number")
+                    .HasColumnType("int");
+
+                b.Property<string>("SerialNumber")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<decimal?>("Size")
+                    .HasPrecision(6, 3)
+                    .HasColumnType("decimal(6,3)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellEventId", "Number")
+                    .IsUnique();
+
+                b.ToTable("WsDrillBits");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingDay", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Chlorides")
+                    .HasPrecision(7)
+                    .HasColumnType("decimal(7,0)");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(4000)
+                    .HasColumnType("nvarchar(4000)");
+
+                b.Property<decimal?>("Depth")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<string>("MudType")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<decimal?>("MudWeight")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<decimal?>("PlasticViscosity")
+                    .HasPrecision(5)
+                    .HasColumnType("decimal(5,0)");
+
+                b.Property<string>("PresentOperations")
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
+
+                b.Property<decimal?>("Solids")
+                    .HasPrecision(5, 1)
+                    .HasColumnType("decimal(5,1)");
+
+                b.Property<TimeOnly>("StartTime")
+                    .HasColumnType("time");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<decimal?>("TrueVerticalDepth")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<decimal?>("Viscosity")
+                    .HasPrecision(5)
+                    .HasColumnType("decimal(5,0)");
+
+                b.Property<decimal?>("WaterLoss")
+                    .HasPrecision(5, 1)
+                    .HasColumnType("decimal(5,1)");
+
+                b.Property<Guid>("WellEventDayId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("YieldPoint")
+                    .HasPrecision(5)
+                    .HasColumnType("decimal(5,0)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellEventDayId")
+                    .IsUnique();
+
+                b.HasIndex("WellEventId");
+
+                b.ToTable("WsDrillingDays");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingJob", b =>
             {
                 b.Property<Guid>("Id")
@@ -2188,6 +2370,49 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId", "Name");
 
                 b.ToTable("WsDrillingOperations");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingTimeLine", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Depth")
+                    .HasPrecision(7, 1)
+                    .HasColumnType("decimal(7,1)");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(255)
+                    .HasColumnType("nvarchar(255)");
+
+                b.Property<Guid>("DrillingOperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("EndMinutes")
+                    .HasColumnType("int");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("WellEventDayId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DrillingOperationId");
+
+                b.HasIndex("WellEventDayId");
+
+                b.HasIndex("WellEventId");
+
+                b.ToTable("WsDrillingTimeLines");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Gauging.BatteryDailyProduction", b =>
@@ -6159,6 +6384,15 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .WithMany("ConnectionStrings")
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Drilling.DrillingTimeLine", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Drilling.DrillingOperation", null)
+                    .WithMany()
+                    .HasForeignKey("DrillingOperationId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

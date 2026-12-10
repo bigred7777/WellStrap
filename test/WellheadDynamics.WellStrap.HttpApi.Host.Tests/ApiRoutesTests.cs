@@ -91,6 +91,11 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/job-cost-lists/service-companies", "POST /api/app/job-cost-lists/service-company", "PUT /api/app/job-cost-lists/{id}/service-company",
             "DELETE /api/app/job-cost-lists/{id}/service-company",
             "GET /api/app/drilling-operations", "POST /api/app/drilling-operations", "PUT /api/app/drilling-operations/{id}", "DELETE /api/app/drilling-operations/{id}",
+            // After "line" and "run" the id is the day's on POST and the line's or run's on PUT and DELETE.
+            "GET /api/app/drilling/{id}", "GET /api/app/drilling/{id}/day/{dayId}", "PUT /api/app/drilling/{id}/day/{dayId}",
+            "POST /api/app/drilling/{id}/line/{dayId}", "PUT /api/app/drilling/{id}/line/{lineId}", "DELETE /api/app/drilling/{id}/line/{lineId}",
+            "POST /api/app/drilling/{id}/bit", "PUT /api/app/drilling/{id}/bit/{bitId}", "DELETE /api/app/drilling/{id}/bit/{bitId}",
+            "POST /api/app/drilling/{id}/run/{dayId}", "PUT /api/app/drilling/{id}/run/{runId}", "DELETE /api/app/drilling/{id}/run/{runId}",
             "GET /api/app/well-events", "GET /api/app/well-events/{id}", "GET /api/app/well-events/{id}/for-well",
             "POST /api/app/well-events/{id}", "PUT /api/app/well-events/{id}", "PUT /api/app/well-events/{id}/field", "DELETE /api/app/well-events/{id}",
             "POST /api/app/well-events/{id}/mark-down", "POST /api/app/well-events/{id}/mark-back-on",

@@ -79,7 +79,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
         ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
-        ["IJobCostsAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
+        ["IJobCostsAppService"] = "event", ["IDrillingAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>

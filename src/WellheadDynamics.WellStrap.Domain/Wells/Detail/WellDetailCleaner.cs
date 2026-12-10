@@ -23,7 +23,7 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<FormationTop, Guid> _formationTops;
     private readonly IRepository<FluidLevel, Guid> _fluidLevels;
     private readonly IRepository<WellEvent, Guid> _events;
-    private readonly IRepository<WellheadDynamics.WellStrap.Drilling.DrillingJob, Guid> _drillingJobs;
+    private readonly WellheadDynamics.WellStrap.Drilling.DrillingRecords _drilling;
     private readonly IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> _eventCosts;
     private readonly IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> _wellPartners;
     private readonly IRepository<WellheadDynamics.WellStrap.Production.ProductionTarget, Guid> _targets;
@@ -52,9 +52,9 @@ public class WellDetailCleaner : DomainService
         IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> eventCosts,
         IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> wellPartners,
         IRepository<WellheadDynamics.WellStrap.Production.ProductionTarget, Guid> targets,
-        IRepository<WellheadDynamics.WellStrap.Drilling.DrillingJob, Guid> drillingJobs)
+        WellheadDynamics.WellStrap.Drilling.DrillingRecords drilling)
     {
-        _drillingJobs = drillingJobs;
+        _drilling = drilling;
         _strings = strings;
         _holeSections = holeSections;
         _cementJobs = cementJobs;
@@ -86,7 +86,7 @@ public class WellDetailCleaner : DomainService
         await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _wellPartners.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _targets.DeleteAsync(x => x.WellId == wellId, autoSave: true);
-        await _drillingJobs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _drilling.RemoveWellAsync(wellId);
         await _eventCosts.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _events.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellId == wellId));
@@ -125,15 +125,14 @@ public class WellDetailCleaner : DomainService
     /// <summary>A drilling job is the drilling of one wellbore, so the job's event, log and costs go with the wellbore.</summary>
     private async Task DeleteDrillingJobsAsync(Guid wellboreId)
     {
-        var jobs = await _drillingJobs.GetListAsync(x => x.WellboreId == wellboreId);
-        var eventIds = jobs.Select(x => x.WellEventId).ToList();
+        var eventIds = await _drilling.EventsOfWellboreAsync(wellboreId);
         if (eventIds.Count == 0)
         {
             return;
         }
 
         await _eventCosts.DeleteAsync(x => eventIds.Contains(x.WellEventId), autoSave: true);
-        await _drillingJobs.DeleteManyAsync(jobs, autoSave: true);
+        await _drilling.RemoveEventsAsync(eventIds);
         await _events.DeleteAsync(x => eventIds.Contains(x.Id), autoSave: true);
     }
 

@@ -28,11 +28,13 @@ public class WellEventManager : DomainService
     private readonly AllocationTriggers _allocation;
     private readonly IRepository<EventCost, Guid> _costs;
     private readonly IRepository<DrillingJob, Guid> _jobs;
+    private readonly DrillingRecords _drilling;
 
     public WellEventManager(
         IRepository<WellEvent, Guid> events, IRepository<ListItem, Guid> items, IRepository<Well, Guid> wells, DowntimeReader downtime,
-        AllocationTriggers allocation, IRepository<EventCost, Guid> costs, IRepository<DrillingJob, Guid> jobs)
+        AllocationTriggers allocation, IRepository<EventCost, Guid> costs, IRepository<DrillingJob, Guid> jobs, DrillingRecords drilling)
     {
+        _drilling = drilling;
         _jobs = jobs;
         _costs = costs;
         _downtime = downtime;
@@ -119,7 +121,7 @@ public class WellEventManager : DomainService
         }
 
         await _costs.DeleteManyAsync(costs, autoSave: true);
-        await _jobs.DeleteAsync(x => x.WellEventId == e.Id, autoSave: true);
+        await _drilling.RemoveEventsAsync(new[] { e.Id });
         await _events.DeleteAsync(e, autoSave: true);
         await DowntimeChangedAsync(e.WellId, Interval(e), null);
     }
@@ -163,6 +165,7 @@ public class WellEventManager : DomainService
         }
 
         await _costs.DeleteManyAsync(costs, autoSave: true);
+        await _drilling.RemoveDayAsync(dayId);
         e.RemoveDay(dayId);
         await _events.UpdateAsync(e, autoSave: true);
     }
@@ -201,7 +204,14 @@ public class WellEventManager : DomainService
     }
 
     /// <summary>An event with drilling records stays a drilling job, and one without cannot be handed some by a change of category.</summary>
-    private Task CheckCategoryChangeAsync(WellEvent e, WellEventCategory category) => Task.CompletedTask;
+    private async Task CheckCategoryChangeAsync(WellEvent e, WellEventCategory category)
+    {
+        var wasDrilling = e.Category == WellEventCategory.Drilling;
+        if (wasDrilling != (category == WellEventCategory.Drilling) && await _drilling.HasAsync(e.Id))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Drilling.CategoryFixed);
+        }
+    }
 
     /// <summary>A drilling job is not down time: it has no times, no reason and nothing that failed, and it names its wellbore.</summary>
     private async Task CheckDrillingAsync(Guid wellId, WellEventValues values)
