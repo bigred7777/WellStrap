@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Starter roles</title><link rel="stylesheet" href="../mockup.css">
+<style>.tick{color:#047857;font-weight:700}.none{color:#cbd5e1}td.c,th.c{text-align:center}.new{background:#ecfdf5}.perm{font-size:13px;line-height:1.9}.perm label{display:block;font-weight:400}.perm .child{margin-left:22px}.perm input{width:auto;margin-right:6px}.hl{background:#fef9c3;border-radius:4px;padding:0 4px}</style></head>
+<body>
+<div class="note">Mockup for stage 7. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Setup</a> <a href="#">Users</a> <a class="on" href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Roles</h1><button class="btn primary" style="margin-left:auto">New role</button></div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Role</th><th class="c">View wells</th><th class="c">Field entry</th><th class="c">Edit wells</th><th class="c">Delete wells</th><th class="c">View gauging</th><th class="c">Enter</th><th class="c">Close periods</th><th class="c">Production</th><th class="c">Setup, users</th></tr></thead>
+    <tbody>
+      <tr><td><b>admin</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td></tr>
+      <tr class="new"><td><b>Pumper</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c tick">✓</td><td class="c none">–</td></tr>
+      <tr class="new"><td><b>Engineer</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c none">–</td></tr>
+      <tr class="new"><td><b>Production clerk</b></td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td></tr>
+      <tr class="new"><td><b>Read only</b></td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c none">–</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="caption">The real Roles page lists names only; the columns are drawn here to show what each starter role holds. The four shaded roles are created with a new tenant. An existing tenant gains those whose names are free, once; a role it already has is not touched, and one it deletes later does not come back.</p>
+
+  <div class="dialogs" style="margin-top:24px">
+    <div>
+      <div class="dialog">
+        <h3>Permissions · Pumper</h3>
+        <div class="perm">
+          <label><input type="checkbox" checked>Wells</label>
+          <label class="child"><span class="hl"><input type="checkbox" checked>Enter field readings on wells</span></label>
+          <label class="child"><input type="checkbox">Edit wells</label>
+          <label class="child"><input type="checkbox">Delete wells</label>
+          <label><input type="checkbox" checked>Gauging</label>
+          <label class="child"><input type="checkbox" checked>Enter gauges, readings and run tickets</label>
+          <label class="child"><input type="checkbox">Close periods</label>
+          <label><input type="checkbox" checked>Production and allocation</label>
+          <label><input type="checkbox">Setup</label>
+          <label><input type="checkbox">Demo data</label>
+        </div>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">The new permission, highlighted, sits under Wells. It allows fluid levels and a wellbore's location and directions, and nothing else. Edit wells includes it.</p>
+    </div>
+  </div>
+</main>
+</body></html>

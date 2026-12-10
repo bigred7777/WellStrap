@@ -143,6 +143,20 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         return await BuildAsync(well);
     }
 
+    /// <summary>
+    /// How to find the wellbore, and nothing else about it: the two things someone in the field corrects.
+    /// </summary>
+    public async Task<WellOverviewDto> UpdateWellboreLocationAsync(Guid id, Guid wellboreId, SaveWellboreLocationDto input)
+    {
+        await CheckAnyAsync(WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Edit);
+        var well = await Scope.WellAsync(id);
+        var wellbore = well.GetWellbore(wellboreId);
+        wellbore.GeneralLocation = Clean(input.GeneralLocation);
+        wellbore.DrivingDirections = Clean(input.DrivingDirections);
+        await _wells.UpdateAsync(well, autoSave: true);
+        return await BuildAsync(well);
+    }
+
     [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellOverviewDto> DeleteWellboreAsync(Guid id, Guid wellboreId, bool confirmLeavesAccess = false)
     {

@@ -1,0 +1,138 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Shouldly;
+using Volo.Abp.Data;
+using Volo.Abp.Identity;
+using Volo.Abp.PermissionManagement;
+using Volo.Abp.SettingManagement;
+using WellheadDynamics.WellStrap.Identity;
+using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Settings;
+using WellheadDynamics.WellStrap.Tenants;
+using Xunit;
+
+namespace WellheadDynamics.WellStrap.Tenancy;
+
+/// <summary>The roles a tenant starts with besides its administrator, and that an upgrade never disturbs a tenant's own.</summary>
+public class StarterRolesTests : WellsTestBase
+{
+    private static readonly string[] Names = { "Pumper", "Engineer", "Production clerk", "Read only" };
+
+    private IIdentityRoleRepository Roles => GetRequiredService<IIdentityRoleRepository>();
+    private IdentityRoleManager RoleManager => GetRequiredService<IdentityRoleManager>();
+    private IPermissionManager Grants => GetRequiredService<IPermissionManager>();
+
+    private Task SeedAgainAsync(Guid? tenantId) => GetRequiredService<IDataSeeder>().SeedAsync(new DataSeedContext(tenantId));
+
+    private async Task<string[]> NamesAsync() => (await Roles.GetListAsync()).Select(x => x.Name).OrderBy(x => x).ToArray();
+
+    private async Task<string[]> GrantedAsync(string role) =>
+        (await Grants.GetAllForRoleAsync(role)).Where(x => x.IsGranted && x.Name.StartsWith("WellStrap.")).Select(x => x.Name).OrderBy(x => x).ToArray();
+
+    private async Task DeleteAsync(string name) =>
+        (await RoleManager.DeleteAsync(await Roles.FindByNormalizedNameAsync(name.ToUpperInvariant()) ?? throw new InvalidOperationException(name))).Succeeded.ShouldBeTrue();
+
+    private Task ForgetOfferedAsync(Guid tenant) =>
+        GetRequiredService<ISettingManager>().SetForTenantAsync(tenant, WellStrapSettings.StarterRolesOffered, null);
+
+    [Theory]
+    [InlineData(TenantTier.Shared)]
+    [InlineData(TenantTier.Dedicated)]
+    public async Task A_new_tenant_has_the_four_starter_roles_with_their_permissions(TenantTier tier)
+    {
+        var tenant = await NewTenantAsync($"sr-new-{tier}".ToLowerInvariant(), tier);
+        await InTenantAsync(tenant, async () =>
+        {
+            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Production clerk", "Pumper", "Read only" }, ignoreOrder: true);
+
+            (await GrantedAsync("Pumper")).ShouldBe(new[]
+            {
+                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Enter, WellStrapPermissions.Production.Default,
+                WellStrapPermissions.Wells.Default, WellStrapPermissions.Wells.FieldEntry
+            }, ignoreOrder: true);
+            (await GrantedAsync("Engineer")).ShouldBe(new[]
+            {
+                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default,
+                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry
+            }, ignoreOrder: true);
+            (await GrantedAsync("Production clerk")).ShouldBe(new[]
+            {
+                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Close, WellStrapPermissions.Gauging.Enter,
+                WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default
+            }, ignoreOrder: true);
+            (await GrantedAsync("Read only")).ShouldBe(new[]
+            {
+                WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default
+            }, ignoreOrder: true);
+
+            // None of them is given anything outside WellStrap's own permissions: no users, no roles.
+            foreach (var name in Names)
+            {
+                (await Grants.GetAllForRoleAsync(name)).Count(x => x.IsGranted).ShouldBe((await GrantedAsync(name)).Length);
+                (await Roles.FindByNormalizedNameAsync(name.ToUpperInvariant()))!.IsStatic.ShouldBeFalse();
+            }
+        });
+    }
+
+    [Fact]
+    public async Task Seeding_again_adds_nothing()
+    {
+        var tenant = await NewTenantAsync("sr-again");
+        await SeedAgainAsync(tenant);
+        await SeedAgainAsync(tenant);
+        await InTenantAsync(tenant, async () => (await NamesAsync()).Length.ShouldBe(5));
+    }
+
+    [Fact]
+    public async Task A_role_the_tenant_already_has_is_left_alone()
+    {
+        var tenant = await NewTenantAsync("sr-own");
+        await InTenantAsync(tenant, async () =>
+        {
+            foreach (var name in Names)
+            {
+                await DeleteAsync(name);
+            }
+
+            // The tenant made its own pumper before the upgrade, spelled its own way, with less than the starter role.
+            (await RoleManager.CreateAsync(new IdentityRole(Guid.NewGuid(), "pumper", tenant))).Succeeded.ShouldBeTrue();
+            await Grants.SetForRoleAsync("pumper", WellStrapPermissions.Wells.Default, true);
+            await ForgetOfferedAsync(tenant);
+        });
+
+        await SeedAgainAsync(tenant);
+
+        await InTenantAsync(tenant, async () =>
+        {
+            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Production clerk", "pumper", "Read only" }, ignoreOrder: true);
+            (await GrantedAsync("pumper")).ShouldBe(new[] { WellStrapPermissions.Wells.Default });
+        });
+    }
+
+    [Fact]
+    public async Task A_deleted_starter_role_is_not_restored()
+    {
+        var tenant = await NewTenantAsync("sr-deleted");
+        await InTenantAsync(tenant, () => DeleteAsync("Read only"));
+
+        await SeedAgainAsync(tenant);
+
+        await InTenantAsync(tenant, async () => (await NamesAsync()).ShouldNotContain("Read only"));
+    }
+
+    [Fact]
+    public async Task The_host_gets_no_starter_roles()
+    {
+        await SeedAgainAsync(null);
+        await WithUnitOfWorkAsync(async () => (await NamesAsync()).Intersect(Names).ShouldBeEmpty());
+    }
+
+    [Fact]
+    public void The_starter_roles_are_the_four_named_in_the_design()
+    {
+        StarterRoles.All.Select(x => x.Name).ShouldBe(Names);
+        StarterRoles.All.SelectMany(x => x.Permissions).ShouldNotContain(WellStrapPermissions.Setup);
+        StarterRoles.All.SelectMany(x => x.Permissions).ShouldNotContain(WellStrapPermissions.DemoData);
+    }
+}

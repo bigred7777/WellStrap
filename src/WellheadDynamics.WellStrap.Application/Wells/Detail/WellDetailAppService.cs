@@ -309,20 +309,20 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
         return await BuildAsync(well);
     }
 
-    // Fluid levels
+    // Fluid levels. A pumper enters these, so the narrower field entry permission is enough.
 
-    [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> AddFluidLevelAsync(Guid id, SaveFluidLevelDto input)
     {
+        await CheckAnyAsync(WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Edit);
         var well = await Scope.WellAsync(id);
         var level = await _downhole.AddFluidLevelAsync(well, input.CompletionId, ToValues(input));
         await _fluidLevels.InsertAsync(level, autoSave: true);
         return await BuildAsync(well);
     }
 
-    [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellDetailDto> UpdateFluidLevelAsync(Guid id, Guid fluidLevelId, SaveFluidLevelDto input)
     {
+        await CheckAnyAsync(WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Edit);
         var well = await Scope.WellAsync(id);
         var level = Owned(await _fluidLevels.GetAsync(fluidLevelId), x => x.WellId, id);
         await _downhole.ChangeFluidLevelAsync(level, ToValues(input));
@@ -330,9 +330,9 @@ public partial class WellDetailAppService : WellStrapAppService, IWellDetailAppS
         return await BuildAsync(well);
     }
 
-    [Authorize(WellStrapPermissions.Wells.Delete)]
     public async Task<WellDetailDto> DeleteFluidLevelAsync(Guid id, Guid fluidLevelId)
     {
+        await CheckAnyAsync(WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Delete);
         var well = await Scope.WellAsync(id);
         await _fluidLevels.DeleteAsync(Owned(await _fluidLevels.GetAsync(fluidLevelId), x => x.WellId, id), autoSave: true);
         return await BuildAsync(well);

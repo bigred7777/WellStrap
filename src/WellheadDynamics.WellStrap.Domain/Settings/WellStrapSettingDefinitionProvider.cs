@@ -6,7 +6,7 @@ public class WellStrapSettingDefinitionProvider : SettingDefinitionProvider
 {
     public override void Define(ISettingDefinitionContext context)
     {
-        //Define your own settings here. Example:
-        //context.Add(new SettingDefinition(WellStrapSettings.MySetting1));
+        // Kept by the server for itself: not sent to browsers and not inherited from the host.
+        context.Add(new SettingDefinition(WellStrapSettings.StarterRolesOffered, "false", isVisibleToClients: false, isInherited: false));
     }
 }

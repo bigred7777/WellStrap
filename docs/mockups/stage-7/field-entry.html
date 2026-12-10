@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: What a pumper can change on a well</title><link rel="stylesheet" href="../mockup.css">
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px}.kv dt{color:#64748b}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:64px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.off{color:#94a3b8}</style></head>
+<body>
+<div class="note">Mockup for stage 7. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper.north@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Mesa Verde Unit # 5</h1><span class="tag">signed in with the Pumper role</span></div>
+
+  <h2>Fluid levels tab</h2>
+  <div class="card" style="padding:8px 12px">
+    <div class="bar" style="margin:4px 0 8px"><b>Upper zone</b><button class="btn primary" style="margin-left:auto">Add a fluid level</button></div>
+    <table>
+      <thead><tr><th>Date</th><th>Kind</th><th class="r">Depth (ft)</th><th class="r">Casing (psi)</th><th>Comments</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Dec 2, 2026</td><td>Producing</td><td class="r">4,180</td><td class="r">42</td><td>Shot after pump change</td><td class="r"><button class="btn">Edit</button> <button class="btn">Delete</button></td></tr>
+        <tr><td>Oct 14, 2026</td><td>Producing</td><td class="r">4,420</td><td class="r">38</td><td></td><td class="r"><button class="btn">Edit</button> <button class="btn">Delete</button></td></tr>
+        <tr><td>Jun 3, 2026</td><td>Static</td><td class="r">2,960</td><td class="r">110</td><td>Shut in 72 h</td><td class="r"><button class="btn">Edit</button> <button class="btn">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">With "Enter field readings on wells" the buttons are here. On Strings, Perforations, Plugs, Formations, Hole and cement, and Surveys the same user sees the records and no buttons.</p>
+
+  <h2 style="margin-top:28px">Overview tab: the wellbore card</h2>
+  <div class="two">
+    <div class="card">
+      <div class="bar" style="margin-bottom:8px"><b>Wellbore 1 · Original hole</b><button class="btn" style="margin-left:auto">Location</button></div>
+      <dl class="kv">
+        <dt>Total depth</dt><dd>6,240 ft</dd>
+        <dt>Plug-back depth</dt><dd>6,180 ft</dd>
+        <dt>County, state</dt><dd>Eddy, NM</dd>
+        <dt>General location</dt><dd>4 mi NE of Loco Hills</dd>
+        <dt>Driving directions</dt><dd>From CR 217 take the lease road north 1.2 mi; second cattle guard, turn east.</dd>
+      </dl>
+      <p class="caption">A pumper sees <b>Location</b> where someone who may edit wells sees <b>Edit</b>. There is no "Record a change" and no "Add wellbore".</p>
+    </div>
+    <div>
+      <div class="dialog">
+        <h3>Location · Wellbore 1</h3>
+        <p class="desc">How to find the well. Everything else about the wellbore is changed by someone who may edit wells.</p>
+        <label>General location</label>
+        <input value="4 mi NE of Loco Hills">
+        <label style="margin-top:10px">Driving directions</label>
+        <textarea>From CR 217 take the lease road north 1.2 mi; second cattle guard, turn east. Gate code is with the foreman.</textarea>
+        <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+      <p class="caption">Only these two fields are sent.</p>
+    </div>
+  </div>
+</main>
+</body></html>

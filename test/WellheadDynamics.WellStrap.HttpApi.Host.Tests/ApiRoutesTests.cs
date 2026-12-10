@@ -57,6 +57,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/cement-job", "PUT /api/app/well-detail/{id}/cement-job/{cementJobId}", "DELETE /api/app/well-detail/{id}/cement-job/{cementJobId}",
             "GET /api/app/well-detail/{id}/survey/{surveyId}", "POST /api/app/well-detail/{id}/survey",
             "PUT /api/app/well-detail/{id}/survey/{surveyId}", "DELETE /api/app/well-detail/{id}/survey/{surveyId}",
+            "PUT /api/app/wells/{id}/wellbore-location/{wellboreId}",
             "POST /api/app/well-detail/{id}/save-survey-stations/{surveyId}", "POST /api/app/well-detail/{id}/make-survey-definitive/{surveyId}",
             "POST /api/app/well-detail/{id}/perforation", "PUT /api/app/well-detail/{id}/perforation/{perforationId}", "DELETE /api/app/well-detail/{id}/perforation/{perforationId}",
             "POST /api/app/well-detail/{id}/plug", "PUT /api/app/well-detail/{id}/plug/{plugId}", "DELETE /api/app/well-detail/{id}/plug/{plugId}",

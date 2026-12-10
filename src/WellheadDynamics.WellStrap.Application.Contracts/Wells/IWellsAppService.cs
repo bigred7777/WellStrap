@@ -23,6 +23,7 @@ public interface IWellsAppService : IApplicationService
     Task<WellOverviewDto> AddWellboreAsync(Guid id, SaveWellboreDto input);
 
     Task<WellOverviewDto> UpdateWellboreAsync(Guid id, Guid wellboreId, SaveWellboreDto input);
+    Task<WellOverviewDto> UpdateWellboreLocationAsync(Guid id, Guid wellboreId, SaveWellboreLocationDto input);
 
     Task<WellOverviewDto> DeleteWellboreAsync(Guid id, Guid wellboreId, bool confirmLeavesAccess = false);
 

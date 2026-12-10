@@ -10,6 +10,7 @@ import { ApiError, apiFetch } from '@/lib/api/client'
  *   GET, PUT, DELETE /api/app/wells/{id}
  *   POST   /api/app/wells/{id}/wellbore
  *   PUT, DELETE /api/app/wells/{id}/wellbore/{wellboreId}
+ *   PUT    /api/app/wells/{id}/wellbore-location/{wellboreId}
  *   POST   /api/app/wells/{id}/completion/{wellboreId}
  *   PUT, DELETE /api/app/wells/{id}/completion/{completionId}
  *   POST   /api/app/wells/{id}/record-change/{completionId}
@@ -291,6 +292,13 @@ export function useSaveWellbore(wellId: string) {
     wellboreId
       ? apiFetch<WellOverview>(`${base}/${wellId}/wellbore/${wellboreId}`, { method: 'PUT', body: input })
       : apiFetch<WellOverview>(`${base}/${wellId}/wellbore`, { method: 'POST', body: input }),
+  )
+}
+
+/** Changes how a wellbore is found, and nothing else about it. Open to those who enter field readings. */
+export function useSaveWellboreLocation(wellId: string) {
+  return useWellMutation(({ wellboreId, ...input }: { wellboreId: string; generalLocation: string | null; drivingDirections: string | null }) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/wellbore-location/${wellboreId}`, { method: 'PUT', body: input }),
   )
 }
 

@@ -262,4 +262,13 @@ provides.
   measured from is recorded but not applied. Lease-line and target checks
   are not built.
 - Stage 6 was the last stage in section 6's list.
+- Stage 7 is built: a permission for field entry on wells (fluid levels,
+  and a wellbore's location and directions) and four starter roles per
+  tenant. It came from a study of the research data's roles.
+- Recording a status change still needs "Edit wells". The research data has
+  roles that may change status and nothing else, one of them limited to
+  certain statuses; WellStrap has no such split yet.
+- Run times, downtime (marking wells down and on) and pumping unit
+  inspections are entered by pumpers in the research data and are not built.
+- Stage 8 (reports) is designed and waits on its own branch.
 
