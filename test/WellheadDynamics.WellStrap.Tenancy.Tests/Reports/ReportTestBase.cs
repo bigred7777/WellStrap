@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Shouldly;
 using WellheadDynamics.WellStrap.Reports;
 using WellheadDynamics.WellStrap.Tenancy.Access;
+using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.Tenancy.Reports;
@@ -43,6 +44,83 @@ public abstract class ReportTestBase : AccessTestBase
         status, b.Oil, lift ?? b.Rod, place == 1 ? b.BatteryId : b.Battery2Id, SuperintendentId: superintendent,
         ForemanId: place == 1 ? b.ForemanId : b.Foreman2Id, EngineerId: engineer, RouteId: place == 1 ? b.RouteId : b.Route2Id);
 
+    protected IWellDetailAppService Detail => GetRequiredService<IWellDetailAppService>();
+
+    protected record Downhole(Guid Surface, Guid Production, Guid Tubing, Guid PulledTubing, Guid Rods, Guid EmptyString);
+
+    /// <summary>
+    /// Puts a known set of records in a well: surface and production casing, a tubing string pulled on
+    /// 2024-06-01 and its replacement, rods, a string with nothing in it yet, a cement job, two
+    /// perforations (one since closed), a plug and a fluid level.
+    /// </summary>
+    protected async Task<Downhole> SeedDownholeAsync(Well well, Completion completion)
+    {
+        var lists = GetRequiredService<IListsAppService>();
+        var types = (await lists.GetStringTypesAsync()).Items;
+        var parts = (await lists.GetComponentTypesAsync()).Items;
+        var plug = (await lists.GetPlugTypesAsync()).Items.Single(x => x.Name == "Cast iron bridge plug").Id;
+        var circulated = (await lists.GetCementTopMethodsAsync()).Items.Single(x => x.Name == "Circulated").Id;
+        var boreId = well.Wellbores.Single().Id;
+        var id = well.Id;
+        Guid Type(string code) => types.Single(x => x.Code == code).Id;
+        Guid Part(StringKind kind, string name) => parts.Single(x => x.Kind == kind && x.Name == name).Id;
+
+        async Task<Guid> RunAsync(string code, string date, decimal top = 0, bool onCompletion = false)
+        {
+            var strings = GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<TubularString, Guid>>();
+            var before = (await strings.GetListAsync(x => x.WellId == id)).Select(x => x.Id).ToHashSet();
+            await Detail.RunStringAsync(id, new RunStringDto
+            {
+                WellboreId = boreId, CompletionId = onCompletion ? completion.Id : null, StringTypeId = Type(code), RunDate = DateOnly.Parse(date), TopDepth = top
+            });
+            return (await strings.GetListAsync(x => x.WellId == id)).Select(x => x.Id).Single(x => !before.Contains(x));
+        }
+
+        Task PartAsync(Guid stringId, Guid partId, int quantity, decimal length, decimal? size = null, decimal? weight = null, string? grade = null) =>
+            Detail.AddComponentAsync(id, stringId, new SaveComponentDto { ComponentTypeId = partId, Quantity = quantity, Length = length, OutsideDiameter = size, Weight = weight, Grade = grade });
+
+        await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<Well, Guid>>().UpdateAsync(
+            Depths(await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<Well, Guid>>().GetAsync(id), boreId), autoSave: true);
+
+        var surface = await RunAsync("SURF", "2019-08-01");
+        await PartAsync(surface, Part(StringKind.Casing, "Casing"), 28, 1150, 8.625m, 24, "J-55");
+        var production = await RunAsync("PROD", "2019-08-08");
+        await PartAsync(production, Part(StringKind.Casing, "Casing"), 150, 6228.5m, 5.5m, 17, "J-55");
+        await PartAsync(production, Part(StringKind.Casing, "Float shoe"), 1, 1.5m, 5.5m);
+
+        var pulled = await RunAsync("TBG", "2019-08-12", 14, onCompletion: true);
+        await PartAsync(pulled, Part(StringKind.Tubing, "Tubing"), 180, 5650, 2.875m, 6.5m, "J-55");
+        await Detail.PullStringAsync(id, pulled, new PullStringDto { PulledDate = new DateOnly(2024, 6, 1) });
+        var tubing = await RunAsync("TBG", "2024-06-02", 14, onCompletion: true);
+        await PartAsync(tubing, Part(StringKind.Tubing, "Tubing"), 186, 5840.4m, 2.875m, 6.5m, "J-55");
+        await PartAsync(tubing, Part(StringKind.Tubing, "Packer"), 1, 7.2m, 5.5m);
+        var rods = await RunAsync("RODS", "2024-06-03", onCompletion: true);
+        await PartAsync(rods, Part(StringKind.Rods, "Rods"), 237, 5925, 0.875m);
+        var empty = await RunAsync("LINER", "2024-07-01", 6000);
+
+        await Detail.AddCementJobAsync(id, new SaveCementJobDto
+        {
+            WellboreId = boreId, StringId = surface, Top = 0, Bottom = 1150, TopMethodId = circulated, JobDate = new DateOnly(2019, 8, 2), Comments = "Returns to surface.",
+            Stages = { new CementStageDto { Kind = CementStageKind.Lead, Sacks = 300, CementClass = "C" }, new CementStageDto { Kind = CementStageKind.Tail, Sacks = 150, CementClass = "C" } }
+        });
+        await Detail.AddPerforationAsync(id, new SavePerforationDto { CompletionId = completion.Id, Top = 5990, Bottom = 6040, OpenedDate = new DateOnly(2019, 8, 20), ShotsPerFoot = 4 });
+        await Detail.AddPerforationAsync(id, new SavePerforationDto
+        {
+            CompletionId = completion.Id, Top = 6075, Bottom = 6110, OpenedDate = new DateOnly(2019, 8, 20), ClosedDate = new DateOnly(2023, 3, 1), ShotsPerFoot = 2
+        });
+        await Detail.AddPlugAsync(id, new SavePlugDto { WellboreId = boreId, PlugTypeId = plug, Top = 6060, SetDate = new DateOnly(2023, 3, 1), Comments = "Isolates lower set." });
+        await Detail.AddFluidLevelAsync(id, new SaveFluidLevelDto { CompletionId = completion.Id, Date = Today, Depth = 4180 });
+        return new Downhole(surface, production, tubing, pulled, rods, empty);
+    }
+
+    private static Well Depths(Well well, Guid boreId)
+    {
+        var bore = well.GetWellbore(boreId);
+        bore.SetDepths(6240, 6180);
+        bore.KellyBushingHeight = 14;
+        return well;
+    }
+
     /// <summary>The cells of one column, by its key, over every row shown.</summary>
     protected static List<object?> Column(ReportResultDto result, string key)
     {
@@ -73,7 +151,7 @@ public abstract class ReportTestBase : AccessTestBase
     {
         var b = await SeedBasicsAsync();
         var (well, completion) = await AddWellAsync(b, "1");
-        var (other, _) = await AddWellAsync(b, "1", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
+        var (other, otherCompletion) = await AddWellAsync(b, "1", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
 
         // A well on each route whose status and foreman change today, the one day sure to be in any report's default dates.
         var (_, changed) = await AddWellAsync(b, "2");
@@ -81,6 +159,11 @@ public abstract class ReportTestBase : AccessTestBase
         var (_, changedElsewhere) = await AddWellAsync(b, "2", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
         await ChangeOnAsync(changedElsewhere, Today, On(b, b.ShutIn, place: 2) with { ForemanId = b.ForemanId });
 
-        return new World(b, well.Id, completion.Id, other.Id);
+        var downhole = await SeedDownholeAsync(well, completion);
+        await SeedDownholeAsync(other, otherCompletion);
+
+        var world = new World(b, well.Id, completion.Id, other.Id);
+        world.Records["string"] = downhole.Tubing;
+        return world;
     }
 }

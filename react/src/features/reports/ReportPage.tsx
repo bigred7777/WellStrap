@@ -10,6 +10,7 @@ import { formatDate, todayIso } from '@/features/wells/format'
 import { useAppConfig } from '@/lib/api/appConfig'
 import { downloadReport, reportDates, useReportChoices, useReportRun, useReports, type FilterName, type ReportChoices, type ReportDatesValue, type ReportInfo, type ReportInput } from './api'
 import { count, ranAt } from './format'
+import { StringPicker, WellPicker } from './ReportPickers'
 import { ReportTable } from './ReportTable'
 import { parseReportSearch, type ReportSearch } from './search'
 
@@ -122,6 +123,9 @@ function OpenReport({ info }: { info: ReportInfo }) {
   const run = useReportRun(input)
   const result = run.data
 
+  // A report about one well, or one of its records, has nothing to run until that is chosen.
+  const ready = (!info.needsWell || Boolean(draft.wellId)) && (!info.needsRecord || Boolean(draft.recordId))
+
   const [downloading, setDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState<unknown>(null)
 
@@ -206,6 +210,8 @@ function OpenReport({ info }: { info: ReportInfo }) {
             </Select>
           </div>
         )}
+        {info.needsWell && <WellPicker wellId={draft.wellId} onChange={(wellId) => set({ wellId, recordId: undefined })} />}
+        {info.needsRecord === 'string' && draft.wellId && <StringPicker wellId={draft.wellId} stringId={draft.recordId} onChange={(recordId) => set({ recordId })} />}
         {dates === reportDates.range && (
           <>
             <div className="w-40">
@@ -251,7 +257,7 @@ function OpenReport({ info }: { info: ReportInfo }) {
               </Select>
             </div>
           ))}
-        <Button type="submit" disabled={run.isFetching}>
+        <Button type="submit" disabled={run.isFetching || !ready}>
           {run.isFetching ? 'Running…' : 'Run'}
         </Button>
       </form>

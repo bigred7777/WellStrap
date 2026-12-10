@@ -156,15 +156,17 @@ public class ReportRunner : ITransientDependency
         }
 
         var context = new ReportContext(_world, filters, from, to, today, option);
-        return new Run(report, await report.RunAsync(context), Words(report, filters, dates, from, to, option), dates, from, to);
+        var rows = await report.RunAsync(context);
+        return new Run(report, rows, Words(report, filters, dates, from, to, option, context.About), dates, from, to);
     }
 
-    private string Words(Report report, RunReportDto filters, ReportDates dates, DateOnly from, DateOnly to, string? option)
+    private string Words(Report report, RunReportDto filters, ReportDates dates, DateOnly from, DateOnly to, string? option, string? about)
     {
         var parts = new List<string?> { ReportDatesRule.Describe(dates, from, to) };
         if (filters.WellId != null)
         {
             parts.Add(_world.Wells[filters.WellId.Value].Name);
+            parts.Add(about);
         }
 
         void Add(string label, Guid? id)

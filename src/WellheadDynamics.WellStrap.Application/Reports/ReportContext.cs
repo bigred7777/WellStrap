@@ -54,6 +54,9 @@ public class ReportContext
 
     public Guid? RecordId => _filters.RecordId;
 
+    /// <summary>Set by a report about one record to say which, in words, beside the well's name.</summary>
+    public string? About { get; set; }
+
     /// <summary>Wells the user can see that meet the filters as things stood on <see cref="To"/>.</summary>
     public IReadOnlySet<Guid> WellIds { get; }
 

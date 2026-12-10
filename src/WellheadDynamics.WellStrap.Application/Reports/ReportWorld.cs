@@ -104,5 +104,9 @@ public class ReportWorld : ITransientDependency
         foreach (var x in ListItems) _names[x.Id] = x.Name;
         foreach (var x in await AllAsync<CompletionClass>()) _names[x.Id] = x.Name;
         foreach (var x in await AllAsync<LiftType>()) _names[x.Id] = x.Name;
+        foreach (var x in await AllAsync<StringType>()) _names[x.Id] = x.Name;
+        foreach (var x in await AllAsync<ComponentType>()) _names[x.Id] = x.Name;
+        foreach (var x in await AllAsync<PlugType>()) _names[x.Id] = x.Name;
+        foreach (var x in await AllAsync<CementTopMethod>()) _names[x.Id] = x.Name;
     }
 }
