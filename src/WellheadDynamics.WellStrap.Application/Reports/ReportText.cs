@@ -32,6 +32,9 @@ public static class ReportText
     /// <summary>A wellbore as it is headed on the well's page: "Wellbore 2 · Sidetrack".</summary>
     public static string Wellbore(Wellbore bore) => bore.Name.IsNullOrWhiteSpace() ? $"Wellbore {bore.Number}" : $"Wellbore {bore.Number} · {bore.Name}";
 
+    /// <summary>Nothing rather than an empty text, so an empty cell is empty.</summary>
+    public static string? NullIfEmpty(this string text) => text.Length == 0 ? null : text;
+
     public static string YesNo(bool value) => value ? "Yes" : "No";
 
     public static decimal? Round(decimal? value, int decimals) => value == null ? null : Math.Round(value.Value, decimals);

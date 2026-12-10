@@ -143,8 +143,3 @@ public class PrePullReport : DownholeReport
         return rows;
     }
 }
-
-internal static class PrePullText
-{
-    public static string? NullIfEmpty(this string text) => text.Length == 0 ? null : text;
-}

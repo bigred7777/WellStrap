@@ -56,7 +56,7 @@ public class DownholeReportsTests : ReportTestBase
             {
                 "Arroyo State # 1 | Wellbore 1 | Surface casing | 2019-08-01 | 28 | Casing | 8.625 | 24 | J-55 | 1150 | 0 | 1150",
                 "Arroyo State # 1 | Wellbore 1 | Production casing | 2019-08-08 | 150 | Casing | 5.5 | 17 | J-55 | 6228.5 | 0 | 6228.5",
-                "Arroyo State # 1 | Wellbore 1 | Production casing | 2019-08-08 | 1 | Float shoe | 5.5 |  |  | 1.5 | 6228.5 | 6230.0",
+                "Arroyo State # 1 | Wellbore 1 | Production casing | 2019-08-08 | 1 | Float shoe | 5.5 |  |  | 1.5 | 6228.5 | 6230",
                 // A string run but not yet described is listed, so it is not forgotten.
                 "Arroyo State # 1 | Wellbore 1 | Production liner | 2024-07-01 |  |  |  |  |  |  | 6000 | "
             });

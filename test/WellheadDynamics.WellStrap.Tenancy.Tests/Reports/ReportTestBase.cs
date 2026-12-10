@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Shouldly;
 using WellheadDynamics.WellStrap.Reports;
 using WellheadDynamics.WellStrap.Tenancy.Access;
+using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Wells;
 
@@ -29,7 +30,8 @@ public abstract class ReportTestBase : AccessTestBase
     {
         null => "",
         DateOnly date => date.ToString("yyyy-MM-dd"),
-        decimal number => number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        // Without the trailing zeros a stored scale leaves: 10.00 and 10 are the same figure.
+        decimal number => number.ToString("0.############", System.Globalization.CultureInfo.InvariantCulture),
         _ => cell.ToString() ?? ""
     };
 
@@ -45,6 +47,64 @@ public abstract class ReportTestBase : AccessTestBase
         ForemanId: place == 1 ? b.ForemanId : b.Foreman2Id, EngineerId: engineer, RouteId: place == 1 ? b.RouteId : b.Route2Id);
 
     protected IWellDetailAppService Detail => GetRequiredService<IWellDetailAppService>();
+
+    // Entries on a given date, saved the way the sheet saves them: the entry, then the calculator.
+
+    protected async Task GaugeOnAsync(Guid tankId, DateOnly date, decimal height, decimal waterInOil = 0, string? comments = null)
+    {
+        var tank = await TankAsync(tankId);
+        await Entries.SetGaugeAsync(await BatteryAsync(tank.BatteryId), tank, date, new GaugeValues(height, waterInOil, Comments: comments), true);
+        await Calculator.TankChangedAsync(tankId, date);
+    }
+
+    protected async Task ReadOnAsync(Guid meterId, DateOnly date, decimal reading, decimal adjustment = 0)
+    {
+        var meter = await MeterAsync(meterId);
+        await Entries.SetReadingAsync(await BatteryAsync(meter.BatteryId), meter, date, new ReadingValues(reading, adjustment), true);
+        await Calculator.MeterChangedAsync(meterId, date);
+    }
+
+    protected async Task DirectOnAsync(Guid batteryId, DateOnly date, decimal oil, decimal water, decimal gas, string? comments = null)
+    {
+        await Entries.SetDirectAsync(await BatteryAsync(batteryId), date, new DirectValues(oil, water, gas, comments), true);
+        await Calculator.BatteryDayChangedAsync(batteryId, date);
+    }
+
+    protected async Task TicketOnAsync(Guid tankId, DateOnly date, TicketValues values)
+    {
+        var tank = await TankAsync(tankId);
+        await Entries.SetTicketAsync(await BatteryAsync(tank.BatteryId), tank, date, null, values, true);
+        await Calculator.BatteryDayChangedAsync(tank.BatteryId, date);
+    }
+
+    protected Task<List<T>> StoredAsync<T>(System.Linq.Expressions.Expression<Func<T, bool>> where) where T : class, Volo.Abp.Domain.Entities.IEntity<Guid> =>
+        GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<T, Guid>>().GetListAsync(where);
+
+    protected record Gauged(Guid TankId, Guid MeterId);
+
+    /// <summary>
+    /// Four days of gauging from <paramref name="first"/>: the first battery has an oil tank gauged on days
+    /// 1, 2 and 4 (day 3 is estimated between its neighbours) and a gas meter read every day; the second
+    /// has its production typed in directly, 10 oil, 5 water and 20 gas a day.
+    /// </summary>
+    protected async Task<Gauged> SeedGaugingAsync(Basics b, DateOnly first)
+    {
+        var tank = (await AddTankAsync(b.BatteryId, "Tank 1")).Id;
+        var meter = (await AddMeterAsync(b.BatteryId, "Gas sales")).Id;
+        await GaugeOnAsync(tank, first, 60);
+        await GaugeOnAsync(tank, first.AddDays(1), 72, comments: "Gate was locked until noon.");
+        await GaugeOnAsync(tank, first.AddDays(3), 96);
+        await ReadOnAsync(meter, first, 1000);
+        await ReadOnAsync(meter, first.AddDays(1), 1100);
+        await ReadOnAsync(meter, first.AddDays(2), 1250);
+        await ReadOnAsync(meter, first.AddDays(3), 1300);
+        for (var day = 0; day < 4; day++)
+        {
+            await DirectOnAsync(b.Battery2Id, first.AddDays(day), 10, 5, 20, day == 1 ? "Hauled water." : null);
+        }
+
+        return new Gauged(tank, meter);
+    }
 
     protected record Downhole(Guid Surface, Guid Production, Guid Tubing, Guid PulledTubing, Guid Rods, Guid EmptyString);
 
@@ -161,6 +221,21 @@ public abstract class ReportTestBase : AccessTestBase
 
         var downhole = await SeedDownholeAsync(well, completion);
         await SeedDownholeAsync(other, otherCompletion);
+
+        // Gauging on both batteries, through today: a tank gauged yesterday and today, another last gauged three
+        // days ago (so it is missing today), a meter read both days, and a run ticket today.
+        foreach (var batteryId in new[] { b.BatteryId, b.Battery2Id })
+        {
+            var tank = (await AddTankAsync(batteryId, "Tank 1")).Id;
+            var idle = (await AddTankAsync(batteryId, "Tank 2")).Id;
+            var meter = (await AddMeterAsync(batteryId, "Gas sales")).Id;
+            await GaugeOnAsync(idle, Today.AddDays(-3), 40);
+            await GaugeOnAsync(tank, Today.AddDays(-1), 60);
+            await GaugeOnAsync(tank, Today, 72);
+            await ReadOnAsync(meter, Today.AddDays(-1), 1000);
+            await ReadOnAsync(meter, Today, 1100);
+            await TicketOnAsync(tank, Today, new TicketValues("T-1", Barrels: 5));
+        }
 
         var world = new World(b, well.Id, completion.Id, other.Id);
         world.Records["string"] = downhole.Tubing;
