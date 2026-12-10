@@ -701,6 +701,65 @@ Two things to know:
   parent's definitive survey. If the parent has none, the sidetrack is
   worked out as if it started at surface and the well shows a warning.
 
+## 17. Field entry and starter roles (stage 7)
+
+This stage adds a permission for what a pumper enters on a well, and gives
+every tenant four roles to start from. Stop the site, then from the
+repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds no tables. It adds one permission, **Enter field readings
+on wells**, which the tenant administrator role holds, and it gives each
+tenant the roles **Pumper**, **Engineer**, **Production clerk** and **Read
+only**, except where the tenant already has a role of that name. No existing
+role is changed. Expected: `OK   Host` and `OK   ded1`.
+
+Then sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator (sign out first if you were signed in).
+
+1. Open **Roles**. Expected: the four new roles beside `admin`. If you made
+   a `Pumper` role in step 15, it is still yours, unchanged, and there is
+   only one.
+2. Open the permissions of **Read only**. Expected: Wells, Gauging and
+   Production ticked and nothing beneath them. Open **Engineer**: under
+   Wells, all three of **Enter field readings on wells**, **Edit wells** and
+   **Delete wells**.
+3. Open the permissions of **Pumper**. If it is the new starter role,
+   expected: Wells with only **Enter field readings on wells** beneath it;
+   Gauging with entering and without closing; Production. If it is your own
+   from step 15, tick **Enter field readings on wells**, clear **Edit
+   wells**, and save.
+4. Give `pumper.north` the Pumper role only (or create a user with it),
+   sign out, and sign in as that user.
+5. Open one of the user's wells and its **Fluid levels** tab. Expected:
+   **Add a fluid level**, and Edit and Delete on each row. Add one and
+   delete it again.
+6. Open **Strings**, then **Perforations**, then **Surveys**. Expected: the
+   records, and no buttons to change them.
+7. Open **Overview**. Expected: no **Record a change**, no **Edit
+   identification**, no **Add a wellbore**; on the wellbore card a
+   **Location** button. Choose it. Expected: a dialog with **General
+   location** and **Driving directions** only. Type directions and save.
+   Expected: the card shows them.
+8. Sign in as the administrator again. On the same well's **Overview**,
+   expected: **Edit** on the wellbore card (and no Location button); the
+   full dialog shows the directions the pumper typed.
+
+Two things to know:
+
+- The starter roles are ordinary roles. Change or delete them as you like;
+  an upgrade never puts one back.
+- Recording a status change still needs **Edit wells**. A pumper who should
+  mark wells down needs that permission until status changes have their own.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

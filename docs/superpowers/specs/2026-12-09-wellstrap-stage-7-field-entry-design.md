@@ -167,3 +167,20 @@ role and check what can and cannot be changed.
 - The route's exact shape for the location change.
 - Whether the Location dialog is a new component or a mode of the existing
   wellbore dialog, provided only the two fields can be sent.
+
+## As built
+
+Where this section and the ones above disagree, this section is right.
+
+- The location change is `PUT /api/app/wells/{id}/wellbore-location/{wellboreId}`.
+  Blank text is stored as nothing.
+- "Offered" is a tenant setting, `WellStrap.StarterRolesOffered`, kept on
+  the server.
+- The starter roles' permissions are named in the domain layer as text; a
+  test holds them equal to the permission constants.
+- The Location dialog is its own component. Both fields are single-line,
+  as they are in the full wellbore dialog.
+- Someone holding both Edit wells and field entry sees Edit on the wellbore
+  card and no Location button.
+- The host has no starter roles.
+

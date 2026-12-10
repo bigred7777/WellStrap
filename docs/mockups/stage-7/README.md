@@ -18,5 +18,14 @@ What they are meant to settle:
 - Which permissions each starter role holds.
 - Where the new permission sits among a role's permissions.
 
+What was built differently:
+
+- Driving directions is a single-line field, as in the full wellbore dialog,
+  not a multi-line box.
+- The Fluid levels columns are the existing ones (date, depth to fluid,
+  kind, stable, comments); the mockup's casing pressure column does not
+  exist.
+- The Roles page lists role names only, as the mockup's caption says.
+
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
