@@ -18,6 +18,7 @@ picture of each in the stage's `images/` folder.
 - [Stage 9: well events and downtime](stage-9/README.md)
 - [Stage 10: job costs and AFE](stage-10/README.md)
 - [Stage 11: net production, partners and targets](stage-11/README.md)
+- [Stage 12: daily drilling reports](stage-12/README.md)
 
 The mockups for stages 1A to 2B were drawn after those stages were built,
 from the built screens; the rest were drawn before building.
