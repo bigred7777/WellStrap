@@ -103,6 +103,18 @@ public class JobCostManager : DomainService
         await _events.UpdateAsync(e, autoSave: true);
     }
 
+    /// <summary>How the event's cost is budgeted, changed on its own.</summary>
+    public async Task SetExpenseClassAsync(WellEvent e, ExpenseClass? expenseClass)
+    {
+        if (expenseClass != null && !Enum.IsDefined(expenseClass.Value))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.UnknownReference).WithData("Field", "expense class");
+        }
+
+        e.SetExpenseClass(expenseClass);
+        await _events.UpdateAsync(e, autoSave: true);
+    }
+
     public Task<List<EventCost>> OfEventAsync(Guid eventId) => _costs.GetListAsync(x => x.WellEventId == eventId);
 
     public Task<int> CountOfDayAsync(Guid dayId) => _costs.CountAsync(x => x.WellEventDayId == dayId);

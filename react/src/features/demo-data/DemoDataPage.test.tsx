@@ -388,6 +388,47 @@ describe('DemoDataPage', () => {
     expect(calls).toBe(1)
   })
 
+  it('offers "Add demo job costs" once the events are there, and then says where to look', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddCosts: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/costs', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo job costs' }))
+    expect(screen.getByText(/loaded before jobs had costs/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Adding demo job costs…' })).toBeDisabled()
+
+    expect(await screen.findByText(/The demo rig jobs now have costs/)).toHaveTextContent('two of them overspent')
+    expect(screen.getByRole('link', { name: 'Open the job cost summary' })).toHaveAttribute('href', '/reports/job-cost-summary')
+    expect(screen.queryByRole('button', { name: /demo job costs/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('does not offer job costs while the events are still to be added, and shows a refusal', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddEvents: true, canAddCosts: false })))
+    const first = renderWithProviders(<DemoDataPage />, granted)
+    await screen.findByRole('button', { name: 'Add demo events' })
+    expect(screen.queryByRole('button', { name: 'Add demo job costs' })).not.toBeInTheDocument()
+    first.unmount()
+
+    server.use(
+      http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddCosts: true })),
+      http.post('*/api/app/demo-data/costs', () =>
+        HttpResponse.json({ error: { code: 'WellStrap:DemoData:CostsAlreadyLoaded', message: 'The demo wells already have job costs.' } }, { status: 403 }),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo job costs' }))
+    expect(await screen.findByText('The demo wells already have job costs.')).toBeInTheDocument()
+  })
+
   it('shows the refusal when events were already added', async () => {
     server.use(
       http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddEvents: true })),

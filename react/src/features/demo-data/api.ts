@@ -27,6 +27,8 @@ export interface DemoDataStatus {
   canAddSurveys?: boolean
   /** True when there are demo wells and none of them has a well event yet. */
   canAddEvents?: boolean
+  /** The demo wells have rig jobs and none has a cost. */
+  canAddCosts?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -112,5 +114,14 @@ export function useShowcaseWell(enabled: boolean) {
       )
       return page.items.find((x) => x.leaseName === showcase.lease && x.wellNumber === showcase.wellNumber)?.id ?? null
     },
+  })
+}
+
+/** Adds costs and AFEs to the demo rig jobs of a tenant loaded before jobs had costs. */
+export function useAddDemoCosts() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/costs', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }

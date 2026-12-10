@@ -158,6 +158,9 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
+    /// <summary>The class alone, for the demo loader: nothing else about the event changes, so nothing is allocated again.</summary>
+    internal void SetExpenseClass(ExpenseClass? expenseClass) => ExpenseClass = expenseClass;
+
     /// <summary>Set by the job cost manager, which keeps the rules for it.</summary>
     internal void SetAfe(string? number, decimal? amount)
     {
