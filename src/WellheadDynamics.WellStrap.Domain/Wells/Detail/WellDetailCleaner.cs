@@ -25,6 +25,7 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<WellEvent, Guid> _events;
     private readonly IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> _eventCosts;
     private readonly IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> _wellPartners;
+    private readonly IRepository<WellheadDynamics.WellStrap.Production.ProductionTarget, Guid> _targets;
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
     private readonly IRepository<WellTest, Guid> _tests;
     private readonly IRepository<InjectionReading, Guid> _injectionReadings;
@@ -48,7 +49,8 @@ public class WellDetailCleaner : DomainService
         IRepository<SurveyStation, Guid> surveyStations,
         IRepository<WellEvent, Guid> events,
         IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> eventCosts,
-        IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> wellPartners)
+        IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> wellPartners,
+        IRepository<WellheadDynamics.WellStrap.Production.ProductionTarget, Guid> targets)
     {
         _strings = strings;
         _holeSections = holeSections;
@@ -66,6 +68,7 @@ public class WellDetailCleaner : DomainService
         _events = events;
         _eventCosts = eventCosts;
         _wellPartners = wellPartners;
+        _targets = targets;
     }
 
     public async Task DeleteForWellAsync(Guid wellId, IEnumerable<Guid> completionIds)
@@ -79,6 +82,7 @@ public class WellDetailCleaner : DomainService
         await _formationTops.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _wellPartners.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _targets.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _eventCosts.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _events.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellId == wellId));
@@ -104,6 +108,7 @@ public class WellDetailCleaner : DomainService
         await _strings.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
         await _perforations.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
+        await _targets.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
         await DeleteAssignmentsAsync(new[] { completionId });
     }
 

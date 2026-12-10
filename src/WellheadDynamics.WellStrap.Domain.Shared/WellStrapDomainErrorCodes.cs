@@ -218,6 +218,17 @@ public static class WellStrapDomainErrorCodes
         public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
     }
 
+    public static class Targets
+    {
+        public const string EndBeforeStart = "WellStrap:Targets:EndBeforeStart";
+        public const string NothingGiven = "WellStrap:Targets:NothingGiven";
+        public const string OutOfRange = "WellStrap:Targets:OutOfRange";
+        public const string TooFine = "WellStrap:Targets:TooFine";
+        public const string Overlaps = "WellStrap:Targets:Overlaps";
+        public const string SameStart = "WellStrap:Targets:SameStart";
+        public const string UnknownCompletion = "WellStrap:Targets:UnknownCompletion";
+    }
+
     public static class Partners
     {
         public const string DuplicateName = "WellStrap:Partners:DuplicateName";

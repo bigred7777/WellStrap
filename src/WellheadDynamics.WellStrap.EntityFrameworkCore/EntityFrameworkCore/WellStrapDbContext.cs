@@ -67,6 +67,7 @@ public class WellStrapDbContext :
     public DbSet<Plug> Plugs { get; set; }
     public DbSet<FormationTop> FormationTops { get; set; }
     public DbSet<FluidLevel> FluidLevels { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Production.ProductionTarget> ProductionTargets { get; set; }
     public DbSet<WellheadDynamics.WellStrap.Partners.Partner> Partners { get; set; }
     public DbSet<WellheadDynamics.WellStrap.Partners.WellPartner> WellPartners { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ExpenseItem> ExpenseItems { get; set; }
@@ -488,6 +489,22 @@ builder.Entity<StringType>(b =>
             b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.CompletionId, x.Date, x.Kind }).IsUnique();
+            b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Production.ProductionTarget>(b =>
+        {
+            b.ToTable("WsProductionTargets", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Oil).HasPrecision(8, 2);
+            b.Property(x => x.Water).HasPrecision(8, 2);
+            b.Property(x => x.Gas).HasPrecision(8, 2);
+            b.Property(x => x.Comment).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.Ignore(x => x.Figures);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            // A completion has one target starting on a day.
+            b.HasIndex(x => new { x.CompletionId, x.From }).IsUnique();
             b.HasIndex(x => x.WellId);
         });
 

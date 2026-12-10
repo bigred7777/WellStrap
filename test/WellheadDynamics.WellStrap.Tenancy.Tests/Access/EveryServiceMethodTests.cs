@@ -66,6 +66,8 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellEventsAppService.MarkDownAsync"] = "well",
         ["IJobCostsAppService.GetForWellAsync"] = "well",
         ["IPartnersAppService.GetForWellAsync"] = "well",
+        ["ITargetsAppService.GetForWellAsync"] = "well",
+        ["ITargetsAppService.AddToCompletionAsync"] = "completion",
         ["IPartnersAppService.AddToWellAsync"] = "well",
         ["IPartnersAppService.UpdateInWellAsync"] = "well",
         ["IPartnersAppService.RemoveFromWellAsync"] = "well"
@@ -76,7 +78,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
         ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
-        ["IJobCostsAppService"] = "event", ["IPartnersAppService"] = "well"
+        ["IJobCostsAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>
@@ -98,8 +100,11 @@ public class EveryServiceMethodTests : AccessTestBase
             await DirectAsync(b.BatteryId, 1, 40, 0, 0);
             await InjectAsync(injector, 2, 100);
             var marked = await GetRequiredService<WellEventManager>().MarkDownAsync(well, DateTime.Now.AddHours(-30), null, null);
+            var target = await GetRequiredService<WellheadDynamics.WellStrap.Production.TargetManager>()
+                .AddAsync(completion, new WellheadDynamics.WellStrap.Production.TargetValues(Day(30), null, 5, null, null));
             var ids = new Dictionary<string, (Guid Id, Type Type, Guid FoundId)>
             {
+                ["target"] = (target.Id, typeof(Well), well.Id),
                 ["event"] = (marked.Id, typeof(WellEvent), marked.Id),
                 ["well"] = (well.Id, typeof(Well), well.Id),
                 ["completion"] = (completion.Id, typeof(Well), well.Id),

@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210143252_AddPartners";
+    public override string LastMigrationId => "20261210143900_AddProductionTargets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4236,6 +4236,81 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsBatteryAllocationDays");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Production.ProductionTarget", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Comment")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("CompletionId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<DateOnly>("From")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("Gas")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("decimal(8,2)");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<decimal?>("Oil")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("decimal(8,2)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<DateOnly?>("To")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("Water")
+                    .HasPrecision(8, 2)
+                    .HasColumnType("decimal(8,2)");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellId");
+
+                b.HasIndex("CompletionId", "From")
+                    .IsUnique();
+
+                b.ToTable("WsProductionTargets");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Production.WellDailyAllocation", b =>
             {
                 b.Property<Guid>("Id")
@@ -6221,6 +6296,21 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("WellheadDynamics.WellStrap.Operators.Battery", null)
                     .WithMany()
                     .HasForeignKey("BatteryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Production.ProductionTarget", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Completion", null)
+                    .WithMany()
+                    .HasForeignKey("CompletionId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
