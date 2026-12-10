@@ -5,7 +5,12 @@ using Volo.Abp.DependencyInjection;
 
 namespace WellheadDynamics.WellStrap.Reports;
 
-public record ReportColumn(string Key, string Label, ColumnType Type = ColumnType.Text, int Decimals = 0, bool Total = false);
+/// <param name="PercentOf">
+/// For a percentage column: the keys of the two columns it is one as a percentage of the other. Its
+/// subtotal and total are then worked out from those columns' sums, never by adding or averaging rows.
+/// </param>
+public record ReportColumn(
+    string Key, string Label, ColumnType Type = ColumnType.Text, int Decimals = 0, bool Total = false, (string Made, string Target)? PercentOf = null);
 
 /// <summary>
 /// One line of a report. Every row says which well or battery it is about, so that what a user may see

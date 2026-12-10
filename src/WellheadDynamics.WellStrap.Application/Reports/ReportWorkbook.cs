@@ -133,6 +133,13 @@ public static class ReportWorkbook
 
         Sums("Total", result.Totals);
 
+        // What a reader has to know about the totals goes under them.
+        var noteAt = at + 1;
+        foreach (var note in result.Notes)
+        {
+            Text(sheet.Cell(noteAt++, 1), note);
+        }
+
         // Widths from the heading and the first rows: sizing to every row of a long report is slow.
         var last = Math.Min(at, HeaderRow + 200);
         foreach (var column in sheet.Columns(1, first + columns.Count))

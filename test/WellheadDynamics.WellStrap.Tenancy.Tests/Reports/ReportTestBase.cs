@@ -262,6 +262,17 @@ public abstract class ReportTestBase : AccessTestBase
             var midnight = Today.ToDateTime(TimeOnly.MinValue);
             var e = await GetRequiredService<WellEventManager>().CreateAsync(down, new WellEventValues(WellEventCategory.Surface, "Breaker tripped", DownFrom: midnight, BackOn: midnight.AddMinutes(1)));
 
+            // A partner in the well, and a target that began after the well had already made something without one.
+            var partner = new WellheadDynamics.WellStrap.Partners.Partner(Guid.NewGuid(), $"Partner {Guid.NewGuid():N}", CurrentTenant.Id);
+            await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.Partners.Partner, Guid>>().InsertAsync(partner, autoSave: true);
+            await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid>>()
+                .InsertAsync(new WellheadDynamics.WellStrap.Partners.WellPartner(Guid.NewGuid(), down.Id, partner.Id, 0.25m, null, CurrentTenant.Id), autoSave: true);
+            foreach (var targeted in await StoredAsync<Completion>(x => x.WellId == down.Id))
+            {
+                await GetRequiredService<WellheadDynamics.WellStrap.Production.TargetManager>()
+                    .AddAsync(targeted, new WellheadDynamics.WellStrap.Production.TargetValues(Today.AddDays(-1), null, 5, 5, 5));
+            }
+
             // And a cost on it, worked today.
             var day = await GetRequiredService<WellEventManager>().SetDayAsync(e, null, Today, 2, "Reset the breaker.");
             var item = (await StoredAsync<WellheadDynamics.WellStrap.JobCosts.ExpenseItem>(x => x.Name == "Electrical")).Single().Id;

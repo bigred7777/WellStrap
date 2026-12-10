@@ -14,7 +14,7 @@ public static class ReportTable
     /// </summary>
     public static void Fill(ReportResultDto result, IReadOnlyList<ReportColumn> columns, IReadOnlyList<ReportRow> rows, int cap)
     {
-        var adds = columns.Any(x => x.Total);
+        var adds = columns.Any(x => x.Total || x.PercentOf != null);
         var groups = new List<(string? Heading, List<ReportRow> Rows)>();
         var byHeading = new Dictionary<string, int>();
         foreach (var row in rows)
@@ -57,6 +57,19 @@ public static class ReportTable
         result.Totals = adds && rows.Count > 0 ? Sum(columns, rows) : null;
     }
 
+    private static int IndexOf(IReadOnlyList<ReportColumn> columns, string key)
+    {
+        for (var i = 0; i < columns.Count; i++)
+        {
+            if (columns[i].Key == key)
+            {
+                return i;
+            }
+        }
+
+        throw new InvalidOperationException($"No report column is called '{key}'.");
+    }
+
     private static object?[] Sum(IReadOnlyList<ReportColumn> columns, IReadOnlyCollection<ReportRow> rows)
     {
         var sums = new object?[columns.Count];
@@ -78,6 +91,19 @@ public static class ReportTable
             }
 
             sums[i] = sum == null ? null : columns[i].Type == ColumnType.Integer ? (object)(long)sum.Value : Math.Round(sum.Value, columns[i].Decimals);
+        }
+
+        // A percentage of a total is the summed figure over the summed target.
+        for (var i = 0; i < columns.Count; i++)
+        {
+            if (columns[i].PercentOf is not { } of)
+            {
+                continue;
+            }
+
+            decimal? Of(string key) => sums[IndexOf(columns, key)] is { } value ? Convert.ToDecimal(value, System.Globalization.CultureInfo.InvariantCulture) : null;
+            var (made, target) = (Of(of.Made), Of(of.Target));
+            sums[i] = made == null || target is null or 0 ? null : Math.Round(made.Value / target.Value * 100, columns[i].Decimals, MidpointRounding.AwayFromZero);
         }
 
         return sums;

@@ -61,6 +61,8 @@ export interface ReportResult {
   from: string | null
   to: string | null
   filtersText: string
+  /** What a reader has to know to trust the totals. Absent from a server older than the reports that say anything. */
+  notes?: string[]
   groups: ReportGroupRows[]
   totals: Cell[] | null
   rowCount: number

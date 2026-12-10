@@ -280,6 +280,11 @@ function OpenReport({ info }: { info: ReportInfo }) {
           ) : (
             <ReportTable result={result} />
           )}
+          {(result.notes ?? []).map((note) => (
+            <p key={note} role="note" className="mt-3 text-sm text-slate-700">
+              {note}
+            </p>
+          ))}
           {result.cutOff && (
             <p role="note" className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               Showing the first {count(result.shownCount)} of {count(result.rowCount)} rows. Download Excel for all of them.
