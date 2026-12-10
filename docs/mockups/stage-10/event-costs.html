@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: An event's costs and its AFE</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.afe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.afe div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}.afe b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.afe span{font-size:12px;color:#64748b}.bar2{height:8px;border-radius:999px;background:#e2e8f0;margin:12px 0 4px;overflow:hidden}.bar2 i{display:block;height:100%;background:#1d4ed8}.bar2 i.over{background:#b91c1c}.dayhead td{background:#f8fafc;font-weight:600}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}</style></head>
+<body><div class="note">Mockup for stage 10. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a  href="#">Reports</a> <a  href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="#" class="sub">Mesa Verde Unit # 5 · Events</a><h1>Pump change</h1></div><span class="tag">Workover</span><div style="margin-left:auto"><button class="btn">Edit</button> <button class="btn">Delete</button></div></div>
+  <p class="sub">The event and its daily log are as in stage 9. Below them, for someone who holds Job costs:</p>
+
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Costs</h2><span class="sub">AFE W-2611</span><button class="btn small" style="margin-left:auto">Edit AFE</button></div>
+    <div class="afe">
+      <div><span>AFE amount</span><b>$28,000.00</b></div>
+      <div><span>Spent</span><b>$13,620.00</b></div>
+      <div><span>Remaining</span><b>$14,380.00</b></div>
+      <div><span>Of the AFE</span><b>48.6%</b></div>
+    </div>
+    <div class="bar2"><i style="width:48.6%"></i></div>
+    <p class="caption" style="margin-top:0">AFE W-2611 is also on 1 other event you can see. Across both: $21,940.00 of $28,000.00 spent.</p>
+
+    <div class="two" style="margin-top:18px">
+      <div>
+        <table>
+          <thead><tr><th>Expense item</th><th>Service company</th><th>Comment</th><th class="r">Amount</th><th></th></tr></thead>
+          <tbody>
+            <tr class="dayhead"><td colspan="3">Jun 2, 2026 · 9.5 h</td><td class="r">$12,395.00</td><td class="r"><button class="btn small">Add a cost</button></td></tr>
+            <tr><td>Rig time</td><td>Llano Well Service</td><td>9.5 h at $350</td><td class="r">3,325.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Downhole pump</td><td>Permian Pump &amp; Supply</td><td>1.5 in insert pump</td><td class="r">6,480.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Rods</td><td></td><td>12 replaced</td><td class="r">1,140.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Trucking</td><td></td><td></td><td class="r">650.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Supervision</td><td></td><td></td><td class="r">800.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr class="dayhead"><td colspan="3">Jun 3, 2026 · 3.0 h</td><td class="r">$1,225.00</td><td class="r"><button class="btn small">Add a cost</button></td></tr>
+            <tr><td>Rig time</td><td>Llano Well Service</td><td>3 h at $350</td><td class="r">1,050.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Chemicals</td><td></td><td>Hot oil and inhibitor</td><td class="r">975.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Supervision</td><td></td><td></td><td class="r">400.00</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr><td>Downhole pump</td><td>Permian Pump &amp; Supply</td><td>Credit for the old pump's core</td><td class="r neg">(1,200.00)</td><td class="r"><button class="btn small">Edit</button></td></tr>
+            <tr class="sub2"><td colspan="3">Total</td><td class="r">$13,620.00</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>By expense item</th><th>Code</th><th class="r">Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Downhole pump</td><td>8320</td><td class="r">5,280.00</td></tr>
+            <tr><td>Rig time</td><td>8310</td><td class="r">4,375.00</td></tr>
+            <tr><td>Supervision</td><td>8390</td><td class="r">1,200.00</td></tr>
+            <tr><td>Rods</td><td>8322</td><td class="r">1,140.00</td></tr>
+            <tr><td>Chemicals</td><td>8340</td><td class="r">975.00</td></tr>
+            <tr><td>Trucking</td><td>8350</td><td class="r">650.00</td></tr>
+            <tr class="sub2"><td colspan="2">Total</td><td class="r">$13,620.00</td></tr>
+          </tbody>
+        </table>
+        <p class="caption">A day with no costs yet offers <b>Copy from</b> another day of the same event: a rig job repeats most of its lines.</p>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Someone with Job costs and not Edit job costs sees all of this without the buttons. Someone with neither sees the event and its log and no Costs card at all. A pumper's view of this page is exactly what it was in stage 9.</p>
+</main></body></html>
