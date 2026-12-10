@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents,
+  useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
 export function DemoDataPage() {
@@ -25,6 +26,9 @@ export function DemoDataPage() {
   // Offered once the well detail is in: a survey belongs to a wellbore, and the detail is what gives the demo wells theirs.
   const canAddSurveys =
     !load.isSuccess && !addSurveys.isSuccess && !canAddDetail && !addDetail.isPending && status.data?.canAddSurveys === true
+  const addEvents = useAddDemoEvents()
+  // Offered to a tenant whose demo wells were loaded before wells had events.
+  const canAddEvents = !load.isSuccess && !addEvents.isSuccess && status.data?.canAddEvents === true
 
   return (
     <div className="max-w-2xl">
@@ -37,7 +41,7 @@ export function DemoDataPage() {
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addSurveys.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addSurveys.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -100,6 +104,36 @@ export function DemoDataPage() {
           {addAllocations.isPending && (
             <p role="status" className="text-sm text-slate-600">
               Sharing each gauged day&apos;s production among the wells. This can take up to a minute; stay on this page.
+            </p>
+          )}
+        </div>
+      )}
+
+      {addEvents.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">
+            The demo wells now have two years of events, and six wells are down now. The days their downtime covers have been
+            allocated again.
+          </p>
+          <Link to="/events" className="font-medium underline">
+            Open Events
+          </Link>
+        </div>
+      )}
+
+      {canAddEvents && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo wells were loaded before wells had events. You can add two years of them now: short outages, rig jobs with a
+            daily log, a few part-day outages in the last month, and six wells that are down now. Only the demo wells are touched,
+            and the open days their downtime covers are allocated again.
+          </p>
+          <Button onClick={() => addEvents.mutate()} disabled={addEvents.isPending}>
+            {addEvents.isPending ? 'Adding demo events…' : 'Add demo events'}
+          </Button>
+          {addEvents.isPending && (
+            <p role="status" className="text-sm text-slate-600">
+              Adding events to the demo wells. This can take up to a minute; stay on this page.
             </p>
           )}
         </div>

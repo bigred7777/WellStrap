@@ -137,6 +137,7 @@ public static class WellStrapDomainErrorCodes
         public const string AllocationsAlreadyLoaded = "WellStrap:DemoData:AllocationsAlreadyLoaded";
         public const string NothingToAllocate = "WellStrap:DemoData:NothingToAllocate";
         public const string SurveysAlreadyLoaded = "WellStrap:DemoData:SurveysAlreadyLoaded";
+        public const string EventsAlreadyLoaded = "WellStrap:DemoData:EventsAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>
