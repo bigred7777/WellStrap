@@ -46,6 +46,18 @@ describe('AppLayout', () => {
     expect(await screen.findByRole('link', { name: 'Production' })).toHaveAttribute('href', '/production')
   })
 
+  it('shows Reports only with the WellStrap.Reports permission, after Production', async () => {
+    const view = renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Production': true } })
+    await screen.findByRole('link', { name: 'Production' })
+    expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument()
+    view.unmount()
+
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Production': true, 'WellStrap.Reports': true, 'WellStrap.Setup': true } })
+    expect(await screen.findByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/reports')
+    const names = screen.getAllByRole('link').map((x) => x.textContent)
+    expect(names.indexOf('Reports')).toBe(names.indexOf('Production') + 1)
+  })
+
   it('shows the tenant name', async () => {
     renderWithProviders(<AppLayout />, { tenant: { name: 'acme', isAvailable: true } })
 

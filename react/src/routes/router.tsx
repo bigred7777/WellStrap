@@ -10,6 +10,9 @@ import { parseGaugingSearch } from '@/features/gauging/search'
 import { SheetPage } from '@/features/gauging/SheetPage'
 import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
 import { TestSheetPage } from '@/features/gauging/TestSheetPage'
+import { ReportPage } from '@/features/reports/ReportPage'
+import { ReportsPage } from '@/features/reports/ReportsPage'
+import { parseReportSearch } from '@/features/reports/search'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
@@ -148,6 +151,14 @@ const productionRoute = createRoute({
   // The month and route live in the address.
   validateSearch: parseProductionSearch,
 })
+const reportsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/reports', component: ReportsPage })
+const reportRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/reports/$key',
+  component: ReportPage,
+  // What a report was last run with lives in the address, so it can be bookmarked or sent to someone.
+  validateSearch: parseReportSearch,
+})
 const batteryMonthRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/production/$batteryId/$month',
@@ -189,6 +200,8 @@ const routeTree = rootRoute.addChildren([
     testBatteriesRoute,
     productionRoute,
     batteryMonthRoute,
+    reportsRoute,
+    reportRoute,
     injectionSheetRoute,
     testSheetRoute,
     sheetRoute,

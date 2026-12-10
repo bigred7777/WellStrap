@@ -58,7 +58,7 @@ public class ReportRunner : ITransientDependency
         NeedsRecord = report.NeedsRecord,
         OptionLabel = report.OptionLabel,
         GroupLabel = report.GroupLabel,
-        Options = report.Options.Select(x => new ReportOptionDto { Value = x.Value, Label = x.Label }).ToList(),
+        Options = report.Options.Select(x => new ReportOptionDto { Value = x.Value, Label = x.Label, Dates = report.DatesFor(x.Value) }).ToList(),
         Columns = report.Columns.Select(x => new ReportColumnDto { Key = x.Key, Label = x.Label, Type = x.Type, Decimals = x.Decimals, Total = x.Total }).ToList()
     };
 

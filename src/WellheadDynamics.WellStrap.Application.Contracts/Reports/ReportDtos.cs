@@ -84,6 +84,9 @@ public class ReportOptionDto
 {
     public string Value { get; set; } = null!;
     public string Label { get; set; } = null!;
+
+    /// <summary>The dates the report asks for when this is chosen.</summary>
+    public ReportDates Dates { get; set; }
 }
 
 /// <summary>A report as the Reports page lists it and as its own screen sets itself up.</summary>
