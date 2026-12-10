@@ -270,5 +270,5 @@ provides.
   certain statuses; WellStrap has no such split yet.
 - Run times, downtime (marking wells down and on) and pumping unit
   inspections are entered by pumpers in the research data and are not built.
-- Stage 8 (reports) is designed: `2026-12-09-wellstrap-stage-8-reports-design.md`.
+- Stage 8 (reports) is designed and waits on its own branch.
 
