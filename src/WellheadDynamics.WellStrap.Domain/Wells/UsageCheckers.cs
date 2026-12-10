@@ -21,6 +21,7 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
     private readonly IRepository<Battery, Guid> _batteries;
     private readonly IRepository<Meter, Guid> _meters;
     private readonly IRepository<RunTicket, Guid> _tickets;
+    private readonly IRepository<WellEvent, Guid> _events;
 
     public ListUsageChecker(
         IRepository<CompletionAssignment, Guid> assignments,
@@ -33,8 +34,10 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
         IRepository<FormationTop, Guid> formationTops,
         IRepository<Battery, Guid> batteries,
         IRepository<Meter, Guid> meters,
-        IRepository<RunTicket, Guid> tickets)
+        IRepository<RunTicket, Guid> tickets,
+        IRepository<WellEvent, Guid> events)
     {
+        _events = events;
         _tickets = tickets;
         _batteries = batteries;
         _meters = meters;
@@ -63,6 +66,8 @@ public class ListUsageChecker : IListUsageChecker, ITransientDependency
             ListKind.RunTicketDisposition => _tickets.AnyAsync(x => x.DispositionId == id),
             ListKind.PurchaserTransporter => _tickets.AnyAsync(x => x.PurchaserTransporterId == id),
             ListKind.Formation => _formationTops.AnyAsync(x => x.FormationId == id),
+            ListKind.EventReason => _events.AnyAsync(x => x.ReasonId == id),
+            ListKind.EventStatus => _events.AnyAsync(x => x.StatusId == id),
             _ => Task.FromResult(false)
         });
     }

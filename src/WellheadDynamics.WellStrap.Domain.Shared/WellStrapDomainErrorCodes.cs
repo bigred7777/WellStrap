@@ -214,4 +214,20 @@ public static class WellStrapDomainErrorCodes
     {
         public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
     }
+
+    public static class WellEvents
+    {
+        public const string SummaryRequired = "WellStrap:WellEvents:SummaryRequired";
+        public const string BackOnNeedsDown = "WellStrap:WellEvents:BackOnNeedsDown";
+        public const string BackOnBeforeDown = "WellStrap:WellEvents:BackOnBeforeDown";
+        public const string TimeInFuture = "WellStrap:WellEvents:TimeInFuture";
+        public const string AlreadyDown = "WellStrap:WellEvents:AlreadyDown";
+        public const string NotDown = "WellStrap:WellEvents:NotDown";
+        public const string WorkEndBeforeStart = "WellStrap:WellEvents:WorkEndBeforeStart";
+        public const string DayTaken = "WellStrap:WellEvents:DayTaken";
+        public const string HoursOutOfRange = "WellStrap:WellEvents:HoursOutOfRange";
+        public const string FailureDepthTooDeep = "WellStrap:WellEvents:FailureDepthTooDeep";
+        public const string UnknownReference = "WellStrap:WellEvents:UnknownReference";
+        public const string InactiveReference = "WellStrap:WellEvents:InactiveReference";
+    }
 }

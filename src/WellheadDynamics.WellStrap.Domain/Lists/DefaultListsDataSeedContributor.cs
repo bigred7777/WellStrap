@@ -7,6 +7,8 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.SettingManagement;
+using WellheadDynamics.WellStrap.Settings;
 using WellheadDynamics.WellStrap.Wells;
 
 namespace WellheadDynamics.WellStrap.Lists;
@@ -27,6 +29,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly IRepository<ListItem, Guid> _items;
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _currentTenant;
+    private readonly ISettingManager _settings;
 
     public DefaultListsDataSeedContributor(
         IRepository<CompletionStatus, Guid> statuses,
@@ -38,8 +41,10 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         IRepository<CementTopMethod, Guid> cementTopMethods,
         IRepository<ListItem, Guid> items,
         IGuidGenerator guids,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        ISettingManager settings)
     {
+        _settings = settings;
         _statuses = statuses;
         _classes = classes;
         _liftTypes = liftTypes;
@@ -139,6 +144,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
 
             await SeedDetailListsAsync(context.TenantId);
             await SeedGaugingListsAsync(context.TenantId);
+            await SeedEventListsAsync(context.TenantId.Value);
         }
     }
 
@@ -216,6 +222,43 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
 
     /// <summary>What can happen to a load hauled from a tank.</summary>
     public static readonly string[] DefaultRunTicketDispositions = { "Sale", "Transfer", "Skim", "Disposal", "Other" };
+
+    /// <summary>Why a well goes down or is worked on.</summary>
+    public static readonly string[] DefaultEventReasons =
+    {
+        "Rod part", "Tubing leak", "Pump change", "Stuck pump", "Hole in casing", "Polished rod or stuffing box", "Pumping unit repair", "Electrical",
+        "Flowline leak", "Weather", "Waiting on rig", "Other"
+    };
+
+    public static readonly string[] DefaultEventStatuses = { "Waiting on orders", "Waiting on rig", "In progress", "Complete" };
+
+    /// <summary>
+    /// A tenant is given the event lists once. They are its own afterwards: an entry it deletes is not
+    /// put back by a later upgrade.
+    /// </summary>
+    private async Task SeedEventListsAsync(Guid tenantId)
+    {
+        if (await _settings.GetOrNullForTenantAsync(WellStrapSettings.EventListsOffered, tenantId, fallback: false) == "true")
+        {
+            return;
+        }
+
+        foreach (var (kind, names) in new[] { (ListKind.EventReason, DefaultEventReasons), (ListKind.EventStatus, DefaultEventStatuses) })
+        {
+            var existing = (await _items.GetListAsync(x => x.Kind == kind)).Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var order = 0;
+            foreach (var name in names)
+            {
+                order += 10;
+                if (!existing.Contains(name))
+                {
+                    await _items.InsertAsync(new ListItem(_guids.Create(), kind, name, tenantId) { SortOrder = order });
+                }
+            }
+        }
+
+        await _settings.SetForTenantAsync(tenantId, WellStrapSettings.EventListsOffered, "true");
+    }
 
     private async Task SeedGaugingListsAsync(Guid? tenantId)
     {

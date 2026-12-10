@@ -67,6 +67,8 @@ public class WellStrapDbContext :
     public DbSet<Plug> Plugs { get; set; }
     public DbSet<FormationTop> FormationTops { get; set; }
     public DbSet<FluidLevel> FluidLevels { get; set; }
+    public DbSet<WellEvent> WellEvents { get; set; }
+    public DbSet<WellEventDay> WellEventDays { get; set; }
 
     // Gauging
     public DbSet<Tank> Tanks { get; set; }
@@ -482,6 +484,38 @@ builder.Entity<StringType>(b =>
             b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.CompletionId, x.Date, x.Kind }).IsUnique();
             b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<WellEvent>(b =>
+        {
+            b.ToTable("WsWellEvents", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Summary).IsRequired().HasMaxLength(WellEventConsts.MaxSummaryLength);
+            b.Property(x => x.Contractor).HasMaxLength(WellEventConsts.MaxContractorLength);
+            b.Property(x => x.WhatFailed).HasMaxLength(WellEventConsts.MaxFailureLength);
+            b.Property(x => x.FailureCause).HasMaxLength(WellEventConsts.MaxFailureLength);
+            b.Property(x => x.FailureDepth).HasPrecision(9, 2);
+            b.Property(x => x.Comments).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.Ignore(x => x.IsDown);
+            b.Ignore(x => x.IsOpen);
+            b.Ignore(x => x.IsFieldOnly);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.ReasonId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.StatusId).OnDelete(DeleteBehavior.Restrict);
+            b.HasMany(x => x.Days).WithOne().HasForeignKey(x => x.WellEventId).OnDelete(DeleteBehavior.Cascade);
+            b.Navigation(x => x.Days).UsePropertyAccessMode(PropertyAccessMode.Field);
+            b.HasIndex(x => new { x.WellId, x.Date });
+            // Finding who is down now, and the downtime that touches a range of days.
+            b.HasIndex(x => new { x.TenantId, x.DownFrom, x.BackOn });
+        });
+
+        builder.Entity<WellEventDay>(b =>
+        {
+            b.ToTable("WsWellEventDays", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Hours).HasPrecision(4, 2);
+            b.Property(x => x.Narrative).HasMaxLength(WellConsts.MaxCommentsLength);
+            b.HasIndex(x => new { x.WellEventId, x.WorkDate }).IsUnique();
         });
 
         builder.Entity<Tank>(b =>

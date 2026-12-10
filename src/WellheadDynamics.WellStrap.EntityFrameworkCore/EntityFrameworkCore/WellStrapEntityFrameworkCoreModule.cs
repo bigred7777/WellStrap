@@ -54,6 +54,8 @@ public class WellStrapEntityFrameworkCoreModule : AbpModule
                 o.DefaultWithDetailsFunc = q => q.Include(x => x.Components));
             options.Entity<WellheadDynamics.WellStrap.Wells.CementJob>(o =>
                 o.DefaultWithDetailsFunc = q => q.Include(x => x.Stages));
+            options.Entity<WellheadDynamics.WellStrap.Wells.WellEvent>(o =>
+                o.DefaultWithDetailsFunc = q => q.Include(x => x.Days));
             options.Entity<WellheadDynamics.WellStrap.Gauging.StrapTable>(o =>
                 o.DefaultWithDetailsFunc = q => q.Include(x => x.Rows));
         });

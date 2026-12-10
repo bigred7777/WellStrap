@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Volo.Abp;
+using Volo.Abp.Domain.Entities;
+using Volo.Abp.Domain.Entities.Auditing;
+using Volo.Abp.MultiTenancy;
+
+namespace WellheadDynamics.WellStrap.Wells;
+
+/// <summary>Everything about an event that someone who may edit wells sets.</summary>
+public record WellEventValues(
+    WellEventCategory Category, string Summary, Guid? ReasonId = null, Guid? StatusId = null,
+    DateTime? DownFrom = null, DateTime? BackOn = null, DateOnly? WorkStarted = null, DateOnly? WorkEnded = null,
+    string? Contractor = null, string? WhatFailed = null, string? FailureCause = null, decimal? FailureDepth = null, string? Comments = null);
+
+/// <summary>The part of an event that is entered from the field: when the well went down and came back, and why.</summary>
+public record FieldEventValues(DateTime? DownFrom, DateTime? BackOn, Guid? ReasonId, string? Comments);
+
+/// <summary>
+/// Something that happened to a well: it went down, it was worked on, something failed. The same record
+/// is a pumper's quick mark that a well is down and an engineer's account of the job that fixed it.
+/// It belongs to the well, and its downtime applies to every completion of the well.
+/// Times are wall-clock times as typed, with no time zone.
+/// </summary>
+public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
+{
+    private readonly List<WellEventDay> _days = new();
+
+    public Guid? TenantId { get; private set; }
+    public Guid WellId { get; private set; }
+    public WellEventCategory Category { get; private set; }
+    public Guid? ReasonId { get; private set; }
+    public Guid? StatusId { get; private set; }
+    public string Summary { get; private set; } = null!;
+
+    /// <summary>When production stopped. Not every event stops the well.</summary>
+    public DateTime? DownFrom { get; private set; }
+
+    /// <summary>When production was restored. Without it, a well that went down is still down.</summary>
+    public DateTime? BackOn { get; private set; }
+
+    public DateOnly? WorkStarted { get; private set; }
+    public DateOnly? WorkEnded { get; private set; }
+    public string? Contractor { get; private set; }
+    public string? WhatFailed { get; private set; }
+    public string? FailureCause { get; private set; }
+
+    /// <summary>Feet.</summary>
+    public decimal? FailureDepth { get; private set; }
+
+    public string? Comments { get; private set; }
+
+    /// <summary>The day the event was written down; its date when it has no other.</summary>
+    public DateOnly Recorded { get; private set; }
+
+    /// <summary>The day the event is filed under: when the well went down, else when work started, else when it was recorded.</summary>
+    public DateOnly Date { get; private set; }
+
+    public IReadOnlyCollection<WellEventDay> Days => _days;
+
+    public bool IsDown => DownFrom != null && BackOn == null;
+
+    /// <summary>Under way: the well is down, or work has started and not ended.</summary>
+    public bool IsOpen => IsDown || (WorkStarted != null && WorkEnded == null);
+
+    /// <summary>
+    /// A bare mark: nothing has been set beyond what is entered from the field. Only such an event may
+    /// be deleted by someone who has field entry and no more.
+    /// </summary>
+    public bool IsFieldOnly =>
+        StatusId == null && WorkStarted == null && WorkEnded == null && Contractor == null && WhatFailed == null && FailureCause == null
+        && FailureDepth == null && _days.Count == 0;
+
+    protected WellEvent()
+    {
+    }
+
+    internal WellEvent(Guid id, Guid wellId, WellEventValues values, DateOnly recorded, Guid? tenantId)
+        : base(id)
+    {
+        TenantId = tenantId;
+        WellId = wellId;
+        Recorded = recorded;
+        Set(values);
+    }
+
+    internal void Set(WellEventValues values)
+    {
+        if (!Enum.IsDefined(values.Category))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.UnknownReference).WithData("Field", "category");
+        }
+
+        var summary = Text(values.Summary, WellEventConsts.MaxSummaryLength);
+        if (summary == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.SummaryRequired);
+        }
+
+        if (values.WorkStarted != null && values.WorkEnded != null && values.WorkEnded < values.WorkStarted)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.WorkEndBeforeStart);
+        }
+
+        var field = new FieldEventValues(values.DownFrom, values.BackOn, values.ReasonId, values.Comments);
+        CheckTimes(field);
+
+        // Everything has been checked: nothing is changed unless all of it can be.
+        Category = values.Category;
+        Summary = summary;
+        StatusId = values.StatusId;
+        WorkStarted = values.WorkStarted;
+        WorkEnded = values.WorkEnded;
+        Contractor = Text(values.Contractor, WellEventConsts.MaxContractorLength);
+        WhatFailed = Text(values.WhatFailed, WellEventConsts.MaxFailureLength);
+        FailureCause = Text(values.FailureCause, WellEventConsts.MaxFailureLength);
+        FailureDepth = values.FailureDepth;
+        SetField(field);
+    }
+
+    internal void SetField(FieldEventValues values)
+    {
+        CheckTimes(values);
+        DownFrom = Minute(values.DownFrom);
+        BackOn = Minute(values.BackOn);
+        ReasonId = values.ReasonId;
+        Comments = Text(values.Comments, WellConsts.MaxCommentsLength);
+        Date = DownFrom != null ? DateOnly.FromDateTime(DownFrom.Value) : WorkStarted ?? Recorded;
+    }
+
+    private static void CheckTimes(FieldEventValues values)
+    {
+        if (values.BackOn != null && values.DownFrom == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.BackOnNeedsDown);
+        }
+
+        if (values.BackOn != null && values.BackOn <= values.DownFrom)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.BackOnBeforeDown);
+        }
+    }
+
+    internal WellEventDay SetDay(Guid? dayId, Guid newId, DateOnly workDate, decimal? hours, string? narrative)
+    {
+        if (hours is < 0 or > 24)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.HoursOutOfRange);
+        }
+
+        if (_days.Any(x => x.WorkDate == workDate && x.Id != dayId))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.DayTaken);
+        }
+
+        var day = dayId == null ? null : _days.FirstOrDefault(x => x.Id == dayId) ?? throw new EntityNotFoundException(typeof(WellEventDay), dayId);
+        if (day == null)
+        {
+            day = new WellEventDay(newId, Id);
+            _days.Add(day);
+        }
+
+        day.Set(workDate, hours == null ? null : Math.Round(hours.Value, 2), Text(narrative, WellConsts.MaxCommentsLength));
+        return day;
+    }
+
+    internal void RemoveDay(Guid dayId)
+    {
+        var day = _days.FirstOrDefault(x => x.Id == dayId) ?? throw new EntityNotFoundException(typeof(WellEventDay), dayId);
+        _days.Remove(day);
+    }
+
+    /// <summary>Times are kept to the minute; nobody reads a pump to the second.</summary>
+    private static DateTime? Minute(DateTime? time) =>
+        time == null ? null : new DateTime(time.Value.Year, time.Value.Month, time.Value.Day, time.Value.Hour, time.Value.Minute, 0, DateTimeKind.Unspecified);
+
+    private static string? Text(string? text, int max)
+    {
+        var trimmed = text?.Trim();
+        return trimmed.IsNullOrEmpty() ? null : Check.Length(trimmed, nameof(text), max);
+    }
+}
+
+/// <summary>One day of work on an event: how long, and what was done.</summary>
+public class WellEventDay : Entity<Guid>
+{
+    public Guid WellEventId { get; private set; }
+    public DateOnly WorkDate { get; private set; }
+    public decimal? Hours { get; private set; }
+    public string? Narrative { get; private set; }
+
+    protected WellEventDay()
+    {
+    }
+
+    internal WellEventDay(Guid id, Guid wellEventId)
+        : base(id)
+    {
+        WellEventId = wellEventId;
+    }
+
+    internal void Set(DateOnly workDate, decimal? hours, string? narrative)
+    {
+        WorkDate = workDate;
+        Hours = hours;
+        Narrative = narrative;
+    }
+}
