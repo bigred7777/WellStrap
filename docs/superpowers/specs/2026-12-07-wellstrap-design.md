@@ -139,6 +139,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **8 Reports** | The Reports page: thirty reports on wells, downhole records, well production, battery production and injection, on screen, printed, or as a workbook. Detailed in `2026-12-09-wellstrap-stage-8-reports-design.md` |
 | **9 Well events and downtime** | What happened to a well: when it went down and came back on, why, what failed and the work day by day; a pumper's mark down and back on; and allocation that gives a well down for part of a day a smaller share. Detailed in `2026-12-09-wellstrap-stage-9-well-events-design.md` |
 | **10 Job costs and AFE** | What a job cost: cost lines against the days of an event's log, expense items and service companies, an AFE on the event with spent, remaining and over, three reports, and a permission without which no amount is sent. Detailed in `2026-12-10-wellstrap-stage-10-job-costs-design.md` |
+| **11 Net production, partners and targets** | A well's production read gross or net from the interests on its completion, the partners in a well, daily targets for a completion and production set against them, and six reports. Detailed in `2026-12-10-wellstrap-stage-11-net-partners-targets-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -288,6 +289,14 @@ provides.
   on the event, expense items and service companies, and three reports
   (thirty-five in all). Amounts are seen only with the Job costs
   permission.
+- Stage 11 is built: net volumes, partners and targets, and the net and
+  target reports stage 8 left out (forty-one reports in all). A completion
+  has one undated set of interests; dating them is left for later, as are
+  a second set of targets, net figures on the battery pages, the
+  regulatory monthly report, and prices or revenue.
+- Still unbuilt from the research data's areas: run time, drilling
+  reports, pipe tally, pumping-unit records and inspections, and
+  user-defined fields.
 - Left for later: a currency, invoices and vendor tickets, approval and
   supplements of an AFE, an AFE broken down by expense item, costs that
   are not part of a well event (lease-level expenses), and export to an

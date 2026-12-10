@@ -165,7 +165,8 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         var period = NetRules.Period(
             days.Select(x => new DayFigures(new Volumes(x.Oil, x.Water, x.Gas), NetRules.DayTarget(TargetReader.Covering(targets, x.Date), x.IsProducing))),
             interests);
-        (dto.NetOil, dto.NetWater, dto.NetGas) = (NetRules.Round2(period.Net.Oil), NetRules.Round2(period.Net.Water), NetRules.Round2(period.Net.Gas));
+        (dto.NetOil, dto.NetWater, dto.NetGas) = (
+            NetRules.NetTotal(period.Net.Oil, interests.NetOil), NetRules.NetTotal(period.Net.Water, interests.Working), NetRules.NetTotal(period.Net.Gas, interests.NetGas));
         dto.OilTarget = NetRules.Round2(period.Target.Oil);
         dto.NetOilTarget = NetRules.Round2(period.NetTarget.Oil);
         var (difference, percent) = NetRules.Against(period.Targeted.Oil, period.Target.Oil);

@@ -102,6 +102,12 @@ public static class NetRules
     /// <summary>The first figure, when the second is there too.</summary>
     private static decimal? Both(decimal? figure, decimal? other) => other == null ? null : figure;
 
+    /// <summary>
+    /// A net sum for show. It is blank only when its interest is missing: a product that was never
+    /// allocated totals to nothing gross, and with an interest it is nothing net as well.
+    /// </summary>
+    public static decimal? NetTotal(decimal? net, decimal? interest) => interest == null ? null : Round2(net ?? 0);
+
     /// <summary>To two decimals for show, halves away from zero.</summary>
     public static decimal? Round2(decimal? value) => value == null ? null : Math.Round(value.Value, 2, MidpointRounding.AwayFromZero);
 }

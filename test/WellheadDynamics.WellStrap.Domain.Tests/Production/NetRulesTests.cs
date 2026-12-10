@@ -130,4 +130,14 @@ public class NetRulesTests
     {
         (NetRules.Round2(22.275m), NetRules.Round2(-14.025m), NetRules.Round2(null)).ShouldBe((22.28m, -14.03m, null));
     }
+
+    [Fact]
+    public void A_net_total_is_blank_only_when_its_interest_is_missing()
+    {
+        // A product that was never allocated totals to nothing gross, so with an interest it is nothing net too.
+        NetRules.NetTotal(null, 0.825m).ShouldBe(0m);
+        NetRules.NetTotal(22.275m, 0.825m).ShouldBe(22.28m);
+        NetRules.NetTotal(null, null).ShouldBeNull();
+        NetRules.NetTotal(22.275m, null).ShouldBeNull();
+    }
 }

@@ -99,6 +99,7 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+        await _targets.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
         await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellboreId == wellboreId));
         await DeleteAssignmentsAsync(ids);
     }

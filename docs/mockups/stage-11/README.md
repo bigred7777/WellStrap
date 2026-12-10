@@ -24,3 +24,26 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+## What was built differently
+
+- The Gross and Net switch sits above the chart, not beside "By month",
+  because it changes the chart too.
+- "Against target" compares the oil made on the days that had a target
+  with the target for those days. A month with days outside the comparison
+  says "3 days had no target" under the figure.
+- A target is deleted from its Edit dialog: "Delete this target", then
+  "Yes, delete it".
+- The Partners card has Edit and Remove on each line, marks an inactive
+  partner, and offers only partners that are not in the well already.
+  Partner names are not links.
+- Interests show with no more decimals than they need: 100%, 62.5%.
+- Production against target has two day columns, "Days" and "Days with no
+  target", and three columns for each of oil, gas and water (water has no
+  difference column). Its headings do not change between Gross and Net;
+  the line of filters says which was run.
+- The line under a net report reads "1 well has an interest missing. Its
+  net figures are blank and are not in the net totals."
+- Partners by well has no total per well.
+- The Setup page follows the other Setup pages: a "New partner" button and
+  an Active or Inactive badge.

@@ -248,4 +248,28 @@ public class TargetsTests : ReportTestBase
             (await repository.GetCountAsync()).ShouldBe(0);
         });
     }
+
+    [Fact]
+    public async Task Targets_go_with_their_wellbore()
+    {
+        var tenant = await NewTenantAsync("tg-wellbore");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            var (well, completion) = await AddWellAsync(b, "1");
+            var wells = GetRequiredService<IWellsAppService>();
+            var sidetrackId = (await wells.AddWellboreAsync(well.Id, new SaveWellboreDto { Name = "ST1" })).Wellbores.Single(x => x.Number == 2).Id;
+            var after = await wells.AddCompletionAsync(well.Id, sidetrackId, new SaveCompletionDto
+            {
+                FirstAssignment = new SaveAssignmentDto { EffectiveDate = new DateOnly(2025, 2, 1), StatusId = b.Active }
+            });
+            var lateral = after.Wellbores.Single(x => x.Id == sidetrackId).Completions.Single().Id;
+            await Targets.AddToCompletionAsync(lateral, T(D(1, 1)));
+            await Targets.AddToCompletionAsync(completion.Id, T(D(1, 1), oil: 2m));
+
+            await wells.DeleteWellboreAsync(well.Id, sidetrackId);
+
+            (await GetRequiredService<IRepository<ProductionTarget, Guid>>().GetListAsync()).Single().CompletionId.ShouldBe(completion.Id);
+        });
+    }
 }

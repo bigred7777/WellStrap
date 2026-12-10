@@ -70,8 +70,8 @@ public class NetProductionMonthlyReport : NetReport
             return new ReportRow(
                 new object?[]
                 {
-                    x.Month, Short(x.Completion), R(month.Gross.Oil ?? 0), R(month.Net.Oil), R(month.Gross.Gas ?? 0), R(month.Net.Gas), R(month.Gross.Water ?? 0),
-                    R(month.Net.Water), Percent(interests.Working), Percent(interests.NetOil), Percent(interests.NetGas)
+                    x.Month, Short(x.Completion), R(month.Gross.Oil ?? 0), NetRules.NetTotal(month.Net.Oil, interests.NetOil), R(month.Gross.Gas ?? 0),
+                    NetRules.NetTotal(month.Net.Gas, interests.NetGas), R(month.Gross.Water ?? 0), NetRules.NetTotal(month.Net.Water, interests.Working), Percent(interests.Working), Percent(interests.NetOil), Percent(interests.NetGas)
                 },
                 WellId: x.Completion.Well.Id, Group: x.Completion.Well.Lease.Name);
         }).ToList();

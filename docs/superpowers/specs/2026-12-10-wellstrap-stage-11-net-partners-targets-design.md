@@ -297,6 +297,58 @@ interests.
   their access; the count of wells on the Setup page.
 - Deleting a well or a completion with partners and targets.
 
+## As built
+
+Where this section and the ones above or below disagree, this section is
+right.
+
+- **One rule class.** `NetRules` holds the arithmetic: a day's net, a
+  day's target, a period's sums, difference and percent, and rounding for
+  show (two decimals, halves away from zero). The Production tab's service
+  and all four production reports call it.
+- **Against target, exactly.** For each product, the target is summed over
+  the days that product was allocated to the completion, and production is
+  set against it over the days that also had a target. Section 7 summed
+  "the figures it has" against the whole range's production; that would
+  compare different days. The month and the report still show how many
+  days had production and how many of those had no target.
+- **A day with no target** on a completion that is not producing has a
+  target of nothing. A month of only such days shows a target of 0.00 and
+  no percent.
+- **Net sent, not switched.** The well's production answer carries net
+  beside gross for every month and day, with the completion's interests,
+  which of them are missing, and for each month the oil target, difference
+  and percent, gross and net. The Gross and Net switch chooses which to
+  show and is kept in the address as `?view=net`.
+- **Targets.** Routes under `/api/app/targets`: `GET /{wellId}/for-well`,
+  `POST /{completionId}/to-completion`, `PUT` and `DELETE /{targetId}`.
+  A new target cuts short an earlier one that runs into it, even when the
+  new one ends before the earlier one would have; the rest of the earlier
+  one is not kept. An edit never cuts a neighbour: it is refused. One
+  target per completion per start day is also held by the database.
+- **Partners.** Routes under `/api/app/partners`: the list at the root and
+  `/{id}`; a well's partners at `/{wellId}/for-well`, `/to-well`,
+  `/in-well/{wellPartnerId}` and `/from-well/{wellPartnerId}`. A line in a
+  well cannot be pointed at another partner. Everyone with Wells can read
+  the list of names; the count of wells beside each counts only wells the
+  reader may see.
+- **Reports.** A column can be a percentage of two others, and its
+  subtotal and total then come from their sums. A report can add notes,
+  shown under the table, printed, and written under the totals in the
+  workbook. Missing targets goes by each completion's status day by day up
+  to today, whether or not the battery was gauged, so it is wider than the
+  tab's "days had no target". Partners by well has no per-well total and
+  no partner filter.
+- **Demo data.** Every demo well has the operator as a partner and up to
+  two others; every tenth has no interests entered; two add up to 104%.
+  Every fifth producing completion with a test gets four quarterly targets
+  at 110%, 105%, 100% and 97% of its latest test, the current quarter
+  until changed; one in four has two months without a target. A tenant
+  with no well tests gets partners and no targets.
+- **Not built:** interests that change with time, a second set of targets,
+  targets for a battery or lease, net figures on the battery pages and the
+  older reports, prices and revenue, and partners' shares of costs.
+
 ## 14. Left to the builder
 
 - Names of routes, classes and columns.
