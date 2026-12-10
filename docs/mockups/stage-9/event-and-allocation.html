@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: One event, and what downtime does to a day</title><link rel="stylesheet" href="../mockup.css"><style>.down{background:#fee2e2;color:#991b1b}.up{background:#dcfce7;color:#166534}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:56px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.two{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}.chips a{display:inline-block;text-decoration:none;border:1px solid #cbd5e1;border-radius:999px;padding:3px 12px;color:#334155;font-weight:500;background:#fff}.chips a.on{background:#0f172a;border-color:#0f172a;color:#fff}.banner{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 9. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a  href="#">Production</a> <a  href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="#" class="sub">Mesa Verde Unit # 5 · Events</a><h1>Pump change</h1></div><span class="badge up">Complete</span><div style="margin-left:auto"><button class="btn">Edit</button> <button class="btn">Delete</button></div></div>
+  <div class="two">
+    <div class="card">
+      <dl class="kv">
+        <dt>Category</dt><dd>Subsurface</dd>
+        <dt>Reason</dt><dd>Pump change</dd>
+        <dt>Down from</dt><dd>May 30, 2026, 4:00 PM</dd>
+        <dt>Back on</dt><dd>Jun 3, 2026, 9:15 AM · 89.3 hours down</dd>
+        <dt>Work</dt><dd>Jun 2 to Jun 3, 2026</dd>
+        <dt>Rig or contractor</dt><dd>Llano Well Service, rig 7</dd>
+        <dt>What failed</dt><dd>Insert pump, 1.5 in</dd>
+        <dt>Cause</dt><dd>Worn barrel, sand cut</dd>
+        <dt>Depth</dt><dd>5,848 ft</dd>
+        <dt>Comments</dt><dd>Pump had 14 months in the hole.</dd>
+      </dl>
+    </div>
+    <div class="card" style="padding:8px 12px">
+      <div class="bar" style="margin:4px 0 8px"><b>Daily log</b><button class="btn" style="margin-left:auto">Add a day</button></div>
+      <table>
+        <thead><tr><th>Date</th><th class="r">Hours</th><th>What was done</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Jun 2, 2026</td><td class="r">9.5</td><td>Rigged up. Unseated pump, pulled 232 rods and pump. Barrel sand cut. Ran new pump and rods.</td><td class="r"><button class="btn small">Edit</button></td></tr>
+          <tr><td>Jun 3, 2026</td><td class="r">3.0</td><td>Spaced out, hung on, loaded tubing and tested to 500 psi. Rigged down. Well pumping at 9:15.</td><td class="r"><button class="btn small">Edit</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="caption">Someone with field entry and not Edit wells sees all of this, and can change the down time, the back-on time, the reason and the comments only. Costs come in the next stage, under each day of the log.</p>
+
+  <h2 style="margin-top:28px">What downtime does to a day: Mesa Verde Central, Sep 19, 2026</h2>
+  <div class="card" style="padding:8px 12px">
+    <table>
+      <thead><tr><th>Well</th><th>Test in use</th><th class="r">Test oil (bbl/d)</th><th class="r">Hours down</th><th class="r">Rate for the day</th><th class="r">Share</th><th class="r">Oil (bbl)</th></tr></thead>
+      <tbody>
+        <tr><td>Mesa Verde Unit # 1</td><td>Sep 4, 2026</td><td class="r">12.00</td><td class="r"></td><td class="r">12.00</td><td class="r">33.5%</td><td class="r">10.72</td></tr>
+        <tr><td>Mesa Verde Unit # 3</td><td>Sep 6, 2026</td><td class="r">8.00</td><td class="r"></td><td class="r">8.00</td><td class="r">22.3%</td><td class="r">7.15</td></tr>
+        <tr><td>Mesa Verde Unit # 5</td><td>Sep 4, 2026</td><td class="r">16.00</td><td class="r neg">5.5</td><td class="r">12.33</td><td class="r">34.4%</td><td class="r">11.02</td></tr>
+        <tr><td>Mesa Verde Unit # 7</td><td>Aug 28, 2026</td><td class="r">3.50</td><td class="r"></td><td class="r">3.50</td><td class="r">9.8%</td><td class="r">3.13</td></tr>
+        <tr style="font-weight:600"><td>Battery</td><td></td><td class="r">39.50</td><td></td><td class="r">35.83</td><td class="r">100%</td><td class="r">32.02</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Well # 5 was down 5.5 of the day's 24 hours, so it shares by 16.00 × 18.5 ÷ 24 = 12.33 instead of 16.00. The others' shares rise to match, and the wells still add up to the 32.02 barrels the battery made. Without the event # 5 would have had 12.97 barrels.</p>
+  <p class="caption">If that day were in a closed period, the figures would stay as they were and the event would say so, until someone who may close periods redoes the day.</p>
+</main></body></html>

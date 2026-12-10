@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Events on a well, and marking it down</title><link rel="stylesheet" href="../mockup.css"><style>.down{background:#fee2e2;color:#991b1b}.up{background:#dcfce7;color:#166534}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:56px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.two{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}.chips a{display:inline-block;text-decoration:none;border:1px solid #cbd5e1;border-radius:999px;padding:3px 12px;color:#334155;font-weight:500;background:#fff}.chips a.on{background:#0f172a;border-color:#0f172a;color:#fff}.banner{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 9. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a  href="#">Production</a> <a  href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · pumper.north@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Mesa Verde Unit # 5</h1><span class="banner">Down since Dec 8, 2:30 PM · Rod part</span><span class="tag">signed in with the Pumper role</span></div>
+  <div class="tabs" style="margin-bottom:12px"><a href="#">Overview</a> <a href="#">Schematic</a> <a href="#">Strings</a> <a href="#">Perforations</a> <a href="#">Fluid levels</a> <a href="#">Tests</a> <a class="on" href="#">Events</a></div>
+  <div class="card" style="padding:8px 12px">
+    <div class="bar" style="margin:4px 0 8px"><b>Events</b><button class="btn primary" style="margin-left:auto">Back on</button></div>
+    <table>
+      <thead><tr><th>Date</th><th>Summary</th><th>Category</th><th>Reason</th><th>Status</th><th>Down from</th><th>Back on</th><th class="r">Hours down</th></tr></thead>
+      <tbody>
+        <tr><td>Dec 8, 2026</td><td><a href="#">Rod part</a></td><td>Subsurface</td><td>Rod part</td><td>Waiting on rig</td><td>Dec 8, 2:30 PM</td><td><span class="badge down">Down</span></td><td class="r">33.5</td></tr>
+        <tr><td>Sep 19, 2026</td><td><a href="#">Breaker tripped in storm</a></td><td>Surface</td><td>Electrical</td><td>Complete</td><td>Sep 19, 6:10 AM</td><td>Sep 19, 11:40 AM</td><td class="r">5.5</td></tr>
+        <tr><td>Jun 2, 2026</td><td><a href="#">Pump change</a></td><td>Subsurface</td><td>Pump change</td><td>Complete</td><td>May 30, 4:00 PM</td><td>Jun 3, 9:15 AM</td><td class="r">89.3</td></tr>
+        <tr><td>Mar 11, 2026</td><td><a href="#">Replaced stuffing box packing</a></td><td>Surface</td><td>Polished rod or stuffing box</td><td>Complete</td><td class="muted">Not down</td><td></td><td class="r"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">The button reads <b>Mark down</b> when the well is up and <b>Back on</b> when it is down. Someone who may edit wells also has <b>Add an event</b>. The red line in the heading shows on every tab while the well is down.</p>
+
+  <h2 style="margin-top:28px">The two dialogs</h2>
+  <div class="dialogs">
+    <div class="dialog">
+      <h3>Mark down · Mesa Verde Unit # 5</h3>
+      <p class="desc">The well stops taking a share of its battery's production from this time.</p>
+      <div class="row2"><div class="field"><label>Down from</label><input value="12/08/2026"></div><div class="field"><label>Time</label><input value="2:30 PM"></div></div>
+      <div class="field"><label>Reason</label><select><option>Rod part</option></select></div>
+      <div class="field"><label>Comments</label><textarea>Unit running, no fluid at the bleeder. Polished rod dropping free.</textarea></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Mark down</button></div>
+    </div>
+    <div class="dialog">
+      <h3>Back on · Mesa Verde Unit # 5</h3>
+      <p class="desc">Down since Dec 8, 2:30 PM. The well takes its share again from this time.</p>
+      <div class="row2"><div class="field"><label>Back on</label><input value="12/09/2026"></div><div class="field"><label>Time</label><input value="11:58 PM"></div></div>
+      <div class="field"><label>Comments</label><textarea></textarea></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Back on</button></div>
+    </div>
+  </div>
+  <p class="caption">Both open with the time now. A time later than now is refused, and so is a back-on time before the down time.</p>
+</main></body></html>

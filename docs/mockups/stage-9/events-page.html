@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: The Events page</title><link rel="stylesheet" href="../mockup.css"><style>.down{background:#fee2e2;color:#991b1b}.up{background:#dcfce7;color:#166534}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:56px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.two{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}.chips a{display:inline-block;text-decoration:none;border:1px solid #cbd5e1;border-radius:999px;padding:3px 12px;color:#334155;font-weight:500;background:#fff}.chips a.on{background:#0f172a;border-color:#0f172a;color:#fff}.banner{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 9. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a  href="#">Wells</a> <a href="#">Gauging</a> <a  href="#">Production</a> <a class="on" href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Events</h1></div>
+  <p class="sub">Wells that are down, and what has happened to the wells you can see.</p>
+  <div class="bar chips"><a class="on" href="#">Down now · 6</a> <a href="#">Open · 9</a> <a href="#">All</a>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:end">
+      <div><label>Category</label><select><option>All</option></select></div>
+      <div><label>Reason</label><select><option>All</option></select></div>
+      <div><label>Lease</label><select><option>All</option></select></div>
+      <div><label>Route</label><select><option>All</option></select></div>
+    </div></div>
+  <div class="card" style="padding:8px 12px">
+    <table>
+      <thead><tr><th>Well</th><th>Summary</th><th>Category</th><th>Reason</th><th>Status</th><th>Down from</th><th class="r">Down for</th><th>Route</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#">Red Bluff # 3</a></td><td><a href="#">Hole in casing, evaluating</a></td><td>Subsurface</td><td>Hole in casing</td><td>Waiting on orders</td><td>Nov 12, 8:00 AM</td><td class="r">27 d 16 h</td><td>South Loop</td></tr>
+        <tr><td><a href="#">Cottonwood Draw # 11</a></td><td><a href="#">Tubing leak</a></td><td>Subsurface</td><td>Tubing leak</td><td>Waiting on rig</td><td>Dec 3, 3:45 PM</td><td class="r">6 d 8 h</td><td>North Loop</td></tr>
+        <tr><td><a href="#">Mesa Verde Unit # 5</a></td><td><a href="#">Rod part</a></td><td>Subsurface</td><td>Rod part</td><td>Waiting on rig</td><td>Dec 8, 2:30 PM</td><td class="r">1 d 9 h</td><td>North Loop</td></tr>
+        <tr><td><a href="#">Antelope Flat # 2</a></td><td><a href="#">Gearbox leaking, unit locked out</a></td><td>Surface</td><td>Pumping unit repair</td><td>In progress</td><td>Dec 9, 7:20 AM</td><td class="r">16 h</td><td>South Loop</td></tr>
+        <tr><td><a href="#">Sand Creek # 8</a></td><td><a href="#">Flowline leak at the header</a></td><td>Surface</td><td>Flowline leak</td><td>In progress</td><td>Dec 9, 1:05 PM</td><td class="r">11 h</td><td>East Loop</td></tr>
+        <tr><td><a href="#">Dry Fork # 4</a></td><td><a href="#">Electrical</a></td><td>Surface</td><td>Electrical</td><td></td><td>Dec 9, 9:40 PM</td><td class="r">2 h</td><td>East Loop</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption"><b>Down now</b> is where the page opens, longest down first. <b>Open</b> adds events whose status is not complete. <b>All</b> adds a From and To date and lists every event in the range. A user limited to some wells sees only theirs, and the counts are theirs.</p>
+</main></body></html>
