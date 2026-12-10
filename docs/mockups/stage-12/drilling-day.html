@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: A drilling day</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.afe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.afe div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}.afe b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.afe span{font-size:12px;color:#64748b}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;font-size:12px}.seg span{padding:3px 10px}.seg .on{background:#1d4ed8;color:#fff}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}</style></head>
+<body><div class="note">Mockup for stage 12. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="drilling-job.html" class="sub">Mesa Verde Unit # 9 · Drill new well</a><h1>Report 5 · Mar 6, 2026</h1></div><div style="margin-left:auto"><button class="btn">Previous</button> <button class="btn">Next</button> <button class="btn">Print</button> <button class="btn">Edit</button></div></div>
+  <p class="sub">Rig 14 · Llano Drilling · Supervisor R. Castellanos · Day starts 6:00 AM</p>
+  <div class="two">
+    <div class="card"><h2>The day</h2>
+      <div class="afe" style="grid-template-columns:repeat(3,1fr)"><div><span>Depth</span><b>5,120 ft</b></div><div><span>True vertical depth</span><b>5,118 ft</b></div><div><span>Made today</span><b>1,660 ft</b></div></div>
+      <dl class="kv" style="margin-top:14px"><dt>Present operations</dt><dd>Drilling 7-7/8 in hole at 5,120 ft</dd><dt>Summary</dt><dd>Drilled 3,460 to 5,120 ft with one survey and a rig service. No losses.</dd><dt>Comments</dt><dd class="muted">Shale shaker screens changed to 140 mesh. Next survey due at 5,400 ft.</dd></dl>
+    </div>
+    <div class="card"><h2>Mud check</h2>
+      <dl class="kv"><dt>Type</dt><dd>Fresh water gel</dd><dt>Weight</dt><dd>9.2 lb/gal</dd><dt>Viscosity</dt><dd>38 s/qt</dd><dt>Plastic viscosity</dt><dd>9</dd><dt>Yield point</dt><dd>12</dd><dt>Water loss</dt><dd>9.5 mL</dd><dt>Chlorides</dt><dd>1,800 mg/L</dd><dt>Solids</dt><dd>5.5%</dd></dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Time log</h2><span class="sub">24.0 hours</span><button class="btn small" style="margin-left:auto">Add a line</button></div>
+    <table><thead><tr><th>From</th><th>To</th><th class="r">Hours</th><th>Operation</th><th>Description</th><th class="r">Depth, ft</th><th></th></tr></thead><tbody>
+    <tr><td class="muted">6:00 AM</td><td>2:30 PM</td><td class="r">8.50</td><td>Drilling</td><td>Drill 7-7/8 in hole 3,460 to 4,210 ft</td><td class="r">4,210</td><td class="r"><button class="btn small">Edit</button></td></tr>
+    <tr><td class="muted">2:30 PM</td><td>3:00 PM</td><td class="r">0.50</td><td>Surveying</td><td>Survey at 4,180 ft: 0.75°</td><td class="r"></td><td class="r"><button class="btn small">Edit</button></td></tr>
+    <tr><td class="muted">3:00 PM</td><td>11:00 PM</td><td class="r">8.00</td><td>Drilling</td><td>Drill 4,210 to 4,790 ft</td><td class="r">4,790</td><td class="r"><button class="btn small">Edit</button></td></tr>
+    <tr><td class="muted">11:00 PM</td><td>11:30 PM</td><td class="r">0.50</td><td>Rig service</td><td>Service rig, grease crown</td><td class="r"></td><td class="r"><button class="btn small">Edit</button></td></tr>
+    <tr><td class="muted">11:30 PM</td><td>5:30 AM <span class="est">next day</span></td><td class="r">6.00</td><td>Drilling</td><td>Drill 4,790 to 5,120 ft</td><td class="r">5,120</td><td class="r"><button class="btn small">Edit</button></td></tr>
+    <tr><td class="muted">5:30 AM</td><td>6:00 AM <span class="est">next day</span></td><td class="r">0.50</td><td>Circulating</td><td>Circulate for connection gas</td><td class="r"></td><td class="r"><button class="btn small">Edit</button></td></tr>
+    <tr class="sub2"><td colspan="2">Total</td><td class="r">24.00</td><td colspan="4"></td></tr>
+    </tbody></table>
+    <p class="caption">Only <b>To</b>, the operation and the description are typed. From is the line above; hours are worked out; a time at or before the one above it is the next morning. A line that would end more than 24 hours after the day's start is refused.</p>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="bar" style="margin-top:0"><h2 style="margin:0">Bits that ran</h2><button class="btn small" style="margin-left:auto">Add a bit run</button></div>
+      <table><thead><tr><th>Bit</th><th class="r">Hours</th><th class="r">Feet</th><th class="r">WOB, klb</th><th class="r">Rotary</th><th class="r">Motor</th><th class="r">Bit hours to date</th><th class="r">Bit feet to date</th></tr></thead><tbody>
+      <tr><td>2 · 7.875 in PDC</td><td class="r">22.5</td><td class="r">1,660</td><td class="r">28</td><td class="r">65</td><td class="r">120</td><td class="r">43.5</td><td class="r">3,270</td></tr></tbody></table>
+    </div>
+    <div class="card">
+      <div class="bar" style="margin-top:0"><h2 style="margin:0">Costs today</h2><a href="drilling-job.html" class="sub" style="margin-left:auto">Change on the job's Costs card</a></div>
+      <table><thead><tr><th>Expense item</th><th>Service company</th><th class="r">Amount</th></tr></thead><tbody>
+      <tr><td>Rig day rate</td><td>Llano Drilling</td><td class="r">18,500.00</td></tr>
+      <tr><td>Mud and chemicals</td><td>Pecos Mud Supply</td><td class="r">3,240.00</td></tr>
+      <tr><td>Fuel</td><td></td><td class="r">2,480.00</td></tr>
+      <tr><td>Supervision</td><td></td><td class="r">1,600.00</td></tr>
+      <tr><td>Rentals</td><td></td><td class="r">1,150.00</td></tr>
+      <tr class="sub2"><td colspan="2">Today</td><td class="r">$26,970.00</td></tr>
+      <tr class="sub2"><td colspan="2">To date</td><td class="r">$202,120.00</td></tr></tbody></table>
+    </div>
+  </div>
+  <p class="caption">Someone without Job costs sees this page with no Costs today card, and prints it without one. <b>Print</b> gives the morning report: the heading above and these cards, without buttons.</p>
+</main></body></html>

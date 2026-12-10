@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Drilling reports, Setup and dialogs</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.afe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.afe div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}.afe b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.afe span{font-size:12px;color:#64748b}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;font-size:12px}.seg span{padding:3px 10px}.seg .on{background:#1d4ed8;color:#fff}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}</style></head>
+<body><div class="note">Mockup for stage 12. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="#" class="sub">Reports</a><h1>Drilling time by operation</h1></div><div style="margin-left:auto"><button class="btn">Print</button> <button class="btn">Download Excel</button></div></div>
+  <p class="sub">One of three reports in a new group, <b>Drilling</b>. None of them carries an amount.</p>
+  <div class="two">
+  <div class="card">
+    <p class="sub" style="margin:0 0 10px">Mar 1 to Mar 31, 2026 · By job · 12 rows</p>
+    <table><thead><tr><th>Operation</th><th class="r">Hours</th><th class="r">Of the job</th></tr></thead><tbody>
+    <tr><td colspan="3" class="group">Mesa Verde Unit # 9 · Drill new well</td></tr><tr><td>Drilling</td><td class="r">127.0</td><td class="r">54.3%</td></tr><tr><td>Tripping</td><td class="r">22.5</td><td class="r">9.6%</td></tr><tr><td>Running casing</td><td class="r">16.0</td><td class="r">6.8%</td></tr><tr><td>Rig up and rig down</td><td class="r">13.0</td><td class="r">5.6%</td></tr><tr><td>Waiting on cement</td><td class="r">12.0</td><td class="r">5.1%</td></tr><tr><td>Circulating</td><td class="r">9.5</td><td class="r">4.1%</td></tr><tr><td>Logging</td><td class="r">9.0</td><td class="r">3.8%</td></tr><tr><td>Cementing</td><td class="r">7.0</td><td class="r">3.0%</td></tr><tr><td>Nipple up BOP</td><td class="r">6.0</td><td class="r">2.6%</td></tr><tr><td>Rig service</td><td class="r">4.5</td><td class="r">1.9%</td></tr><tr><td>Surveying</td><td class="r">4.5</td><td class="r">1.9%</td></tr><tr><td>Testing BOP</td><td class="r">3.0</td><td class="r">1.3%</td></tr>
+    <tr class="sub2"><td>Total</td><td class="r">234.0</td><td class="r">100.0%</td></tr></tbody></table>
+  </div>
+  <div>
+  <div class="card"><h2>Bit record</h2>
+    <table><thead><tr><th>Well</th><th>No.</th><th class="r">Size</th><th>Make and type</th><th class="r">In</th><th class="r">Out</th><th class="r">Feet</th><th class="r">Hours</th><th class="r">ft/h</th><th class="r">WOB</th><th class="r">RPM</th></tr></thead><tbody>
+    <tr><td>Mesa Verde Unit # 9</td><td>1</td><td class="r">12.25</td><td>Tricone</td><td class="r">0</td><td class="r">1,850</td><td class="r">1,850</td><td class="r">21.5</td><td class="r">86.0</td><td class="r">18</td><td class="r">90</td></tr>
+    <tr><td>Mesa Verde Unit # 9</td><td>2</td><td class="r">7.875</td><td>PDC</td><td class="r">1,850</td><td class="r">7,390</td><td class="r">5,540</td><td class="r">78.0</td><td class="r">71.0</td><td class="r">27</td><td class="r">66</td></tr>
+    <tr><td>Mesa Verde Unit # 9</td><td>3</td><td class="r">7.875</td><td>PDC</td><td class="r">7,390</td><td class="r">8,400</td><td class="r">1,010</td><td class="r">27.5</td><td class="r">36.7</td><td class="r">32</td><td class="r">60</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card"><h2>Drilling days</h2>
+    <table><thead><tr><th>Well</th><th class="r">Day</th><th>Date</th><th class="r">From spud</th><th class="r">Depth</th><th class="r">Made</th><th class="r">Hours</th><th class="r">Mud wt</th><th>Present operations</th></tr></thead><tbody>
+    <tr><td>Mesa Verde Unit # 9</td><td class="r">4</td><td>Mar 5, 2026</td><td class="r">3</td><td class="r">3,460</td><td class="r">1,610</td><td class="r">24.0</td><td class="r">9.0</td><td>Drill 7-7/8 in hole</td></tr>
+    <tr><td>Mesa Verde Unit # 9</td><td class="r">5</td><td>Mar 6, 2026</td><td class="r">4</td><td class="r">5,120</td><td class="r">1,660</td><td class="r">24.0</td><td class="r">9.2</td><td>Drill 7-7/8 in hole</td></tr>
+    <tr><td>Mesa Verde Unit # 9</td><td class="r">6</td><td>Mar 7, 2026</td><td class="r">5</td><td class="r">6,480</td><td class="r">1,360</td><td class="r">24.0</td><td class="r">9.3</td><td>Drill 7-7/8 in hole</td></tr>
+    </tbody></table><p class="caption">Three of its ten lines. This is the table behind the depth against days chart.</p>
+  </div></div></div>
+
+  <h2 style="margin-top:8px">Setup and dialogs</h2>
+  <div class="dialogs">
+    <div class="dialog"><h3>New event</h3><p class="desc">Choosing Drilling changes what the dialog asks for.</p>
+      <div class="row2"><div class="field"><label>Category</label><select><option>Drilling</option></select></div><div class="field"><label>Date</label><input value="03/02/2026"></div></div>
+      <div class="field"><label>Summary</label><input value="Drill new well" style="width:100%"></div>
+      <div class="row2"><div class="field"><label>Wellbore</label><select><option>Original hole</option></select></div><div class="field"><label>Proposed depth, ft</label><input class="num" value="8,400"></div></div>
+      <div class="row3"><div class="field"><label>Rig contractor</label><input value="Llano Drilling"></div><div class="field"><label>Rig</label><input value="Rig 14"></div><div class="field"><label>Supervisor</label><input value="R. Castellanos"></div></div>
+      <div class="field"><label>Expense class</label><select><option>Capital</option></select></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+    <div class="dialog"><h3>Time log line</h3><p class="desc">Report 5 · day starts 6:00 AM · last line ends 11:30 PM</p>
+      <div class="row2"><div class="field"><label>To</label><input value="5:30 AM"><div class="hint">Next day · 6.00 hours</div></div><div class="field"><label>Operation</label><select><option>Drilling</option></select></div></div>
+      <div class="field"><label>Description</label><input value="Drill 4,790 to 5,120 ft" style="width:100%"></div>
+      <div class="field"><label>Depth, ft</label><input class="num" value="5,120"></div>
+      <div class="actions"><button class="btn left">Delete this line</button><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+    <div class="dialog"><h3>Setup · Drilling operations</h3><p class="desc">A list like the others in Setup. One in use can be made inactive, not deleted.</p>
+      <table><thead><tr><th>Name</th><th>Code</th><th></th><th></th></tr></thead><tbody>
+      <tr><td>Rig up and rig down</td><td>01</td><td><span class="badge done">Active</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+      <tr><td>Drilling</td><td>02</td><td><span class="badge done">Active</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+      <tr><td>Tripping</td><td>06</td><td><span class="badge done">Active</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+      <tr><td>Coring</td><td>16</td><td><span class="badge none">Inactive</span></td><td class="r"><button class="btn small">Edit</button></td></tr>
+      </tbody></table></div>
+    <div class="dialog"><h3>Edit expense item</h3><p class="desc">One new field, used to group a drilling job's costs.</p>
+      <div class="row2"><div class="field"><label>Name</label><input value="Casing"></div><div class="field"><label>Code</label><input value="9210"></div></div>
+      <div class="field"><label>Drilling class</label><select><option>Tangible drilling</option></select><div class="hint">None, Intangible drilling, Tangible drilling, Intangible completion or Tangible completion</div></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+  </div>
+</main></body></html>
