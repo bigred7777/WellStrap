@@ -37,6 +37,8 @@ export const eventDetail = (overrides: Partial<WellEventDetail> = {}): WellEvent
   failureCause: 'Worn barrel, sand cut',
   failureDepth: 5848,
   comments: 'Pump had 14 months in the hole.',
+  expenseClass: null,
+  afeNumber: null,
   days: [
     { id: 'day-1', workDate: '2026-06-02', hours: 9.5, narrative: 'Rigged up. Pulled rods and pump.' },
     { id: 'day-2', workDate: '2026-06-03', hours: 3, narrative: 'Hung on. Well pumping at 9:15.' },

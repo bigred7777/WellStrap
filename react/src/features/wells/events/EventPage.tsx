@@ -11,6 +11,9 @@ import { formatDate } from '../format'
 import { categoryLabels, useDeleteDay, useDeleteEvent, useWellEvent, type EventDay } from './api'
 import { DayDialog } from './DayDialog'
 import { EventDialog } from './EventDialog'
+import { expenseClassLabels, useEventCosts } from './costs/api'
+import { CostsCard } from './costs/CostsCard'
+import { money } from './costs/format'
 import { formatHours, formatTime } from './format'
 
 type Open = { kind: 'edit' } | { kind: 'delete' } | { kind: 'day'; day?: EventDay } | { kind: 'delete-day'; day: EventDay }
@@ -30,11 +33,14 @@ export function EventPage() {
   const canEdit = usePermission('WellStrap.Wells.Edit')
   const canDeleteWells = usePermission('WellStrap.Wells.Delete')
   const fieldEntry = usePermission('WellStrap.Wells.FieldEntry')
+  const canSeeCosts = usePermission('WellStrap.JobCosts')
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
   const query = useWellEvent(eventId)
   const remove = useDeleteEvent()
   const removeDay = useDeleteDay(eventId)
+  // Read only to say what a delete takes with it; the card reads the same answer.
+  const costs = useEventCosts(eventId, canSeeCosts).data
 
   if (query.error instanceof ApiError && query.error.status === 404) {
     return (
@@ -81,8 +87,14 @@ export function EventPage() {
     ['What failed', event.whatFailed],
     ['Cause', event.failureCause],
     ['Depth', event.failureDepth == null ? null : `${feet.format(event.failureDepth)} ft`],
+    ['Expense class', event.expenseClass == null ? null : expenseClassLabels[event.expenseClass]],
+    ['AFE', event.afeNumber],
     ['Comments', event.comments],
   ]
+  /** " Its 5 cost lines ($12,395.00) are removed with it.", for a delete that takes costs along. */
+  const costsGoing = (lines: number, total: number) =>
+    lines === 0 ? '' : ` Its ${lines} cost ${lines === 1 ? 'line' : 'lines'} (${money(total)}) ${lines === 1 ? 'is' : 'are'} removed with it.`
+  const eventLines = costs?.days.reduce((n, day) => n + day.lines.length, 0) ?? 0
 
   return (
     <div className="space-y-6">
@@ -178,6 +190,8 @@ export function EventPage() {
         </Section>
       </div>
 
+      {canSeeCosts && <CostsCard eventId={event.id} summary={event.summary} wellName={event.wellName} />}
+
       {open?.kind === 'edit' && <EventDialog wellId={wellId} event={event} fieldOnly={fieldOnly} onClose={close} />}
       {open?.kind === 'day' && <DayDialog eventId={event.id} summary={event.summary} day={open.day} onClose={close} />}
       {open?.kind === 'delete' && (
@@ -185,8 +199,8 @@ export function EventPage() {
           title={`Delete ${event.summary}?`}
           description={
             event.downFrom
-              ? 'The event and its log are removed, and the open days its downtime covered are allocated again as if the well had been up. This cannot be undone from the screen.'
-              : 'The event and its log are removed. This cannot be undone from the screen.'
+              ? `The event and its log are removed, and the open days its downtime covered are allocated again as if the well had been up.${costsGoing(eventLines, costs?.spent ?? 0)} This cannot be undone from the screen.`
+              : `The event and its log are removed.${costsGoing(eventLines, costs?.spent ?? 0)} This cannot be undone from the screen.`
           }
           confirmLabel="Delete"
           error={remove.error}
@@ -198,7 +212,10 @@ export function EventPage() {
       {open?.kind === 'delete-day' && (
         <ConfirmDialog
           title={`Delete the log for ${formatDate(open.day.workDate)}?`}
-          description="The line is removed from the event's log. This cannot be undone from the screen."
+          description={`The line is removed from the event's log.${(() => {
+            const day = costs?.days.find((x) => x.dayId === open.day.id)
+            return costsGoing(day?.lines.length ?? 0, day?.total ?? 0)
+          })()} This cannot be undone from the screen.`}
           confirmLabel="Delete"
           error={removeDay.error}
           busy={removeDay.isPending}
