@@ -57,6 +57,9 @@ public class ReportContext
     /// <summary>Set by a report about one record to say which, in words, beside the well's name.</summary>
     public string? About { get; set; }
 
+    /// <summary>Set by a report whose choice decides what its rows are grouped by, to head that column.</summary>
+    public string? GroupLabel { get; set; }
+
     /// <summary>Set by a report that is a sheet about one thing rather than a list.</summary>
     public ReportSheetDto? Sheet { get; set; }
 

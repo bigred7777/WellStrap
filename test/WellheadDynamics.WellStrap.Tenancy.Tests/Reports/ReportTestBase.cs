@@ -237,6 +237,14 @@ public abstract class ReportTestBase : AccessTestBase
             await TicketOnAsync(tank, Today, new TicketValues("T-1", Barrels: 5));
         }
 
+        // A test and allocated production for a well on each route, today (the downhole seeding already shot a fluid level).
+        foreach (var (tested, batteryId) in new[] { (completion, b.BatteryId), (otherCompletion, b.Battery2Id) })
+        {
+            await Tests.SetAsync(tested, Today.AddDays(-1), new WellTestValues(Oil: 5, Water: 1, Gas: 10, UseForAllocation: true), true);
+            await DirectOnAsync(batteryId, Today, 10, 2, 20);
+            await Allocations.RebuildAsync(batteryId);
+        }
+
         var world = new World(b, well.Id, completion.Id, other.Id);
         world.Records["string"] = downhole.Tubing;
         return world;

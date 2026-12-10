@@ -92,12 +92,13 @@ public class ReportRunner : ITransientDependency
             From = run.Dates == ReportDates.None ? null : run.From, To = run.Dates == ReportDates.None ? null : run.To,
             Sheet = run.Sheet
         };
+        result.Info.GroupLabel = run.GroupLabel ?? result.Info.GroupLabel;
         ReportTable.Fill(result, run.Report.Columns, run.Rows, cap);
         return result;
     }
 
     /// <summary>A report's rows as it gave them, each still naming the well or battery it is about.</summary>
-    public record Run(Report Report, IReadOnlyList<ReportRow> Rows, string FiltersText, ReportDates Dates, DateOnly From, DateOnly To, ReportSheetDto? Sheet = null);
+    public record Run(Report Report, IReadOnlyList<ReportRow> Rows, string FiltersText, ReportDates Dates, DateOnly From, DateOnly To, ReportSheetDto? Sheet = null, string? GroupLabel = null);
 
     /// <summary>Checks the caller and the request, and has the report list its rows.</summary>
     public async Task<Run> RowsAsync(RunReportDto input)
@@ -158,7 +159,7 @@ public class ReportRunner : ITransientDependency
 
         var context = new ReportContext(_world, filters, from, to, today, option);
         var rows = await report.RunAsync(context);
-        return new Run(report, rows, Words(report, filters, dates, from, to, option, context.About), dates, from, to, context.Sheet);
+        return new Run(report, rows, Words(report, filters, dates, from, to, option, context.About), dates, from, to, context.Sheet, context.GroupLabel);
     }
 
     private string Words(Report report, RunReportDto filters, ReportDates dates, DateOnly from, DateOnly to, string? option, string? about)
