@@ -116,14 +116,20 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         var batteries = await BatteryNamesAsync(rows.Select(x => x.BatteryId));
 
         var recentFrom = Today.AddDays(1 - RecentDays);
+        var interests = completions.ToDictionary(x => x.Id, InterestsOf);
+        var targets = await TargetReader.OfCompletionsAsync(ids);
         return new WellProductionDto
         {
             Completions = completions.OrderBy(x => x.Number)
-                .Select(x => new WellProductionCompletionDto { CompletionId = x.Id, Name = names[x.Id] }).ToList(),
+                .Select(x => new WellProductionCompletionDto
+                {
+                    CompletionId = x.Id, Name = names[x.Id], WorkingInterest = x.WorkingInterest, NetOilInterest = x.NetOilInterest,
+                    NetGasInterest = x.NetGasInterest, MissingInterests = NetRules.MissingInterests(interests[x.Id]), HasTargets = targets[x.Id].Any()
+                }).ToList(),
             Months = rows
                 .GroupBy(x => (Month: MonthOf(x.Date), x.CompletionId))
                 .OrderByDescending(x => x.Key.Month, StringComparer.Ordinal).ThenBy(x => order[x.Key.CompletionId])
-                .Select(x => new WellMonthDto
+                .Select(x => WithNet(new WellMonthDto
                 {
                     Month = x.Key.Month,
                     CompletionId = x.Key.CompletionId,
@@ -134,9 +140,41 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
                     Days = x.Count(),
                     DaysAllocated = x.Count(r => r.Oil != null && r.Water != null && r.Gas != null),
                     DaysProducing = x.Count(r => r.IsProducing)
-                }).ToList(),
-            Recent = rows.Where(x => x.Date >= recentFrom).OrderBy(x => x.Date).ThenBy(x => order[x.CompletionId]).Select(Volumes).ToList()
+                }, x, interests[x.Key.CompletionId], targets[x.Key.CompletionId])).ToList(),
+            Recent = rows.Where(x => x.Date >= recentFrom).OrderBy(x => x.Date).ThenBy(x => order[x.CompletionId])
+                .Select(x => WithNet(Volumes(x), interests[x.CompletionId])).ToList()
         };
+    }
+
+    private TargetReader TargetReader => LazyServiceProvider.LazyGetRequiredService<TargetReader>();
+
+    private static Interests InterestsOf(Completion x) => new(x.WorkingInterest, x.NetOilInterest, x.NetGasInterest);
+
+    /// <summary>A day's net volumes, from the one rule every screen and report uses.</summary>
+    private static T WithNet<T>(T dto, Interests interests)
+        where T : WellVolumesDto
+    {
+        var net = NetRules.Net(new Volumes(dto.Oil, dto.Water, dto.Gas), interests);
+        (dto.NetOil, dto.NetWater, dto.NetGas) = (net.Oil, net.Water, net.Gas);
+        return dto;
+    }
+
+    /// <summary>A month's net volumes and its oil against target, from the same rule as the reports.</summary>
+    private static WellMonthDto WithNet(WellMonthDto dto, IEnumerable<WellDailyAllocation> days, Interests interests, IEnumerable<ProductionTarget> targets)
+    {
+        var period = NetRules.Period(
+            days.Select(x => new DayFigures(new Volumes(x.Oil, x.Water, x.Gas), NetRules.DayTarget(TargetReader.Covering(targets, x.Date), x.IsProducing))),
+            interests);
+        (dto.NetOil, dto.NetWater, dto.NetGas) = (
+            NetRules.NetTotal(period.Net.Oil, interests.NetOil), NetRules.NetTotal(period.Net.Water, interests.Working), NetRules.NetTotal(period.Net.Gas, interests.NetGas));
+        dto.OilTarget = NetRules.Round2(period.Target.Oil);
+        dto.NetOilTarget = NetRules.Round2(period.NetTarget.Oil);
+        var (difference, percent) = NetRules.Against(period.Targeted.Oil, period.Target.Oil);
+        (dto.OilDifference, dto.OilPercent) = (NetRules.Round2(difference), percent);
+        (difference, percent) = NetRules.Against(period.NetTargeted.Oil, period.NetTarget.Oil);
+        (dto.NetOilDifference, dto.NetOilPercent) = (NetRules.Round2(difference), percent);
+        dto.DaysWithoutTarget = period.DaysWithoutTarget;
+        return dto;
     }
 
     [Authorize(WellStrapPermissions.Wells.Default)]
@@ -152,13 +190,14 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         var batteries = await BatteryNamesAsync(batteryIds);
         var days = (await _batteryDays.GetListAsync(x => batteryIds.Contains(x.BatteryId) && x.Date >= from && x.Date <= to))
             .ToDictionary(x => (x.BatteryId, x.Date));
+        var interests = completions.ToDictionary(x => x.Id, InterestsOf);
 
         return new ListResultDto<WellDayDto>(rows
             .OrderByDescending(x => x.Date).ThenBy(x => order[x.CompletionId])
             .Select(x =>
             {
                 days.TryGetValue((x.BatteryId, x.Date), out var day);
-                return new WellDayDto
+                return WithNet(new WellDayDto
                 {
                     Date = x.Date,
                     CompletionId = x.CompletionId,
@@ -177,7 +216,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
                     TestGasRate = x.TestGasRate,
                     IsProducing = x.IsProducing,
                     HoursDown = x.HoursDown
-                };
+                }, interests[x.CompletionId]);
             }).ToList());
     }
 

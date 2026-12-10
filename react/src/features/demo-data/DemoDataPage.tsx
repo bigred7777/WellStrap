@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts,
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoPartners,
   useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
@@ -29,6 +29,9 @@ export function DemoDataPage() {
   const addEvents = useAddDemoEvents()
   // Offered to a tenant whose demo wells were loaded before wells had events.
   const canAddEvents = !load.isSuccess && !addEvents.isSuccess && status.data?.canAddEvents === true
+  const addPartners = useAddDemoPartners()
+  // Offered to a tenant whose demo wells were loaded before wells had partners and targets.
+  const canAddPartners = !load.isSuccess && !addPartners.isSuccess && status.data?.canAddPartners === true
   const addCosts = useAddDemoCosts()
   // Offered to a tenant whose demo events were loaded before jobs had costs. The server offers it only once there are rig jobs.
   const canAddCosts = !load.isSuccess && !addCosts.isSuccess && !addEvents.isPending && status.data?.canAddCosts === true
@@ -44,7 +47,7 @@ export function DemoDataPage() {
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addSurveys.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addSurveys.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -137,6 +140,35 @@ export function DemoDataPage() {
           {addEvents.isPending && (
             <p role="status" className="text-sm text-slate-600">
               Adding events to the demo wells. This can take up to a minute; stay on this page.
+            </p>
+          )}
+        </div>
+      )}
+
+      {addPartners.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">
+            Every demo well now lists its partners on its Overview; two wells add up to more than 100%, to show the warning. About a
+            fifth of the producing wells have quarterly targets on their Production tab.
+          </p>
+          <Link to="/reports/$key" params={{ key: 'production-against-target' }} className="font-medium underline">
+            Open production against target
+          </Link>
+        </div>
+      )}
+
+      {canAddPartners && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo wells were loaded before wells had partners and targets. You can add them now: a dozen partners, one to three
+            in each demo well, and quarterly targets on about a fifth of the producing wells. Only the demo wells are touched.
+          </p>
+          <Button onClick={() => addPartners.mutate()} disabled={addPartners.isPending}>
+            {addPartners.isPending ? 'Adding demo partners and targets…' : 'Add demo partners and targets'}
+          </Button>
+          {addPartners.isPending && (
+            <p role="status" className="text-sm text-slate-600">
+              Adding partners and targets to the demo wells. This can take up to a minute; stay on this page.
             </p>
           )}
         </div>

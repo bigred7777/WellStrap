@@ -124,6 +124,15 @@ public class WellVolumesDto
 
     /// <summary>How much of the day the well was down, from its events. Zero when it was not.</summary>
     public decimal HoursDown { get; set; }
+
+    /// <summary>
+    /// The completion's share: oil by its net oil interest, gas by its net gas interest, water by its
+    /// working interest. Null when the volume or its interest is missing; never the gross figure. Not rounded.
+    /// </summary>
+    public decimal? NetOil { get; set; }
+
+    public decimal? NetWater { get; set; }
+    public decimal? NetGas { get; set; }
 }
 
 /// <summary>A well's production: by month, and day by day for the last ninety days.</summary>
@@ -142,6 +151,18 @@ public class WellProductionCompletionDto
 {
     public Guid CompletionId { get; set; }
     public string Name { get; set; } = null!;
+
+    /// <summary>Fractions from 0 to 1, as entered on the completion. They are applied to every day.</summary>
+    public decimal? WorkingInterest { get; set; }
+
+    public decimal? NetOilInterest { get; set; }
+    public decimal? NetGasInterest { get; set; }
+
+    /// <summary>Which interests are not entered, in words ("net oil and net gas"), or null when all are.</summary>
+    public string? MissingInterests { get; set; }
+
+    /// <summary>Whether the completion has ever been given a target.</summary>
+    public bool HasTargets { get; set; }
 }
 
 public class WellMonthDto
@@ -165,6 +186,29 @@ public class WellMonthDto
     public int DaysAllocated { get; set; }
 
     public int DaysProducing { get; set; }
+
+    /// <summary>The month's net volumes: the sum of its days' net, to two decimals. Null when the interest is missing.</summary>
+    public decimal? NetOil { get; set; }
+
+    public decimal? NetWater { get; set; }
+    public decimal? NetGas { get; set; }
+
+    /// <summary>The oil target over the days oil was allocated. Null when no such day had one.</summary>
+    public decimal? OilTarget { get; set; }
+
+    public decimal? NetOilTarget { get; set; }
+
+    /// <summary>Oil made on the days that had a target, less the target; so both sides cover the same days.</summary>
+    public decimal? OilDifference { get; set; }
+
+    /// <summary>Oil made on the days that had a target as a percentage of the target. Null when the target is nothing.</summary>
+    public decimal? OilPercent { get; set; }
+
+    public decimal? NetOilDifference { get; set; }
+    public decimal? NetOilPercent { get; set; }
+
+    /// <summary>Days of the month with production on which the completion was producing and had no target.</summary>
+    public int DaysWithoutTarget { get; set; }
 }
 
 public class WellDayDto : WellVolumesDto

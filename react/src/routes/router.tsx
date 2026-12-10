@@ -22,6 +22,7 @@ import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
 import { ListsPage } from '@/features/setup/ListsPage'
 import { OperatorsPage } from '@/features/setup/OperatorsPage'
+import { PartnersPage } from '@/features/setup/PartnersPage'
 import { ServiceCompaniesPage } from '@/features/setup/ServiceCompaniesPage'
 import { SetupLayout } from '@/features/setup/SetupLayout'
 import { TenantsPage } from '@/features/tenants/TenantsPage'
@@ -113,7 +114,13 @@ const wellFormationsRoute = createRoute({ getParentRoute: () => wellRoute, path:
 const wellFluidLevelsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'fluid-levels', component: FluidLevelsTab })
 const wellTestsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'tests', component: TestsTab })
 const wellInjectionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'injection', component: InjectionTab })
-const wellProductionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'production', component: ProductionTab })
+const wellProductionRoute = createRoute({
+  getParentRoute: () => wellRoute,
+  path: 'production',
+  component: ProductionTab,
+  // Gross is the address with nothing added; anything but "net" is dropped.
+  validateSearch: (raw: Record<string, unknown>): { view?: 'net' } => (raw.view === 'net' ? { view: 'net' } : {}),
+})
 const wellSurveysRoute = createRoute({ getParentRoute: () => wellRoute, path: 'surveys', component: SurveysTab })
 const wellEventsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events', component: EventsTab })
 const wellEventRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events/$eventId', component: EventPage })
@@ -201,9 +208,10 @@ const listsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup
 
 const demoDataRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/demo-data', component: DemoDataPage })
 
+const partnersRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/partners', component: PartnersPage })
 const expenseItemsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/expense-items', component: ExpenseItemsPage })
 const serviceCompaniesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/service-companies', component: ServiceCompaniesPage })
-const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: A well's net production and its targets</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:8px 12px;font-size:13px;margin:10px 0}.neg{color:#b91c1c}.pos{color:#15803d}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}.grp td{background:#f8fafc;font-weight:600}.dlg{border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.12)}.dlg label{display:block;font-size:12.5px;color:#334155;margin:10px 0 3px}.dlg input,.dlg select,.dlg textarea{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit;box-sizing:border-box}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:#64748b}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}.seg a{padding:3px 12px;font-size:13px;color:#334155;text-decoration:none}.seg a.on{background:#1d4ed8;color:#fff}.bar select,.bar input{width:auto}</style></head>
+<body><div class="note">Mockup for stage 11. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <p><a href="#">← Wells</a></p>
+  <h1>Mesa Verde Unit # 5</h1><p class="sub">Caprock Ridge Energy · Active oil well · Rod pump · Mesa Verde Central</p>
+  <div class="tabs"><a href="#">Overview</a><a href="#">Schematic</a><a href="#">Strings</a><a href="#">Hole and cement</a><a href="#">Perforations</a><a href="#">Plugs and junk</a><a href="#">Formations</a><a href="#">Fluid levels</a><a href="#">Surveys</a><a href="#">Events</a><a href="#">Tests</a><a class="on" href="#">Production</a></div>
+
+  <div class="bar"><h2 style="margin:0">By month</h2><span class="seg" style="margin-left:14px"><a href="#">Gross</a><a class="on" href="#">Net</a></span>
+    <span class="muted" style="margin-left:auto;font-size:12.5px">Net at 82.5% of oil, 82.5% of gas and 100% of water (the working interest)</span></div>
+  <div class="card" style="padding:8px 12px">
+  <table>
+    <thead><tr><th>Month</th><th>Battery</th><th class="r">Net oil (bbl)</th><th class="r">Net water (bbl)</th><th class="r">Net gas (MCF)</th><th class="r">Days allocated</th><th class="r">Oil target</th><th class="r">Against target</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#"><b>▸ December 2026</b></a></td><td>Mesa Verde Central</td><td class="r">38.86</td><td class="r">146.30</td><td class="r">81.68</td><td class="r">9 of 10</td><td class="r">40.84</td><td class="r neg">−1.98 · 95.2%</td></tr>
+      <tr><td><a href="#"><b>▸ November 2026</b></a></td><td>Mesa Verde Central</td><td class="r">133.98</td><td class="r">498.60</td><td class="r">278.85</td><td class="r">30 of 30</td><td class="r">136.13</td><td class="r neg">−2.15 · 98.4%</td></tr>
+      <tr><td><a href="#"><b>▸ October 2026</b></a></td><td>Mesa Verde Central</td><td class="r">109.40</td><td class="r">402.15</td><td class="r">226.05</td><td class="r">31 of 31</td><td class="r">140.66</td><td class="r neg">−31.26 · 77.8%</td></tr>
+      <tr><td><a href="#"><b>▸ September 2026</b></a></td><td>Mesa Verde Central</td><td class="r">141.57</td><td class="r">511.90</td><td class="r">290.40</td><td class="r">30 of 30</td><td class="r">136.13</td><td class="r pos">+5.44 · 104.0%</td></tr>
+      <tr><td><a href="#"><b>▸ August 2026</b></a></td><td>Mesa Verde Central</td><td class="r">139.01</td><td class="r">520.44</td><td class="r">284.63</td><td class="r">31 of 31</td><td class="r"></td><td class="r"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="caption">The switch changes every volume on the tab, the chart included. The target is counted for the days that are allocated, so a month in progress is compared with the same days. October was short because the well was shut in for a week: a day with a target still counts when the well is down. August had no target. A well with no interest entered shows blank net columns and says so; it never shows gross under a net heading.</p>
+
+  <div class="two" style="margin-top:22px">
+    <div class="card">
+      <div class="bar" style="margin-top:0"><h2 style="margin:0">Targets</h2><span class="sub">per day</span><button class="btn small" style="margin-left:auto">Add a target</button></div>
+      <table>
+        <thead><tr><th>From</th><th>To</th><th class="r">Oil (bbl)</th><th class="r">Water (bbl)</th><th class="r">Gas (MCF)</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Sep 1, 2026</td><td class="muted">until changed</td><td class="r">5.50</td><td class="r">17.00</td><td class="r">11.0</td><td>After the pump change</td><td class="r"><button class="btn small">Edit</button></td></tr>
+          <tr><td>Jan 1, 2026</td><td>Jun 30, 2026</td><td class="r">4.80</td><td class="r">15.00</td><td class="r">10.0</td><td>2026 budget</td><td class="r"><button class="btn small">Edit</button></td></tr>
+        </tbody>
+      </table>
+      <p class="caption">Targets are gross daily rates. There is no target from Jul 1 to Aug 31, 2026: the Missing targets report lists that gap.</p>
+    </div>
+    <div class="dlg">
+      <b>Add a target · Mesa Verde Unit # 5</b>
+      <div class="row2"><div><label>From</label><input value="01/01/2027"></div><div><label>To (optional)</label><input placeholder="until changed"></div></div>
+      <div class="row3"><div><label>Oil (bbl/day)</label><input value="5.20"></div><div><label>Water (bbl/day)</label><input value="17.50"></div><div><label>Gas (MCF/day)</label><input value="10.5"></div></div>
+      <label>Comment</label><input value="2027 budget">
+      <p class="caption">The target that runs "until changed" will end on Dec 31, 2026.</p>
+      <div style="text-align:right;margin-top:12px"><button class="btn">Cancel</button> <button class="btn primary">Save</button></div>
+    </div>
+  </div>
+  <p class="caption">Seeing targets needs Production, as the tab does. Adding and changing them needs Edit wells. A target that would overlap one starting later is refused, in words.</p>
+</main></body></html>

@@ -102,6 +102,16 @@ describe('ReportPage', () => {
     expect(await screen.findByText('Showing the first 2,000 of 6,410 rows. Download Excel for all of them.')).toBeInTheDocument()
   })
 
+  it('shows what a report says about its totals under the table, on paper too', async () => {
+    const note = '1 well has an interest missing. Its net figures are blank and are not in the net totals.'
+    answerReports(() => result({ notes: [note] }))
+    show('daily-production', '?from=2026-12-01&to=2026-12-03&run=1')
+    const shown = await screen.findByText(note)
+    expect(shown).toHaveAttribute('role', 'note')
+    // It is part of the report, so it prints.
+    expect(shown.className).not.toContain('print:hidden')
+  })
+
   it('shows a refusal instead of a table', async () => {
     answerReports(() => HttpResponse.json({ error: { code: 'WellStrap:Reports:EndBeforeStart', message: 'The last date is before the first.' } }, { status: 403 }))
     show('daily-production', '?from=2026-12-05&to=2026-12-03&run=1')

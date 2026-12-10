@@ -41,6 +41,10 @@ public class EveryServiceMethodTests : AccessTestBase
         ["ITenantAdminAppService.*"] = "Host-side tenant administration: no wells there.",
         ["IDemoDataAppService.*"] = "Loads demo data for the whole tenant; its own permission.",
         ["IUserAccessAppService.*"] = "Manages the limits themselves; needs the permission to edit users, or is the user's own limit.",
+        ["IPartnersAppService.GetListAsync"] = "Partners' names for pickers; the count of wells is narrowed to the caller's.",
+        ["IPartnersAppService.CreateAsync"] = "The tenant's list: Setup.",
+        ["IPartnersAppService.UpdateAsync"] = "The tenant's list: Setup.",
+        ["IPartnersAppService.DeleteAsync"] = "The tenant's list: Setup. In use on any well refuses.",
         ["IJobCostListsAppService.*"] = "Expense items and service companies: names for pickers, and Setup to change.",
         ["IReportsAppService.*"] = "Takes a report's key, not a record's id. Every report is held to the user's access by EveryReportTests, and the list of choices by ReportsAppServiceTests.",
         ["IWellsAppService.CreateAsync"] = "Creates; refused outside one's access by its own rule (WellsAccessTests)."
@@ -60,7 +64,13 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellEventsAppService.GetForWellAsync"] = "well",
         ["IWellEventsAppService.CreateAsync"] = "well",
         ["IWellEventsAppService.MarkDownAsync"] = "well",
-        ["IJobCostsAppService.GetForWellAsync"] = "well"
+        ["IJobCostsAppService.GetForWellAsync"] = "well",
+        ["IPartnersAppService.GetForWellAsync"] = "well",
+        ["ITargetsAppService.GetForWellAsync"] = "well",
+        ["ITargetsAppService.AddToCompletionAsync"] = "completion",
+        ["IPartnersAppService.AddToWellAsync"] = "well",
+        ["IPartnersAppService.UpdateInWellAsync"] = "well",
+        ["IPartnersAppService.RemoveFromWellAsync"] = "well"
     };
 
     private static readonly Dictionary<string, string> IdOfService = new()
@@ -68,7 +78,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
         ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
-        ["IJobCostsAppService"] = "event"
+        ["IJobCostsAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>
@@ -90,8 +100,11 @@ public class EveryServiceMethodTests : AccessTestBase
             await DirectAsync(b.BatteryId, 1, 40, 0, 0);
             await InjectAsync(injector, 2, 100);
             var marked = await GetRequiredService<WellEventManager>().MarkDownAsync(well, DateTime.Now.AddHours(-30), null, null);
+            var target = await GetRequiredService<WellheadDynamics.WellStrap.Production.TargetManager>()
+                .AddAsync(completion, new WellheadDynamics.WellStrap.Production.TargetValues(Day(30), null, 5, null, null));
             var ids = new Dictionary<string, (Guid Id, Type Type, Guid FoundId)>
             {
+                ["target"] = (target.Id, typeof(Well), well.Id),
                 ["event"] = (marked.Id, typeof(WellEvent), marked.Id),
                 ["well"] = (well.Id, typeof(Well), well.Id),
                 ["completion"] = (completion.Id, typeof(Well), well.Id),

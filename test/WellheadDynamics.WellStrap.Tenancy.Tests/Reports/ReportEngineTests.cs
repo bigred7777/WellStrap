@@ -138,4 +138,23 @@ public class ReportEngineTests
     {
         new[] { "10H", "2", "10", "1A", "1", "B" }.OrderBy(x => x, WellNumberOrder.Instance).ShouldBe(new[] { "1", "1A", "2", "10", "10H", "B" });
     }
+
+    [Fact]
+    public void A_percent_column_in_a_total_comes_from_the_sums_not_from_the_rows()
+    {
+        var columns = new ReportColumn[]
+        {
+            new("name", "Name"), new("made", "Made", ColumnType.Number, 2, Total: true), new("target", "Target", ColumnType.Number, 2, Total: true),
+            new("percent", "%", ColumnType.Number, 1, PercentOf: ("made", "target"))
+        };
+        ReportRow Line(string group, decimal? made, decimal? target, decimal? percent) => new(new object?[] { "x", made, target, percent }, Group: group);
+        var result = new ReportResultDto();
+        ReportTable.Fill(result, columns, new[] { Line("A", 96.21m, 89.10m, 108.0m), Line("A", 133.98m, 136.13m, 98.4m), Line("B", 58.02m, 84.53m, 68.6m), Line("C", 5m, 0m, null), Line("D", null, null, null) }, 100);
+
+        // 230.19 of 225.23, not the average of 108.0 and 98.4.
+        result.Groups[0].Subtotals.ShouldBe(new object?[] { null, 230.19m, 225.23m, 102.2m });
+        result.Groups[2].Subtotals.ShouldBe(new object?[] { null, 5m, 0m, null });
+        result.Groups[3].Subtotals.ShouldBe(new object?[] { null, null, null, null });
+        result.Totals.ShouldBe(new object?[] { null, 293.21m, 309.76m, 94.7m });
+    }
 }

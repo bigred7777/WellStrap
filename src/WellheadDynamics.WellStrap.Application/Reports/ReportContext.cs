@@ -63,6 +63,9 @@ public class ReportContext
     /// <summary>Set by a report that is a sheet about one thing rather than a list.</summary>
     public ReportSheetDto? Sheet { get; set; }
 
+    /// <summary>Sentences shown under the report, printed with it and written into its workbook.</summary>
+    public List<string> Notes { get; } = new();
+
     /// <summary>Wells the user can see that meet the filters as things stood on <see cref="To"/>.</summary>
     public IReadOnlySet<Guid> WellIds { get; }
 

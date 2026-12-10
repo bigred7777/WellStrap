@@ -1013,6 +1013,94 @@ Three things to know:
   deleted. Make it inactive: it stays on the lines that have it and is no
   longer offered.
 
+## 21. Net production, partners and targets (stage 11)
+
+This stage puts a completion's interests to use: a well's production can
+be read gross or net, a well lists its partners, a completion can carry a
+daily target, and six reports set production against both. Stop the site,
+then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds three tables (partners, partners in wells, and targets).
+It changes nothing that exists, adds no permission and changes no role.
+Expected: `OK   Host` and `OK   ded1`.
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Setup**, **Demo data**. Expected: **Add demo partners and
+   targets**. Choose it and wait for the green note.
+2. Open **Setup**. Expected: **Partners** beside Lists. Open it.
+   Expected: twelve partners, the operator among them, each with the
+   number of wells it is in.
+3. Open any demo well. Expected: on the Overview, under the completions, a
+   **Partners** card with one to three partners, each interest as a
+   percentage, and a total. On most wells the total is 100%.
+4. Choose **Add a partner**, pick one, give `0.04` and save. Expected: the
+   total rises by 4%, and above 100% a yellow line says the interests add
+   up to more than the whole well. It still saved. Choose **Remove** on
+   the line you added.
+5. Open the **Reports** page and run **Partners by well**. Find a well
+   whose lines add up to 104%: the demo data has two.
+6. Open a producing demo well's **Production** tab. Expected: **Gross**
+   and **Net** above the chart. Choose Net. Expected: `view=net` in the
+   address, a line giving the interests used, "Net" in every heading, and
+   smaller figures. Check one month: net oil is the gross oil times the
+   net oil interest shown on the Overview, to the cent or within a cent.
+   Net water uses the working interest.
+7. Open a month. Expected: the days are net too. Choose Gross. Expected:
+   the figures of step 14.
+8. Run the **Targets** report for the last year to find wells that have
+   targets. Open one of them, its Production tab. Expected: a **Targets** card with four quarters, the
+   last one "until changed", and in By month two more columns, **Oil
+   target** and **Against target**: the difference and the percentage,
+   red when under and green when over.
+9. Check a month by hand: the target is the daily figure times the days
+   allocated, not the days in the month.
+10. On a well with no targets choose **Add a target**: from the first of
+    last month, oil a little above what the well makes, no end. Save.
+    Expected: last month and this month gain a target, and this month's
+    counts only the days allocated so far.
+11. Add another target from the first of this month. Expected: before
+    saving, the dialog says the earlier target will end on the last day of
+    last month; after saving it has.
+12. Add a target that starts before one that is there and has no end.
+    Expected: refused, in words, naming the target in the way.
+13. Open a well that has no interests (edit a completion and clear them
+    if every demo well has them). Choose Net. Expected: dashes where the
+    net figures would be, a line saying which interests are missing, and
+    no gross figure under a net heading.
+14. Run **Production against target** for last month, Volumes **Net**.
+    Expected: wells with targets, oil, gas and water each beside its
+    target, a subtotal per lease whose percentage is the lease's oil over
+    the lease's target (not an average), and under the table a line
+    counting any well left out of the net totals for want of an interest.
+    Run it Gross and compare one well with its Production tab.
+15. Run **Net production, monthly**, **Targets** and **Interests**.
+    Expected: forty-one reports in all.
+16. Sign in as `pumper.north`. Expected: Partners on the wells that user
+    can open, and none of another route's wells in Partners by well.
+
+Three things to know:
+
+- A completion has one set of interests, and it is applied to every day.
+  Changing an interest changes the net figures of every past month too.
+- Net figures are worked out when a page or report asks; nothing net is
+  stored. A missing interest shows blank, never zero and never the gross
+  figure.
+- Production is set against a target over the days that had a target and
+  were allocated. A day the well was shut in counts, so a well that is
+  down shows a shortfall. A day the battery was not gauged counts on
+  neither side.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

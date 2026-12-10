@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: The net and target reports</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:8px 12px;font-size:13px;margin:10px 0}.neg{color:#b91c1c}.pos{color:#15803d}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}.grp td{background:#f8fafc;font-weight:600}.dlg{border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.12)}.dlg label{display:block;font-size:12.5px;color:#334155;margin:10px 0 3px}.dlg input,.dlg select,.dlg textarea{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit;box-sizing:border-box}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:#64748b}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}.seg a{padding:3px 12px;font-size:13px;color:#334155;text-decoration:none}.seg a.on{background:#1d4ed8;color:#fff}.bar select,.bar input{width:auto}</style></head>
+<body><div class="note">Mockup for stage 11. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <p><a href="#">← Reports</a></p>
+  <div class="bar"><div><h1>Production against target</h1><p class="sub" style="margin:0">Nov 1 to Nov 30, 2026 · Net · Route: North loop</p></div><div style="margin-left:auto"><button class="btn">Print</button> <button class="btn">Download workbook</button></div></div>
+  <div class="card" style="padding:10px 12px">
+    <div class="bar" style="margin:0 0 6px;gap:10px"><span class="sub">From</span><input value="11/01/2026" style="width:110px"><span class="sub">To</span><input value="11/30/2026" style="width:110px"><span class="sub">Volumes</span><select style="width:90px"><option>Net</option><option>Gross</option></select><span class="sub">Route</span><select style="width:150px"><option>North loop</option></select><button class="btn primary small">Run</button></div>
+    <table>
+      <thead><tr><th>Well</th><th class="r">Days</th><th class="r">Oil</th><th class="r">Target</th><th class="r">Difference</th><th class="r">%</th><th class="r">Gas</th><th class="r">Target</th><th class="r">Difference</th><th class="r">%</th><th class="r">Water</th><th class="r">Target</th><th class="r">%</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="13">Mesa Verde Unit</td></tr>
+        <tr><td>2</td><td class="r">30</td><td class="r">96.21</td><td class="r">89.10</td><td class="r pos">7.11</td><td class="r">108.0</td><td class="r">188.4</td><td class="r">180.0</td><td class="r pos">8.4</td><td class="r">104.7</td><td class="r">312.00</td><td class="r">300.00</td><td class="r">104.0</td></tr>
+        <tr><td>5</td><td class="r">30</td><td class="r">133.98</td><td class="r">136.13</td><td class="r neg">−2.15</td><td class="r">98.4</td><td class="r">278.9</td><td class="r">272.3</td><td class="r pos">6.6</td><td class="r">102.4</td><td class="r">498.60</td><td class="r">510.00</td><td class="r">97.8</td></tr>
+        <tr><td>9</td><td class="r">30</td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td></tr>
+        <tr class="sub2"><td>Mesa Verde Unit</td><td></td><td class="r">230.19</td><td class="r">225.23</td><td class="r pos">4.96</td><td class="r">102.2</td><td class="r">467.3</td><td class="r">452.3</td><td class="r pos">15.0</td><td class="r">103.3</td><td class="r">810.60</td><td class="r">810.00</td><td class="r">100.1</td></tr>
+        <tr class="grp"><td colspan="13">Cottonwood Draw</td></tr>
+        <tr><td>3</td><td class="r">23</td><td class="r">58.02</td><td class="r">84.53</td><td class="r neg">−26.51</td><td class="r">68.6</td><td class="r">40.1</td><td class="r">57.5</td><td class="r neg">−17.4</td><td class="r">69.7</td><td class="r">1,204.00</td><td class="r">1,610.00</td><td class="r">74.8</td></tr>
+        <tr class="sub2"><td>Cottonwood Draw</td><td></td><td class="r">58.02</td><td class="r">84.53</td><td class="r neg">−26.51</td><td class="r">68.6</td><td class="r">40.1</td><td class="r">57.5</td><td class="r neg">−17.4</td><td class="r">69.7</td><td class="r">1,204.00</td><td class="r">1,610.00</td><td class="r">74.8</td></tr>
+        <tr class="sub2"><td>Total</td><td></td><td class="r">288.21</td><td class="r">309.76</td><td class="r neg">−21.55</td><td class="r">93.0</td><td class="r">507.4</td><td class="r">509.8</td><td class="r neg">−2.4</td><td class="r">99.5</td><td class="r">2,014.60</td><td class="r">2,420.00</td><td class="r">83.2</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Only wells that had a target on some day of the range are listed. Mesa Verde Unit # 9 has a target and no interests entered, so its net figures are blank and it is left out of the totals: the line under the report says "1 well has no interest entered and is not in the net totals." Days is the days allocated; the target counts those same days.</p>
+  </div>
+
+  <h2 style="margin-top:24px">The six new reports</h2>
+  <div class="two">
+    <div class="card"><b>Well production</b>
+      <dl class="kv" style="margin-top:8px"><dt>Net production monthly</dt><dd>Each well's gross and net oil, gas and water by month, with the interests used.</dd>
+      <dt>Production against target</dt><dd>What each well made against its target over a range, gross or net.</dd>
+      <dt>Targets</dt><dd>Every target in force in a range: from, to, oil, water, gas, comment.</dd>
+      <dt>Missing targets</dt><dd>Runs of days on which a producing well had no target; by default only wells that have had one.</dd></dl></div>
+    <div class="card"><b>Wells</b>
+      <dl class="kv" style="margin-top:8px"><dt>Interests</dt><dd>Each completion's working, net oil and net gas interest, and how many partners the well has.</dd>
+      <dt>Partners by well</dt><dd>Each well's partners with their working interest and comment, and the total per well.</dd></dl>
+      <p class="caption">Forty-one reports in all. No new permission: the production reports need Production, the two others need Wells, all need Reports, and every one keeps to the wells a user may see.</p></div>
+  </div>
+</main></body></html>

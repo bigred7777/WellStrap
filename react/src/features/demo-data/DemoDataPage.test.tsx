@@ -388,6 +388,39 @@ describe('DemoDataPage', () => {
     expect(calls).toBe(1)
   })
 
+  it('offers "Add demo partners and targets" to a tenant loaded before wells had them, once', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddPartners: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/partners', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo partners and targets' }))
+    expect(await screen.findByRole('button', { name: 'Adding demo partners and targets…' })).toBeDisabled()
+    expect(await screen.findByText(/Every demo well now lists its partners/)).toHaveTextContent('two wells add up to more than 100%')
+    expect(screen.getByRole('link', { name: 'Open production against target' })).toHaveAttribute('href', '/reports/production-against-target')
+    expect(screen.queryByRole('button', { name: /demo partners/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('shows the refusal when partners were already added', async () => {
+    server.use(
+      http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddPartners: true })),
+      http.post('*/api/app/demo-data/partners', () =>
+        HttpResponse.json({ error: { code: 'WellStrap:DemoData:PartnersAlreadyLoaded', message: 'The demo wells already have partners or targets.' } }, { status: 403 }),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo partners and targets' }))
+    expect(await screen.findByText('The demo wells already have partners or targets.')).toBeInTheDocument()
+  })
+
   it('offers "Add demo job costs" once the events are there, and then says where to look', async () => {
     server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddCosts: true })))
     let calls = 0

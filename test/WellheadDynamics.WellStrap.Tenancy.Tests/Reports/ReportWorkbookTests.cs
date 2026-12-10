@@ -191,4 +191,17 @@ public class ReportWorkbookTests : ReportTestBase
         facts.Cell(7, 1).GetString().ShouldBe("Rods");
         facts.Cell(7, 2).GetString().ShouldBe("None in the hole.");
     }
+
+    [Fact]
+    public void A_reports_notes_are_written_under_its_totals()
+    {
+        var result = Result(new[] { Row("B", 1, 2m), Row("B", 2, 3m) });
+        result.Notes.Add("1 well has no interest entered and is not in the net totals.");
+        result.Notes.Add("A second note.");
+        var sheet = Open(Write(result));
+        sheet.Cell(9, 1).GetString().ShouldBe("Total");
+        sheet.Cell(11, 1).GetString().ShouldBe("1 well has no interest entered and is not in the net totals.");
+        sheet.Cell(12, 1).GetString().ShouldBe("A second note.");
+        Open(Write(Result(new[] { Row("B", 1, 2m) }))).Cell(9, 1).GetString().ShouldBe("");
+    }
 }

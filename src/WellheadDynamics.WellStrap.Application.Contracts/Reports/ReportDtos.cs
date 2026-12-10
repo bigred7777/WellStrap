@@ -212,6 +212,9 @@ public class ReportResultDto
     public int ShownCount { get; set; }
     public bool CutOff { get; set; }
 
+    /// <summary>What a reader has to know to trust the totals: "1 well has no interest entered and is not in the net totals."</summary>
+    public List<string> Notes { get; set; } = new();
+
     /// <summary>Set when the report is a sheet about one thing; the screen and the printer lay it out as one.</summary>
     public ReportSheetDto? Sheet { get; set; }
 }

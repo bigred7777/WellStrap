@@ -140,6 +140,7 @@ public static class WellStrapDomainErrorCodes
         public const string EventsAlreadyLoaded = "WellStrap:DemoData:EventsAlreadyLoaded";
         public const string CostsAlreadyLoaded = "WellStrap:DemoData:CostsAlreadyLoaded";
         public const string NoDemoJobs = "WellStrap:DemoData:NoDemoJobs";
+        public const string PartnersAlreadyLoaded = "WellStrap:DemoData:PartnersAlreadyLoaded";
     }
 
     /// <summary>Refusals shared by every downhole record.</summary>
@@ -216,6 +217,27 @@ public static class WellStrapDomainErrorCodes
     public static class FluidLevels
     {
         public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
+    }
+
+    public static class Targets
+    {
+        public const string EndBeforeStart = "WellStrap:Targets:EndBeforeStart";
+        public const string NothingGiven = "WellStrap:Targets:NothingGiven";
+        public const string OutOfRange = "WellStrap:Targets:OutOfRange";
+        public const string TooFine = "WellStrap:Targets:TooFine";
+        public const string Overlaps = "WellStrap:Targets:Overlaps";
+        public const string SameStart = "WellStrap:Targets:SameStart";
+        public const string UnknownCompletion = "WellStrap:Targets:UnknownCompletion";
+    }
+
+    public static class Partners
+    {
+        public const string DuplicateName = "WellStrap:Partners:DuplicateName";
+        public const string InUse = "WellStrap:Partners:InUse";
+        public const string AlreadyInWell = "WellStrap:Partners:AlreadyInWell";
+        public const string UnknownPartner = "WellStrap:Partners:UnknownPartner";
+        public const string InactivePartner = "WellStrap:Partners:InactivePartner";
+        public const string InterestOutOfRange = "WellStrap:Partners:InterestOutOfRange";
     }
 
     public static class JobCosts
