@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api/client'
 import { usePermission } from '@/lib/permissions'
 import { useWell } from './api'
 import { useWellDetail, type WarningTab } from './detail/api'
+import { formatTime } from './events/format'
 import { WarningsBanner } from './detail/WarningsBanner'
 import { formatApiNumber, wellName } from './format'
 import { StatusBadge } from './StatusBadge'
@@ -27,6 +28,7 @@ const tabs: Tab[] = [
   { label: 'Formations', to: '/wells/$wellId/formations' },
   { label: 'Fluid levels', to: '/wells/$wellId/fluid-levels' },
   { label: 'Surveys', to: '/wells/$wellId/surveys', warnings: 'surveys' },
+  { label: 'Events', to: '/wells/$wellId/events' },
 ]
 
 /** The frame around a well's pages: its name, what looks wrong with its records, and the tabs. */
@@ -78,6 +80,15 @@ export function WellLayout() {
           <h1 className="text-2xl font-semibold">{wellName(well.lease.name, well.wellNumber)}</h1>
           {first && <StatusBadge code={first.current.status.code} name={first.current.status.name} />}
           {well.apiNumber && <span className="text-sm text-slate-600 tabular-nums">API {formatApiNumber(well.apiNumber)}</span>}
+          {well.downSince && well.downEventId && (
+            <Link
+              to="/wells/$wellId/events/$eventId"
+              params={{ wellId, eventId: well.downEventId }}
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-1 text-sm font-semibold text-red-800 hover:bg-red-100"
+            >
+              Down since {formatTime(well.downSince)} · {well.downSummary}
+            </Link>
+          )}
         </div>
         <p className="mt-1 text-sm text-slate-600">{well.operator.name}</p>
       </div>

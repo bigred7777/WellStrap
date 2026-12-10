@@ -180,6 +180,10 @@ export interface WellOverview extends WellFields {
   operator: NamedRef
   wellGroup: NamedRef | null
   wellbores: Wellbore[]
+  /** When the well went down, if an event says it is down now: a wall-clock time with no zone. */
+  downSince?: string | null
+  downEventId?: string | null
+  downSummary?: string | null
 }
 
 export interface CreateWellInput extends WellFields {

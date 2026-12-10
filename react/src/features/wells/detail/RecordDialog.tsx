@@ -15,13 +15,15 @@ interface Props {
   fields: string[]
   busy: boolean
   wide?: boolean
+  /** What the button that saves says. "Save" unless the form is one action, like marking a well down. */
+  submitLabel?: string
   onSubmit: () => void
   onClose: () => void
   children: ReactNode
 }
 
 /** The frame every downhole record's form sits in. */
-export function RecordDialog({ title, description, error, fields, busy, wide, onSubmit, onClose, children }: Props) {
+export function RecordDialog({ title, description, error, fields, busy, wide, submitLabel = 'Save', onSubmit, onClose, children }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault()
     onSubmit()
@@ -42,7 +44,7 @@ export function RecordDialog({ title, description, error, fields, busy, wide, on
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
-              Save
+              {submitLabel}
             </Button>
           </DialogFooter>
         </form>
