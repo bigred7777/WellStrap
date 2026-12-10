@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Partners in a well, and the partner list</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:8px 12px;font-size:13px;margin:10px 0}.neg{color:#b91c1c}.pos{color:#15803d}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}.grp td{background:#f8fafc;font-weight:600}.dlg{border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.12)}.dlg label{display:block;font-size:12.5px;color:#334155;margin:10px 0 3px}.dlg input,.dlg select,.dlg textarea{width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit;box-sizing:border-box}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:#64748b}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}.seg a{padding:3px 12px;font-size:13px;color:#334155;text-decoration:none}.seg a.on{background:#1d4ed8;color:#fff}.bar select,.bar input{width:auto}</style></head>
+<body><div class="note">Mockup for stage 11. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <p><a href="#">← Wells</a></p>
+  <h1>Mesa Verde Unit # 5</h1><p class="sub">Caprock Ridge Energy · Active oil well · Rod pump · Mesa Verde Central</p>
+  <div class="tabs"><a class="on" href="#">Overview</a><a href="#">Schematic</a><a href="#">Strings</a><a href="#">Hole and cement</a><a href="#">Perforations</a><a href="#">Plugs and junk</a><a href="#">Formations</a><a href="#">Fluid levels</a><a href="#">Surveys</a><a href="#">Events</a><a href="#">Tests</a><a href="#">Production</a></div>
+  <p class="sub">The overview is as it was. Below the completions, a new card:</p>
+
+  <div class="two">
+    <div class="card">
+      <div class="bar" style="margin-top:0"><h2 style="margin:0">Partners</h2><button class="btn small" style="margin-left:auto">Add a partner</button></div>
+      <table>
+        <thead><tr><th>Partner</th><th class="r">Working interest</th><th>Comment</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><a href="#">Caprock Ridge Energy</a></td><td class="r">62.5%</td><td>Operator</td><td class="r"><button class="btn small">Edit</button></td></tr>
+          <tr><td><a href="#">Llano Estacado Minerals</a></td><td class="r">25.0%</td><td></td><td class="r"><button class="btn small">Edit</button></td></tr>
+          <tr><td><a href="#">Dry Fork Partners LP</a></td><td class="r">12.5%</td><td>Non-consent on the 2025 workover</td><td class="r"><button class="btn small">Edit</button></td></tr>
+          <tr class="sub2"><td>Total</td><td class="r">100.0%</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="caption">A partner's interest is optional. This list is for knowing who is in the well and whom to call. Net volumes use the interests on the completion, not this list.</p>
+      <div class="warn">On a well where the partners' interests add up to more than 100% the card says so, here, and still saves.</div>
+    </div>
+    <div class="dlg">
+      <b>Add a partner · Mesa Verde Unit # 5</b>
+      <label>Partner</label><select><option>Dry Fork Partners LP</option></select>
+      <label>Working interest (0 to 1, optional)</label><input value="0.125">
+      <label>Comment</label><input value="Non-consent on the 2025 workover">
+      <div style="text-align:right;margin-top:12px"><button class="btn">Cancel</button> <button class="btn primary">Save</button></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:26px">Setup · Partners</h2>
+  <div class="card" style="padding:8px 12px">
+    <div class="bar" style="margin:4px 0 8px"><span class="sub">The companies and people who own a share of your wells.</span><button class="btn small" style="margin-left:auto">New partner</button></div>
+    <table>
+      <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th class="r">Wells</th><th>State</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Caprock Ridge Energy</td><td>Land department</td><td>555-0100</td><td>land@caprock.example</td><td class="r">300</td><td>Active</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Dry Fork Partners LP</td><td>R. Alvarez</td><td>555-0131</td><td>ralvarez@dryfork.example</td><td class="r">41</td><td>Active</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Llano Estacado Minerals</td><td>J. Whitfield</td><td>555-0164</td><td>owners@llanoest.example</td><td class="r">118</td><td>Active</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr style="color:#94a3b8"><td>Sandhill Royalty Trust</td><td></td><td>555-0119</td><td></td><td class="r">6</td><td>Inactive</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">A partner also has an address and notes, in its dialog. One that is in a well cannot be deleted; it can be made inactive, which keeps it where it is and stops offering it. Everyone who can open a well sees its partners; adding and changing them needs Edit wells, and the list itself needs Setup.</p>
+</main></body></html>
