@@ -38,6 +38,9 @@ public static class WellStrapPermissions
     }
 
     /// <summary>Tenant side. What each battery made and how it was shared among its wells.</summary>
+    /// <summary>The Reports page. Each report also needs the permission for what it reports on.</summary>
+    public const string Reports = GroupName + ".Reports";
+
     public static class Production
     {
         /// <summary>See the production views. Recalculating allocations also needs <see cref="Gauging.Close"/>.</summary>

@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Shouldly;
+using Volo.Abp.Domain.Entities;
+using WellheadDynamics.WellStrap.Access;
+using WellheadDynamics.WellStrap.Reports;
+using Xunit;
+
+namespace WellheadDynamics.WellStrap.Tenancy.Reports;
+
+/// <summary>
+/// No report shows a user what they may not see. Every report in the application is run three times
+/// over the same tenant: by someone unlimited, when it must have something to show (so that no report
+/// passes by being empty); by someone limited with nothing assigned, when it must show nothing; and by
+/// someone limited to one route, when every row must be about a well or battery of theirs. A report
+/// whose rows are counts cannot be checked row by row and must name the test that checks its counts.
+/// A report added later is picked up here without being listed.
+/// </summary>
+public class EveryReportTests : ReportTestBase
+{
+    /// <summary>Reports whose rows are counts of several wells or batteries, and the test that holds their counts to the user's access.</summary>
+    private static readonly Dictionary<string, string> Aggregates = new();
+
+    private IEnumerable<Report> All => GetRequiredService<IEnumerable<Report>>();
+
+    private Task<ReportRunner.Run> RowsAsync(Report report, World world) =>
+        GetRequiredService<ReportRunner>().RowsAsync(world.InputFor(report));
+
+    [Fact]
+    public async Task Every_report_keeps_to_what_the_user_can_see()
+    {
+        var tenant = await NewTenantAsync("every-report");
+        await InTenantAsync(tenant, async () =>
+        {
+            var world = await SeedEverythingAsync();
+            var nobody = Guid.NewGuid();
+            var routeOne = Guid.NewGuid();
+            await LimitAsync(nobody);
+            await LimitAsync(routeOne, (AccessKind.Route, world.Basics.RouteId));
+
+            HashSet<Guid> wells = null!, batteries = null!;
+            await AsUserAsync(routeOne, async () =>
+            {
+                var scope = GetRequiredService<AccessScope>();
+                wells = (await scope.VisibleWellIdsAsync())!;
+                batteries = (await scope.VisibleBatteryIdsAsync())!;
+            });
+            wells.ShouldNotBeEmpty();
+            wells.ShouldNotContain(world.OtherWellId);
+
+            var problems = new List<string>();
+            foreach (var report in All.OrderBy(x => x.Key))
+            {
+                var everything = (await RowsAsync(report, world)).Rows;
+                if (everything.Count == 0)
+                {
+                    problems.Add($"{report.Key}: shows nothing to an unlimited user, so it proves nothing here; seed something for it");
+                }
+
+                if (report.IsAggregate)
+                {
+                    if (!Aggregates.TryGetValue(report.Key, out var test) || GetType().Assembly.GetTypes().SelectMany(x => x.GetMethods()).All(x => $"{x.DeclaringType!.Name}.{x.Name}" != test))
+                    {
+                        problems.Add($"{report.Key}: its rows are counts; name in Aggregates the test that holds its counts to the user's access");
+                    }
+
+                    continue;
+                }
+
+                if (everything.Any(x => x.WellId == null && x.BatteryId == null))
+                {
+                    problems.Add($"{report.Key}: has rows that name neither a well nor a battery");
+                }
+
+                await AsUserAsync(nobody, async () =>
+                {
+                    try
+                    {
+                        var rows = (await RowsAsync(report, world)).Rows;
+                        if (rows.Count > 0)
+                        {
+                            problems.Add($"{report.Key}: shows {rows.Count} rows to a user with nothing assigned");
+                        }
+                    }
+                    catch (EntityNotFoundException)
+                    {
+                        // A report about one well: the well is not theirs, so it is not there.
+                    }
+                });
+
+                await AsUserAsync(routeOne, async () =>
+                {
+                    var rows = (await RowsAsync(report, world)).Rows;
+                    var outside = rows.Count(x => !(x.WellId != null && wells.Contains(x.WellId.Value)) && !(x.BatteryId != null && batteries.Contains(x.BatteryId.Value)));
+                    if (outside > 0)
+                    {
+                        problems.Add($"{report.Key}: shows {outside} rows outside the access of a user limited to one route");
+                    }
+
+                    if (rows.Count == 0)
+                    {
+                        problems.Add($"{report.Key}: shows nothing to a user limited to a route that has wells");
+                    }
+                });
+            }
+
+            problems.ShouldBeEmpty(string.Join(Environment.NewLine, problems));
+        });
+    }
+
+    [Fact]
+    public void Report_keys_are_unique_and_plainly_written()
+    {
+        All.ShouldNotBeEmpty();
+        All.Select(x => x.Key).ShouldBeUnique();
+        foreach (var report in All)
+        {
+            report.Key.ShouldMatch("^[a-z]+(-[a-z]+)*$");
+            report.Title.ShouldNotBeNullOrWhiteSpace();
+            report.Description.ShouldEndWith(".");
+            report.Columns.Select(x => x.Key).ShouldBeUnique();
+            report.Columns.ShouldNotBeEmpty();
+        }
+    }
+}
