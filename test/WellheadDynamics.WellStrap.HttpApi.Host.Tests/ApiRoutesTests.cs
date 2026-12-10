@@ -94,6 +94,9 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-events/{id}", "PUT /api/app/well-events/{id}", "PUT /api/app/well-events/{id}/field", "DELETE /api/app/well-events/{id}",
             "POST /api/app/well-events/{id}/mark-down", "POST /api/app/well-events/{id}/mark-back-on",
             "POST /api/app/well-events/{id}/day", "PUT /api/app/well-events/{id}/day/{dayId}", "DELETE /api/app/well-events/{id}/day/{dayId}",
+            "GET /api/app/partners", "POST /api/app/partners", "PUT /api/app/partners/{id}", "DELETE /api/app/partners/{id}",
+            "GET /api/app/partners/{id}/for-well", "POST /api/app/partners/{id}/to-well", "PUT /api/app/partners/{id}/in-well/{wellPartnerId}",
+            "DELETE /api/app/partners/{id}/from-well/{wellPartnerId}",
             // A cost is added to a day of the event's log, so the id after "cost" is the day's on POST and the cost's on PUT and DELETE.
             "GET /api/app/job-costs/{id}", "GET /api/app/job-costs/{id}/for-well", "POST /api/app/job-costs/{id}/set-afe",
             "POST /api/app/job-costs/{id}/cost/{dayId}", "PUT /api/app/job-costs/{id}/cost/{costId}", "DELETE /api/app/job-costs/{id}/cost/{costId}",

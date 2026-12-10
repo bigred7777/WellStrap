@@ -41,6 +41,10 @@ public class EveryServiceMethodTests : AccessTestBase
         ["ITenantAdminAppService.*"] = "Host-side tenant administration: no wells there.",
         ["IDemoDataAppService.*"] = "Loads demo data for the whole tenant; its own permission.",
         ["IUserAccessAppService.*"] = "Manages the limits themselves; needs the permission to edit users, or is the user's own limit.",
+        ["IPartnersAppService.GetListAsync"] = "Partners' names for pickers; the count of wells is narrowed to the caller's.",
+        ["IPartnersAppService.CreateAsync"] = "The tenant's list: Setup.",
+        ["IPartnersAppService.UpdateAsync"] = "The tenant's list: Setup.",
+        ["IPartnersAppService.DeleteAsync"] = "The tenant's list: Setup. In use on any well refuses.",
         ["IJobCostListsAppService.*"] = "Expense items and service companies: names for pickers, and Setup to change.",
         ["IReportsAppService.*"] = "Takes a report's key, not a record's id. Every report is held to the user's access by EveryReportTests, and the list of choices by ReportsAppServiceTests.",
         ["IWellsAppService.CreateAsync"] = "Creates; refused outside one's access by its own rule (WellsAccessTests)."
@@ -60,7 +64,11 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellEventsAppService.GetForWellAsync"] = "well",
         ["IWellEventsAppService.CreateAsync"] = "well",
         ["IWellEventsAppService.MarkDownAsync"] = "well",
-        ["IJobCostsAppService.GetForWellAsync"] = "well"
+        ["IJobCostsAppService.GetForWellAsync"] = "well",
+        ["IPartnersAppService.GetForWellAsync"] = "well",
+        ["IPartnersAppService.AddToWellAsync"] = "well",
+        ["IPartnersAppService.UpdateInWellAsync"] = "well",
+        ["IPartnersAppService.RemoveFromWellAsync"] = "well"
     };
 
     private static readonly Dictionary<string, string> IdOfService = new()
@@ -68,7 +76,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
         ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
-        ["IJobCostsAppService"] = "event"
+        ["IJobCostsAppService"] = "event", ["IPartnersAppService"] = "well"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>

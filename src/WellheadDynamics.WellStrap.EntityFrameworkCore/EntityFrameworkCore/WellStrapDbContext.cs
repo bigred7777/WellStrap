@@ -67,6 +67,8 @@ public class WellStrapDbContext :
     public DbSet<Plug> Plugs { get; set; }
     public DbSet<FormationTop> FormationTops { get; set; }
     public DbSet<FluidLevel> FluidLevels { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Partners.Partner> Partners { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.Partners.WellPartner> WellPartners { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ExpenseItem> ExpenseItems { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.ServiceCompany> ServiceCompanies { get; set; }
     public DbSet<WellheadDynamics.WellStrap.JobCosts.EventCost> EventCosts { get; set; }
@@ -487,6 +489,32 @@ builder.Entity<StringType>(b =>
             b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.CompletionId, x.Date, x.Kind }).IsUnique();
             b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Partners.Partner>(b =>
+        {
+            b.ToTable("WsPartners", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxNameLength);
+            b.Property(x => x.Contact).HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxContactLength);
+            b.Property(x => x.Phone).HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxPhoneLength);
+            b.Property(x => x.Email).HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxEmailLength);
+            b.Property(x => x.Address).HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxAddressLength);
+            b.Property(x => x.Notes).HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxNotesLength);
+            b.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.Partners.WellPartner>(b =>
+        {
+            b.ToTable("WsWellPartners", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.WorkingInterest).HasPrecision(9, 8);
+            b.Property(x => x.Comment).HasMaxLength(WellheadDynamics.WellStrap.Partners.PartnerConsts.MaxCommentLength);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<WellheadDynamics.WellStrap.Partners.Partner>().WithMany().HasForeignKey(x => x.PartnerId).OnDelete(DeleteBehavior.Restrict);
+            // A partner is in a well once.
+            b.HasIndex(x => new { x.WellId, x.PartnerId }).IsUnique();
+            b.HasIndex(x => x.PartnerId);
         });
 
         builder.Entity<WellheadDynamics.WellStrap.JobCosts.ExpenseItem>(b =>

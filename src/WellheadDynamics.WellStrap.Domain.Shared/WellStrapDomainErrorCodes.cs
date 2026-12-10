@@ -218,6 +218,16 @@ public static class WellStrapDomainErrorCodes
         public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
     }
 
+    public static class Partners
+    {
+        public const string DuplicateName = "WellStrap:Partners:DuplicateName";
+        public const string InUse = "WellStrap:Partners:InUse";
+        public const string AlreadyInWell = "WellStrap:Partners:AlreadyInWell";
+        public const string UnknownPartner = "WellStrap:Partners:UnknownPartner";
+        public const string InactivePartner = "WellStrap:Partners:InactivePartner";
+        public const string InterestOutOfRange = "WellStrap:Partners:InterestOutOfRange";
+    }
+
     public static class JobCosts
     {
         public const string DuplicateName = "WellStrap:JobCosts:DuplicateName";

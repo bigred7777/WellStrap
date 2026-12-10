@@ -24,6 +24,7 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<FluidLevel, Guid> _fluidLevels;
     private readonly IRepository<WellEvent, Guid> _events;
     private readonly IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> _eventCosts;
+    private readonly IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> _wellPartners;
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
     private readonly IRepository<WellTest, Guid> _tests;
     private readonly IRepository<InjectionReading, Guid> _injectionReadings;
@@ -46,7 +47,8 @@ public class WellDetailCleaner : DomainService
         IRepository<Survey, Guid> surveys,
         IRepository<SurveyStation, Guid> surveyStations,
         IRepository<WellEvent, Guid> events,
-        IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> eventCosts)
+        IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> eventCosts,
+        IRepository<WellheadDynamics.WellStrap.Partners.WellPartner, Guid> wellPartners)
     {
         _strings = strings;
         _holeSections = holeSections;
@@ -63,6 +65,7 @@ public class WellDetailCleaner : DomainService
         _surveyStations = surveyStations;
         _events = events;
         _eventCosts = eventCosts;
+        _wellPartners = wellPartners;
     }
 
     public async Task DeleteForWellAsync(Guid wellId, IEnumerable<Guid> completionIds)
@@ -75,6 +78,7 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _wellPartners.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _eventCosts.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _events.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellId == wellId));
