@@ -12,6 +12,8 @@ import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
 import { TestSheetPage } from '@/features/gauging/TestSheetPage'
 import { ReportPage } from '@/features/reports/ReportPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
+import { EventsPage } from '@/features/events/EventsPage'
+import { parseEventsSearch, toEventsSearch } from '@/features/events/search'
 import { parseReportSearch } from '@/features/reports/search'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
@@ -157,6 +159,13 @@ const productionRoute = createRoute({
   // The month and route live in the address.
   validateSearch: parseProductionSearch,
 })
+const eventsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/events',
+  component: EventsPage,
+  // Which events are listed lives in the address, so "down now on the north route" can be bookmarked.
+  validateSearch: (raw: Record<string, unknown>) => toEventsSearch(parseEventsSearch(raw)),
+})
 const reportsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/reports', component: ReportsPage })
 const reportRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -206,6 +215,7 @@ const routeTree = rootRoute.addChildren([
     testBatteriesRoute,
     productionRoute,
     batteryMonthRoute,
+    eventsRoute,
     reportsRoute,
     reportRoute,
     injectionSheetRoute,

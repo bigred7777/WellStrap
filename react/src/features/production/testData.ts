@@ -80,7 +80,7 @@ export const monthWell = (n: number, overrides: Partial<BatteryMonthWell> = {}):
 })
 
 const volumes = (completionId: string, date: string, oil: number | null, water: number | null = 0, gas: number | null = 0) => ({
-  date, completionId, oil, water, gas,
+  date, completionId, oil, water, gas, hoursDown: 0,
 })
 
 /**
@@ -134,6 +134,7 @@ export const wellDay = (date: string, overrides: Partial<WellDay> = {}): WellDay
   oil: 5.21,
   water: 16.1,
   gas: 11,
+  hoursDown: 0,
   batteryId: 'bat-1',
   batteryName: 'Mesa Verde Central',
   oilShare: 0.119,
@@ -157,10 +158,10 @@ export const wellProduction = (overrides: Partial<WellProduction> = {}): WellPro
     wellMonth('2026-09', { batteryNames: ['Cottonwood North', 'Mesa Verde Central'], oil: 161.9, water: 502.77, gas: 331, days: 21, daysAllocated: 21, daysProducing: 21 }),
   ],
   recent: [
-    { date: '2026-12-05', completionId: 'comp-1', oil: 5.44, water: 16.8, gas: 11 },
-    { date: '2026-12-06', completionId: 'comp-1', oil: null, water: null, gas: null },
-    { date: '2026-12-07', completionId: 'comp-1', oil: 5.38, water: 16.62, gas: 11 },
-    { date: '2026-12-08', completionId: 'comp-1', oil: 5.21, water: 16.1, gas: 11 },
+    { date: '2026-12-05', completionId: 'comp-1', oil: 5.44, water: 16.8, gas: 11, hoursDown: 0 },
+    { date: '2026-12-06', completionId: 'comp-1', oil: null, water: null, gas: null, hoursDown: 0 },
+    { date: '2026-12-07', completionId: 'comp-1', oil: 5.38, water: 16.62, gas: 11, hoursDown: 0 },
+    { date: '2026-12-08', completionId: 'comp-1', oil: 5.21, water: 16.1, gas: 11, hoursDown: 0 },
   ],
   ...overrides,
 })

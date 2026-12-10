@@ -266,6 +266,8 @@ function WellGrid({ data, product, onProduct }: { data: BatteryMonth; product: P
   const status = `${product}Status` as const
   const allocatedDays = new Set(data.batteryDays.filter((x) => x[status] === allocationStatus.allocated).map((x) => x.date))
   const byWell = data.wells.map((well) => new Map(well.days.map((x) => [x.date, x[product]])))
+  // A well that was down for part of a day shared by less than its test: say so beside what it got.
+  const downByWell = data.wells.map((well) => new Map(well.days.filter((x) => x.hoursDown > 0).map((x) => [x.date, x.hoursDown])))
   const totals = byWell.map((days) => sum([...days.entries()].filter(([date]) => allocatedDays.has(date)).map(([, value]) => value ?? 0)))
 
   return (
@@ -308,8 +310,12 @@ function WellGrid({ data, product, onProduct }: { data: BatteryMonth; product: P
                 <td className={`${td} whitespace-nowrap`}>{dayText(day.date)}</td>
                 {byWell.map((days, i) => {
                   const value = days.get(day.date)
+                  const hoursDown = downByWell[i].get(day.date)
                   return (
                     <td key={data.wells[i].completionId} className={`${td} ${right}`}>
+                      {hoursDown !== undefined && (
+                        <span className="mr-2 text-xs font-medium text-red-700">{hoursDown >= 24 ? 'down all day' : `${hoursDown.toFixed(1)} h down`}</span>
+                      )}
                       {value === undefined ? (
                         <span className="text-xs text-slate-400">not here</span>
                       ) : value === null ? (

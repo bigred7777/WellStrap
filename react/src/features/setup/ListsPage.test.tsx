@@ -8,7 +8,7 @@ import { ListsPage } from './ListsPage'
 import { answerLists, setupGranted } from './testData'
 
 describe('ListsPage', () => {
-  it('switches between the eighteen lists', async () => {
+  it('switches between the twenty lists', async () => {
     answerLists()
     renderWithProviders(<ListsPage />, setupGranted)
 
@@ -17,7 +17,7 @@ describe('ListsPage', () => {
     expect(within(choice).getAllByRole('option').map((x) => x.textContent)).toEqual([
       'Statuses', 'Classes', 'Lift types', 'Fields', 'Area offices', 'Superintendents', 'Foremen', 'Engineers', 'Routes', 'Well groups',
       'Formations', 'String types', 'Component types', 'Plug types', 'Cement top methods',
-      'Meter types', 'Purchasers and transporters', 'Run ticket dispositions',
+      'Meter types', 'Purchasers and transporters', 'Run ticket dispositions', 'Event reasons', 'Event statuses',
     ])
 
     await userEvent.selectOptions(choice, 'Foremen')

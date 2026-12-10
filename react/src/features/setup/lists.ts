@@ -1,6 +1,6 @@
 import { listKinds, type CodedList, type DetailList, type ListKind } from './api'
 
-/** One of the eighteen lists a tenant manages, as the setup screen shows it. */
+/** One of the twenty lists a tenant manages, as the setup screen shows it. */
 export interface ListDefinition {
   key: string
   label: string
@@ -8,7 +8,7 @@ export interface ListDefinition {
   singular: string
   /** Set for the three lists whose entries carry a code. */
   coded?: CodedList
-  /** Set for the eleven name-only lists. */
+  /** Set for the thirteen name-only lists. */
   kind?: ListKind
   /** Set for the four lists that describe what is run in a well. */
   detail?: DetailList
@@ -38,4 +38,6 @@ export const listDefinitions: ListDefinition[] = [
     kind: listKinds.purchaserTransporter,
   },
   { key: 'disposition', label: 'Run ticket dispositions', singular: 'disposition', kind: listKinds.runTicketDisposition },
+  { key: 'event-reason', label: 'Event reasons', singular: 'event reason', kind: listKinds.eventReason },
+  { key: 'event-status', label: 'Event statuses', singular: 'event status', kind: listKinds.eventStatus },
 ]
