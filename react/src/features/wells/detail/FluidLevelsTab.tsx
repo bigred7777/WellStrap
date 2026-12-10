@@ -18,8 +18,10 @@ const completionTitle = (completion: CompletionDetail) => ownerTitle(terms.compl
 /** Fluid levels shot on each completion, newest first. */
 export function FluidLevelsTab() {
   const { wellId } = useParams({ strict: false }) as { wellId: string }
-  const canEdit = usePermission('WellStrap.Wells.Edit')
-  const canDelete = usePermission('WellStrap.Wells.Delete')
+  // Fluid levels are shot in the field, so entering field readings is enough to keep them.
+  const fieldEntry = usePermission('WellStrap.Wells.FieldEntry')
+  const canEdit = usePermission('WellStrap.Wells.Edit') || fieldEntry
+  const canDelete = usePermission('WellStrap.Wells.Delete') || fieldEntry
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
   const query = useWellDetail(wellId)

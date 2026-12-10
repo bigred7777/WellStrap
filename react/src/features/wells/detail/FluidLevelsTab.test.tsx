@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
-import { canAll, canEdit, viewOnly } from '../testData'
+import { canAll, canEdit, fieldEntry, viewOnly } from '../testData'
 import { todayIso } from '../format'
 import { FluidLevelsTab } from './FluidLevelsTab'
 import { answerWellDetail, recordChanges, wellDetailWith } from './testData'
@@ -103,5 +103,20 @@ describe('FluidLevelsTab', () => {
     await screen.findAllByRole('row')
     expect(screen.queryAllByRole('button')).toHaveLength(0)
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument()
+  })
+
+  it('gives someone who enters field readings every action, without the edit permission', async () => {
+    answerWellDetail()
+    const view = renderWithProviders(<FluidLevelsTab />, { ...fieldEntry, ...at })
+    expect((await screen.findAllByRole('button', { name: 'Add a fluid level' })).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /^Edit/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /^Delete/ }).length).toBeGreaterThan(0)
+    view.unmount()
+
+    // Editing wells without deleting them is as it was: no Delete.
+    answerWellDetail()
+    renderWithProviders(<FluidLevelsTab />, { ...canEdit, ...at })
+    expect((await screen.findAllByRole('button', { name: /^Edit/ })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument()
   })
 })

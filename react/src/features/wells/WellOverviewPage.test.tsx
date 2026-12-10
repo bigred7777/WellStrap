@@ -7,7 +7,7 @@ import { server } from '@/test/server'
 import { terms } from '@/lib/terms'
 import { answerWellDetail, wellDetailWith } from './detail/testData'
 import { wellPath } from './surveys/testData'
-import { answerFormData, canAll, canEdit, completion, entry, overview, viewOnly, wellbore } from './testData'
+import { answerFormData, canAll, canEdit, completion, entry, fieldEntry, overview, viewOnly, wellbore } from './testData'
 import { WellOverviewPage } from './WellOverviewPage'
 
 function wellReturns(well: object) {
@@ -15,6 +15,7 @@ function wellReturns(well: object) {
 }
 
 const at = { route: '/wells/well-1' }
+const fieldEntryToo = { grantedPolicies: { ...canEdit.grantedPolicies, 'WellStrap.Wells.FieldEntry': true } }
 
 describe('WellOverviewPage', () => {
   // The page also reads the well's downhole records, for what the surveys say; by default there are no surveys.
@@ -110,6 +111,27 @@ describe('WellOverviewPage', () => {
     renderWithProviders(<WellOverviewPage />, { ...canAll, ...at })
     expect(await screen.findByRole('button', { name: 'Delete well' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Delete the entry/ })).toHaveLength(2)
+  })
+
+  it('gives someone who enters field readings a Location button on the wellbore and nothing else to change', async () => {
+    wellReturns(overview())
+    const view = renderWithProviders(<WellOverviewPage />, { ...fieldEntry, ...at })
+    await screen.findByRole('region', { name: 'Identification' })
+    for (const name of ['Edit identification', 'Record a change', 'Add a wellbore', 'Delete well', 'Edit']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    }
+    expect(screen.queryByRole('button', { name: /Correct the entry/ })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Location' })[0])
+    const dialog = await screen.findByRole('dialog', { name: /^Location · Wellbore/ })
+    expect(within(dialog).getAllByRole('textbox')).toHaveLength(2)
+    view.unmount()
+
+    // Someone who may edit wells has the whole wellbore dialog, which carries the same two fields.
+    wellReturns(overview())
+    renderWithProviders(<WellOverviewPage />, { ...canEdit, ...fieldEntryToo, ...at })
+    expect(await screen.findByRole('button', { name: 'Record a change' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Location' })).not.toBeInTheDocument()
   })
 
   it("asks for the well's name to be typed before deleting it", async () => {

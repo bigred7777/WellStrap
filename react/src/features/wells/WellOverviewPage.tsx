@@ -24,6 +24,7 @@ import { formatApiNumber, formatDate, wellName } from './format'
 import { HistoryTable, RefName } from './HistoryTable'
 import { IdentificationDialog } from './IdentificationDialog'
 import { LeaveAccessDialog } from './LeaveAccessDialog'
+import { LocationDialog } from './LocationDialog'
 import { StatusBadge } from './StatusBadge'
 import { WellboreDialog } from './WellboreDialog'
 import { useWellDetail } from './detail/api'
@@ -62,6 +63,7 @@ const percent = (value: number | null) => (value === null ? null : `${(value * 1
 type Open =
   | { kind: 'identification' }
   | { kind: 'wellbore'; wellbore?: Wellbore }
+  | { kind: 'location'; wellbore: Wellbore }
   | { kind: 'completion'; wellboreId: string; completion?: Completion }
   | { kind: 'record'; completion: Completion }
   | { kind: 'correct'; completion: Completion; entry: Assignment }
@@ -216,6 +218,8 @@ export function WellOverviewPage() {
   const navigate = useNavigate()
   const canEdit = usePermission('WellStrap.Wells.Edit')
   const canDelete = usePermission('WellStrap.Wells.Delete')
+  // Someone who enters field readings may correct how a wellbore is found, and nothing else about it.
+  const canLocate = usePermission('WellStrap.Wells.FieldEntry') && !canEdit
   const [open, setOpen] = useState<Open | null>(null)
   const close = () => setOpen(null)
 
@@ -273,6 +277,11 @@ export function WellOverviewPage() {
               {canEdit && (
                 <Button variant="outline" size="sm" onClick={() => setOpen({ kind: 'wellbore', wellbore })}>
                   Edit
+                </Button>
+              )}
+              {canLocate && (
+                <Button variant="outline" size="sm" onClick={() => setOpen({ kind: 'location', wellbore })}>
+                  Location
                 </Button>
               )}
               {canDelete && well.wellbores.length > 1 && (
@@ -378,6 +387,7 @@ export function WellOverviewPage() {
           others={well.wellbores.filter((x) => x.id !== open.wellbore?.id)}
           onClose={close}
         />}
+      {open?.kind === 'location' && <LocationDialog wellId={well.id} wellbore={open.wellbore} onClose={close} />}
       {open?.kind === 'completion' && (
         <CompletionDialog wellId={well.id} wellboreId={open.wellboreId} completion={open.completion} onClose={close} />
       )}
