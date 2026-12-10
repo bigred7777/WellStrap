@@ -164,4 +164,80 @@ public class AllocationRulesTests
         result.Wells.Where(x => x.Key != holder).ShouldAllBe(x => battery >= 0 ? x.Value.Volume >= 0 : x.Value.Volume <= 0);
         result.Wells.Values.ShouldAllBe(x => x.Volume == Math.Round(x.Volume, 2));
     }
+
+    // Stage 9: downtime.
+
+    private static readonly Guid D = Guid.Parse("00000000-0000-0000-0000-00000000000d");
+
+    private static Participant ProducingDown(Guid id, decimal? rate, decimal hoursDown, bool fullDayTestToday = false) =>
+        new(id, id.ToString()[^1..], true, false, rate, fullDayTestToday, hoursDown);
+
+    [Fact]
+    public void A_well_down_for_part_of_the_day_shares_by_its_rate_for_the_part_it_was_up()
+    {
+        // The design's worked day: 16 a day, down 5.5 hours, shares by 16 x 18.5 / 24.
+        var result = AllocationRules.Share(32.02m, new[] { Producing(A, 12), Producing(B, 8), ProducingDown(C, 16, 5.5m), Producing(D, 3.5m) });
+        result.Status.ShouldBe(AllocationStatus.Allocated);
+        Volumes(result, A, B, C, D).ShouldBe(new[] { 10.72m, 7.15m, 11.02m, 3.13m });
+        Volumes(result, A, B, C, D).Sum().ShouldBe(32.02m);
+        Math.Round(result.EffectiveTotal, 2).ShouldBe(35.83m);
+    }
+
+    [Fact]
+    public void A_well_down_all_day_takes_nothing_and_needs_no_test()
+    {
+        var result = AllocationRules.Share(30m, new[] { Producing(A, 4), Producing(B, 6), ProducingDown(C, null, 24) });
+        result.Status.ShouldBe(AllocationStatus.Allocated);
+        Volumes(result, A, B, C).ShouldBe(new[] { 12m, 18m, 0m });
+    }
+
+    [Fact]
+    public void The_only_well_that_was_up_takes_everything_even_untested()
+    {
+        var result = AllocationRules.Share(30m, new[] { Producing(A, null), ProducingDown(B, 6, 24) });
+        result.Status.ShouldBe(AllocationStatus.Allocated);
+        Volumes(result, A, B).ShouldBe(new[] { 30m, 0m });
+    }
+
+    [Fact]
+    public void A_full_day_test_today_says_the_well_was_up_whatever_its_events_say()
+    {
+        var result = AllocationRules.Share(20m, new[] { Producing(A, 5), ProducingDown(B, 5, 12, fullDayTestToday: true) });
+        Volumes(result, A, B).ShouldBe(new[] { 10m, 10m });
+    }
+
+    [Fact]
+    public void When_every_well_was_down_all_day_the_day_is_shared_as_if_none_had_been()
+    {
+        var result = AllocationRules.Share(20m, new[] { ProducingDown(A, 4, 24), ProducingDown(B, 6, 24), Down(C, 50) });
+        result.Status.ShouldBe(AllocationStatus.Allocated);
+        Volumes(result, A, B, C).ShouldBe(new[] { 8m, 12m, 0m });
+    }
+
+    [Fact]
+    public void One_producing_well_down_for_part_of_the_day_still_takes_everything()
+    {
+        var result = AllocationRules.Share(41.77m, new[] { ProducingDown(A, 3, 12), Down(B, 9) });
+        Volumes(result, A, B).ShouldBe(new[] { 41.77m, 0m });
+    }
+
+    [Fact]
+    public void Hours_down_change_nothing_for_a_well_that_is_not_producing()
+    {
+        var with = AllocationRules.Share(20m, new[] { Producing(A, 5), Producing(B, 5), new Participant(C, "c", false, false, 9, false, 6) });
+        var without = AllocationRules.Share(20m, new[] { Producing(A, 5), Producing(B, 5), Down(C, 9) });
+        Volumes(with, A, B, C).ShouldBe(Volumes(without, A, B, C));
+
+        // The day its wells went down still belongs to them, by their tests, not by their hours.
+        var shutIn = AllocationRules.Share(10m, new[] { new Participant(A, "a", false, true, 6, false, 20), new Participant(B, "b", false, true, 4, false, 0) });
+        Volumes(shutIn, A, B).ShouldBe(new[] { 6m, 4m });
+    }
+
+    [Fact]
+    public void A_part_day_well_with_no_test_still_holds_the_day_up()
+    {
+        var result = AllocationRules.Share(20m, new[] { Producing(A, 5), ProducingDown(B, null, 6) });
+        result.Status.ShouldBe(AllocationStatus.NoTest);
+        result.LackingTest.ShouldBe(1);
+    }
 }

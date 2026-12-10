@@ -13,8 +13,16 @@ namespace WellheadDynamics.WellStrap.Production;
 /// <param name="WasJustShutIn">It is not producing, its status changed that day, and it was producing the day before.</param>
 /// <param name="BasisRate">The daily rate of the test it shares by; null when it has none.</param>
 /// <param name="BasisIsFullDayTestToday">That test is dated this day and ran exactly 24 hours.</param>
+/// <param name="HoursDown">How much of the day its well was down, from the well's events: 0 to 24.</param>
 public record Participant(
-    Guid CompletionId, string Name, bool IsProducing, bool WasJustShutIn, decimal? BasisRate, bool BasisIsFullDayTestToday);
+    Guid CompletionId, string Name, bool IsProducing, bool WasJustShutIn, decimal? BasisRate, bool BasisIsFullDayTestToday, decimal HoursDown = 0)
+{
+    /// <summary>
+    /// The share of the day the well was up. A well tested for the whole of the day was up for the whole
+    /// of it, whatever its events say: the test is the better evidence.
+    /// </summary>
+    public decimal UpShare => BasisIsFullDayTestToday ? 1 : (24 - Math.Clamp(HoursDown, 0, 24)) / 24;
+}
 
 /// <summary>What one product's allocation came to for a battery and day.</summary>
 /// <param name="Wells">Each participant's volume and share; empty unless allocated.</param>
@@ -31,7 +39,22 @@ public static class AllocationRules
 {
     private static readonly IReadOnlyDictionary<Guid, (decimal, decimal)> Nobody = new Dictionary<Guid, (decimal, decimal)>();
 
+    /// <summary>
+    /// A producing well shares by its test rate for the part of the day it was up; one down all day takes
+    /// no part. When that would leave nobody who was up, the day is shared as if nobody had been down:
+    /// what the battery made, some well made.
+    /// </summary>
     public static ProductResult Share(decimal? batteryFigure, IReadOnlyList<Participant> participants)
+    {
+        var result = ShareBy(batteryFigure, participants);
+        var someoneWasDown = participants.Any(x => x.IsProducing && x.UpShare < 1);
+        var nobodyWasUp = !participants.Any(x => x.IsProducing && x.UpShare > 0);
+        return someoneWasDown && nobodyWasUp && batteryFigure is not (null or 0)
+            ? ShareBy(batteryFigure, participants.Select(x => x with { HoursDown = 0 }).ToList())
+            : result;
+    }
+
+    private static ProductResult ShareBy(decimal? batteryFigure, IReadOnlyList<Participant> participants)
     {
         if (batteryFigure == null)
         {
@@ -46,10 +69,12 @@ public static class AllocationRules
         }
 
         // A well counts as producing when its status says so, or when it was tested for the whole of this day.
-        decimal? Effective(Participant x) => x.IsProducing || x.BasisIsFullDayTestToday ? x.BasisRate : 0;
-        var counting = participants.Where(x => x.IsProducing || (x.BasisIsFullDayTestToday && x.BasisRate > 0)).ToList();
+        // A producing well down for the whole day is, for the day, not producing.
+        bool Up(Participant x) => x.IsProducing && x.UpShare > 0;
+        decimal? Effective(Participant x) => Up(x) ? x.BasisRate * x.UpShare : x.BasisIsFullDayTestToday ? x.BasisRate : 0;
+        var counting = participants.Where(x => Up(x) || (x.BasisIsFullDayTestToday && x.BasisRate > 0)).ToList();
 
-        if (counting.Count == 1 && counting[0].IsProducing)
+        if (counting.Count == 1 && Up(counting[0]))
         {
             return Allocated(figure, participants, participants.ToDictionary(x => x.CompletionId, x => x == counting[0] ? 1m : 0m), 0);
         }
