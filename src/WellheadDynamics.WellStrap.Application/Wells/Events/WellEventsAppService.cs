@@ -55,7 +55,8 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
     public async Task<WellEventListDto> GetListAsync(WellEventListInput input)
     {
         var visible = await Scope.VisibleWellIdsAsync();
-        var mine = (await _events.GetQueryableAsync()).Where(x => visible == null || visible.Contains(x.WellId));
+        // With their log lines: whether an event is only a mark depends on its having none.
+        var mine = (await _events.WithDetailsAsync()).Where(x => visible == null || visible.Contains(x.WellId));
         var downNow = mine.Where(x => x.DownFrom != null && x.BackOn == null);
         var open = mine.Where(x => (x.DownFrom != null && x.BackOn == null) || (x.WorkStarted != null && x.WorkEnded == null));
 

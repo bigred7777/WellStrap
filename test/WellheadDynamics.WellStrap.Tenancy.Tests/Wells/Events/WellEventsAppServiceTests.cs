@@ -139,6 +139,7 @@ public class WellEventsAppServiceTests : WellEventTestBase
     public async Task The_events_page_opens_on_the_wells_that_are_down_longest_first()
     {
         var tenant = await NewTenantAsync("wes-list");
+        Guid markedId = default, markedWellId = default;
         await InTenantAsync(tenant, async () =>
         {
             var f = await SeedFieldAsync();
@@ -168,8 +169,21 @@ public class WellEventsAppServiceTests : WellEventTestBase
             (page.TotalCount, page.Items.Single().Summary).ShouldBe((4, "Painting the unit"));
             (await Service.GetListAsync(new WellEventListInput { View = WellEventView.All, MaxResultCount = 100000 })).Items.Count.ShouldBe(4);
 
+            // A mark that gains a line of log is no longer only a mark.
+            var marked = down.Items.Single(x => x.WellName == "Arroyo State # 2");
+            marked.IsFieldOnly.ShouldBeTrue();
+            await Service.AddDayAsync(marked.Id, new SaveWellEventDayDto { WorkDate = Day(1), Hours = 1, Narrative = "Reset the breaker." });
+            (markedId, markedWellId) = (marked.Id, f.Two.Id);
+
             // The well's own tab: newest first.
             (await Service.GetForWellAsync(f.One.Id)).Items.Select(x => x.Summary).ShouldBe(new[] { "Painting the unit", "Pump change" });
+        });
+
+        // Read afresh, as a later request reads it: the list says so too, not only the event's own page.
+        await InTenantAsync(tenant, async () =>
+        {
+            (await Service.GetListAsync(new WellEventListInput())).Items.Single(x => x.Id == markedId).IsFieldOnly.ShouldBeFalse();
+            (await Service.GetForWellAsync(markedWellId)).Items.Single().IsFieldOnly.ShouldBeFalse();
         });
     }
 
