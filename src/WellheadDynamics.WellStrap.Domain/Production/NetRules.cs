@@ -14,6 +14,16 @@ public record Volumes(decimal? Oil, decimal? Water, decimal? Gas)
     public static readonly Volumes Zero = new(0, 0, 0);
 }
 
+/// <summary>One day of a completion: what it was allocated, and what was expected of it that day, if anything was.</summary>
+public record DayFigures(Volumes Gross, Volumes? Target);
+
+/// <summary>
+/// A completion's days added up. <see cref="Targeted"/> is the production of the days that had a target,
+/// product by product: it is what is set against <see cref="Target"/>, so the two always cover the same days.
+/// </summary>
+public record PeriodFigures(
+    Volumes Gross, Volumes Net, Volumes Target, Volumes NetTarget, Volumes Targeted, Volumes NetTargeted, int Days, int DaysWithoutTarget);
+
 /// <summary>
 /// The arithmetic of net volumes and targets, in one place so that a screen and a report cannot
 /// disagree. Nothing here rounds: a caller rounds a sum once, for show.
@@ -65,4 +75,33 @@ public static class NetRules
             _ => string.Join(", ", missing.Take(missing.Count - 1)) + " and " + missing[^1]
         };
     }
+
+    /// <summary>
+    /// Adds a completion's days up, gross and net. A product's target counts only on days that product
+    /// was allocated, and its production is set against the target only on days that had one, so a
+    /// difference never compares different days. A day counts when anything was allocated on it.
+    /// </summary>
+    public static PeriodFigures Period(IEnumerable<DayFigures> days, Interests interests)
+    {
+        var list = days.ToList();
+        var matched = list.Select(x => (
+            Target: new Volumes(Both(x.Target?.Oil, x.Gross.Oil), Both(x.Target?.Water, x.Gross.Water), Both(x.Target?.Gas, x.Gross.Gas)),
+            Made: new Volumes(Both(x.Gross.Oil, x.Target?.Oil), Both(x.Gross.Water, x.Target?.Water), Both(x.Gross.Gas, x.Target?.Gas)))).ToList();
+        var counted = list.Where(x => x.Gross.Oil != null || x.Gross.Water != null || x.Gross.Gas != null).ToList();
+        return new PeriodFigures(
+            Sum(list.Select(x => x.Gross)),
+            Sum(list.Select(x => Net(x.Gross, interests))),
+            Sum(matched.Select(x => x.Target)),
+            Sum(matched.Select(x => Net(x.Target, interests))),
+            Sum(matched.Select(x => x.Made)),
+            Sum(matched.Select(x => Net(x.Made, interests))),
+            counted.Count,
+            counted.Count(x => x.Target == null));
+    }
+
+    /// <summary>The first figure, when the second is there too.</summary>
+    private static decimal? Both(decimal? figure, decimal? other) => other == null ? null : figure;
+
+    /// <summary>To two decimals for show, halves away from zero.</summary>
+    public static decimal? Round2(decimal? value) => value == null ? null : Math.Round(value.Value, 2, MidpointRounding.AwayFromZero);
 }

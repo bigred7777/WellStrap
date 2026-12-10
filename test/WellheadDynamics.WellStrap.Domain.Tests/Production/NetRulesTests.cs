@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Shouldly;
 using Xunit;
 
@@ -69,5 +70,64 @@ public class NetRulesTests
         NetRules.MissingInterests(new Interests(null, null, null)).ShouldBe("working, net oil and net gas");
         // An interest of nothing is an interest.
         NetRules.MissingInterests(new Interests(0, 0, 0)).ShouldBeNull();
+    }
+
+    private static DayFigures Day(decimal? oil, decimal? target, decimal? water = null, decimal? waterTarget = null) =>
+        new(new Volumes(oil, water, null), target == null && waterTarget == null ? null : new Volumes(target, waterTarget, null));
+
+    [Fact]
+    public void The_mockups_month_adds_up_gross_and_net()
+    {
+        // Thirty allocated days that come to 162.40 barrels, against 5.5 a day, at 82.5% net.
+        var days = Enumerable.Range(1, 30).Select(d => Day(d == 30 ? 5.51m : 5.41m, 5.5m)).ToList();
+        var month = NetRules.Period(days, Full);
+
+        (month.Gross.Oil, NetRules.Round2(month.Net.Oil), month.Target.Oil, NetRules.Round2(month.NetTarget.Oil)).ShouldBe((162.40m, 133.98m, 165.00m, 136.13m));
+        (month.Days, month.DaysWithoutTarget).ShouldBe((30, 0));
+        var (difference, percent) = NetRules.Against(month.Targeted.Oil, month.Target.Oil);
+        (difference, percent).ShouldBe((-2.60m, 98.4m));
+        (difference, percent) = NetRules.Against(month.NetTargeted.Oil, month.NetTarget.Oil);
+        (NetRules.Round2(difference), percent).ShouldBe((-2.15m, 98.4m));
+        // The month's net is the sum of its days' net.
+        month.Net.Oil.ShouldBe(days.Sum(x => NetRules.Net(x.Gross, Full).Oil));
+    }
+
+    [Fact]
+    public void A_target_counts_only_on_days_that_have_production_and_production_only_on_days_that_have_a_target()
+    {
+        var month = NetRules.Period(new[]
+        {
+            Day(5, 5.5m), Day(6, 5.5m),
+            // Not allocated: on neither side.
+            Day(null, 5.5m),
+            // Down all day with a target: nothing made, the target still counts.
+            Day(0, 5.5m),
+            // Producing with no target: in the month's production, not in what is set against the target.
+            Day(7, null),
+            // Not producing with no target: nothing was expected.
+            new DayFigures(new Volumes(0, 0, 0), NetRules.DayTarget(null, isProducing: false))
+        }, new Interests(1, 0.5m, null));
+
+        (month.Gross.Oil, month.Target.Oil, month.Targeted.Oil).ShouldBe((18m, 16.5m, 11m));
+        (month.Net.Oil, month.NetTarget.Oil, month.NetTargeted.Oil).ShouldBe((9m, 8.25m, 5.5m));
+        (month.Days, month.DaysWithoutTarget).ShouldBe((5, 1));
+        NetRules.Against(month.Targeted.Oil, month.Target.Oil).ShouldBe((-5.5m, 66.7m));
+        // Each product by its own days: water was targeted on none.
+        (month.Gross.Water, month.Target.Water, month.Targeted.Water).ShouldBe((0m, 0m, 0m));
+        month.Net.Gas.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_period_with_no_target_or_no_days_has_blank_targets()
+    {
+        var month = NetRules.Period(new[] { Day(5, null), Day(6, null) }, Full);
+        (month.Gross.Oil, month.Target.Oil, month.Targeted.Oil, month.NetTarget.Oil, month.DaysWithoutTarget).ShouldBe((11m, null, null, null, 2));
+        NetRules.Period(Array.Empty<DayFigures>(), Full).ShouldBe(new PeriodFigures(Volumes.None, Volumes.None, Volumes.None, Volumes.None, Volumes.None, Volumes.None, 0, 0));
+    }
+
+    [Fact]
+    public void Rounding_for_show_is_away_from_zero()
+    {
+        (NetRules.Round2(22.275m), NetRules.Round2(-14.025m), NetRules.Round2(null)).ShouldBe((22.28m, -14.03m, null));
     }
 }
