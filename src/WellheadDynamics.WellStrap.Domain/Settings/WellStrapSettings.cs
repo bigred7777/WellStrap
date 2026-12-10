@@ -4,6 +4,6 @@ public static class WellStrapSettings
 {
     private const string Prefix = "WellStrap";
 
-    //Add your own setting names here. Example:
-    //public const string MySetting1 = Prefix + ".MySetting1";
+    /// <summary>"true" once a tenant has been given its starter roles, so they are offered only once.</summary>
+    public const string StarterRolesOffered = Prefix + ".StarterRolesOffered";
 }
