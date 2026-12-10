@@ -245,6 +245,17 @@ public abstract class ReportTestBase : AccessTestBase
             await Allocations.RebuildAsync(batteryId);
         }
 
+        // An injector on each route, read yesterday and today.
+        foreach (var place in new[] { 1, 2 })
+        {
+            var (_, injector) = await AddWellAsync(b, "9", On(b, b.Active, place) with { ClassId = b.Injection, LiftTypeId = null }, leaseId: place == 1 ? null : b.Lease2Id);
+            foreach (var (date, reading) in new[] { (Today.AddDays(-1), 100m), (Today, 160m) })
+            {
+                await GetRequiredService<InjectionManager>().SetAsync(injector, InjectionProduct.Water, date, new InjectionValues(reading, TubingPressure: 900), true);
+                await GetRequiredService<InjectionCalculator>().ChangedAsync(injector.Id, InjectionProduct.Water, date);
+            }
+        }
+
         var world = new World(b, well.Id, completion.Id, other.Id);
         world.Records["string"] = downhole.Tubing;
         return world;
