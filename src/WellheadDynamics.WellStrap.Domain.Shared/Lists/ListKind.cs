@@ -15,5 +15,11 @@ public enum ListKind
 
     /// <summary>Companies that buy or haul what a battery produces.</summary>
     PurchaserTransporter = 10,
-    RunTicketDisposition = 11
+    RunTicketDisposition = 11,
+
+    /// <summary>Why a well went down or was worked on.</summary>
+    EventReason = 12,
+
+    /// <summary>How far along a well event is.</summary>
+    EventStatus = 13
 }

@@ -107,11 +107,26 @@ describe('BatteryMonthPage', () => {
     expect(cells(rowsOf('By well')[1])).toEqual(['Dec 1', '18', '0', '124', '142'])
   })
 
+  it('marks the days a well was down for part of, beside what it was allocated', async () => {
+    const data = batteryMonth()
+    data.wells[1].days[1] = { ...data.wells[1].days[1], hoursDown: 5.5 }
+    data.wells[0].days[3] = { ...data.wells[0].days[3], hoursDown: 24 }
+    answer(data)
+    renderWithProviders(<BatteryMonthPage />, { ...productionAndMore, ...at() })
+    await screen.findByRole('heading', { name: 'Mesa Verde Central' })
+
+    const rows = rowsOf('By well')
+    expect(within(within(rows[2]).getAllByRole('cell')[2]).getByText('5.5 h down')).toBeInTheDocument()
+    expect(within(within(rows[4]).getAllByRole('cell')[1]).getByText('down all day')).toBeInTheDocument()
+    // Nobody else is marked.
+    expect(within(rows[1]).queryByText(/down/)).not.toBeInTheDocument()
+  })
+
   it('lists the tests the wells are running on, pointing out an old one', async () => {
     answer(batteryMonth({
       wells: [
         ...batteryMonth().wells,
-        monthWell(4, { statusName: 'Shut-in', isProducing: false, oilShare: 0, days: [{ date: '2026-12-04', completionId: 'comp-4', oil: 0, water: 0, gas: 0 }] }),
+        monthWell(4, { statusName: 'Shut-in', isProducing: false, oilShare: 0, days: [{ date: '2026-12-04', completionId: 'comp-4', oil: 0, water: 0, gas: 0, hoursDown: 0 }] }),
         monthWell(5, { testDate: null, testOilRate: null, testWaterRate: null, testGasRate: null, oilShare: null, wellId: null, name: '(deleted well)' }),
       ],
     }))

@@ -251,4 +251,10 @@ public class WellOverviewDto : WellFieldsDto
     public NamedRef Operator { get; set; } = null!;
     public NamedRef? WellGroup { get; set; }
     public List<WellboreDto> Wellbores { get; set; } = new();
+
+    /// <summary>When the well went down, if an event says it is down now. Wall-clock time with no zone.</summary>
+    public DateTime? DownSince { get; set; }
+
+    public Guid? DownEventId { get; set; }
+    public string? DownSummary { get; set; }
 }

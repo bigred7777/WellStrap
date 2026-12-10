@@ -425,8 +425,12 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
             };
         }
 
+        var down = await LazyServiceProvider.GetRequiredService<WellEventManager>().OpenDowntimeAsync(well.Id);
         return new WellOverviewDto
         {
+            DownSince = down?.DownFrom,
+            DownEventId = down?.Id,
+            DownSummary = down?.Summary,
             Id = well.Id,
             LeaseId = well.LeaseId,
             Lease = new NamedRef { Id = lease.Id, Name = lease.Name },

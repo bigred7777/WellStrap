@@ -25,6 +25,8 @@ export interface DemoDataStatus {
   canAddAllocations?: boolean
   /** True when the tenant has demo wells and none of them has a directional survey yet. */
   canAddSurveys?: boolean
+  /** True when there are demo wells and none of them has a well event yet. */
+  canAddEvents?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -83,6 +85,15 @@ export function useAddDemoSurveys() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/surveys', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Adds two years of well events to demo wells that were loaded before events existed. */
+export function useAddDemoEvents() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/events', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }

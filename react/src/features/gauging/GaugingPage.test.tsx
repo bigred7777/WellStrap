@@ -212,6 +212,6 @@ describe('GaugingPage', () => {
 
     renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Gauging': true } })
     expect(await screen.findByRole('link', { name: 'Gauging' })).toHaveAttribute('href', '/gauging')
-    expect(screen.getAllByRole('link').map((x) => x.textContent)).toEqual(['WellStrap', 'Wells', 'Gauging'])
+    expect(screen.getAllByRole('link').map((x) => x.textContent)).toEqual(['WellStrap', 'Wells', 'Gauging', 'Events'])
   })
 })

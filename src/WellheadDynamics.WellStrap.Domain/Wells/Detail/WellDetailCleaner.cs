@@ -22,6 +22,7 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<Plug, Guid> _plugs;
     private readonly IRepository<FormationTop, Guid> _formationTops;
     private readonly IRepository<FluidLevel, Guid> _fluidLevels;
+    private readonly IRepository<WellEvent, Guid> _events;
     private readonly IRepository<CompletionAssignment, Guid> _assignments;
     private readonly IRepository<WellTest, Guid> _tests;
     private readonly IRepository<InjectionReading, Guid> _injectionReadings;
@@ -42,7 +43,8 @@ public class WellDetailCleaner : DomainService
         IRepository<InjectionReading, Guid> injectionReadings,
         IRepository<InjectionDailyVolume, Guid> injectionVolumes,
         IRepository<Survey, Guid> surveys,
-        IRepository<SurveyStation, Guid> surveyStations)
+        IRepository<SurveyStation, Guid> surveyStations,
+        IRepository<WellEvent, Guid> events)
     {
         _strings = strings;
         _holeSections = holeSections;
@@ -57,6 +59,7 @@ public class WellDetailCleaner : DomainService
         _injectionVolumes = injectionVolumes;
         _surveys = surveys;
         _surveyStations = surveyStations;
+        _events = events;
     }
 
     public async Task DeleteForWellAsync(Guid wellId, IEnumerable<Guid> completionIds)
@@ -69,6 +72,7 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _events.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellId == wellId));
         await DeleteAssignmentsAsync(completionIds);
     }

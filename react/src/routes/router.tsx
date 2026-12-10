@@ -12,6 +12,8 @@ import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
 import { TestSheetPage } from '@/features/gauging/TestSheetPage'
 import { ReportPage } from '@/features/reports/ReportPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
+import { EventsPage } from '@/features/events/EventsPage'
+import { parseEventsSearch, toEventsSearch } from '@/features/events/search'
 import { parseReportSearch } from '@/features/reports/search'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
@@ -28,6 +30,8 @@ import { FluidLevelsTab } from '@/features/wells/detail/FluidLevelsTab'
 import { InjectionTab } from '@/features/wells/detail/InjectionTab'
 import { ProductionTab } from '@/features/wells/detail/ProductionTab'
 import { SurveysTab } from '@/features/wells/surveys/SurveysTab'
+import { EventsTab } from '@/features/wells/events/EventsTab'
+import { EventPage } from '@/features/wells/events/EventPage'
 import { TestsTab } from '@/features/wells/detail/TestsTab'
 import { FormationsTab } from '@/features/wells/detail/FormationsTab'
 import { HoleCementTab } from '@/features/wells/detail/HoleCementTab'
@@ -109,6 +113,8 @@ const wellTestsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'tes
 const wellInjectionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'injection', component: InjectionTab })
 const wellProductionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'production', component: ProductionTab })
 const wellSurveysRoute = createRoute({ getParentRoute: () => wellRoute, path: 'surveys', component: SurveysTab })
+const wellEventsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events', component: EventsTab })
+const wellEventRoute = createRoute({ getParentRoute: () => wellRoute, path: 'events/$eventId', component: EventPage })
 
 const wellRoutes = [
   wellOverviewRoute,
@@ -123,6 +129,8 @@ const wellRoutes = [
   wellInjectionRoute,
   wellProductionRoute,
   wellSurveysRoute,
+  wellEventsRoute,
+  wellEventRoute,
 ]
 
 const gaugingRoute = createRoute({
@@ -150,6 +158,13 @@ const productionRoute = createRoute({
   component: ProductionPage,
   // The month and route live in the address.
   validateSearch: parseProductionSearch,
+})
+const eventsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/events',
+  component: EventsPage,
+  // Which events are listed lives in the address, so "down now on the north route" can be bookmarked.
+  validateSearch: (raw: Record<string, unknown>) => toEventsSearch(parseEventsSearch(raw)),
 })
 const reportsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/reports', component: ReportsPage })
 const reportRoute = createRoute({
@@ -200,6 +215,7 @@ const routeTree = rootRoute.addChildren([
     testBatteriesRoute,
     productionRoute,
     batteryMonthRoute,
+    eventsRoute,
     reportsRoute,
     reportRoute,
     injectionSheetRoute,

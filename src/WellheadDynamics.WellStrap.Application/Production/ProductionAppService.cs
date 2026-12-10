@@ -175,7 +175,8 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
                     TestOilRate = x.TestOilRate,
                     TestWaterRate = x.TestWaterRate,
                     TestGasRate = x.TestGasRate,
-                    IsProducing = x.IsProducing
+                    IsProducing = x.IsProducing,
+                    HoursDown = x.HoursDown
                 };
             }).ToList());
     }
@@ -262,7 +263,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
     }
 
     private static WellVolumesDto Volumes(WellDailyAllocation x) =>
-        new() { Date = x.Date, CompletionId = x.CompletionId, Oil = x.Oil, Water = x.Water, Gas = x.Gas };
+        new() { Date = x.Date, CompletionId = x.CompletionId, Oil = x.Oil, Water = x.Water, Gas = x.Gas, HoursDown = x.HoursDown };
 
     private static bool IsAllocated(BatteryAllocationDay day) =>
         day.OilStatus == AllocationStatus.Allocated && day.WaterStatus == AllocationStatus.Allocated && day.GasStatus == AllocationStatus.Allocated;

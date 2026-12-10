@@ -1,0 +1,86 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Shouldly;
+using Volo.Abp;
+using Volo.Abp.Domain.Repositories;
+using WellheadDynamics.WellStrap.DemoData;
+using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Production;
+using WellheadDynamics.WellStrap.Tenancy.Production;
+using WellheadDynamics.WellStrap.Wells;
+using Xunit;
+
+namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
+
+public class DemoEventsTests : ProductionTestBase
+{
+    private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
+    private IRepository<WellEvent, Guid> EventRepository => GetRequiredService<IRepository<WellEvent, Guid>>();
+
+    [Fact]
+    public async Task A_demo_load_has_events_and_its_allocations_already_take_the_downtime_into_account()
+    {
+        var tenant = await NewTenantAsync("demo-events");
+        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        await InTenantAsync(tenant, async () =>
+        {
+            (await Demo.GetStatusAsync()).CanAddEvents.ShouldBeFalse();
+            (await Should.ThrowAsync<BusinessException>(() => Demo.AddEventsAsync())).Code.ShouldBe("WellStrap:DemoData:EventsAlreadyLoaded");
+
+            var events = await EventRepository.GetListAsync(includeDetails: true);
+            events.Count.ShouldBeGreaterThan(150);
+            events.Count(x => x.IsDown).ShouldBe(6);
+            events.Count(x => x.Days.Count >= 2).ShouldBeGreaterThan(15);
+            events.ShouldAllBe(x => x.ReasonId != null);
+
+            var list = await GetRequiredService<IWellEventsAppService>().GetListAsync(new WellEventListInput());
+            list.DownNowCount.ShouldBe(6);
+            list.Items.Select(x => x.HoursDown).ShouldBe(list.Items.Select(x => x.HoursDown).OrderByDescending(x => x));
+
+            // Wells that were down in the gauged days took less, and everything stored is what a rebuild gives.
+            var days = await GetRequiredService<IRepository<WellDailyAllocation, Guid>>().GetListAsync(x => x.HoursDown > 0);
+            days.Count.ShouldBeGreaterThan(10);
+            days.Where(x => x.HoursDown == 24 && x.IsProducing).ShouldAllBe(x => x.Oil == null || x.Oil == 0);
+            foreach (var battery in await GetRequiredService<IRepository<Battery, Guid>>().GetListAsync())
+            {
+                (await Allocations.MatchesRebuildAsync(battery.Id)).ShouldBeTrue(battery.Name);
+            }
+        });
+    }
+
+    [Fact]
+    public async Task Add_events_completes_a_tenant_loaded_before_this_stage_once()
+    {
+        var tenant = await NewTenantAsync("demo-events-add");
+
+        // Wells only, the way an earlier stage loaded them.
+        await InTenantAsync(tenant, () => GetRequiredService<DemoDataLoader>().LoadAsync(DemoDataPlanBuilder.Build(Today)));
+        await InTenantAsync(tenant, async () =>
+        {
+            (await EventRepository.GetCountAsync()).ShouldBe(0);
+            (await Demo.GetStatusAsync()).CanAddEvents.ShouldBeTrue();
+            await Demo.AddEventsAsync();
+        });
+        await InTenantAsync(tenant, async () =>
+        {
+            (await Demo.GetStatusAsync()).CanAddEvents.ShouldBeFalse();
+            (await Should.ThrowAsync<BusinessException>(() => Demo.AddEventsAsync())).Code.ShouldBe("WellStrap:DemoData:EventsAlreadyLoaded");
+            (await EventRepository.GetCountAsync()).ShouldBeGreaterThan(150);
+            (await EventRepository.GetListAsync(x => x.DownFrom != null && x.BackOn == null)).Count.ShouldBe(6);
+        });
+    }
+
+    [Fact]
+    public async Task A_tenant_with_no_demo_wells_is_not_offered_events()
+    {
+        var tenant = await NewTenantAsync("demo-events-none");
+        await InTenantAsync(tenant, async () =>
+        {
+            var b = await SeedBasicsAsync();
+            await AddWellAsync(b, "1");
+            (await Demo.GetStatusAsync()).CanAddEvents.ShouldBeFalse();
+            (await Should.ThrowAsync<BusinessException>(() => Demo.AddEventsAsync())).Code.ShouldBe("WellStrap:DemoData:NoDemoWells");
+        });
+    }
+}

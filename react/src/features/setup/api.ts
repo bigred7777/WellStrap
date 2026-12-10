@@ -69,6 +69,8 @@ export const listKinds = {
   meterType: 9,
   purchaserTransporter: 10,
   runTicketDisposition: 11,
+  eventReason: 12,
+  eventStatus: 13,
 } as const
 
 export type ListKind = (typeof listKinds)[keyof typeof listKinds]

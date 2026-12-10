@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209203556_AddSurveys";
+    public override string LastMigrationId => "20261210050745_AddHoursDown";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3927,6 +3927,10 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(12, 10)
                     .HasColumnType("decimal(12,10)");
 
+                b.Property<decimal>("HoursDown")
+                    .HasPrecision(4, 2)
+                    .HasColumnType("decimal(4,2)");
+
                 b.Property<bool>("IsProducing")
                     .HasColumnType("bit");
 
@@ -5157,6 +5161,138 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WsWells");
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.WellEvent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime?>("BackOn")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Category")
+                    .HasColumnType("int");
+
+                b.Property<string>("Comments")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<string>("Contractor")
+                    .HasMaxLength(80)
+                    .HasColumnType("nvarchar(80)");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<DateTime?>("DownFrom")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<string>("FailureCause")
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<decimal?>("FailureDepth")
+                    .HasPrecision(9, 2)
+                    .HasColumnType("decimal(9,2)");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<Guid?>("ReasonId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("Recorded")
+                    .HasColumnType("date");
+
+                b.Property<Guid?>("StatusId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.Property<Guid>("WellId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("WhatFailed")
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<DateOnly?>("WorkEnded")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("WorkStarted")
+                    .HasColumnType("date");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ReasonId");
+
+                b.HasIndex("StatusId");
+
+                b.HasIndex("WellId", "Date");
+
+                b.HasIndex("TenantId", "DownFrom", "BackOn");
+
+                b.ToTable("WsWellEvents");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.WellEventDay", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<decimal?>("Hours")
+                    .HasPrecision(4, 2)
+                    .HasColumnType("decimal(4,2)");
+
+                b.Property<string>("Narrative")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<Guid>("WellEventId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly>("WorkDate")
+                    .HasColumnType("date");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WellEventId", "WorkDate")
+                    .IsUnique();
+
+                b.ToTable("WsWellEventDays");
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Wellbore", b =>
             {
                 b.Property<Guid>("Id")
@@ -5994,6 +6130,34 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.WellEvent", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Lists.ListItem", null)
+                    .WithMany()
+                    .HasForeignKey("ReasonId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Lists.ListItem", null)
+                    .WithMany()
+                    .HasForeignKey("StatusId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Wells.Well", null)
+                    .WithMany()
+                    .HasForeignKey("WellId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.WellEventDay", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Wells.WellEvent", null)
+                    .WithMany("Days")
+                    .HasForeignKey("WellEventId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Wellbore", b =>
             {
                 b.HasOne("WellheadDynamics.WellStrap.Wells.Wellbore", null)
@@ -6075,6 +6239,11 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.Well", b =>
             {
                 b.Navigation("Wellbores");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Wells.WellEvent", b =>
+            {
+                b.Navigation("Days");
             });
 #pragma warning restore 612, 618
     }

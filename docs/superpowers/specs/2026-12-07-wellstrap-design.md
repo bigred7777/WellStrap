@@ -41,8 +41,8 @@ committed to the repository, because that data belongs to a real operator.
 
 **Non-goals (not in any stage planned so far)**
 
-- Drilling reports, pumping unit inspections, injection entry, well service
-  report entry.
+- Drilling reports, pumping unit inspections. (Injection entry was built in
+  stage 3B and well events in stage 9.)
 - Billing, payments, self-service sign-up.
 - Offline or weak-signal data entry.
 - Keeping the earlier application working against WellStrap databases.
@@ -137,6 +137,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **6 Surveys and trajectory** | Directional surveys, the calculated well path, and a schematic that follows it |
 | **7 Field entry and starter roles** | A permission for what a pumper enters on a well, and four roles every tenant starts with |
 | **8 Reports** | The Reports page: thirty reports on wells, downhole records, well production, battery production and injection, on screen, printed, or as a workbook. Detailed in `2026-12-09-wellstrap-stage-8-reports-design.md` |
+| **9 Well events and downtime** | What happened to a well: when it went down and came back on, why, what failed and the work day by day; a pumper's mark down and back on; and allocation that gives a well down for part of a day a smaller share. Detailed in `2026-12-09-wellstrap-stage-9-well-events-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -272,10 +273,21 @@ provides.
   certain statuses; WellStrap has no such split yet.
 - Run times, downtime (marking wells down and on) and pumping unit
   inspections are entered by pumpers in the research data and are not built.
-- Stage 8 (reports) is designed and waits on its own branch.
 - Stage 8 is built: thirty reports, each on screen, printed or downloaded
   as a workbook, each showing a user only the wells and batteries they may
   see. Left for later stages: net and target reports (interests and
   targets are not modelled), the regulatory monthly report, well
   performance over time, an alternate production month, exports a user
   defines, and graphs.
+- Stage 9 is built: well events with a daily log, marking a well down and
+  back on with the field entry permission, and allocation by the part of
+  the day a well was up. Recording a status change still needs "Edit
+  wells".
+- Left for a stage 10: the costs of a job (expense items, service
+  companies, AFE), which hang off the days of the log.
+- Not built: run time (cycle timers), pumping unit inspections, a lease's
+  "maximum days down" limit, and downtime for batteries, compressors or
+  surface pumps.
+- Event times carry no time zone and are compared with the server's clock.
+  A tenant whose people are in another zone than the server needs that
+  settled before it matters.

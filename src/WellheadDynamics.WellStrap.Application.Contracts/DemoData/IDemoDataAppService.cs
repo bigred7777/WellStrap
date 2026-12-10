@@ -24,6 +24,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when there are demo wells and none of them has a directional survey yet.</summary>
     public bool CanAddSurveys { get; set; }
+
+    /// <summary>True when there are demo wells and none of them has a well event yet.</summary>
+    public bool CanAddEvents { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -50,4 +53,10 @@ public interface IDemoDataAppService : IApplicationService
 
     /// <summary>Adds directional surveys to a handful of the demo wells. Refused when any demo well already has one.</summary>
     Task AddSurveysAsync();
+
+    /// <summary>
+    /// Adds two years of well events to the demo wells: outages, rig jobs, and six wells down now. The open
+    /// days their downtime covers are allocated again. Refused when any demo well already has an event.
+    /// </summary>
+    Task AddEventsAsync();
 }

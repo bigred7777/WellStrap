@@ -53,7 +53,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             CanAddGauging = demoWells.Count > 0 && demoBatteries.Count > 0 && !await _gaugingLoader.AnyGaugingAsync(demoBatteries),
             CanAddTests = demoWells.Count > 0 && !await _testLoader.AnyEntriesAsync(demoWells),
             CanAddAllocations = await _production.AnyAsync() && !await _allocationDays.AnyAsync(),
-            CanAddSurveys = demoWells.Count > 0 && !await SurveyLoader.AnySurveysAsync(demoWells)
+            CanAddSurveys = demoWells.Count > 0 && !await SurveyLoader.AnySurveysAsync(demoWells),
+            CanAddEvents = demoWells.Count > 0 && !await EventLoader.AnyEventsAsync(demoWells)
         };
     }
 
@@ -77,8 +78,10 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await AddDetailToDemoWellsAsync(today);
         await AddSurveysToDemoWellsAsync();
 
-        // Tests before gauging: each battery day is then shared among its wells as it is worked out.
+        // Tests and events before gauging: each battery day is then shared among its wells as it is worked
+        // out, with the wells that were down taking less.
         await AddTestsToDemoWellsAsync(today);
+        await AddEventsToDemoWellsAsync();
         await AddGaugingToDemoBatteriesAsync(today);
     }
 
@@ -169,6 +172,38 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     }
 
     private DemoSurveyLoader SurveyLoader => LazyServiceProvider.GetRequiredService<DemoSurveyLoader>();
+
+    private DemoEventLoader EventLoader => LazyServiceProvider.GetRequiredService<DemoEventLoader>();
+
+    public async Task AddEventsAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        if (await EventLoader.AnyEventsAsync(demoWells))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.EventsAlreadyLoaded);
+        }
+
+        await AddEventsToDemoWellsAsync();
+    }
+
+    /// <summary>Plans the events from the demo wells as the tenant has them now, and from the time it is now.</summary>
+    private async Task AddEventsToDemoWellsAsync()
+    {
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        var wells = await _detailLoader.ReadWellsAsync();
+        await EventLoader.LoadAsync(DemoEventPlanBuilder.Build(wells, Clock.Now), await _detailLoader.GetDemoWellIdsAsync());
+    }
 
     public async Task AddSurveysAsync()
     {

@@ -183,7 +183,7 @@ public class WellAllocationsDailyReport : WellProductionReport
 {
     public override string Key => "well-allocations-daily";
     public override string Title => "Well allocations, daily";
-    public override string Description => "Each day with the test used and the well's share.";
+    public override string Description => "Each day with the test used, the well's share and its hours down.";
     public override string DataPermission => WellStrapPermissions.Production.Default;
     public override ReportDates Dates => ReportDates.Range;
     public override string? GroupLabel => "Battery";
@@ -193,7 +193,8 @@ public class WellAllocationsDailyReport : WellProductionReport
         new("date", "Date", ColumnType.Date), new("well", "Well"), new("oil", "Oil (bbl)", ColumnType.Number, 2, Total: true),
         new("water", "Water (bbl)", ColumnType.Number, 2, Total: true), new("gas", "Gas (MCF)", ColumnType.Number, 2, Total: true),
         new("testDate", "Test date", ColumnType.Date), new("testAge", "Test age (days)", ColumnType.Integer), new("oilShare", "Oil share %", ColumnType.Number, 2),
-        new("waterShare", "Water share %", ColumnType.Number, 2), new("gasShare", "Gas share %", ColumnType.Number, 2), new("producing", "Producing")
+        new("waterShare", "Water share %", ColumnType.Number, 2), new("gasShare", "Gas share %", ColumnType.Number, 2), new("producing", "Producing"),
+        new("hoursDown", "Hours down", ColumnType.Number, 2)
     };
 
     public override async Task<IReadOnlyList<ReportRow>> RunAsync(ReportContext context)
@@ -207,7 +208,7 @@ public class WellAllocationsDailyReport : WellProductionReport
                 {
                     x.Day.Date, x.Completion.Name, x.Day.Oil, x.Day.Water, x.Day.Gas, x.Day.TestDate,
                     x.Day.TestDate == null ? null : x.Day.Date.DayNumber - x.Day.TestDate.Value.DayNumber, Percent(x.Day.OilShare), Percent(x.Day.WaterShare),
-                    Percent(x.Day.GasShare), ReportText.YesNo(x.Day.IsProducing)
+                    Percent(x.Day.GasShare), ReportText.YesNo(x.Day.IsProducing), x.Day.HoursDown
                 },
                 WellId: x.Completion.Well.Id, Group: context.World.Name(x.Day.BatteryId) ?? "No battery")).ToList();
     }

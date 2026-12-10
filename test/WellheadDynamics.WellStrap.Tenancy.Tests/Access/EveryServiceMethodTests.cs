@@ -55,14 +55,17 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IInjectionAppService.SaveAsync"] = "completion",
         ["IInjectionAppService.DeleteAsync"] = "completion",
         ["IProductionAppService.GetForWellAsync"] = "well",
-        ["IProductionAppService.GetWellMonthAsync"] = "well"
+        ["IProductionAppService.GetWellMonthAsync"] = "well",
+        ["IWellEventsAppService.GetForWellAsync"] = "well",
+        ["IWellEventsAppService.CreateAsync"] = "well",
+        ["IWellEventsAppService.MarkDownAsync"] = "well"
     };
 
     private static readonly Dictionary<string, string> IdOfService = new()
     {
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
-        ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery"
+        ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>
@@ -83,8 +86,10 @@ public class EveryServiceMethodTests : AccessTestBase
             await TestAsync(completion, 3, 10);
             await DirectAsync(b.BatteryId, 1, 40, 0, 0);
             await InjectAsync(injector, 2, 100);
+            var marked = await GetRequiredService<WellEventManager>().MarkDownAsync(well, DateTime.Now.AddHours(-30), null, null);
             var ids = new Dictionary<string, (Guid Id, Type Type, Guid FoundId)>
             {
+                ["event"] = (marked.Id, typeof(WellEvent), marked.Id),
                 ["well"] = (well.Id, typeof(Well), well.Id),
                 ["completion"] = (completion.Id, typeof(Well), well.Id),
                 ["battery"] = (b.BatteryId, typeof(Battery), b.BatteryId),

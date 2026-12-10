@@ -62,6 +62,8 @@ export interface WellVolumes {
   oil: number | null
   water: number | null
   gas: number | null
+  /** How much of the day the well was down, from its events. Zero when it was not. */
+  hoursDown: number
 }
 
 export interface BatteryMonthWell {

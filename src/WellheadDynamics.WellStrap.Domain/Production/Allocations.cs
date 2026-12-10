@@ -8,7 +8,7 @@ namespace WellheadDynamics.WellStrap.Production;
 public record WellDay(
     Guid CompletionId, Guid BatteryId, DateOnly Date, decimal? Oil, decimal? Water, decimal? Gas,
     decimal? OilShare, decimal? WaterShare, decimal? GasShare,
-    DateOnly? TestDate, decimal? TestOilRate, decimal? TestWaterRate, decimal? TestGasRate, bool IsProducing);
+    DateOnly? TestDate, decimal? TestOilRate, decimal? TestWaterRate, decimal? TestGasRate, bool IsProducing, decimal HoursDown = 0);
 
 /// <summary>How one battery's day was allocated, as a value.</summary>
 public record BatteryAllocation(
@@ -45,6 +45,9 @@ public class WellDailyAllocation : BasicAggregateRoot<Guid>, IMultiTenant
     /// <summary>Whether its status on the day was a producing one.</summary>
     public bool IsProducing { get; private set; }
 
+    /// <summary>How much of the day the well was down, from its events: 0 to 24, to the hundredth of an hour.</summary>
+    public decimal HoursDown { get; private set; }
+
     protected WellDailyAllocation()
     {
     }
@@ -60,7 +63,7 @@ public class WellDailyAllocation : BasicAggregateRoot<Guid>, IMultiTenant
 
     internal WellDay ToDay() => new(
         CompletionId, BatteryId, Date, Oil, Water, Gas, OilShare, WaterShare, GasShare, TestDate, TestOilRate, TestWaterRate,
-        TestGasRate, IsProducing);
+        TestGasRate, IsProducing, HoursDown);
 
     internal void Set(WellDay day)
     {
@@ -76,6 +79,7 @@ public class WellDailyAllocation : BasicAggregateRoot<Guid>, IMultiTenant
         TestWaterRate = day.TestWaterRate;
         TestGasRate = day.TestGasRate;
         IsProducing = day.IsProducing;
+        HoursDown = day.HoursDown;
     }
 }
 

@@ -79,4 +79,11 @@ describe('AppLayout', () => {
 
     expect(signOut).toHaveBeenCalledOnce()
   })
+  it('shows Events to anyone who may see wells, between Production and Reports', async () => {
+    renderWithProviders(<AppLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Production': true, 'WellStrap.Reports': true } })
+    expect(await screen.findByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events')
+    const names = screen.getAllByRole('link').map((x) => x.textContent)
+    expect(names.indexOf('Events')).toBe(names.indexOf('Production') + 1)
+    expect(names.indexOf('Reports')).toBe(names.indexOf('Events') + 1)
+  })
 })

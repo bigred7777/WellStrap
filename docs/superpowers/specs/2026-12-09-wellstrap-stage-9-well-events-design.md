@@ -289,3 +289,52 @@ then redone.
   exact share.
 - How the redo after a downtime change is bounded for a well left down for
   a long time.
+
+## As built
+
+Where this section and the ones above disagree, this section is right.
+
+- **The rule.** A producing well down for the whole day does not count as
+  producing that day: it needs no test, and a single well that was up takes
+  everything. The day is shared as if nobody had been down only when no
+  producing well was up at all. Wells that were up but all test zero still
+  share evenly, as in stage 4.
+- **Hours down** are stored on every well-day in the allocation, to the
+  hundredth of an hour, as the events say, even where a full-day test or a
+  non-producing status means the share was not reduced.
+- **What is redone.** When a down or back-on time is added, changed or
+  removed, the open days either the old or the new interval covers are
+  allocated again on every battery a completion of the well has flowed to.
+  A well left down reaches every later day; the calculator only works on
+  days that have a production figure, which bounds it.
+- **Times** are kept to the minute. A time more than five minutes ahead of
+  the server's clock is refused. Times have no zone.
+- **Checked before changed.** An event is checked in full before anything
+  on it is set, so a refused change leaves it as it was.
+- **An event's date** is stored: the day it went down, else the day work
+  started, else the day it was recorded.
+- **Open** means down, or work started and not ended.
+- **Routes** are under `/api/app/well-events`. Methods that start an event
+  take the well's id (`GET /{id}/for-well`, `POST /{id}`,
+  `POST /{id}/mark-down`); the rest take the event's (`GET`, `PUT`,
+  `DELETE /{id}`, `PUT /{id}/field`, `POST /{id}/mark-back-on`,
+  `POST /{id}/day`, `PUT` and `DELETE /{id}/day/{dayId}`). There is no
+  choices method: reasons and statuses come from the lists service.
+- **The Route filter** on the Events page means wells on the route today.
+- **Closed days left** are the closed days an event covers whose stored
+  hours down differ from what the well's events now say.
+- **The lists** are offered once per tenant, recorded in the setting
+  `WellStrap.EventListsOffered`. An entry a tenant deletes is not put back.
+- **Deleting a line of the log** needs Edit wells on the server; the screen
+  shows the button only to someone who also holds Delete wells.
+- **Reports.** Downtime's percent is over the days in the range the well
+  was where the filters ask, and a well still down is counted to now. Its
+  event count is of events filed in the range, so a well that went down
+  before the range can show hours with no events. Well events shows times
+  as text, and "Still down" with no hours for an open event.
+- **Demo data.** About 260 past events however many wells there are, eight
+  part-day outages in the last month at most, six wells down now. The
+  first lease has nothing in the last hundred days, so its allocation
+  cases read as before; its well 5 has a rod job 150 days back.
+- **Upgrade.** Two tables, one column, two lists. No stored allocation
+  changes, and no role changes.

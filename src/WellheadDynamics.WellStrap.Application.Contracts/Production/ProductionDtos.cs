@@ -121,6 +121,9 @@ public class WellVolumesDto
     public decimal? Oil { get; set; }
     public decimal? Water { get; set; }
     public decimal? Gas { get; set; }
+
+    /// <summary>How much of the day the well was down, from its events. Zero when it was not.</summary>
+    public decimal HoursDown { get; set; }
 }
 
 /// <summary>A well's production: by month, and day by day for the last ninety days.</summary>

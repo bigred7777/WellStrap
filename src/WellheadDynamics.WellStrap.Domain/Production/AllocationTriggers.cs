@@ -76,6 +76,20 @@ public class AllocationTriggers : DomainService
         await BatteriesChangedAsync(batteriesBefore.Union(now), from);
     }
 
+    /// <summary>
+    /// When a well was down changed for the days from <paramref name="from"/> through <paramref name="to"/>.
+    /// Every battery a completion of the well has flowed to is worked out again for those days. Closed
+    /// days are left as they are: an event never reaches into a closed period.
+    /// </summary>
+    public async Task WellDowntimeChangedAsync(Guid wellId, DateOnly from, DateOnly to)
+    {
+        var completions = (await _completions.GetListAsync(x => x.WellId == wellId, includeDetails: false)).Select(x => x.Id).ToList();
+        foreach (var batteryId in await BatteriesOfAsync(completions))
+        {
+            await _calculator.DaysChangedAsync(batteryId, from, to);
+        }
+    }
+
     public async Task BatteriesChangedAsync(IEnumerable<Guid> batteryIds, DateOnly from)
     {
         foreach (var batteryId in batteryIds.Distinct().ToList())

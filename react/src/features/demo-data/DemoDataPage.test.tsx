@@ -365,4 +365,39 @@ describe('DemoDataPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add demo gauging' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The demo batteries already have tanks, meters or entries.')
   })
+  it('offers "Add demo events", shows progress and then says where to look', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddEvents: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/events', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo events' }))
+    expect(screen.getByText(/loaded before wells had events/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Adding demo events…' })).toBeDisabled()
+
+    expect(await screen.findByText(/The demo wells now have two years of events/)).toHaveTextContent('six wells are down now')
+    expect(screen.getByRole('link', { name: 'Open Events' })).toHaveAttribute('href', '/events')
+    expect(screen.queryByRole('button', { name: /demo events/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
+  it('shows the refusal when events were already added', async () => {
+    server.use(
+      http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddEvents: true })),
+      http.post('*/api/app/demo-data/events', () =>
+        HttpResponse.json({ error: { code: 'WellStrap:DemoData:EventsAlreadyLoaded', message: 'The demo wells already have events.' } }, { status: 403 }),
+      ),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo events' }))
+    expect(await screen.findByText('The demo wells already have events.')).toBeInTheDocument()
+  })
 })

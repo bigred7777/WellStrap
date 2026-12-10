@@ -167,6 +167,7 @@ function DaysOfMonth({ month, days, names }: { month: string; days: WellDay[]; n
           <th className={`${th} text-right`}>Oil</th>
           <th className={`${th} text-right`}>Water</th>
           <th className={`${th} text-right`}>Gas</th>
+          <th className={`${th} text-right`}>Down (h)</th>
           <th className={th}>Test used</th>
           <th className={`${th} text-right`}>Share of oil</th>
         </tr>
@@ -192,6 +193,7 @@ function DaysOfMonth({ month, days, names }: { month: string; days: WellDay[]; n
                   <td className={`${td} ${right}`}>{figure(day.gas, true)}</td>
                 </>
               )}
+              <td className={`${td} ${right} ${day.hoursDown > 0 ? 'font-semibold text-red-700' : ''}`}>{day.hoursDown > 0 ? day.hoursDown.toFixed(1) : ''}</td>
               <td className={`${td} whitespace-nowrap text-slate-600`}>
                 {day.testDate === null ? (
                   <span className="text-slate-400">none</span>
