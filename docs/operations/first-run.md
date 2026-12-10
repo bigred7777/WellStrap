@@ -833,6 +833,91 @@ Three things to know:
   up to 100,000.
 - A range of days may be up to 366 days, and a range of months up to 60.
 
+## 19. Well events and downtime (stage 9)
+
+This stage adds what happens to a well: when it went down and came back on,
+why, what failed and the work day by day. A well that was down for part of
+a day takes a smaller share of that day's production. Stop the site, then
+from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds two tables (events and their daily log) and one column,
+hours down, on each stored well-day. It adds two lists, **Event reasons**
+and **Event statuses**, with starting entries, once per tenant. It adds no
+permission and changes no stored allocation. Expected: `OK   Host` and
+`OK   ded1`.
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Setup**, **Demo data**. Expected: **Add demo events**. Choose it
+   and wait for the green note: two years of events, six wells down now.
+2. Expected: **Events** in the navigation after Production. Open it.
+   Expected: it opens on **Down now · 6**, longest down first, each with
+   how long it has been down. Choose **Open**, then **All**. Expected: All
+   shows a From and To date and every event, newest first.
+3. On **All**, set From to a month ago and Category to Surface. Expected:
+   short outages of a few hours. Note one well and its date; open its
+   summary. Expected: the event's page under the well, with when it went
+   down and came back and the hours down.
+4. Open **Production**, that well's battery, the month of that date.
+   Expected: in **By well**, the well's cell for that day says how many
+   hours it was down. Its figure is smaller than on the days around it, the
+   other wells' are a little larger, and the row still adds up to the
+   battery's figure for the day.
+5. Check one: the well's share is its test rate × (24 − hours down) ÷ 24,
+   over the sum of the same for every well on the battery that day. The
+   **Well allocations, daily** report for that battery and day lists each
+   well's test, share and hours down.
+6. Sign out and sign in as `pumper.north`. Open one of that user's wells
+   that is up, and its **Events** tab. Expected: **Mark down**, and no
+   **Add an event**. Choose it. Expected: a dialog with the time now, a
+   reason and comments. Mark it down as of an hour ago. Expected: the row
+   says **Down**, and the well's heading says "Down since" on every tab.
+7. Open **Events**. Expected: the well is in Down now, and the count is one
+   higher (for this user: only their wells are counted).
+8. On the well's Events tab choose **Back on** and give a time half an hour
+   ago. Expected: the row shows both times and 0.5 hours down, and the
+   heading no longer says the well is down.
+9. Open the event. Expected: **Edit times and reason** and **Delete**, and
+   nothing else. Delete it: it was only a mark.
+10. Sign in as the administrator. On a well, **Events**, choose **Add an
+    event**. Give it a summary, a category, a down time two days ago, a
+    back-on time yesterday, what failed and a depth. Save, open it, and
+    choose **Add a day** twice. Expected: the daily log in date order.
+11. Close a period on a battery (step 12), then add an event on one of its
+    wells with downtime inside the closed days. Expected: the event's page
+    says which days are in a closed period and were left as they were.
+    On the battery's Production page choose **Recalculate** with closed
+    days included (step 14). Expected: the note is gone and the days show
+    the hours down.
+12. Open **Reports**. Expected: **Downtime** and **Well events** under
+    Wells, thirty-two reports in all. Run Downtime for the last thirty
+    days. Expected: each well that was down, its hours and the percent of
+    the range, with a subtotal per lease.
+13. Open **Setup**, **Lists**. Expected: **Event reasons** and **Event
+    statuses**. Add a reason. Expected: it is offered in Mark down.
+
+Three things to know:
+
+- A time is the time on the clock where the well is, as typed. Nothing
+  converts it. A time more than five minutes ahead of the server's clock is
+  refused as not having come yet, so a server whose clock is hours behind
+  its users' refuses "now" until it catches up.
+- An event never changes a closed day. Someone who may close periods has
+  the days worked out again when that is wanted.
+- A well tested for a full 24 hours on a day is taken as up all that day,
+  whatever its events say; and a well whose status is not a producing one
+  is handled by its status, as before.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
