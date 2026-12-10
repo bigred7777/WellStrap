@@ -9,7 +9,7 @@ import { apiDownload, apiFetch } from '@/lib/api/client'
  *   POST /api/app/reports/download  the same report as an Excel workbook
  */
 
-export const reportGroups = { wells: 1, downhole: 2, wellProduction: 3, batteryProduction: 4, injection: 5 } as const
+export const reportGroups = { wells: 1, downhole: 2, wellProduction: 3, batteryProduction: 4, injection: 5, jobCosts: 6 } as const
 export type ReportGroupValue = (typeof reportGroups)[keyof typeof reportGroups]
 
 export const reportDates = { none: 0, asOf: 1, day: 2, range: 3, monthRange: 4 } as const

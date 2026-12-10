@@ -138,6 +138,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **7 Field entry and starter roles** | A permission for what a pumper enters on a well, and four roles every tenant starts with |
 | **8 Reports** | The Reports page: thirty reports on wells, downhole records, well production, battery production and injection, on screen, printed, or as a workbook. Detailed in `2026-12-09-wellstrap-stage-8-reports-design.md` |
 | **9 Well events and downtime** | What happened to a well: when it went down and came back on, why, what failed and the work day by day; a pumper's mark down and back on; and allocation that gives a well down for part of a day a smaller share. Detailed in `2026-12-09-wellstrap-stage-9-well-events-design.md` |
+| **10 Job costs and AFE** | What a job cost: cost lines against the days of an event's log, expense items and service companies, an AFE on the event with spent, remaining and over, three reports, and a permission without which no amount is sent. Detailed in `2026-12-10-wellstrap-stage-10-job-costs-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -283,8 +284,14 @@ provides.
   back on with the field entry permission, and allocation by the part of
   the day a well was up. Recording a status change still needs "Edit
   wells".
-- Left for a stage 10: the costs of a job (expense items, service
-  companies, AFE), which hang off the days of the log.
+- Stage 10 is built: job costs against the days of an event's log, an AFE
+  on the event, expense items and service companies, and three reports
+  (thirty-five in all). Amounts are seen only with the Job costs
+  permission.
+- Left for later: a currency, invoices and vendor tickets, approval and
+  supplements of an AFE, an AFE broken down by expense item, costs that
+  are not part of a well event (lease-level expenses), and export to an
+  accounting system.
 - Not built: run time (cycle timers), pumping unit inspections, a lease's
   "maximum days down" limit, and downtime for batteries, compressors or
   surface pumps.

@@ -104,6 +104,8 @@ describe('EventsTab', () => {
     await userEvent.type(within(dialog).getByLabelText('Work started'), '2026-06-02')
     await userEvent.type(within(dialog).getByLabelText('What failed'), 'Insert pump')
     await userEvent.type(within(dialog).getByLabelText('Depth (ft)'), '5848')
+    expect(within(within(dialog).getByLabelText('Expense class')).getAllByRole('option').map((x) => x.textContent)).toEqual(['Not set', 'Lease operating expense', 'Workover', 'Capital'])
+    await userEvent.selectOptions(within(dialog).getByLabelText('Expense class'), 'Workover')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     await waitFor(() => expect(sent).toHaveLength(1))
@@ -111,7 +113,7 @@ describe('EventsTab', () => {
       method: 'POST', path: 'well-1',
       body: {
         category: 1, summary: 'Pump change', reasonId: null, statusId: null, downFrom: null, backOn: null, workStarted: '2026-06-02', workEnded: null,
-        contractor: null, whatFailed: 'Insert pump', failureCause: null, failureDepth: 5848, comments: null,
+        contractor: null, whatFailed: 'Insert pump', failureCause: null, failureDepth: 5848, comments: null, expenseClass: 2,
       },
     })
   })

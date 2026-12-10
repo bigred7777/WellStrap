@@ -54,7 +54,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             CanAddTests = demoWells.Count > 0 && !await _testLoader.AnyEntriesAsync(demoWells),
             CanAddAllocations = await _production.AnyAsync() && !await _allocationDays.AnyAsync(),
             CanAddSurveys = demoWells.Count > 0 && !await SurveyLoader.AnySurveysAsync(demoWells),
-            CanAddEvents = demoWells.Count > 0 && !await EventLoader.AnyEventsAsync(demoWells)
+            CanAddEvents = demoWells.Count > 0 && !await EventLoader.AnyEventsAsync(demoWells),
+            CanAddCosts = demoWells.Count > 0 && !await CostLoader.AnyCostsAsync(demoWells) && (await CostLoader.ReadJobsAsync(demoWells)).Count > 0
         };
     }
 
@@ -83,6 +84,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await AddTestsToDemoWellsAsync(today);
         await AddEventsToDemoWellsAsync();
         await AddGaugingToDemoBatteriesAsync(today);
+        await AddCostsToDemoJobsAsync(await _detailLoader.GetDemoWellIdsAsync());
     }
 
     public async Task AddAllocationsAsync()
@@ -195,6 +197,47 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         }
 
         await AddEventsToDemoWellsAsync();
+    }
+
+    private DemoCostLoader CostLoader => LazyServiceProvider.GetRequiredService<DemoCostLoader>();
+
+    public async Task AddCostsAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        if (await CostLoader.AnyCostsAsync(demoWells))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.CostsAlreadyLoaded);
+        }
+
+        if (await AddCostsToDemoJobsAsync(demoWells) == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoJobs);
+        }
+    }
+
+    /// <summary>Plans the costs from the demo wells' rig jobs as the tenant has them now. Answers how many jobs there were.</summary>
+    private async Task<int> AddCostsToDemoJobsAsync(System.Collections.Generic.List<Guid> demoWells)
+    {
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        var jobs = await CostLoader.ReadJobsAsync(demoWells);
+        if (jobs.Count > 0)
+        {
+            // With no jobs nothing is written, not even the service companies.
+            await CostLoader.LoadAsync(DemoCostPlanBuilder.Build(jobs));
+        }
+
+        return jobs.Count;
     }
 
     /// <summary>Plans the events from the demo wells as the tenant has them now, and from the time it is now.</summary>

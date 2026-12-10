@@ -7,6 +7,8 @@ import { useWell } from '../api'
 import { Section, TabState } from '../detail/Section'
 import { formatDate, wellName } from '../format'
 import { categoryLabels, useWellEvents } from './api'
+import { useWellCostTotals } from './costs/api'
+import { money } from './costs/format'
 import { EventDialog } from './EventDialog'
 import { formatHours, formatTime } from './format'
 import { BackOnDialog, MarkDownDialog } from './MarkDialogs'
@@ -21,6 +23,9 @@ export function EventsTab() {
   const close = () => setOpen(null)
   const well = useWell(wellId).data
   const query = useWellEvents(wellId)
+  // What each event has cost, for someone who holds Job costs; nobody else asks.
+  const canSeeCosts = usePermission('WellStrap.JobCosts')
+  const totals = new Map((useWellCostTotals(wellId, canSeeCosts).data ?? []).map((x) => [x.eventId, x.total]))
 
   if (!query.data) {
     return <TabState isPending={query.isPending} error={query.error} />
@@ -62,6 +67,7 @@ export function EventsTab() {
               <TableHead>Down from</TableHead>
               <TableHead>Back on</TableHead>
               <TableHead className="text-right">Hours down</TableHead>
+              {canSeeCosts && <TableHead className="text-right">Cost</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -81,6 +87,7 @@ export function EventsTab() {
                   {x.isDown ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">Down</span> : formatTime(x.backOn)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{formatHours(x.hoursDown)}</TableCell>
+                {canSeeCosts && <TableCell className="text-right tabular-nums">{totals.has(x.id) ? money(totals.get(x.id)!) : ''}</TableCell>}
               </TableRow>
             ))}
           </TableBody>

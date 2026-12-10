@@ -12,7 +12,8 @@ namespace WellheadDynamics.WellStrap.Wells;
 public record WellEventValues(
     WellEventCategory Category, string Summary, Guid? ReasonId = null, Guid? StatusId = null,
     DateTime? DownFrom = null, DateTime? BackOn = null, DateOnly? WorkStarted = null, DateOnly? WorkEnded = null,
-    string? Contractor = null, string? WhatFailed = null, string? FailureCause = null, decimal? FailureDepth = null, string? Comments = null);
+    string? Contractor = null, string? WhatFailed = null, string? FailureCause = null, decimal? FailureDepth = null, string? Comments = null,
+    ExpenseClass? ExpenseClass = null);
 
 /// <summary>The part of an event that is entered from the field: when the well went down and came back, and why.</summary>
 public record FieldEventValues(DateTime? DownFrom, DateTime? BackOn, Guid? ReasonId, string? Comments);
@@ -51,6 +52,15 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
 
     public string? Comments { get; private set; }
 
+    /// <summary>How the event's cost is budgeted, when that has been said.</summary>
+    public ExpenseClass? ExpenseClass { get; private set; }
+
+    /// <summary>The number of the approved budget for the job. Several events may carry the same one.</summary>
+    public string? AfeNumber { get; private set; }
+
+    /// <summary>The approved budget, in dollars and cents. Money: sent only to those who may see job costs.</summary>
+    public decimal? AfeAmount { get; private set; }
+
     /// <summary>The day the event was written down; its date when it has no other.</summary>
     public DateOnly Recorded { get; private set; }
 
@@ -70,7 +80,7 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public bool IsFieldOnly =>
         StatusId == null && WorkStarted == null && WorkEnded == null && Contractor == null && WhatFailed == null && FailureCause == null
-        && FailureDepth == null && _days.Count == 0;
+        && FailureDepth == null && ExpenseClass == null && AfeNumber == null && _days.Count == 0;
 
     protected WellEvent()
     {
@@ -98,6 +108,11 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
             throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.SummaryRequired);
         }
 
+        if (values.ExpenseClass != null && !Enum.IsDefined(values.ExpenseClass.Value))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.UnknownReference).WithData("Field", "expense class");
+        }
+
         if (values.WorkStarted != null && values.WorkEnded != null && values.WorkEnded < values.WorkStarted)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.WorkEndBeforeStart);
@@ -116,6 +131,7 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
         WhatFailed = Text(values.WhatFailed, WellEventConsts.MaxFailureLength);
         FailureCause = Text(values.FailureCause, WellEventConsts.MaxFailureLength);
         FailureDepth = values.FailureDepth;
+        ExpenseClass = values.ExpenseClass;
         SetField(field);
     }
 
@@ -140,6 +156,16 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
         {
             throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.BackOnBeforeDown);
         }
+    }
+
+    /// <summary>The class alone, for the demo loader: nothing else about the event changes, so nothing is allocated again.</summary>
+    internal void SetExpenseClass(ExpenseClass? expenseClass) => ExpenseClass = expenseClass;
+
+    /// <summary>Set by the job cost manager, which keeps the rules for it.</summary>
+    internal void SetAfe(string? number, decimal? amount)
+    {
+        AfeNumber = number;
+        AfeAmount = number == null ? null : amount;
     }
 
     internal WellEventDay SetDay(Guid? dayId, Guid newId, DateOnly workDate, decimal? hours, string? narrative)

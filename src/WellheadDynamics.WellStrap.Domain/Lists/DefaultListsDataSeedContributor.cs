@@ -8,6 +8,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.SettingManagement;
+using WellheadDynamics.WellStrap.JobCosts;
 using WellheadDynamics.WellStrap.Settings;
 using WellheadDynamics.WellStrap.Wells;
 
@@ -30,6 +31,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly IGuidGenerator _guids;
     private readonly ICurrentTenant _currentTenant;
     private readonly ISettingManager _settings;
+    private readonly IRepository<ExpenseItem, Guid> _expenseItems;
 
     public DefaultListsDataSeedContributor(
         IRepository<CompletionStatus, Guid> statuses,
@@ -42,8 +44,10 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         IRepository<ListItem, Guid> items,
         IGuidGenerator guids,
         ICurrentTenant currentTenant,
-        ISettingManager settings)
+        ISettingManager settings,
+        IRepository<ExpenseItem, Guid> expenseItems)
     {
+        _expenseItems = expenseItems;
         _settings = settings;
         _statuses = statuses;
         _classes = classes;
@@ -145,6 +149,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             await SeedDetailListsAsync(context.TenantId);
             await SeedGaugingListsAsync(context.TenantId);
             await SeedEventListsAsync(context.TenantId.Value);
+            await SeedExpenseItemsAsync(context.TenantId.Value);
         }
     }
 
@@ -222,6 +227,37 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
 
     /// <summary>What can happen to a load hauled from a tank.</summary>
     public static readonly string[] DefaultRunTicketDispositions = { "Sale", "Transfer", "Skim", "Disposal", "Other" };
+
+    /// <summary>What work on a well is spent on, with a made-up accounting code for each.</summary>
+    public static readonly (string Name, string Code)[] DefaultExpenseItems =
+    {
+        ("Rig time", "8310"), ("Downhole pump", "8320"), ("Rods", "8322"), ("Tubing", "8324"), ("Tubing anchor or packer", "8326"),
+        ("Wellhead and surface equipment", "8330"), ("Pumping unit repair", "8332"), ("Electrical", "8334"), ("Flowline and fittings", "8336"),
+        ("Chemicals", "8340"), ("Hot oil", "8342"), ("Trucking", "8350"), ("Water hauling", "8352"), ("Roustabout labour", "8360"),
+        ("Wireline", "8362"), ("Cementing", "8364"), ("Rental tools", "8370"), ("Fishing tools", "8372"), ("Supervision", "8390"), ("Other", "8399")
+    };
+
+    /// <summary>A tenant is given the expense items once; they are its own afterwards.</summary>
+    private async Task SeedExpenseItemsAsync(Guid tenantId)
+    {
+        if (await _settings.GetOrNullForTenantAsync(WellStrapSettings.ExpenseItemsOffered, tenantId, fallback: false) == "true")
+        {
+            return;
+        }
+
+        var existing = (await _expenseItems.GetListAsync()).Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var order = 0;
+        foreach (var (name, code) in DefaultExpenseItems)
+        {
+            order += 10;
+            if (!existing.Contains(name))
+            {
+                await _expenseItems.InsertAsync(new ExpenseItem(_guids.Create(), name, code, tenantId) { SortOrder = order });
+            }
+        }
+
+        await _settings.SetForTenantAsync(tenantId, WellStrapSettings.ExpenseItemsOffered, "true");
+    }
 
     /// <summary>Why a well goes down or is worked on.</summary>
     public static readonly string[] DefaultEventReasons =

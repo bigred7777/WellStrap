@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
+using WellheadDynamics.WellStrap.JobCosts;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Production;
 
@@ -24,11 +25,13 @@ public class WellEventManager : DomainService
     private readonly IRepository<Well, Guid> _wells;
     private readonly DowntimeReader _downtime;
     private readonly AllocationTriggers _allocation;
+    private readonly IRepository<EventCost, Guid> _costs;
 
     public WellEventManager(
         IRepository<WellEvent, Guid> events, IRepository<ListItem, Guid> items, IRepository<Well, Guid> wells, DowntimeReader downtime,
-        AllocationTriggers allocation)
+        AllocationTriggers allocation, IRepository<EventCost, Guid> costs)
     {
+        _costs = costs;
         _downtime = downtime;
         _allocation = allocation;
         _events = events;
@@ -86,8 +89,19 @@ public class WellEventManager : DomainService
         await UpdateFieldAsync(e, new FieldEventValues(e.DownFrom, backOn, e.ReasonId, string.Join("\n", said)));
     }
 
-    public async Task DeleteAsync(WellEvent e)
+    /// <summary>
+    /// Removes the event with its log. Its cost lines go with it, which only someone who may edit job
+    /// costs may cause: for anyone else an event that has costs is refused, saying how many.
+    /// </summary>
+    public async Task DeleteAsync(WellEvent e, bool mayRemoveCosts)
     {
+        var costs = await _costs.GetListAsync(x => x.WellEventId == e.Id);
+        if (costs.Count > 0 && !mayRemoveCosts)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.JobCosts.EventHasCosts).WithData("Count", costs.Count);
+        }
+
+        await _costs.DeleteManyAsync(costs, autoSave: true);
         await _events.DeleteAsync(e, autoSave: true);
         await DowntimeChangedAsync(e.WellId, Interval(e), null);
     }
@@ -121,8 +135,16 @@ public class WellEventManager : DomainService
         return day;
     }
 
-    public async Task RemoveDayAsync(WellEvent e, Guid dayId)
+    /// <summary>Removes a line of the log, and its cost lines with it when the caller may remove those.</summary>
+    public async Task RemoveDayAsync(WellEvent e, Guid dayId, bool mayRemoveCosts)
     {
+        var costs = await _costs.GetListAsync(x => x.WellEventDayId == dayId);
+        if (costs.Count > 0 && !mayRemoveCosts)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.JobCosts.DayHasCosts).WithData("Count", costs.Count);
+        }
+
+        await _costs.DeleteManyAsync(costs, autoSave: true);
         e.RemoveDay(dayId);
         await _events.UpdateAsync(e, autoSave: true);
     }

@@ -93,6 +93,12 @@ public class WellEventDetailDto : WellEventDto
     public decimal? FailureDepth { get; set; }
     public string? Comments { get; set; }
 
+    /// <summary>How the event's cost is budgeted. Not money: seen and set with the rest of the event.</summary>
+    public ExpenseClass? ExpenseClass { get; set; }
+
+    /// <summary>The number of the job's approved budget: a reference. Its amount is with the job costs, for those who may see them.</summary>
+    public string? AfeNumber { get; set; }
+
     /// <summary>The daily log, in the order the work was done.</summary>
     public List<WellEventDayDto> Days { get; set; } = new();
 
@@ -139,6 +145,8 @@ public class SaveWellEventDto
 
     [StringLength(WellConsts.MaxCommentsLength)]
     public string? Comments { get; set; }
+
+    public ExpenseClass? ExpenseClass { get; set; }
 }
 
 /// <summary>The part of an event entered from the field.</summary>

@@ -68,7 +68,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
             "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail",
-            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests", "POST /api/app/demo-data/allocations", "POST /api/app/demo-data/surveys", "POST /api/app/demo-data/events",
+            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests", "POST /api/app/demo-data/allocations", "POST /api/app/demo-data/surveys", "POST /api/app/demo-data/events", "POST /api/app/demo-data/costs",
             "GET /api/app/battery-equipment/{id}",
             "POST /api/app/battery-equipment/{id}/tank", "PUT /api/app/battery-equipment/{id}/tank/{tankId}",
             "DELETE /api/app/battery-equipment/{id}/tank/{tankId}",
@@ -86,10 +86,18 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/production/{id}/well-month", "POST /api/app/production/{id}/recalculate",
             "GET /api/app/user-access", "GET /api/app/user-access/{id}", "PUT /api/app/user-access/{id}",
             "POST /api/app/user-access/preview", "GET /api/app/user-access/mine",
+            "GET /api/app/job-cost-lists/expense-items", "POST /api/app/job-cost-lists/expense-item", "PUT /api/app/job-cost-lists/{id}/expense-item",
+            "DELETE /api/app/job-cost-lists/{id}/expense-item",
+            "GET /api/app/job-cost-lists/service-companies", "POST /api/app/job-cost-lists/service-company", "PUT /api/app/job-cost-lists/{id}/service-company",
+            "DELETE /api/app/job-cost-lists/{id}/service-company",
             "GET /api/app/well-events", "GET /api/app/well-events/{id}", "GET /api/app/well-events/{id}/for-well",
             "POST /api/app/well-events/{id}", "PUT /api/app/well-events/{id}", "PUT /api/app/well-events/{id}/field", "DELETE /api/app/well-events/{id}",
             "POST /api/app/well-events/{id}/mark-down", "POST /api/app/well-events/{id}/mark-back-on",
-            "POST /api/app/well-events/{id}/day", "PUT /api/app/well-events/{id}/day/{dayId}", "DELETE /api/app/well-events/{id}/day/{dayId}"
+            "POST /api/app/well-events/{id}/day", "PUT /api/app/well-events/{id}/day/{dayId}", "DELETE /api/app/well-events/{id}/day/{dayId}",
+            // A cost is added to a day of the event's log, so the id after "cost" is the day's on POST and the cost's on PUT and DELETE.
+            "GET /api/app/job-costs/{id}", "GET /api/app/job-costs/{id}/for-well", "POST /api/app/job-costs/{id}/set-afe",
+            "POST /api/app/job-costs/{id}/cost/{dayId}", "PUT /api/app/job-costs/{id}/cost/{costId}", "DELETE /api/app/job-costs/{id}/cost/{costId}",
+            "POST /api/app/job-costs/{id}/copy-day"
         };
 
         var missing = expected.Where(x => !actual.Contains(x)).ToList();

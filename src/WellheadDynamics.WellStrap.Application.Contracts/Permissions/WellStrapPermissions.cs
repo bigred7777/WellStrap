@@ -47,6 +47,16 @@ public static class WellStrapPermissions
         public const string Default = GroupName + ".Production";
     }
 
+    /// <summary>Tenant side. What work on a well cost. Money is not for everyone who can see a well.</summary>
+    public static class JobCosts
+    {
+        /// <summary>See cost lines, AFE amounts and every total; run the cost reports.</summary>
+        public const string Default = GroupName + ".JobCosts";
+
+        /// <summary>Add, change and delete cost lines, and set an event's AFE.</summary>
+        public const string Edit = Default + ".Edit";
+    }
+
     /// <summary>Tenant side. Load demo data into the tenant.</summary>
     public const string DemoData = GroupName + ".DemoData";
 }

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Perforations, plugs, formations and fluid levels</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;margin:0}.facts dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b}.facts dd{margin:0}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.ded{background:#dbeafe;color:#1e40af}.tabs{margin:6px 0 14px}.check{display:flex;gap:8px;align-items:center;font-size:13px;margin:3px 0}.check input{width:auto}.tree{margin-left:22px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.strhead{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;margin-bottom:6px}.strhead span{color:#64748b;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 2A, drawn after the stage was built, from the built screens. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Setup</a> <a href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <div class="bar"><h1>Mesa Verde Unit # 5</h1><span class="badge done">Active</span></div>
+  <div class="note" style="border:1px solid #fde68a;border-radius:8px;margin-bottom:10px">2 things look wrong with this well's records: a perforation below the plug-back depth, and tubing set below the casing shoe. <a href="#">Show them</a></div>
+  <div class="tabs"><a  href="#">Overview</a> <a  href="#">Schematic</a> <a  href="#">Strings</a> <a href="#">Hole and cement</a> <a class="on" href="#">Perforations</a> <a href="#">Plugs and junk</a> <a href="#">Formations</a> <a href="#">Fluid levels</a></div>
+  <h2>Perforations tab</h2>
+  <div class="card" style="padding:8px 12px">
+    <div class="bar" style="margin:4px 0 8px"><b>Completion 1 · San Andres</b><button class="btn primary small" style="margin-left:auto">Add a perforation</button></div>
+    <table>
+      <thead><tr><th class="r">Top (ft)</th><th class="r">Bottom (ft)</th><th>Formation</th><th>Opened</th><th>Closed</th><th class="r">Shots per foot</th><th>Comments</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td class="r">5,990</td><td class="r">6,040</td><td>San Andres</td><td>Aug 20, 2019</td><td></td><td class="r">4</td><td></td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td class="r">6,090</td><td class="r">6,120</td><td>San Andres</td><td>Jun 14, 2011</td><td>Aug 18, 2019</td><td class="r">2</td><td>Squeezed.</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div>
+      <h2>Plugs and junk tab</h2>
+      <div class="card" style="padding:8px 12px">
+        <table>
+          <thead><tr><th>Type</th><th class="r">Top (ft)</th><th class="r">Bottom (ft)</th><th>Set</th><th>Removed</th></tr></thead>
+          <tbody>
+            <tr><td>Cast iron bridge plug</td><td class="r">6,070</td><td class="r">6,072</td><td>Aug 18, 2019</td><td></td></tr>
+            <tr><td>Fill</td><td class="r">6,160</td><td class="r">6,180</td><td>Mar 3, 2022</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Formations tab</h2>
+      <div class="card" style="padding:8px 12px">
+        <table>
+          <thead><tr><th>Formation</th><th class="r">Top (ft)</th><th class="r">Bottom (ft)</th><th>Comments</th></tr></thead>
+          <tbody>
+            <tr><td>Yates</td><td class="r">2,110</td><td class="r">2,480</td><td></td></tr>
+            <tr><td>Grayburg</td><td class="r">4,420</td><td class="r">4,700</td><td></td></tr>
+            <tr><td>San Andres</td><td class="r">4,700</td><td class="r"></td><td>From logs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:6px">
+    <div>
+      <h2>Hole and cement tab</h2>
+      <div class="card" style="padding:8px 12px">
+        <table>
+          <thead><tr><th>Record</th><th class="r">Top (ft)</th><th class="r">Bottom (ft)</th><th>Detail</th></tr></thead>
+          <tbody>
+            <tr><td>Hole section</td><td class="r">0</td><td class="r">500</td><td>12.25 in</td></tr>
+            <tr><td>Hole section</td><td class="r">500</td><td class="r">6,240</td><td>7.875 in</td></tr>
+            <tr><td>Cement</td><td class="r">0</td><td class="r">500</td><td>Surface casing · circulated · 240 sacks</td></tr>
+            <tr><td>Cement</td><td class="r">3,800</td><td class="r">6,240</td><td>Production casing · bond log · 610 sacks</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Fluid levels tab</h2>
+      <div class="card" style="padding:8px 12px">
+        <table>
+          <thead><tr><th>Date</th><th class="r">Depth to fluid (ft)</th><th>Kind</th><th>Stable</th><th>Comments</th></tr></thead>
+          <tbody>
+            <tr><td>Dec 2, 2026</td><td class="r">4,180</td><td>Producing</td><td>Yes</td><td>Shot after pump change</td></tr>
+            <tr><td>Jun 3, 2026</td><td class="r">2,960</td><td>Static</td><td>No</td><td>Shut in 72 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Each kind of downhole record has a tab of its own with the same Add, Edit and Delete. The banner at the top lists records that contradict each other; a tab with something to look at carries a count.</p>
+</main></body></html>

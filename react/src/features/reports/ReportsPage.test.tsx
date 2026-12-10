@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { ReportsPage } from './ReportsPage'
-import { answerReports, canReport } from './testData'
+import { reportGroups } from './api'
+import { answerReports, canReport, info, reportList } from './testData'
 
 describe('ReportsPage', () => {
   it('lists the reports by group, in the order people reach for them, each with what it is', async () => {
@@ -19,6 +20,23 @@ describe('ReportsPage', () => {
     expect(battery.getAllByRole('link').map((x) => x.textContent)).toEqual(['Daily production', 'Stock on hand'])
     expect(battery.getByRole('link', { name: 'Daily production' })).toHaveAttribute('href', '/reports/daily-production')
     expect(battery.getByText("Each battery's oil, water and gas per day, with comments.")).toBeInTheDocument()
+  })
+
+  it('puts the job cost reports, when the server lists them, in a group of their own after Wells', async () => {
+    answerReports()
+    server.use(
+      http.get('*/api/app/reports', () =>
+        HttpResponse.json([
+          ...reportList(),
+          info('job-cost-summary', { group: reportGroups.jobCosts, title: 'Job cost summary', description: "Each job's AFE, what it has cost and what remains." }),
+        ]),
+      ),
+    )
+    renderWithProviders(<ReportsPage />, { ...canReport, route: '/reports' })
+
+    const groups = await screen.findAllByRole('region')
+    expect(groups.map((x) => x.getAttribute('aria-label'))).toEqual(['Battery production', 'Well production', 'Injection', 'Wells', 'Job costs', 'Downhole'])
+    expect(within(groups[4]).getByRole('link', { name: 'Job cost summary' })).toHaveAttribute('href', '/reports/job-cost-summary')
   })
 
   it('finds a report by its title or by what it says it is', async () => {

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: A well's overview</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px;margin:0}.facts dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#64748b}.facts dd{margin:0}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.ded{background:#dbeafe;color:#1e40af}.tabs{margin:6px 0 14px}.check{display:flex;gap:8px;align-items:center;font-size:13px;margin:3px 0}.check input{width:auto}.tree{margin-left:22px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.strhead{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;margin-bottom:6px}.strhead span{color:#64748b;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 1B, drawn after the stage was built, from the built screens. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Setup</a> <a href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <a href="#" class="sub">← Wells</a>
+  <div class="bar" style="margin-top:4px"><h1>Mesa Verde Unit # 7</h1><span class="badge none">Shut-in</span><span class="sub mono">API 30-015-41207</span></div>
+  <p class="sub" style="margin-top:-8px">Caprock Ridge Energy</p>
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Identification</h2><button class="btn small" style="margin-left:auto">Edit identification</button></div>
+    <dl class="facts"><div><dt>Lease</dt><dd>Mesa Verde Unit</dd></div><div><dt>Well number</dt><dd>7</dd></div><div><dt>API number</dt><dd>30-015-41207</dd></div><div><dt>County, state</dt><dd>Eddy, NM</dd></div></dl>
+  </div>
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Wellbore 1</h2><button class="btn small" style="margin-left:auto">Edit</button></div>
+    <dl class="facts"><div><dt>Type</dt><dd>Vertical</dd></div><div><dt>Total depth</dt><dd>6,240 ft</dd></div><div><dt>Plug-back depth</dt><dd>6,180 ft</dd></div><div><dt>Ground elevation</dt><dd>3,412 ft</dd></div></dl>
+  </div>
+  <div class="card">
+    <div class="bar" style="margin-top:0"><h2 style="margin:0">Completion 1 · San Andres</h2><div style="margin-left:auto"><button class="btn primary small">Record a change</button> <button class="btn small">Edit</button></div></div>
+    <dl class="facts"><div><dt>Status</dt><dd><span class="badge none">Shut-in</span></dd></div><div><dt>Since</dt><dd>Nov 9, 2026</dd></div><div><dt>Class</dt><dd>Oil</dd></div><div><dt>Lift type</dt><dd>Rod pump</dd></div>
+      <div><dt>Battery</dt><dd>Mesa Verde Central</dd></div><div><dt>Route</dt><dd>North Loop</dd></div><div><dt>Foreman</dt><dd>Dana Ortiz</dd></div><div><dt>Working interest</dt><dd>87.5%</dd></div></dl>
+    <h2 style="margin:18px 0 6px;font-size:13px">History</h2>
+    <table>
+      <thead><tr><th>Effective</th><th>Status</th><th>Class</th><th>Lift</th><th>Battery</th><th>Route</th><th>Foreman</th><th>Comments</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Nov 9, 2026</td><td><span class="badge none">Shut-in</span></td><td>Oil</td><td>Rod pump</td><td>Mesa Verde Central</td><td>North Loop</td><td>Dana Ortiz</td><td>Waiting on workover.</td><td class="r"><button class="btn small">Correct</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Mar 1, 2019</td><td><span class="badge done">Active</span></td><td>Oil</td><td>Rod pump</td><td>Mesa Verde Central</td><td>North Loop</td><td>Dana Ortiz</td><td></td><td class="r"><button class="btn small">Correct</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Jun 14, 2011</td><td><span class="badge done">Active</span></td><td>Oil</td><td>Flowing</td><td>Mesa Verde Central</td><td>North Loop</td><td>Sam Reyes</td><td>First production.</td><td class="r"><button class="btn small">Correct</button> <button class="btn small">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2 style="margin-top:24px">Recording a change</h2>
+  <div class="dialogs">
+    <div class="dialog">
+      <h3>Record a change · Completion 1</h3>
+      <p class="desc">What changed, and from which day. The rows before it are kept as history.</p>
+      <div class="field"><label>Effective date</label><input value="12/01/2026"></div>
+      <div class="row2"><div class="field"><label>Status</label><select><option>Active</option></select></div><div class="field"><label>Lift type</label><select><option>Rod pump</option></select></div></div>
+      <div class="row2"><div class="field"><label>Battery</label><select><option>Mesa Verde Central</option></select></div><div class="field"><label>Route</label><select><option>North Loop</option></select></div></div>
+      <div class="field"><label>Comments</label><input value="Back on after pump change."></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    </div>
+    <div><p class="caption" style="margin-top:0"><b>Record a change</b> adds a row from a date on. <b>Correct</b> fixes a row that was entered wrong, without making history of the mistake. A well's status, battery, route and people are never overwritten: what they were on any past day can always be read back.</p></div>
+  </div>
+</main></body></html>

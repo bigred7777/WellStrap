@@ -918,6 +918,101 @@ Three things to know:
   whatever its events say; and a well whose status is not a producing one
   is handled by its status, as before.
 
+## 20. Job costs and AFE (stage 10)
+
+This stage adds what a job cost: lines of cost against the days of an
+event's log, an AFE (the approved budget) on the event, and three reports.
+Money is seen only by someone who holds a new permission. Stop the site,
+then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds three tables (expense items, service companies and cost
+lines) and three columns on an event (expense class, AFE number and AFE
+amount). It adds two permissions, **Job costs** and **Edit job costs**, and
+offers each tenant twenty starting expense items, once. It changes no event
+and no role: the tenant administrator holds both permissions, and a role
+made before this stage holds neither until you tick them. Expected:
+`OK   Host` and `OK   ded1`.
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Setup**. Expected: **Expense items** and **Service companies**
+   beside Lists. Open Expense items. Expected: twenty, from Rig time to
+   Other, each with a code. The codes are made up; change them to your own
+   or clear them.
+2. Open **Setup**, **Demo data**. Expected: **Add demo job costs** (after
+   the demo events of step 19 are in). Choose it and wait for the green
+   note. Open Service companies. Expected: three.
+3. Open the administration pages, **Roles**. On **Engineer** tick **Job
+   costs** and **Edit job costs**; on **Production clerk** tick **Job
+   costs**. (A tenant created from this stage on starts that way.)
+4. Open **Events**, **All**, a year back, Category Subsurface. Open an
+   event whose summary is a pump change or a tubing leak and that has a
+   daily log. Expected: under the event and its log, a **Costs** card: what
+   has been spent, and under each day of the log its lines and the day's
+   total.
+5. Check one day: add up its lines. Expected: the day's total. Add up the
+   days. Expected: Spent, and the Total row. Add up **By expense item**.
+   Expected: the same figure. A credit is in parentheses and counts as
+   less.
+6. Choose **Add a cost** on a day. Pick an expense item, type `1,250.00`,
+   save. Expected: the day's total and Spent are 1,250.00 higher. Edit the
+   line to `-200` and save. Expected: it shows as (200.00) and the totals
+   fall. Delete it.
+7. Try an amount of `0`, then `12.345`. Expected: each is refused on the
+   screen, in words, and nothing is sent.
+8. Choose **Add an AFE** (or **Edit AFE**). Give a number and an amount a
+   little above Spent. Expected: four tiles, AFE amount, Spent, Remaining
+   and Of the AFE, and a bar. Edit the AFE to an amount below Spent.
+   Expected: **Over** in red in place of Remaining, and a red bar.
+9. Open another event with a log and give it the same AFE number, typed in
+   lower case, with no amount. Expected: both events say the AFE is also on
+   one other event, and what the two have spent against the one amount.
+10. On the event choose **Edit**. Expected: **Expense class** at the foot
+    of the dialog. Set it to Workover. Expected: the event's facts show the
+    class and the AFE number.
+11. Add a day to the log (step 19). Expected: on the new day, **Copy
+    from…**. Choose it and a day to copy. Expected: that day's lines on the
+    new day. Delete the day from the log. Expected: the question says how
+    many cost lines go with it.
+12. Open the well's **Events** tab. Expected: a **Cost** column, with a
+    figure on the events that have costs.
+13. Open **Reports**. Expected: a group **Job costs** after Wells with
+    **Job cost summary**, **Costs by expense item** and **Daily job
+    costs**: thirty-five reports in all. Run the summary for the last year.
+    Expected: each job with costs or an AFE, a subtotal of Spent per lease,
+    and no total under AFE amount or Remaining (one AFE on two jobs is one
+    budget). Run Costs by expense item with subtotals by lease. Expected:
+    its total equals the summary's only when both cover the same work:
+    the summary goes by the event's date, the other two by the date of the
+    work.
+14. Sign out and sign in as `pumper.north`. Open one of that user's wells,
+    its Events tab and an event. Expected: no Cost column, no Costs card,
+    no Job costs group on Reports, and no dollar figure anywhere. The AFE
+    number and expense class, which are not money, still show.
+15. Sign in as a user with the Production clerk role. Expected: the Costs
+    card with every figure and no buttons.
+
+Three things to know:
+
+- An amount is dollars and cents and is never rounded: a line with more
+  than two decimals is refused. No currency is stored.
+- A day of the log, or an event, that has cost lines can be deleted only
+  by someone who holds Edit job costs, and the lines go with it. Deleting a
+  well removes its events and their costs.
+- An expense item or service company that is used on a cost cannot be
+  deleted. Make it inactive: it stays on the lines that have it and is no
+  longer offered.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

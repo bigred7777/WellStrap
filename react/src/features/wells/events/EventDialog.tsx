@@ -4,6 +4,7 @@ import { listKinds, useListItems } from '@/features/setup/api'
 import { numeric, RecordDialog } from '../detail/RecordDialog'
 import { numberOrNull, textOrNull } from '../format'
 import { categoryLabels, eventCategories, useSaveEvent, useSaveFieldEvent, type EventCategory, type WellEventDetail } from './api'
+import { expenseClassLabels } from './costs/api'
 import { joinTime, splitTime } from './format'
 import { TimeFields, useReasonOptions } from './MarkDialogs'
 
@@ -38,6 +39,7 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
   const [failureCause, setFailureCause] = useState(event?.failureCause ?? '')
   const [failureDepth, setFailureDepth] = useState(event?.failureDepth == null ? '' : String(event.failureDepth))
   const [comments, setComments] = useState(event?.comments ?? '')
+  const [expenseClass, setExpenseClass] = useState(event?.expenseClass == null ? '' : String(event.expenseClass))
   const statuses = useListItems(listKinds.eventStatus, !fieldOnly).data ?? []
   const reasons = useReasonOptions(event?.reasonId)
   const save = useSaveEvent(wellId)
@@ -68,6 +70,7 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
         failureCause: textOrNull(failureCause),
         failureDepth: numberOrNull(failureDepth),
         comments: field.comments,
+        expenseClass: expenseClass === '' ? null : (Number(expenseClass) as 1 | 2 | 3),
       },
       { onSuccess: onClose },
     )
@@ -136,6 +139,13 @@ export function EventDialog({ wellId, event, fieldOnly = false, onClose }: Props
             <TextField id="event-cause" label="Cause" maxLength={120} value={failureCause} onChange={setFailureCause} />
             <TextField id="event-depth" label="Depth (ft)" {...numeric} value={failureDepth} onChange={setFailureDepth} />
           </div>
+          <SelectField id="event-class" label="Expense class" value={expenseClass} onChange={setExpenseClass} empty="Not set" help="How the job's cost is budgeted.">
+            {Object.entries(expenseClassLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
           {notes}
         </>
       )}

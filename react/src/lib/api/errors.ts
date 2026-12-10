@@ -8,6 +8,7 @@ const fieldByCode: Record<string, string> = {
   'WellStrap:Lists:DuplicateName': 'name',
   'WellStrap:Lists:DuplicateCode': 'code',
   'WellStrap:Operators:DuplicateName': 'name',
+  'WellStrap:JobCosts:DuplicateName': 'name',
   'WellStrap:Leases:DuplicateName': 'name',
   'WellStrap:Batteries:DuplicateName': 'name',
   'WellStrap:Wells:InvalidApiNumber': 'apiNumber',

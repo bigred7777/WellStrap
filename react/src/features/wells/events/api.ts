@@ -63,6 +63,10 @@ export interface WellEventDetail extends WellEvent {
   failureCause: string | null
   failureDepth: number | null
   comments: string | null
+  /** How the event's cost is budgeted: 1 lease operating expense, 2 workover, 3 capital. Not money. */
+  expenseClass: 1 | 2 | 3 | null
+  /** The number of the job's approved budget. Its amount is with the job costs, for those who may see them. */
+  afeNumber: string | null
   days: EventDay[]
   /** Closed days this event's downtime covers that were left as they were. */
   closedDaysLeft: string[]
@@ -82,6 +86,7 @@ export interface EventFields {
   failureCause: string | null
   failureDepth: number | null
   comments: string | null
+  expenseClass: 1 | 2 | 3 | null
 }
 
 export type FieldEventFields = Pick<EventFields, 'downFrom' | 'backOn' | 'reasonId' | 'comments'>

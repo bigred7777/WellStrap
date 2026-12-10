@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: The job cost reports</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.afe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.afe div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}.afe b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.afe span{font-size:12px;color:#64748b}.bar2{height:8px;border-radius:999px;background:#e2e8f0;margin:12px 0 4px;overflow:hidden}.bar2 i{display:block;height:100%;background:#1d4ed8}.bar2 i.over{background:#b91c1c}.dayhead td{background:#f8fafc;font-weight:600}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}</style></head>
+<body><div class="note">Mockup for stage 10. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a  href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a  href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="#" class="sub">Reports</a><h1>Job cost summary</h1></div><div style="margin-left:auto"><button class="btn">Print</button> <button class="btn">Download Excel</button></div></div>
+  <p class="sub">One of three reports in a new group, <b>Job costs</b>, which only holders of Job costs see on the Reports page.</p>
+  <div class="card">
+    <p class="sub" style="margin:0 0 10px">May 1 to Jun 30, 2026 · 5 rows · Run Dec 10, 2026 9:12 AM</p>
+    <table>
+      <thead><tr><th>Date</th><th>Well</th><th>Summary</th><th>Class</th><th>AFE</th><th class="r">AFE amount</th><th class="r">Spent</th><th class="r">Remaining</th><th class="r">Days worked</th></tr></thead>
+      <tbody>
+        <tr><td colspan="9" class="group">Cottonwood Draw</td></tr>
+        <tr><td>Jun 9, 2026</td><td>3</td><td>Stuck pump</td><td>LOE</td><td></td><td class="r"></td><td class="r">6,905.00</td><td class="r"></td><td class="r">2</td></tr>
+        <tr><td>Jun 16, 2026</td><td>11</td><td>Hole in casing</td><td>Capital</td><td>C-0418</td><td class="r">65,000.00</td><td class="r">71,240.75</td><td class="r neg">(6,240.75)</td><td class="r">6</td></tr>
+        <tr class="sub2"><td colspan="5">Cottonwood Draw total</td><td class="r"></td><td class="r">78,145.75</td><td></td><td></td></tr>
+        <tr><td colspan="9" class="group">Mesa Verde Unit</td></tr>
+        <tr><td>May 30, 2026</td><td>5</td><td>Pump change</td><td>Workover</td><td>W-2611</td><td class="r">28,000.00</td><td class="r">13,620.00</td><td class="r">14,380.00</td><td class="r">2</td></tr>
+        <tr><td>Jun 11, 2026</td><td>7</td><td>Tubing leak</td><td>Workover</td><td>W-2611</td><td class="r">28,000.00</td><td class="r">8,320.00</td><td class="r">19,680.00</td><td class="r">2</td></tr>
+        <tr><td>Jun 24, 2026</td><td>5</td><td>Rod part</td><td>LOE</td><td></td><td class="r"></td><td class="r">4,180.50</td><td class="r"></td><td class="r">1</td></tr>
+        <tr class="sub2"><td colspan="5">Mesa Verde Unit total</td><td class="r"></td><td class="r">26,120.50</td><td></td><td></td></tr>
+        <tr class="sub2"><td colspan="5">Total</td><td class="r"></td><td class="r">104,266.25</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Remaining is each event's own AFE amount less its own costs; a job over its AFE shows in red. AFE amounts are not added up: W-2611 is one budget on two events. The other two reports are <b>Costs by expense item</b> (code, lines and amount per item, with a choice to subtotal by lease or expense class) and <b>Daily job costs</b> (each event's cost per work date with its running total).</p>
+  <p class="caption">An event is listed when its own date is in the range, with the whole of its costs, whenever the work was done. The other two reports go by the date of the work.</p>
+</main></body></html>

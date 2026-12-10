@@ -12,6 +12,7 @@ export const groupOrder: { group: ReportGroupValue; name: string }[] = [
   { group: reportGroups.wellProduction, name: 'Well production' },
   { group: reportGroups.injection, name: 'Injection' },
   { group: reportGroups.wells, name: 'Wells' },
+  { group: reportGroups.jobCosts, name: 'Job costs' },
   { group: reportGroups.downhole, name: 'Downhole' },
 ]
 

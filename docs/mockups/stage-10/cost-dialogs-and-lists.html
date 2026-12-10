@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Entering a cost, the AFE, and the two lists</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0}.afe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.afe div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}.afe b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.afe span{font-size:12px;color:#64748b}.bar2{height:8px;border-radius:999px;background:#e2e8f0;margin:12px 0 4px;overflow:hidden}.bar2 i{display:block;height:100%;background:#1d4ed8}.bar2 i.over{background:#b91c1c}.dayhead td{background:#f8fafc;font-weight:600}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:8px}textarea{width:100%;min-height:48px;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:inherit}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}</style></head>
+<body><div class="note">Mockup for stage 10. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a  href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a  href="#">Reports</a> <a class="on" href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+  <h2>The two dialogs on an event</h2>
+  <div class="dialogs">
+    <div class="dialog">
+      <h3>Add a cost · Jun 2, 2026</h3>
+      <p class="desc">Pump change · Mesa Verde Unit # 5</p>
+      <div class="field"><label>Expense item</label><select><option>Downhole pump</option></select></div>
+      <div class="field"><label>Amount</label><input class="num" value="6,480.00"><div class="hint">Dollars and cents. A negative amount is a credit.</div></div>
+      <div class="field"><label>Service company</label><select><option>Permian Pump &amp; Supply</option></select></div>
+      <div class="field"><label>Comment</label><input value="1.5 in insert pump"></div>
+      <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    </div>
+    <div class="dialog">
+      <h3>AFE · Pump change</h3>
+      <p class="desc">The approved budget for this job. Give the same number on every event the AFE covers.</p>
+      <div class="field"><label>AFE number</label><input value="W-2611"></div>
+      <div class="field"><label>AFE amount</label><input class="num" value="28,000.00"></div>
+      <div class="actions"><button class="btn left">Remove AFE</button><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    </div>
+  </div>
+  <p class="caption">Expense class (lease operating expense, workover, capital) is chosen in the event's own Edit dialog, beside category, reason and status. It is not money, so it needs Edit wells, not Edit job costs.</p>
+
+  <h2 style="margin-top:28px">Setup: Expense items</h2>
+  <div class="card" style="padding:8px 12px">
+    <div class="bar" style="margin:4px 0 8px"><b>Expense items</b><button class="btn primary" style="margin-left:auto">Add an expense item</button></div>
+    <table>
+      <thead><tr><th>Name</th><th>Code</th><th>Active</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Rig time</td><td>8310</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Downhole pump</td><td>8320</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Rods</td><td>8322</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Tubing</td><td>8324</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Chemicals</td><td>8340</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Trucking</td><td>8350</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td class="muted">Wireline (old contract)</td><td class="muted">8361</td><td class="muted">No</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">A new tenant starts with about twenty. The code is the operator's own accounting code and is optional. An item used on a cost line cannot be deleted; it can be made inactive, and then it is no longer offered.</p>
+
+  <h2 style="margin-top:28px">Setup: Service companies</h2>
+  <div class="card" style="padding:8px 12px">
+    <div class="bar" style="margin:4px 0 8px"><b>Service companies</b><button class="btn primary" style="margin-left:auto">Add a service company</button></div>
+    <table>
+      <thead><tr><th>Name</th><th>Short name</th><th>Vendor number</th><th>Phone</th><th>Active</th><th class="r">Actions</th></tr></thead>
+      <tbody>
+        <tr><td>Llano Well Service</td><td>Llano</td><td>V-10442</td><td>(575) 555-0142</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>Permian Pump &amp; Supply</td><td>PPS</td><td>V-10518</td><td>(432) 555-0177</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        <tr><td>High Plains Hot Oil</td><td>HP Hot Oil</td><td></td><td>(575) 555-0109</td><td>Yes</td><td class="r"><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">A new tenant starts with none. Both pages need Setup, like every other list.</p>
+</main></body></html>

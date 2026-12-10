@@ -41,6 +41,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["ITenantAdminAppService.*"] = "Host-side tenant administration: no wells there.",
         ["IDemoDataAppService.*"] = "Loads demo data for the whole tenant; its own permission.",
         ["IUserAccessAppService.*"] = "Manages the limits themselves; needs the permission to edit users, or is the user's own limit.",
+        ["IJobCostListsAppService.*"] = "Expense items and service companies: names for pickers, and Setup to change.",
         ["IReportsAppService.*"] = "Takes a report's key, not a record's id. Every report is held to the user's access by EveryReportTests, and the list of choices by ReportsAppServiceTests.",
         ["IWellsAppService.CreateAsync"] = "Creates; refused outside one's access by its own rule (WellsAccessTests)."
     };
@@ -58,14 +59,16 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IProductionAppService.GetWellMonthAsync"] = "well",
         ["IWellEventsAppService.GetForWellAsync"] = "well",
         ["IWellEventsAppService.CreateAsync"] = "well",
-        ["IWellEventsAppService.MarkDownAsync"] = "well"
+        ["IWellEventsAppService.MarkDownAsync"] = "well",
+        ["IJobCostsAppService.GetForWellAsync"] = "well"
     };
 
     private static readonly Dictionary<string, string> IdOfService = new()
     {
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
-        ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event"
+        ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
+        ["IJobCostsAppService"] = "event"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>

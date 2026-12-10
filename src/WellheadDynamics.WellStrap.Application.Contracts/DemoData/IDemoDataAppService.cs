@@ -27,6 +27,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when there are demo wells and none of them has a well event yet.</summary>
     public bool CanAddEvents { get; set; }
+
+    /// <summary>True when the demo wells have rig jobs (events with a log of two days or more) and none of them has a cost.</summary>
+    public bool CanAddCosts { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -59,4 +62,10 @@ public interface IDemoDataAppService : IApplicationService
     /// days their downtime covers are allocated again. Refused when any demo well already has an event.
     /// </summary>
     Task AddEventsAsync();
+
+    /// <summary>
+    /// Adds costs to the demo wells' rig jobs: three to six lines a day, about a dozen AFEs of which two
+    /// are overspent, and three service companies. Refused when the demo wells already have costs.
+    /// </summary>
+    Task AddCostsAsync();
 }

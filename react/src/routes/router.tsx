@@ -18,9 +18,11 @@ import { parseReportSearch } from '@/features/reports/search'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
+import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
 import { ListsPage } from '@/features/setup/ListsPage'
 import { OperatorsPage } from '@/features/setup/OperatorsPage'
+import { ServiceCompaniesPage } from '@/features/setup/ServiceCompaniesPage'
 import { SetupLayout } from '@/features/setup/SetupLayout'
 import { TenantsPage } from '@/features/tenants/TenantsPage'
 import { UsersPage } from '@/features/users/UsersPage'
@@ -199,7 +201,9 @@ const listsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup
 
 const demoDataRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/demo-data', component: DemoDataPage })
 
-const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, demoDataRoute]
+const expenseItemsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/expense-items', component: ExpenseItemsPage })
+const serviceCompaniesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/service-companies', component: ServiceCompaniesPage })
+const setupRoutes = [operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

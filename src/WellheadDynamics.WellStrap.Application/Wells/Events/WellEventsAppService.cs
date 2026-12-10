@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
+using WellheadDynamics.WellStrap.JobCosts;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
@@ -32,12 +33,14 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
     private readonly IRepository<WellDailyAllocation, Guid> _wellDays;
     private readonly WellEventManager _manager;
     private readonly DowntimeReader _downtime;
+    private readonly JobCostManager _costs;
 
     public WellEventsAppService(
         IRepository<WellEvent, Guid> events, IRepository<Well, Guid> wells, IRepository<Lease, Guid> leases,
         IRepository<Completion, Guid> completions, IRepository<CompletionAssignment, Guid> assignments, IRepository<ListItem, Guid> items,
-        IRepository<Battery, Guid> batteries, IRepository<WellDailyAllocation, Guid> wellDays, WellEventManager manager, DowntimeReader downtime)
+        IRepository<Battery, Guid> batteries, IRepository<WellDailyAllocation, Guid> wellDays, WellEventManager manager, DowntimeReader downtime, JobCostManager costs)
     {
+        _costs = costs;
         _events = events;
         _wells = wells;
         _leases = leases;
@@ -162,7 +165,8 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         var (e, _) = await EventAsync(id);
 
         // A bare mark may be taken away by whoever could have made it; anything more is a record of the well.
-        if (e.IsFieldOnly)
+        var withCosts = await _costs.EventsWithCostsAsync(new[] { e.Id });
+        if (e.IsFieldOnly && withCosts.Count == 0)
         {
             await CheckAnyAsync(WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Delete);
         }
@@ -171,7 +175,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
             await CheckAnyAsync(WellStrapPermissions.Wells.Delete);
         }
 
-        await _manager.DeleteAsync(e);
+        await _manager.DeleteAsync(e, await MayRemoveCostsAsync());
     }
 
     [Authorize(WellStrapPermissions.Wells.Edit)]
@@ -194,9 +198,13 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
     public async Task<WellEventDetailDto> DeleteDayAsync(Guid id, Guid dayId)
     {
         var (e, _) = await EventAsync(id);
-        await _manager.RemoveDayAsync(e, dayId);
+        await _manager.RemoveDayAsync(e, dayId, await MayRemoveCostsAsync());
         return await DetailAsync(e);
     }
+
+    /// <summary>Cost lines go with what they hang on only for someone who could have removed them one by one.</summary>
+    private Task<bool> MayRemoveCostsAsync() =>
+        LazyServiceProvider.LazyGetRequiredService<Volo.Abp.Authorization.Permissions.IPermissionChecker>().IsGrantedAsync(WellStrapPermissions.JobCosts.Edit);
 
     /// <summary>The event, if it is on a well the caller can see. Otherwise it is as if it were not there.</summary>
     private async Task<(WellEvent Event, Well Well)> EventAsync(Guid id)
@@ -223,7 +231,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
 
     private static WellEventValues ToValues(SaveWellEventDto x) => new(
         x.Category, x.Summary, x.ReasonId, x.StatusId, x.DownFrom, x.BackOn, x.WorkStarted, x.WorkEnded, x.Contractor, x.WhatFailed, x.FailureCause,
-        x.FailureDepth, x.Comments);
+        x.FailureDepth, x.Comments, x.ExpenseClass);
 
     private async Task<List<WellEventDto>> MapAsync(IReadOnlyList<WellEvent> events)
     {
@@ -241,13 +249,15 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         dto.FailureCause = e.FailureCause;
         dto.FailureDepth = e.FailureDepth;
         dto.Comments = e.Comments;
+        dto.ExpenseClass = e.ExpenseClass;
+        dto.AfeNumber = e.AfeNumber;
         dto.Days = e.Days.OrderBy(x => x.WorkDate)
             .Select(x => new WellEventDayDto { Id = x.Id, WorkDate = x.WorkDate, Hours = x.Hours, Narrative = x.Narrative }).ToList();
         dto.ClosedDaysLeft = await ClosedDaysLeftAsync(e);
         return dto;
     }
 
-    private record Names(Dictionary<Guid, string> Wells, Dictionary<Guid, string?> Routes, Dictionary<Guid, string> Items);
+    private record Names(Dictionary<Guid, string> Wells, Dictionary<Guid, string?> Routes, Dictionary<Guid, string> Items, HashSet<Guid> WithCosts);
 
     /// <summary>The names a page of events needs: its wells, the route each is on today, its reasons and statuses.</summary>
     private async Task<Names> NamesAsync(IReadOnlyCollection<WellEvent> events)
@@ -265,7 +275,9 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         return new Names(
             wells.ToDictionary(x => x.Id, x => $"{leases.GetValueOrDefault(x.LeaseId)} # {x.WellNumber}"),
             routeOfWell.ToDictionary(x => x.Key, x => x.Value == null ? null : items.GetValueOrDefault(x.Value.Value)),
-            items);
+            items,
+            // Whether an event has costs is not money, and decides who may delete it.
+            await _costs.EventsWithCostsAsync(events.Select(x => x.Id).ToList()));
     }
 
     private T Fill<T>(T dto, WellEvent e, Names names) where T : WellEventDto
@@ -286,7 +298,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         dto.IsOpen = e.IsOpen;
         dto.HoursDown = e.DownFrom == null ? null : Math.Round((decimal)((e.BackOn ?? Clock.Now) - e.DownFrom.Value).TotalHours, 2);
         dto.RouteName = names.Routes.GetValueOrDefault(e.WellId);
-        dto.IsFieldOnly = e.IsFieldOnly;
+        dto.IsFieldOnly = e.IsFieldOnly && !names.WithCosts.Contains(e.Id);
         return dto;
     }
 

@@ -10,7 +10,8 @@ public enum ReportGroup
     Downhole = 2,
     WellProduction = 3,
     BatteryProduction = 4,
-    Injection = 5
+    Injection = 5,
+    JobCosts = 6
 }
 
 /// <summary>What dates a report asks for.</summary>
