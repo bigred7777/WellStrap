@@ -59,14 +59,16 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IProductionAppService.GetWellMonthAsync"] = "well",
         ["IWellEventsAppService.GetForWellAsync"] = "well",
         ["IWellEventsAppService.CreateAsync"] = "well",
-        ["IWellEventsAppService.MarkDownAsync"] = "well"
+        ["IWellEventsAppService.MarkDownAsync"] = "well",
+        ["IJobCostsAppService.GetForWellAsync"] = "well"
     };
 
     private static readonly Dictionary<string, string> IdOfService = new()
     {
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
-        ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event"
+        ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
+        ["IJobCostsAppService"] = "event"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>
