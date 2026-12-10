@@ -1,0 +1,15 @@
+/* WellStrap landing page.
+   Layout and colors are set inline in index.html; this file holds the
+   page basics and the few rules that cannot be written inline. */
+
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #323D49; }
+img { max-width: 100%; }
+
+a { color: #F2A93B; }
+a:hover { color: #FFD08A; }
+a:focus-visible { outline: 2px solid #FFD08A; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
