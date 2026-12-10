@@ -23,7 +23,7 @@ The full copyright in WellStrap can be purchased. The buyer may develop and dist
 
 ## Contact
 
-Licensing and acquisition enquiries: <jeffgrizzle77@gmail.com>
+Licensing and acquisition enquiries: <sales@wellheaddynamics.com>
 
 Terms and pricing are agreed case by case in a separate written agreement. Nothing in this file grants any rights beyond the AGPL-3.0.
 
