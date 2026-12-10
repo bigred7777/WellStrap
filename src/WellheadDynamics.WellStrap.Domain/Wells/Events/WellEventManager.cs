@@ -6,6 +6,7 @@ using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Production;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -21,9 +22,15 @@ public class WellEventManager : DomainService
     private readonly IRepository<WellEvent, Guid> _events;
     private readonly IRepository<ListItem, Guid> _items;
     private readonly IRepository<Well, Guid> _wells;
+    private readonly DowntimeReader _downtime;
+    private readonly AllocationTriggers _allocation;
 
-    public WellEventManager(IRepository<WellEvent, Guid> events, IRepository<ListItem, Guid> items, IRepository<Well, Guid> wells)
+    public WellEventManager(
+        IRepository<WellEvent, Guid> events, IRepository<ListItem, Guid> items, IRepository<Well, Guid> wells, DowntimeReader downtime,
+        AllocationTriggers allocation)
     {
+        _downtime = downtime;
+        _allocation = allocation;
         _events = events;
         _items = items;
         _wells = wells;
@@ -35,23 +42,29 @@ public class WellEventManager : DomainService
     {
         var id = GuidGenerator.Create();
         await CheckAsync(well.Id, id, values, null, null);
-        return await _events.InsertAsync(new WellEvent(id, well.Id, values, Today, CurrentTenant.Id), autoSave: true);
+        var e = await _events.InsertAsync(new WellEvent(id, well.Id, values, Today, CurrentTenant.Id), autoSave: true);
+        await DowntimeChangedAsync(e.WellId, null, Interval(e));
+        return e;
     }
 
     public async Task UpdateAsync(WellEvent e, WellEventValues values)
     {
         // Checked before anything is set, so a refused change leaves the event as it was.
         await CheckAsync(e.WellId, e.Id, values, e.ReasonId, e.StatusId);
+        var before = Interval(e);
         e.Set(values);
         await _events.UpdateAsync(e, autoSave: true);
+        await DowntimeChangedAsync(e.WellId, before, Interval(e));
     }
 
     /// <summary>Changes only what is entered from the field; everything else on the event stays as it is.</summary>
     public async Task UpdateFieldAsync(WellEvent e, FieldEventValues values)
     {
         await CheckFieldAsync(e.WellId, e.Id, values, e.ReasonId);
+        var before = Interval(e);
         e.SetField(values);
         await _events.UpdateAsync(e, autoSave: true);
+        await DowntimeChangedAsync(e.WellId, before, Interval(e));
     }
 
     /// <summary>The quick mark: the well stopped producing at a time, for a reason.</summary>
@@ -73,7 +86,33 @@ public class WellEventManager : DomainService
         await UpdateFieldAsync(e, new FieldEventValues(e.DownFrom, backOn, e.ReasonId, string.Join("\n", said)));
     }
 
-    public Task DeleteAsync(WellEvent e) => _events.DeleteAsync(e, autoSave: true);
+    public async Task DeleteAsync(WellEvent e)
+    {
+        await _events.DeleteAsync(e, autoSave: true);
+        await DowntimeChangedAsync(e.WellId, Interval(e), null);
+    }
+
+    private static DownInterval? Interval(WellEvent e) => e.DownFrom == null ? null : new DownInterval(e.DownFrom.Value, e.BackOn);
+
+    /// <summary>
+    /// The well's downtime changed from one interval to another. The days either of them covers are
+    /// allocated again, so that days no longer covered are put back as well as newly covered ones reduced.
+    /// An interval with no end reaches every later day; the calculator only works on days that have a
+    /// production figure, so that is bounded by what has been gauged.
+    /// </summary>
+    private async Task DowntimeChangedAsync(Guid wellId, DownInterval? before, DownInterval? after)
+    {
+        if (before == after)
+        {
+            return;
+        }
+
+        var touched = Downtime.DaysTouched(new[] { before, after }.Where(x => x != null).Select(x => x!.Value), DateOnly.MaxValue);
+        if (touched != null)
+        {
+            await _allocation.WellDowntimeChangedAsync(wellId, touched.Value.From, touched.Value.To);
+        }
+    }
 
     public async Task<WellEventDay> SetDayAsync(WellEvent e, Guid? dayId, DateOnly workDate, decimal? hours, string? narrative)
     {
@@ -94,20 +133,7 @@ public class WellEventManager : DomainService
 
     /// <summary>The well's down intervals that cover any part of the days from <paramref name="from"/> through <paramref name="to"/>.</summary>
     public async Task<List<DownInterval>> IntervalsAsync(Guid wellId, DateOnly from, DateOnly to) =>
-        (await IntervalsAsync(new[] { wellId }, from, to)).GetValueOrDefault(wellId) ?? new List<DownInterval>();
-
-    /// <summary>The same for several wells at once; a well with none is absent.</summary>
-    public async Task<Dictionary<Guid, List<DownInterval>>> IntervalsAsync(IReadOnlyCollection<Guid> wellIds, DateOnly from, DateOnly to)
-    {
-        var start = from.ToDateTime(TimeOnly.MinValue);
-        var end = to == DateOnly.MaxValue ? DateTime.MaxValue : to.AddDays(1).ToDateTime(TimeOnly.MinValue);
-        var query = (await _events.GetQueryableAsync())
-            .Where(x => wellIds.Contains(x.WellId) && x.DownFrom != null && x.DownFrom < end && (x.BackOn == null || x.BackOn > start))
-            .Select(x => new { x.WellId, x.DownFrom, x.BackOn });
-        return (await AsyncExecuter.ToListAsync(query))
-            .GroupBy(x => x.WellId)
-            .ToDictionary(x => x.Key, x => x.Select(i => new DownInterval(i.DownFrom!.Value, i.BackOn)).OrderBy(i => i.From).ToList());
-    }
+        (await _downtime.IntervalsAsync(new[] { wellId }, from, to)).GetValueOrDefault(wellId) ?? new List<DownInterval>();
 
     private async Task CheckAsync(Guid wellId, Guid id, WellEventValues values, Guid? reasonBefore, Guid? statusBefore)
     {

@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210045945_AddWellEvents";
+    public override string LastMigrationId => "20261210050745_AddHoursDown";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3926,6 +3926,10 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("GasShare")
                     .HasPrecision(12, 10)
                     .HasColumnType("decimal(12,10)");
+
+                b.Property<decimal>("HoursDown")
+                    .HasPrecision(4, 2)
+                    .HasColumnType("decimal(4,2)");
 
                 b.Property<bool>("IsProducing")
                     .HasColumnType("bit");

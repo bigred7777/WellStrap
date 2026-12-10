@@ -714,6 +714,7 @@ builder.Entity<StringType>(b =>
         {
             b.ToTable("WsWellDailyAllocations", WellStrapConsts.DbSchema);
             b.ConfigureByConvention();
+            b.Property(x => x.HoursDown).HasPrecision(4, 2);
             foreach (var volume in new[] { nameof(WellDailyAllocation.Oil), nameof(WellDailyAllocation.Water), nameof(WellDailyAllocation.Gas) })
             {
                 b.Property<decimal?>(volume).HasPrecision(16, 2);

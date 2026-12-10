@@ -32,6 +32,7 @@ public class AllocationCalculator : DomainService
     private readonly IRepository<WellTest, Guid> _tests;
     private readonly IRepository<Well, Guid> _wells;
     private readonly IRepository<Lease, Guid> _leases;
+    private readonly DowntimeReader _downtime;
 
     public AllocationCalculator(
         IRepository<Battery, Guid> batteries,
@@ -44,8 +45,10 @@ public class AllocationCalculator : DomainService
         IRepository<CompletionClass, Guid> classes,
         IRepository<WellTest, Guid> tests,
         IRepository<Well, Guid> wells,
-        IRepository<Lease, Guid> leases)
+        IRepository<Lease, Guid> leases,
+        DowntimeReader downtime)
     {
+        _downtime = downtime;
         _batteries = batteries;
         _production = production;
         _wellDays = wellDays;
@@ -178,10 +181,15 @@ public class AllocationCalculator : DomainService
         var tests = (await _tests.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date <= lastDay))
             .GroupBy(x => x.CompletionId).ToDictionary(x => x.Key, x => x.OrderByDescending(t => t.Date).ToList());
 
+        // Every well's downtime over the whole range, read once.
+        var down = await _downtime.IntervalsAsync(completions.Select(x => x.WellId).Distinct().ToList(), production.Min(x => x.Date), lastDay);
+        decimal HoursDown(Completion completion, DateOnly day) =>
+            down.TryGetValue(completion.WellId, out var intervals) ? Downtime.HoursDown(intervals, day) : 0;
+
         foreach (var figure in production.OrderBy(x => x.Date))
         {
             var date = figure.Date;
-            var taking = new List<(Completion Completion, bool IsProducing, bool JustShutIn, WellTest? Basis)>();
+            var taking = new List<(Completion Completion, bool IsProducing, bool JustShutIn, WellTest? Basis, decimal HoursDown)>();
             foreach (var completion in completions)
             {
                 var assignment = EntryDay.AssignmentOn(completion, date);
@@ -199,14 +207,14 @@ public class AllocationCalculator : DomainService
                 // The latest test marked for allocation; a test that ran the whole of this very day counts regardless.
                 var basis = tests.GetValueOrDefault(completion.Id)?.FirstOrDefault(x =>
                     x.Date <= date && (x.UseForAllocation || (x.Date == date && x.TestHours == 24)));
-                taking.Add((completion, status.IsProducing, justShutIn, basis));
+                taking.Add((completion, status.IsProducing, justShutIn, basis, HoursDown(completion, date)));
             }
 
             ProductResult Share(decimal battery, Func<WellTest, decimal> rate) => AllocationRules.Share(
                 battery,
                 taking.Select(x => new Participant(
                     x.Completion.Id, names[x.Completion.Id], x.IsProducing, x.JustShutIn, x.Basis == null ? null : rate(x.Basis),
-                    x.Basis != null && x.Basis.Date == date && x.Basis.TestHours == 24)).ToList());
+                    x.Basis != null && x.Basis.Date == date && x.Basis.TestHours == 24, x.HoursDown)).ToList());
 
             var oil = Share(figure.Oil, x => x.OilRate);
             var water = Share(figure.Water, x => x.WaterRate);
@@ -216,13 +224,13 @@ public class AllocationCalculator : DomainService
                 date, figure.Oil, figure.Water, figure.Gas, oil.Status, water.Status, gas.Status, taking.Count, taking.Count(x => x.IsProducing),
                 Math.Max(oil.LackingTest, Math.Max(water.LackingTest, gas.LackingTest)),
                 oil.EffectiveTotal, water.EffectiveTotal, gas.EffectiveTotal));
-            foreach (var (completion, isProducing, _, basis) in taking)
+            foreach (var (completion, isProducing, _, basis, hoursDown) in taking)
             {
                 var id = completion.Id;
                 (decimal Volume, decimal Share)? Of(ProductResult result) => result.Wells.TryGetValue(id, out var got) ? got : null;
                 wellDays.Add(new WellDay(
                     id, batteryId, date, Of(oil)?.Volume, Of(water)?.Volume, Of(gas)?.Volume, Of(oil)?.Share, Of(water)?.Share,
-                    Of(gas)?.Share, basis?.Date, basis?.OilRate, basis?.WaterRate, basis?.GasRate, isProducing));
+                    Of(gas)?.Share, basis?.Date, basis?.OilRate, basis?.WaterRate, basis?.GasRate, isProducing, Math.Round(hoursDown, 2)));
             }
         }
 
