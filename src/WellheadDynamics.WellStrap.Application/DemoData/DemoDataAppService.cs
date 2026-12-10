@@ -56,7 +56,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             CanAddSurveys = demoWells.Count > 0 && !await SurveyLoader.AnySurveysAsync(demoWells),
             CanAddEvents = demoWells.Count > 0 && !await EventLoader.AnyEventsAsync(demoWells),
             CanAddCosts = demoWells.Count > 0 && !await CostLoader.AnyCostsAsync(demoWells) && (await CostLoader.ReadJobsAsync(demoWells)).Count > 0,
-            CanAddPartners = demoWells.Count > 0 && !await PartnerLoader.AnyAsync(demoWells)
+            CanAddPartners = demoWells.Count > 0 && !await PartnerLoader.AnyAsync(demoWells),
+            CanAddDrilling = demoWells.Count > 0 && !await DrillingLoader.AnyAsync(demoWells)
         };
     }
 
@@ -87,6 +88,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await AddGaugingToDemoBatteriesAsync(today);
         await AddCostsToDemoJobsAsync(await _detailLoader.GetDemoWellIdsAsync());
         await AddPartnersToDemoWellsAsync(await _detailLoader.GetDemoWellIdsAsync());
+        await AddDrillingToDemoWellsAsync(await _detailLoader.GetDemoWellIdsAsync());
     }
 
     public async Task AddAllocationsAsync()
@@ -230,6 +232,37 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     {
         await CurrentUnitOfWork!.SaveChangesAsync();
         await PartnerLoader.LoadAsync(DemoPartnerPlanBuilder.Build(await PartnerLoader.ReadWellsAsync(demoWells), DateOnly.FromDateTime(Clock.Now)));
+    }
+
+    private DemoDrillingLoader DrillingLoader => LazyServiceProvider.GetRequiredService<DemoDrillingLoader>();
+
+    public async Task AddDrillingAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        if (await DrillingLoader.AnyAsync(demoWells))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.DrillingAlreadyLoaded);
+        }
+
+        await AddDrillingToDemoWellsAsync(demoWells);
+    }
+
+    /// <summary>Plans a drilling job for two of the demo wells as the tenant has them now.</summary>
+    private async Task AddDrillingToDemoWellsAsync(System.Collections.Generic.List<Guid> demoWells)
+    {
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        await DrillingLoader.LoadAsync(DemoDrillingPlanBuilder.Build(await DrillingLoader.ReadWellsAsync(demoWells)));
     }
 
     private DemoCostLoader CostLoader => LazyServiceProvider.GetRequiredService<DemoCostLoader>();

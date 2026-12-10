@@ -28,7 +28,8 @@ public class DemoEventsTests : ProductionTestBase
             (await Demo.GetStatusAsync()).CanAddEvents.ShouldBeFalse();
             (await Should.ThrowAsync<BusinessException>(() => Demo.AddEventsAsync())).Code.ShouldBe("WellStrap:DemoData:EventsAlreadyLoaded");
 
-            var events = await EventRepository.GetListAsync(includeDetails: true);
+            // A drilling job is not down time and has no reason; DemoDrillingTests checks those.
+            var events = (await EventRepository.GetListAsync(includeDetails: true)).Where(x => x.Category != WellEventCategory.Drilling).ToList();
             events.Count.ShouldBeGreaterThan(150);
             events.Count(x => x.IsDown).ShouldBe(6);
             events.Count(x => x.Days.Count >= 2).ShouldBeGreaterThan(15);

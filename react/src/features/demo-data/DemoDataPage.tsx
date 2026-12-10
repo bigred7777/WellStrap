@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoPartners,
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoDrilling, useAddDemoPartners,
   useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
@@ -32,6 +32,9 @@ export function DemoDataPage() {
   const addPartners = useAddDemoPartners()
   // Offered to a tenant whose demo wells were loaded before wells had partners and targets.
   const canAddPartners = !load.isSuccess && !addPartners.isSuccess && status.data?.canAddPartners === true
+  const addDrilling = useAddDemoDrilling()
+  // Offered to a tenant whose demo wells were loaded before wells had drilling jobs.
+  const canAddDrilling = !load.isSuccess && !addDrilling.isSuccess && status.data?.canAddDrilling === true
   const addCosts = useAddDemoCosts()
   // Offered to a tenant whose demo events were loaded before jobs had costs. The server offers it only once there are rig jobs.
   const canAddCosts = !load.isSuccess && !addCosts.isSuccess && !addEvents.isPending && status.data?.canAddCosts === true
@@ -47,7 +50,7 @@ export function DemoDataPage() {
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addSurveys.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addDrilling.error ?? addSurveys.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -169,6 +172,35 @@ export function DemoDataPage() {
           {addPartners.isPending && (
             <p role="status" className="text-sm text-slate-600">
               Adding partners and targets to the demo wells. This can take up to a minute; stay on this page.
+            </p>
+          )}
+        </div>
+      )}
+
+      {addDrilling.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">
+            Two demo wells now have a drilling job on their Events tab: a daily report for each day with a time log, a mud check and
+            the bits that ran, and costs by drilling class if you keep expense items.
+          </p>
+          <Link to="/reports/$key" params={{ key: 'drilling-days' }} className="font-medium underline">
+            Open the drilling days report
+          </Link>
+        </div>
+      )}
+
+      {canAddDrilling && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo wells were loaded before wells had drilling jobs. You can add two now: nine to twelve daily drilling reports
+            each, with time logs, bits and, if you keep expense items, costs and an AFE. Only two demo wells are touched.
+          </p>
+          <Button onClick={() => addDrilling.mutate()} disabled={addDrilling.isPending}>
+            {addDrilling.isPending ? 'Adding demo drilling jobs…' : 'Add demo drilling jobs'}
+          </Button>
+          {addDrilling.isPending && (
+            <p role="status" className="text-sm text-slate-600">
+              Adding drilling jobs to two demo wells. This can take up to a minute; stay on this page.
             </p>
           )}
         </div>

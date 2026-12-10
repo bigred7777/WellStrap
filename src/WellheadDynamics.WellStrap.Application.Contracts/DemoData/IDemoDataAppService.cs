@@ -33,6 +33,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when there are demo wells and none of them has a partner or a target.</summary>
     public bool CanAddPartners { get; set; }
+
+    /// <summary>True when there are demo wells and none of them has a drilling job.</summary>
+    public bool CanAddDrilling { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -77,4 +80,11 @@ public interface IDemoDataAppService : IApplicationService
     /// fifth of the producing ones. Refused when the demo wells already have partners or targets.
     /// </summary>
     Task AddPartnersAsync();
+
+    /// <summary>
+    /// Adds a finished drilling job to two of the demo wells: nine to twelve daily reports with a time log
+    /// and a mud check, three bits, spud and TD dates on the wellbore and, for a tenant that keeps expense
+    /// items, costs and an AFE. Refused when a demo well already has a drilling job.
+    /// </summary>
+    Task AddDrillingAsync();
 }
