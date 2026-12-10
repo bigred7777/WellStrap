@@ -135,6 +135,8 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **4 Production views** | Battery daily production and per-well allocation views |
 | **5 Access restrictions** | Limiting a user to some of a tenant's wells and batteries through routes, batteries, foremen and leases |
 | **6 Surveys and trajectory** | Directional surveys, the calculated well path, and a schematic that follows it |
+| **7 Field entry and starter roles** | A permission for what a pumper enters on a well, and four roles every tenant starts with |
+| **8 Reports** | The Reports page: thirty reports on wells, downhole records, well production, battery production and injection, on screen, printed, or as a workbook. Detailed in `2026-12-09-wellstrap-stage-8-reports-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -271,4 +273,9 @@ provides.
 - Run times, downtime (marking wells down and on) and pumping unit
   inspections are entered by pumpers in the research data and are not built.
 - Stage 8 (reports) is designed and waits on its own branch.
-
+- Stage 8 is built: thirty reports, each on screen, printed or downloaded
+  as a workbook, each showing a user only the wells and batteries they may
+  see. Left for later stages: net and target reports (interests and
+  targets are not modelled), the regulatory monthly report, well
+  performance over time, an alternate production month, exports a user
+  defines, and graphs.

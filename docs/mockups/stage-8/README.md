@@ -23,3 +23,22 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+## What was built differently
+
+- A report's group heading can follow a choice: Daily well production and
+  Injection, monthly group by lease or by battery.
+- Injection, monthly has two volume columns, barrels and MCF, so that a
+  subtotal never adds one to the other. Injection, daily has no total for
+  the same reason.
+- Estimated figures carry `est.` beside the row on screen; in the workbook
+  that is a last column headed Note, present only when a row has one.
+- Reports about one well (String tally, Pre-pull sheet) have a box to find
+  the well by typing; String tally then offers that well's strings.
+- The Pre-pull sheet's sections share the table's columns and drop the ones
+  a section does not use. Its workbook has the flat table and a second
+  sheet of the well's facts.
+- Well status history has a Completion column. Cement shows sacks and the
+  stages in words, since jobs store no volume. Run tickets has one barrels
+  column.
+- Gas is shown to two decimals throughout.

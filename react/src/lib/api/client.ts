@@ -78,6 +78,47 @@ export async function apiFetch<T = void>(path: string, request: ApiRequest = {})
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+/** The name the server gave a file, from its Content-Disposition header. */
+function fileNameOf(response: Response): string | undefined {
+  const header = response.headers.get('Content-Disposition') ?? ''
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1])
+    } catch {
+      // Fall through to the plain name.
+    }
+  }
+
+  return /filename="?([^";]+)"?/i.exec(header)?.[1]
+}
+
+/** Calls the API for a file: the same call as `apiFetch`, answered with the file's bytes and the name the server gave it. */
+export async function apiDownload(path: string, request: ApiRequest = {}): Promise<{ blob: Blob; fileName?: string }> {
+  const { body, headers, ...rest } = request
+  const token = accessTokenSource()
+  const changesData = !readOnlyMethods.includes((rest.method ?? 'GET').toUpperCase())
+  const antiForgery = changesData ? antiForgeryToken() : undefined
+
+  const response = await fetch(new URL(path, window.location.origin), {
+    ...rest,
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(antiForgery ? { RequestVerificationToken: antiForgery } : {}),
+      ...headers,
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+
+  if (!response.ok) {
+    throw await toApiError(response)
+  }
+
+  return { blob: await response.blob(), fileName: fileNameOf(response) }
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   const fallback = `The request failed (${response.status}).`
 

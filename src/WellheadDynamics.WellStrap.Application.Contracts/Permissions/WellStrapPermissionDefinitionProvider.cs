@@ -57,6 +57,10 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             L("Permission:Production"),
             multiTenancySide: MultiTenancySides.Tenant);
         myGroup.AddPermission(
+            WellStrapPermissions.Reports,
+            L("Permission:Reports"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        myGroup.AddPermission(
             WellStrapPermissions.DemoData,
             L("Permission:DemoData"),
             multiTenancySide: MultiTenancySides.Tenant);

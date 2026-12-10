@@ -760,6 +760,79 @@ Two things to know:
 - Recording a status change still needs **Edit wells**. A pumper who should
   mark wells down needs that permission until status changes have their own.
 
+## 18. Reports (stage 8)
+
+This stage adds the Reports page and thirty reports. Stop the site, then
+from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds no tables. It adds one permission, **Reports**, which the
+tenant administrator role holds. Expected: `OK   Host` and `OK   ded1`.
+
+The four starter roles hold Reports in tenants created from now on. Roles
+that already exist are never changed by an upgrade, so in the tenants you
+have, open **Roles** and tick **Reports** on each role whose users should
+run reports (the Pumper role from step 17, at least, for the last check
+below).
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Expected: **Reports** in the navigation after Production. Open it.
+   Expected: thirty reports under five headings (Battery production, Well
+   production, Injection, Wells, Downhole), each with a line saying what it
+   shows.
+2. Open **Well list** and choose **Run**. Expected: the tenant's wells,
+   with the number of rows above the table. Choose an operator or a lease in
+   the filter bar and run again. Expected: fewer rows, and the filter named
+   in words above them.
+3. Open **Daily production**, choose a week you have gauged and one battery,
+   and run. Expected: a row per day under the battery's heading, a subtotal
+   and a total. Open **Production** for the same battery and days in another
+   tab. Expected: the oil, water and gas figures agree day for day.
+4. Choose **Print**. Expected: the browser's print preview shows the title,
+   the dates and filters in words, who ran it and when, and the table,
+   without the navigation or the filter bar. Cancel the preview.
+5. Choose **Download Excel**. Expected: a workbook named for the report and
+   its dates. Open it. Expected: the title, dates, filters, tenant and your
+   name at the top, then one flat table with typed dates and numbers; the
+   battery is a column, not a heading, so the table can be sorted and summed.
+6. Open **Daily well production** for the same week. Expected: each well's
+   share per day; grouped by battery, each battery's subtotal equals the
+   battery's figure in step 3.
+7. Open **Casing** as of today. Expected: each well's casing strings from
+   the outside in.
+8. Open **Injection, daily** for a week with injection readings. Expected:
+   a row per day per injector, days between readings marked `est.`.
+9. Open **Pre-pull**, type `Mesa Verde` in the well box, choose
+   **Mesa Verde Unit # 5**, and run. Expected: a one-page sheet headed with
+   the well, facts at the top, then tubing, rods, casing, perforations,
+   plugs, fluid levels and recent tests, each saying so when there is none.
+   Print preview shows the same sheet.
+10. Open **Active wells by month** for the last twelve
+    months. Expected: a row per month with counts.
+11. Sign out and sign in as `pumper.north` (limited to a route in step 15,
+    with Reports ticked on its role above). Run **Daily production** for the
+    same week with no battery chosen. Expected: only that user's batteries,
+    and totals that are theirs alone. Run **Well list**. Expected: only
+    their wells. The battery filter offers only their batteries.
+
+Three things to know:
+
+- A report also needs the permission for what it reports on: someone
+  without Production does not see the allocation reports in the list.
+- On screen a report stops at 2,000 rows and says so; the workbook carries
+  up to 100,000.
+- A range of days may be up to 366 days, and a range of months up to 60.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
