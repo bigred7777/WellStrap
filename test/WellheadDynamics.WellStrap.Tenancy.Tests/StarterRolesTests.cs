@@ -54,17 +54,24 @@ public class StarterRolesTests : WellsTestBase
             (await GrantedAsync("Engineer")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default,
-                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports
+                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports,
+                WellStrapPermissions.JobCosts.Default, WellStrapPermissions.JobCosts.Edit
             }, ignoreOrder: true);
             (await GrantedAsync("Production clerk")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Gauging.Close, WellStrapPermissions.Gauging.Enter,
-                WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports
+                WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports,
+                WellStrapPermissions.JobCosts.Default
             }, ignoreOrder: true);
             (await GrantedAsync("Read only")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default, WellStrapPermissions.Reports
             }, ignoreOrder: true);
+
+            // Money is not for everyone: the pumper and the read-only role see no job costs.
+            (await GrantedAsync("Pumper")).ShouldNotContain(x => x.StartsWith(WellStrapPermissions.JobCosts.Default));
+            (await GrantedAsync("Read only")).ShouldNotContain(x => x.StartsWith(WellStrapPermissions.JobCosts.Default));
+            (await GrantedAsync("admin")).ShouldContain(WellStrapPermissions.JobCosts.Edit);
 
             // None of them is given anything outside WellStrap's own permissions: no users, no roles.
             foreach (var name in Names)

@@ -60,6 +60,14 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             WellStrapPermissions.Reports,
             L("Permission:Reports"),
             multiTenancySide: MultiTenancySides.Tenant);
+        var jobCosts = myGroup.AddPermission(
+            WellStrapPermissions.JobCosts.Default,
+            L("Permission:JobCosts"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        jobCosts.AddChild(
+            WellStrapPermissions.JobCosts.Edit,
+            L("Permission:JobCosts.Edit"),
+            multiTenancySide: MultiTenancySides.Tenant);
         myGroup.AddPermission(
             WellStrapPermissions.DemoData,
             L("Permission:DemoData"),

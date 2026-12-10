@@ -67,6 +67,8 @@ public class WellStrapDbContext :
     public DbSet<Plug> Plugs { get; set; }
     public DbSet<FormationTop> FormationTops { get; set; }
     public DbSet<FluidLevel> FluidLevels { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.JobCosts.ExpenseItem> ExpenseItems { get; set; }
+    public DbSet<WellheadDynamics.WellStrap.JobCosts.ServiceCompany> ServiceCompanies { get; set; }
     public DbSet<WellEvent> WellEvents { get; set; }
     public DbSet<WellEventDay> WellEventDays { get; set; }
 
@@ -484,6 +486,26 @@ builder.Entity<StringType>(b =>
             b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.CompletionId, x.Date, x.Kind }).IsUnique();
             b.HasIndex(x => x.WellId);
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.JobCosts.ExpenseItem>(b =>
+        {
+            b.ToTable("WsExpenseItems", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxNameLength);
+            b.Property(x => x.Code).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxCodeLength);
+            b.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        builder.Entity<WellheadDynamics.WellStrap.JobCosts.ServiceCompany>(b =>
+        {
+            b.ToTable("WsServiceCompanies", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Name).IsRequired().HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxNameLength);
+            b.Property(x => x.ShortName).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
+            b.Property(x => x.VendorNumber).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
+            b.Property(x => x.Phone).HasMaxLength(WellheadDynamics.WellStrap.JobCosts.JobCostConsts.MaxShortLength);
+            b.HasIndex(x => new { x.TenantId, x.Name });
         });
 
         builder.Entity<WellEvent>(b =>

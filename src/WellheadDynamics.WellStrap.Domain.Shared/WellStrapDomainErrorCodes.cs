@@ -216,6 +216,12 @@ public static class WellStrapDomainErrorCodes
         public const string Duplicate = "WellStrap:FluidLevels:Duplicate";
     }
 
+    public static class JobCosts
+    {
+        public const string DuplicateName = "WellStrap:JobCosts:DuplicateName";
+        public const string InUse = "WellStrap:JobCosts:InUse";
+    }
+
     public static class WellEvents
     {
         public const string SummaryRequired = "WellStrap:WellEvents:SummaryRequired";
