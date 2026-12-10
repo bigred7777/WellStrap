@@ -23,7 +23,8 @@ public class EveryReportTests : ReportTestBase
     /// <summary>Reports whose rows are counts of several wells or batteries, and the test that holds their counts to the user's access.</summary>
     private static readonly Dictionary<string, string> Aggregates = new()
     {
-        ["active-wells-by-month"] = "WellsReportsTests.Active_wells_by_month_counts_only_what_the_user_can_see"
+        ["active-wells-by-month"] = "WellsReportsTests.Active_wells_by_month_counts_only_what_the_user_can_see",
+        ["costs-by-expense-item"] = "JobCostReportsTests.Costs_by_expense_item_add_up_only_what_the_user_can_see"
     };
 
     private IEnumerable<Report> All => GetRequiredService<IEnumerable<Report>>();
@@ -32,11 +33,11 @@ public class EveryReportTests : ReportTestBase
         GetRequiredService<ReportRunner>().RowsAsync(world.InputFor(report));
 
     [Fact]
-    public void There_are_thirty_two_reports_each_with_its_own_key()
+    public void There_are_thirty_five_reports_each_with_its_own_key()
     {
-        All.Select(x => x.Key).Distinct().Count().ShouldBe(32);
-        All.Count().ShouldBe(32);
-        All.Select(x => x.Title).Distinct().Count().ShouldBe(32);
+        All.Select(x => x.Key).Distinct().Count().ShouldBe(35);
+        All.Count().ShouldBe(35);
+        All.Select(x => x.Title).Distinct().Count().ShouldBe(35);
     }
 
     [Fact]

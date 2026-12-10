@@ -260,7 +260,12 @@ public abstract class ReportTestBase : AccessTestBase
         foreach (var down in new[] { well, other })
         {
             var midnight = Today.ToDateTime(TimeOnly.MinValue);
-            await GetRequiredService<WellEventManager>().CreateAsync(down, new WellEventValues(WellEventCategory.Surface, "Breaker tripped", DownFrom: midnight, BackOn: midnight.AddMinutes(1)));
+            var e = await GetRequiredService<WellEventManager>().CreateAsync(down, new WellEventValues(WellEventCategory.Surface, "Breaker tripped", DownFrom: midnight, BackOn: midnight.AddMinutes(1)));
+
+            // And a cost on it, worked today.
+            var day = await GetRequiredService<WellEventManager>().SetDayAsync(e, null, Today, 2, "Reset the breaker.");
+            var item = (await StoredAsync<WellheadDynamics.WellStrap.JobCosts.ExpenseItem>(x => x.Name == "Electrical")).Single().Id;
+            await GetRequiredService<WellheadDynamics.WellStrap.JobCosts.JobCostManager>().AddAsync(e, day.Id, new WellheadDynamics.WellStrap.JobCosts.CostValues(item, 185m));
         }
 
         var world = new World(b, well.Id, completion.Id, other.Id);
