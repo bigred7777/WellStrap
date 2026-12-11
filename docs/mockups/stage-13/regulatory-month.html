@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Regulatory month</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.checks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.checks div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px}.checks b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.checks span{font-size:12px;color:#64748b}.checks .warn{border-color:#fcd34d;background:#fffbeb}.sub2 td{font-weight:600;border-top:1px solid #cbd5e1}.muted{color:#64748b}pre.file{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px 14px;font-size:11.5px;overflow:auto;line-height:1.5}th.grp{text-align:center;border-bottom:1px solid #cbd5e1;color:#334155}</style></head>
+<body><div class="note">Mockup for stage 13. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · engineer@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="#" class="sub">Reports</a><h1>Regulatory month</h1></div><div style="margin-left:auto"><button class="btn">Download file</button></div></div>
+  <div class="card"><div class="row3" style="max-width:640px"><div class="field"><label>Month</label><input value="March 2026"></div><div class="field"><label>Operator</label><select><option>All operators</option></select></div><div class="field"><label>&nbsp;</label><button class="btn primary">Show</button></div></div></div>
+
+  <div class="card"><h2>Ready or not</h2>
+    <div class="checks">
+      <div class="warn"><span>Days not closed</span><b>2</b><a href="#">Cottonwood Draw, Mar 30 and 31</a></div>
+      <div class="warn"><span>Oil with no code</span><b>120 bbl</b><a href="#">1 run ticket with no disposition</a></div>
+      <div class="warn"><span>Production with no regulatory ID</span><b>1 well</b><a href="#">Cottonwood Draw # 7</a></div>
+      <div><span>Battery days not allocated</span><b>0</b><span>Every day with figures is allocated</span></div>
+    </div>
+    <p class="caption">Nothing here stops the report or the file. Each count opens its list, and each line of a list links to where it is put right.</p>
+  </div>
+
+  <div class="card"><h2>March 2026</h2>
+    <table><thead>
+      <tr><th colspan="5"></th><th class="grp" colspan="5">Oil, bbl</th><th class="grp" colspan="3">Gas, MCF</th></tr>
+      <tr><th>District</th><th>Regulatory ID</th><th>Lease or well</th><th>Class</th><th>Battery</th><th class="r">Opening</th><th class="r">Production</th><th class="r">Dispositions</th><th class="r">No code</th><th class="r">Closing</th><th class="r">Production</th><th class="r">Dispositions</th><th class="r">No code</th></tr></thead>
+    <tbody><tr><td>08</td><td>08412</td><td>Mesa Verde Unit</td><td>Oil</td><td>Mesa Verde Central</td><td class="r">412</td><td class="r">3,180</td><td class="r">2,958</td><td class="r"></td><td class="r">634</td><td class="r">4,870</td><td class="r">4,870</td><td class="r"></td></tr><tr><td>08</td><td>214377</td><td>Mesa Verde Gas Unit # 1</td><td>Gas</td><td>Mesa Verde Central</td><td class="r">38</td><td class="r">212</td><td class="r">190</td><td class="r"></td><td class="r">60</td><td class="r">18,640</td><td class="r">18,640</td><td class="r"></td></tr><tr><td>08</td><td>09177</td><td>Cottonwood Draw</td><td>Oil</td><td>Cottonwood Draw</td><td class="r">220</td><td class="r">1,460</td><td class="r">1,250</td><td class="r">120</td><td class="r">310</td><td class="r">2,110</td><td class="r">2,110</td><td class="r"></td></tr><tr><td>08</td><td><span class="est">none</span></td><td>Cottonwood Draw # 7</td><td>Oil</td><td>Cottonwood Draw</td><td class="r">12</td><td class="r">96</td><td class="r">84</td><td class="r"></td><td class="r">24</td><td class="r">130</td><td class="r">130</td><td class="r"></td></tr><tr class="sub2"><td colspan="5">Total</td><td class="r">682</td><td class="r">4,948</td><td class="r">4,482</td><td class="r">120</td><td class="r">1,028</td><td class="r">25,750</td><td class="r">25,750</td><td class="r"></td></tr></tbody></table>
+    <p class="caption">For every line, opening plus production less dispositions and no code is closing. The lines of a battery add up to the battery's own stock at the end of the month. Figures are rounded where they are shown, so a total can differ by one from the lines above it.</p>
+    <p style="margin:12px 0 0;font-size:13px">Open for March 2026: <a href="regulatory-reports.html">Monthly oil statement</a> · <a href="regulatory-reports.html">Monthly gas statement</a> · <a href="regulatory-reports.html">Dispositions by code</a></p>
+  </div>
+</main></body></html>
