@@ -262,6 +262,15 @@ public class RegulatoryMonthTests : RegulatoryTestBase
         await InTenantAsync(tenant, async () =>
         {
             var s = await SeedRegAsync();
+            var user = Guid.NewGuid();
+            await LimitAsync(user, (AccessKind.Route, s.B.RouteId));
+
+            // While both wells share the lease's ID, the user's line under that ID is their well's part only.
+            var shared = await AsUserAsync(user, () => MonthAsync());
+            shared.IsPartial.ShouldBeTrue();
+            Figures(shared.Lines.ShouldHaveSingleItem()).ShouldBe((150, 188, 128, 0, 210, 390, 390, 0));
+            (shared.Lines[0].RegulatoryId, shared.Lines[0].Label).ShouldBe(("L-100", "Arroyo State"));
+
             await OwnIdsAsync(s);
             // A day nobody is allocated on the first battery, the day after both wells went down: its own line
             // for those who see everything.
@@ -270,8 +279,6 @@ public class RegulatoryMonthTests : RegulatoryTestBase
             await DirectOnAsync(s.B.BatteryId, D(7), 0, 0, 7);
             (await MonthAsync()).Lines.Select(x => x.Kind).ShouldBe(new[] { LineKind.Id, LineKind.Id, LineKind.NotAllocated });
 
-            var user = Guid.NewGuid();
-            await LimitAsync(user, (AccessKind.Route, s.B.RouteId));
             var month = await AsUserAsync(user, () => MonthAsync());
             month.IsPartial.ShouldBeTrue();
             var line = month.Lines.ShouldHaveSingleItem();
