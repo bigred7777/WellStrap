@@ -141,6 +141,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **10 Job costs and AFE** | What a job cost: cost lines against the days of an event's log, expense items and service companies, an AFE on the event with spent, remaining and over, three reports, and a permission without which no amount is sent. Detailed in `2026-12-10-wellstrap-stage-10-job-costs-design.md` |
 | **11 Net production, partners and targets** | A well's production read gross or net from the interests on its completion, the partners in a well, daily targets for a completion and production set against them, and six reports. Detailed in `2026-12-10-wellstrap-stage-11-net-partners-targets-design.md` |
 | **12 Daily drilling reports** | A drilling job as a well event with a report for each day: depth, mud check, a time log whose hours work themselves out, a bit record, costs by drilling class, a depth against days chart, a printable day page and three reports. Detailed in `2026-12-10-wellstrap-stage-12-drilling-reports-design.md` |
+| **13 Monthly regulatory statement** | For a month, what each regulatory ID made and where it went: the tenant's own disposition codes given to meter types and run ticket dispositions, a statement by ID and battery that balances, a page that says what is not ready, three reports and a plain file. Worked out from stored production, never stored. Detailed in `2026-12-10-wellstrap-stage-13-regulatory-report-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -304,6 +305,12 @@ provides.
   the research data, so it was not built. Still unbuilt from the research
   data's areas: pipe tally, pumping-unit records and inspections, and
   user-defined job sheets.
+- Stage 13 is built: the monthly regulatory statement (forty-seven
+  reports in all). Left out of it: any agency's own form or upload
+  format, filing or sending anything, a stored or locked copy of a
+  filed month, amended statements, purchaser and transporter on the
+  statement, water and injection statements, and a flag saying whether a
+  line is an oil lease or a gas well.
 - Left for later: a currency, invoices and vendor tickets, approval and
   supplements of an AFE, an AFE broken down by expense item, costs that
   are not part of a well event (lease-level expenses), and export to an

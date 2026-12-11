@@ -1188,6 +1188,97 @@ Three things to know:
 - A report's number is its place among the job's days by date. Adding a
   day in between renumbers the days after it.
 
+## 23. The monthly regulatory statement (stage 13)
+
+This stage works out, for a month, what each regulatory ID made and where
+it went, from the production already stored. Stop the site, then from the
+repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds one table (disposition codes) and four columns: two on a
+list entry, one on a lease and one on a battery. It gives each tenant
+twelve oil codes and nine gas codes. It changes nothing else that exists,
+adds no permission and changes no role. Expected: `OK   Host` and
+`OK   ded1`.
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Reports**. Expected: a group **Regulatory** with **Regulatory
+   month** at its head and three reports. Forty-seven reports in all.
+2. Open **Regulatory month**. It opens on last month; if the demo
+   gauging does not reach that month, pick one it does. Expected, before
+   any setup: under **Ready or not**, an amber **Oil and gas with no
+   code** card with barrels and MCF, and **Production with no regulatory
+   ID** with a count of wells. In the statement, lines whose Regulatory
+   ID is **none**, with everything that left under **No code**.
+3. Choose each amber card. Expected: its list opens under the cards, one
+   list at a time, and each line links to where it is put right.
+4. Open **Setup**, **Demo data**. Expected: **Add demo regulatory
+   setup**. Choose it and wait for the green note, then **Open the
+   regulatory month**.
+5. Expected now: a line for each lease with a five-digit ID and a
+   district, nothing under No code, and no wells without an ID. One
+   battery still has **Battery days not allocated**, and a line **Not
+   allocated** for what those days made and moved: the demo leaves those
+   days unallocated on purpose.
+6. Check a line: Opening plus Production less Dispositions and No code is
+   Closing. Open **Production**, that battery and that month, and compare
+   the month's oil and gas with the battery's lines added together.
+7. Open **Setup**, **Disposition codes**. Expected: an Oil table and a
+   Gas table; Truck and Processing plant carry **Direct entry**. Choose
+   **New code**, product Oil, tick **Direct-entry oil goes to this
+   code**. Expected: a line saying Truck has it now and loses it. Cancel.
+8. Edit Pipeline and give it the code `1`. Expected: refused beside Code,
+   since Truck is 1. Truck has no Delete, because the Sale disposition
+   uses it.
+9. Open **Setup**, **Lists**, **Meter types**. Expected: an Oil code and
+   a Gas code column. Edit Orifice and set its gas code to None. Back on
+   the Regulatory month, expected: the gas that went through Orifice
+   meters under No code, and a line for it in the amber card that links
+   to Lists. Put the code back.
+10. Choose **Run ticket dispositions** in Lists. Expected: one Code
+    column; **Other** has none.
+11. Open **Setup**, **Leases**, edit one. Expected: **Regulatory
+    district**. Open **Batteries**, edit one. Expected: **Commingle
+    permit**.
+12. On the Regulatory month choose an **Operator** and **Show**.
+    Expected: only that operator's batteries, and the choice in the
+    address.
+13. Choose **Download file**. Expected: `regulatory-YYYY-MM.csv`, a
+    heading line, then a line for each line of the statement, with a
+    column for each code.
+14. Open **Monthly oil statement** from the links under the statement.
+    Expected: the same lines for that month, with the notes of Ready or
+    not under them. Set From month one month earlier and run. Expected: a
+    statement for each month under its own heading.
+15. Open **Dispositions by code**. Expected: a line for each code an ID
+    used, with From meters, From tickets and From direct entry.
+16. Sign in as a user limited to one route. Expected: only the lines of
+    their wells, a note that the statement is partial, and no Not
+    allocated line.
+
+Four things to know:
+
+- Nothing is stored. The statement is worked out from the battery days,
+  meter volumes, run tickets, direct entry and allocations each time it
+  is opened, so it cannot disagree with Production.
+- A line is a regulatory ID on a battery. The ID is the completion's,
+  else the well's, else the lease's.
+- A volume is never left out. With no code it is under No code; with no
+  ID it is on the **none** line; on a day nobody was allocated it is on
+  the battery's **Not allocated** line.
+- The file is WellStrap's own plain layout. It is not any agency's upload
+  format, and nothing is sent anywhere.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
