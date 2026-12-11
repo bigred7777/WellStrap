@@ -252,3 +252,44 @@ a role. Nothing that exists is changed.
 - How suggestions for typed names are gathered.
 - The layout of the tab for a well with several completions.
 - The demo makers and sizes.
+
+## 15. As built
+
+Where the build differs from the sections above, this section and the
+tests are right.
+
+- **Deleting** a unit or an inspection removes it for good, as with a
+  well's other detail records. To record that a unit left the well it is
+  taken off, which keeps it.
+- **A unit taken off is "earlier"** even when no other followed, so a
+  completion can have no current unit.
+- **Storage.** Counterweights are twelve columns on the unit (four
+  positions of main, auxiliary and distance), stroke lengths one text
+  column, and the twelve grades one twelve-digit column on the
+  inspection.
+- **Limits.** Torque and structure to 9,999, gear ratio to 999,
+  horsepower and rpm to 9,999, sheaves and counterweight distance to 999,
+  belts to 99, a stroke to 400 inches, strokes per minute to 99, year
+  built from 1900 to next year.
+- **Changing a unit's dates** is refused when an inspection would fall
+  outside them, with the count of those that would.
+- **The inspections report** takes a range of whole months, up to five
+  years, because the report engine holds a range of days to 366 and
+  inspections are a year apart.
+- **The due report** leaves "Last inspected" empty for a unit never
+  inspected and says "Never inspected" under "Last worst". The Pumping
+  units report as of a past date shows the unit that stood then, with the
+  inspections and due date it had then.
+- **Suggestions** for typed names are what is on units and inspections of
+  the wells the user can see.
+- **The tab** leaves out facts nobody typed. An earlier unit can be
+  opened and, with Edit wells, edited. Figures in the dialogs are text
+  fields with a numeric keyboard.
+- **Starting a new unit from the old one's motor and drive** carries the
+  motor, its sheave and the belts. The unit sheave belongs to the unit
+  and is not carried.
+- **Demo data** is worked out from a well's place among the demo wells,
+  with no random numbers: four made-up makers, five sizes, one unit in
+  seven never inspected, one in six with a Fair part and one in twelve
+  with a Poor one.
+

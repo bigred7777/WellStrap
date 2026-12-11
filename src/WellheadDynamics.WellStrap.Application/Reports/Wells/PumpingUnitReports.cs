@@ -166,8 +166,9 @@ public class PumpingUnitsDueReport : PumpingUnitReport
         var date = context.To;
         var interval = await IntervalAsync();
         var wells = context.Wells.ToDictionary(x => x.Id);
+        // As it stood on the date: a unit taken off since was still due then. On the day it leaves it is not.
         return (await UnitsAsync(context, date))
-            .Where(x => wells.ContainsKey(x.Unit.WellId) && PumpingUnitRules.Stood(x.Unit.SetOn, x.Unit.TakenOff, date) && x.Unit.TakenOff == null)
+            .Where(x => wells.ContainsKey(x.Unit.WellId) && PumpingUnitRules.Stood(x.Unit.SetOn, x.Unit.TakenOff, date) && x.Unit.TakenOff != date)
             .Select(x => (x.Unit, Last: x.Inspections.LastOrDefault(), Due: PumpingUnitRules.Due(x.Unit.SetOn, null, x.Inspections.LastOrDefault()?.Date, interval)!.Value))
             .Where(x => x.Due <= date)
             .Select(x => (x.Unit, x.Last, x.Due, Name: PumpingUnitsReport.Name(context, wells[x.Unit.WellId], x.Unit)))

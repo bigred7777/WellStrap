@@ -145,6 +145,14 @@ public class PumpingUnitReportsTests : ReportTestBase
                 "Arroyo State # 1 | Halvorsen C-228D-213-86 | 2019-03-04 | 2024-02-02 | 2025-02-02 | 119 | Poor"
             });
 
+            // A unit that stood on the date was due then, though it has been taken off since; on the day it leaves it is not.
+            Lines(await RunAsync("pumping-units-due", x => x.To = D(2018, 6, 1))).ShouldBe(new[]
+            {
+                "Arroyo State # 3 | Halvorsen C-114D-143-64 | 2012-05-09 |  | 2013-05-09 | 1849 | Never inspected",
+                "Arroyo State # 1 | Halvorsen C-160D-173-64 | 2008-06-12 | 2015-05-05 | 2016-05-05 | 757 | Good"
+            });
+            Column(await RunAsync("pumping-units-due", x => x.To = D(2019, 3, 3)), "unit").ShouldBe(new object?[] { "Halvorsen C-114D-143-64" });
+
             // The interval is the tenant's.
             await GetRequiredService<PumpingUnitInterval>().SetAsync(6);
             Column(await RunAsync("pumping-units-due", x => x.To = D(2026, 12, 11)), "well").ShouldBe(new object?[] { "Arroyo State # 2", "Arroyo State # 3", "Arroyo State # 1" });
