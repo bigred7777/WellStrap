@@ -449,6 +449,28 @@ describe('DemoDataPage', () => {
     expect(calls).toBe(2)
   })
 
+  it('offers "Add demo pumping units" while no demo well has one, then links to the report', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddPumpingUnits: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/pumping-units', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo pumping units' }))
+    expect(await screen.findByRole('button', { name: 'Adding demo pumping units…' })).toBeDisabled()
+
+    expect(await screen.findByText(/Every third demo well now has a pumping unit and motor/)).toHaveTextContent('inspections')
+    expect(screen.getByRole('link', { name: 'Open the pumping units report' })).toHaveAttribute('href', '/reports/pumping-units')
+    expect(screen.queryByRole('button', { name: /demo pumping units/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
   it('offers "Add demo regulatory setup" while a demo lease has no district, then links to the regulatory month', async () => {
     server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddRegulatory: true })))
     let calls = 0

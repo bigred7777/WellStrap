@@ -35,6 +35,8 @@ export interface DemoDataStatus {
   canAddDrilling?: boolean
   /** There are demo wells and a lease of theirs has no regulatory district yet. */
   canAddRegulatory?: boolean
+  /** There are demo wells and none of them has a pumping unit. */
+  canAddPumpingUnits?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -155,6 +157,15 @@ export function useAddDemoRegulatory() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/regulatory', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Gives every third demo well a made-up pumping unit and motor with up to three inspections. */
+export function useAddDemoPumpingUnits() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/pumping-units', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }

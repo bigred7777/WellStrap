@@ -135,6 +135,7 @@
     "WellStrap:DemoData:CostsAlreadyLoaded": "The demo wells already have job costs.",
     "WellStrap:DemoData:PartnersAlreadyLoaded": "The demo wells already have partners or targets.",
     "WellStrap:DemoData:DrillingAlreadyLoaded": "The demo wells already have a drilling job.",
+    "WellStrap:DemoData:PumpingUnitsAlreadyLoaded": "The demo wells already have pumping units.",
     "WellStrap:DemoData:NoDemoJobs": "The demo wells have no rig jobs to cost. Add the demo events first.",
     "WellStrap:DemoData:NothingToAllocate": "No battery has production figures to allocate yet.",
     "WellStrap:Detail:InvalidDepth": "A depth is between 0 and 60,000 feet.",
