@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Pumping unit reports</title><link rel="stylesheet" href="../mockup.css"><style>.caption{color:#64748b;font-size:12.5px;margin:8px 0 0}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:0}.kv dt{color:#64748b}.kv dd{margin:0;font-variant-numeric:tabular-nums}.speeds{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}.speeds div{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff}.speeds b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.speeds span{font-size:12px;color:#64748b}.speeds .warn{border-color:#fcd34d;background:#fffbeb}.tabs{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 16px;font-size:13px}.g{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600}.g.good{background:#dcfce7;color:#166534}.g.fair{background:#fef3c7;color:#92400e}.g.poor{background:#fee2e2;color:#991b1b}.g.nc{background:#f1f5f9;color:#64748b}.grades{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;font-size:13px}.seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}.seg span{padding:4px 10px;font-size:12px;border-right:1px solid #cbd5e1;color:#475569}.seg span:last-child{border-right:0}.seg .on{background:#0f172a;color:#fff}.seg .on.fair{background:#b45309}.seg .on.poor{background:#b91c1c}.muted{color:#64748b}h2 small{font-weight:400;color:#64748b;font-size:13px}</style></head>
+<body><div class="note">Mockup for stage 14. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a> </nav>
+  <span class="who">Caprock Ridge Energy · foreman@caprock.example</span></header>
+<main>
+  <div class="bar"><div><a href="#" class="sub">Reports</a><h1>Pumping unit reports</h1></div></div>
+  <p class="sub">Three reports in the Wells group, each with the usual filters, print and workbook.</p>
+  <div class="card"><h2>Pumping units <small>as of Dec 11, 2026</small></h2>
+  <table><thead><tr><th>Well</th><th>Unit</th><th class="r">Stroke, in</th><th class="r">Gear ratio</th><th>Motor</th><th class="r">Expected spm</th><th>Last inspected</th><th>Worst</th><th>Due</th></tr></thead><tbody>
+  <tr><td>Mesa Verde Unit # 14</td><td>Halvorsen C-228D-213-86</td><td class="r">86</td><td class="r">28.9</td><td>Ridgeline 30 hp</td><td class="r">8.4</td><td>Jan 18, 2026</td><td><span class="g fair">Fair</span></td><td>Jan 18, 2027</td></tr>
+  <tr><td>Mesa Verde Unit # 15</td><td>Halvorsen C-160D-173-64</td><td class="r">64</td><td class="r">28.7</td><td>Ridgeline 20 hp</td><td class="r">9.1</td><td>Oct 30, 2025</td><td><span class="g good">Good</span></td><td><span class="badge none">Oct 30, 2026</span></td></tr>
+  <tr><td>Cottonwood Draw # 3</td><td>Tamarack M-320D-256-120</td><td class="r">120</td><td class="r">30.1</td><td>Corvid gas engine 60 hp</td><td class="r"></td><td>Mar 12, 2026</td><td><span class="g good">Good</span></td><td>Mar 12, 2027</td></tr>
+  <tr><td>Cottonwood Draw # 7</td><td>Halvorsen C-114D-143-64</td><td class="r">54</td><td class="r">29.4</td><td>Ridgeline 15 hp</td><td class="r">7.6</td><td class="muted">never</td><td></td><td><span class="badge none">Aug 2, 2025</span></td></tr>
+  </tbody></table><p class="caption">Expected speed is empty when a sheave, the motor speed or the gear ratio is not known.</p></div>
+  <div class="card" style="margin-top:16px"><h2>Pumping unit inspections <small>Jan 1, 2024 to Dec 11, 2026 · option: only those with a Poor part</small></h2>
+  <table><thead><tr><th>Date</th><th>Well</th><th>Unit</th><th>By</th><th class="r">spm</th><th class="r">Stroke, in</th><th>Running</th><th>Worst</th><th>Found Fair or Poor</th><th>Comments</th></tr></thead><tbody>
+  <tr><td>Mar 12, 2026</td><td>Cottonwood Draw # 3</td><td>Tamarack M-320D-256-120</td><td>D. Ortiz</td><td class="r">6.2</td><td class="r">120</td><td>Auto</td><td><span class="g good">Good</span></td><td></td><td></td></tr>
+  <tr><td>Jan 18, 2026</td><td>Mesa Verde Unit # 14</td><td>Halvorsen C-228D-213-86</td><td>D. Ortiz</td><td class="r">8.3</td><td class="r">86</td><td>Auto, 62%</td><td><span class="g fair">Fair</span></td><td>Belts and sheaves (Fair) · Gearbox seals (Fair)</td><td>Slight weep at the slow-speed seal.</td></tr>
+  <tr><td>Feb 2, 2024</td><td>Mesa Verde Unit # 14</td><td>Halvorsen C-228D-213-86</td><td>M. Reyes</td><td class="r">7.1</td><td class="r">74</td><td>Hand</td><td><span class="g poor">Poor</span></td><td>Tail bearing (Poor) · Brake (Fair)</td><td>Tail bearing noisy.</td></tr>
+  </tbody></table></div>
+  <div class="card" style="margin-top:16px"><h2>Pumping units due <small>on or before Dec 11, 2026 · most overdue first</small></h2>
+  <table><thead><tr><th>Well</th><th>Unit</th><th>Set on</th><th>Last inspected</th><th>Due</th><th class="r">Days overdue</th><th>Last worst</th></tr></thead><tbody>
+  <tr><td>Cottonwood Draw # 7</td><td>Halvorsen C-114D-143-64</td><td>Aug 2, 2024</td><td class="muted">never</td><td>Aug 2, 2025</td><td class="r">496</td><td></td></tr>
+  <tr><td>Mesa Verde Unit # 15</td><td>Halvorsen C-160D-173-64</td><td>May 9, 2012</td><td>Oct 30, 2025</td><td>Oct 30, 2026</td><td class="r">42</td><td><span class="g good">Good</span></td></tr>
+  </tbody></table><p class="caption">The interval is the tenant's, twelve months here. A unit that has been taken off is never due.</p></div>
+</main></body></html>
