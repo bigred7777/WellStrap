@@ -15,6 +15,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoRegulatoryTests : ProductionTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -36,8 +37,7 @@ public class DemoRegulatoryTests : ProductionTestBase
     [Fact]
     public async Task A_demo_load_is_ready_for_the_monthly_statement_and_a_second_press_keeps_what_is_set()
     {
-        var tenant = await NewTenantAsync("demo-regulatory");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         var before = "";
         await InTenantAsync(tenant, async () =>
         {

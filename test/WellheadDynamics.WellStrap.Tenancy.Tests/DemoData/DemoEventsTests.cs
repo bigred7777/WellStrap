@@ -13,6 +13,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoEventsTests : ProductionTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -21,8 +22,7 @@ public class DemoEventsTests : ProductionTestBase
     [Fact]
     public async Task A_demo_load_has_events_and_its_allocations_already_take_the_downtime_into_account()
     {
-        var tenant = await NewTenantAsync("demo-events");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         await InTenantAsync(tenant, async () =>
         {
             (await Demo.GetStatusAsync()).CanAddEvents.ShouldBeFalse();

@@ -12,6 +12,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoPumpingUnitTests : ProductionTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -19,8 +20,7 @@ public class DemoPumpingUnitTests : ProductionTestBase
     [Fact]
     public async Task A_full_demo_load_gives_a_third_of_the_wells_a_unit_with_inspections_and_some_are_due()
     {
-        var tenant = await NewTenantAsync("demo-units");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         await InTenantAsync(tenant, async () =>
         {
             (await Demo.GetStatusAsync()).CanAddPumpingUnits.ShouldBeFalse();

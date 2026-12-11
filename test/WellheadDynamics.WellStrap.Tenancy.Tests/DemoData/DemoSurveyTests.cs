@@ -12,6 +12,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoSurveyTests : SurveyTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -20,8 +21,7 @@ public class DemoSurveyTests : SurveyTestBase
     [Fact]
     public async Task A_demo_load_has_surveys_and_they_give_paths_and_true_vertical_depths()
     {
-        var tenant = await NewTenantAsync("demo-survey");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         await InTenantAsync(tenant, async () =>
         {
             (await Demo.GetStatusAsync()).CanAddSurveys.ShouldBeFalse();

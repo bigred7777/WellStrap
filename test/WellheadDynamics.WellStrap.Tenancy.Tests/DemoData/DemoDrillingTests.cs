@@ -14,6 +14,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoDrillingTests : ProductionTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -73,8 +74,7 @@ public class DemoDrillingTests : ProductionTestBase
     [Fact]
     public async Task A_demo_load_has_two_drilling_jobs_with_logs_bits_and_costs()
     {
-        var tenant = await NewTenantAsync("demo-drilling");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         await InTenantAsync(tenant, () => CheckLoadedAsync(withCosts: true));
     }
 
