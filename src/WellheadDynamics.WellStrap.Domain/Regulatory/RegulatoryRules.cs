@@ -4,14 +4,6 @@ using System.Linq;
 
 namespace WellheadDynamics.WellStrap.Regulatory;
 
-/// <summary>What a disposition was entered as.</summary>
-public enum DispositionSource
-{
-    Meter = 1,
-    Ticket = 2,
-    DirectEntry = 3
-}
-
 /// <summary>Where some of a battery day's oil or gas went. A null code is a volume nobody has given a code.</summary>
 public record DayDisposition(bool IsOil, Guid? CodeId, DispositionSource Source, decimal Volume);
 
@@ -25,20 +17,6 @@ public record RegulatoryBatteryDay(DateOnly Date, decimal OilStock, decimal OilP
 /// </summary>
 public record RegulatoryWellDay(
     DateOnly Date, string? RegulatoryId, Guid CompletionId, decimal Oil, decimal Gas, decimal? OilShare, decimal? GasShare, bool Hidden = false);
-
-public enum LineKind
-{
-    Id = 1,
-
-    /// <summary>Production of completions that have no regulatory ID.</summary>
-    NoId = 2,
-
-    /// <summary>What the battery made or moved on days nobody was allocated, so that the battery still adds up.</summary>
-    NotAllocated = 3,
-
-    /// <summary>Completions the caller may not see.</summary>
-    Hidden = 4
-}
 
 /// <summary>A line's volume under one code, by what it was entered as.</summary>
 public record DispositionTotal(bool IsOil, Guid? CodeId, decimal Meters, decimal Tickets, decimal Direct)
