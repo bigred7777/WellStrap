@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Home, signed in</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 15, drawn from the built screen. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <p class="sec" style="margin-top:0">Signed in to an organization</p>
+  <div class="card"><h1>Welcome, admin</h1><p class="sub" style="margin:8px 0 0;font-size:14px">Use the navigation above to manage your organization.</p></div>
+  <p class="caption">The page a user lands on after signing in. The navigation shows only what their role allows: a pumper sees Wells, Gauging and Production.</p>
+  <p class="sec">Signed in on the host side</p>
+  <div class="card" style="padding:0;overflow:hidden"><header class="app" style="border-bottom:1px solid #e2e8f0"><span class="brand">WellStrap</span><nav><a href="#">Tenants</a> <a href="#">Users</a> <a href="#">Roles</a></nav><span class="who">Host · admin</span></header>
+  <div style="padding:24px"><h1>Welcome, admin</h1><p class="sub" style="margin:8px 0 0;font-size:14px">You are on the host side. Use the navigation above to manage tenants.</p></div></div>
+  <p class="caption">The host side belongs to whoever runs the site. It has no wells; it creates the organizations that do.</p>
+  <p class="sec">Signing out</p>
+  <div class="card" style="display:flex;align-items:center;gap:12px;justify-content:flex-end"><span class="sub">admin</span><button class="btn small">Sign out</button></div>
+  <p class="caption">At the right of the top bar: the user's name and Sign out. Signing in is the sign-in server's own page, not one of the app's screens, so it is not drawn here.</p>
+
+</main></body></html>

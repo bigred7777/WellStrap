@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Setup: operators, leases and batteries</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 15, drawn from the built screen. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a class="on" href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+<nav class="setup tabs"><a class="on" href="#">Operators</a> <a href="#">Leases</a> <a href="#">Batteries</a> <a href="#">Lists</a> <a href="#">Partners</a> <a href="#">Expense items</a> <a href="#">Service companies</a> <a href="#">Drilling operations</a> <a href="#">Disposition codes</a> <a href="#">Pumping units</a> <a href="#">Demo data</a></nav>
+  <div class="head"><h1>Operators</h1><button class="btn primary">New operator</button></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Name</th><th>State</th><th class="r">Actions</th></tr></thead><tbody>
+   <tr><td>Caprock Ridge Energy</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td>Llano Draw Partners</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td>Mesa Rim Petroleum</td><td><span class="badge none">Inactive</span></td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr></tbody></table></div>
+  <p class="sec">Leases</p>
+  <div class="head"><h1>Leases</h1><button class="btn primary">New lease</button></div>
+  <div class="bar"><div style="width:240px"><label>Operator</label><select><option>All operators</option></select></div></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Lease</th><th>Operator</th><th>Regulatory ID</th><th class="r">Wells</th><th class="r">Actions</th></tr></thead><tbody>
+   <tr><td>Mesa Verde Unit</td><td>Caprock Ridge Energy</td><td>L-30412</td><td class="r">24</td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td>Cottonwood State</td><td>Caprock Ridge Energy</td><td>L-30588</td><td class="r">11</td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td>Juniper Draw Federal</td><td>Caprock Ridge Energy</td><td class="muted">—</td><td class="r">6</td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td>Llano 14</td><td>Llano Draw Partners</td><td>L-41107</td><td class="r">0</td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr></tbody></table></div>
+  <p class="sec">Batteries</p>
+  <div class="head"><h1>Batteries</h1><button class="btn primary">New battery</button></div>
+  <div class="bar"><label class="check" style="margin:0"><input type="checkbox"> Show inactive</label></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Battery</th><th>Operator</th><th>Route</th><th>State</th><th class="r">Actions</th></tr></thead><tbody>
+   <tr><td><a href="#">Mesa Verde Central</a></td><td>Caprock Ridge Energy</td><td>North Loop</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td><a href="#">Cottonwood North</a></td><td>Caprock Ridge Energy</td><td>North Loop</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr>
+   <tr><td><a href="#">Juniper Tank Farm</a></td><td>Caprock Ridge Energy</td><td>South Loop</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button> <button class="btn small danger">Delete</button></td></tr></tbody></table></div>
+  <p class="caption">A battery's name opens its tanks, strap tables and meters.</p>
+  <p class="sec">The dialogs</p>
+  <div class="dialogs">
+   <div class="dialog"><h3>Edit Caprock Ridge Energy</h3><p class="desc">An operator can name its own ID fields; the labels then show on its leases and wells.</p><div class="field "><label class="req">Name</label><input value="Caprock Ridge Energy" placeholder=""></div>
+    <div class="row2"><div class="field "><label>Label for its own lease ID</label><input value="Cost center" placeholder=""></div><div class="field "><label>Label for its own well ID</label><input value="Company well ID" placeholder=""></div><div class="field "><label>Label for auxiliary ID 1</label><input value="Accounting code" placeholder=""></div><div class="field "><label>Label for auxiliary ID 2</label><input value="" placeholder=""></div></div>
+    <label class="check"><input type="checkbox" checked> Active</label>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div class="dialog"><h3>New lease</h3><p class="desc">A lease belongs to one operator and holds wells.</p><div class="field "><label class="req">Operator</label><select><option>Caprock Ridge Energy</option></select></div><div class="field "><label class="req">Name</label><input value="" placeholder=""></div><div class="field "><label>Official name</label><input value="" placeholder=""></div>
+    <div class="row2"><div class="field "><label>Regulatory ID</label><input value="" placeholder=""></div><div class="field "><label>Regulatory district</label><input value="" placeholder=""><div class=hint>Shown on the monthly regulatory statement.</div></div></div><div class="field "><label>Cost center</label><input value="" placeholder=""></div><div class="field "><label>Comments</label><input value="" placeholder=""></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div class="dialog"><h3>Delete Llano 14?</h3><p class="desc">A lease that has wells cannot be deleted.</p><div class="actions"><button class="btn">Cancel</button><button class="btn danger">Delete lease</button></div>
+    <p class="caption">Operators and batteries ask the same way. An operator with leases or batteries, and a battery any well has used, are refused; a battery can be made inactive instead.</p></div>
+  </div>
+
+</main></body></html>
