@@ -1279,6 +1279,87 @@ Four things to know:
 - The file is WellStrap's own plain layout. It is not any agency's upload
   format, and nothing is sent anywhere.
 
+## 24. Pumping units and their inspections (stage 14)
+
+This stage records the pumping unit and motor standing over a well, and
+the inspections made of it. Stop the site, then from the repository root:
+
+```powershell
+dotnet run --project src/WellheadDynamics.WellStrap.DbMigrator
+cd react
+npm install
+npm run build
+cd ..
+dotnet run --project src/WellheadDynamics.WellStrap.HttpApi.Host
+```
+
+The upgrade adds two tables (pumping units and their inspections). It
+changes nothing that exists, adds no permission and changes no role.
+Expected: `OK   Host` and `OK   ded1`.
+
+Sign in to `https://shared1.dev.localhost:44355` as that tenant's
+administrator.
+
+1. Open **Setup**, **Demo data**. Expected: **Add demo pumping units**.
+   Choose it and wait for the green note.
+2. Choose **Open the pumping units report**. Expected: a line for about
+   every third demo well: unit, stroke, gear ratio, motor, expected spm,
+   last inspected, worst and due. Fifty reports in all.
+3. Open one of those wells and its **Pumping unit** tab, between Fluid
+   levels and Surveys. Expected: a Due or Overdue badge, four figures
+   (expected speed, last inspected, last well test, stroke in use), three
+   cards (Unit, Motor and drive, Counterweights), and the inspections
+   newest first.
+4. Check the expected speed by hand: motor rpm times motor sheave,
+   divided by unit sheave times gear ratio.
+5. Choose **Add an inspection**. Expected: today's date, and twelve
+   parts, each Not checked. Mark one Poor and one Fair, choose **Mark the
+   rest Good**. Expected: the two you marked are left alone. Save.
+   Expected: the inspection first in the list with **Poor** and the two
+   parts named, and the Due date a year from today.
+6. Add another inspection on the same date. Expected: refused beside
+   Date.
+7. Choose **Edit unit**. Clear Peak torque, Structure and Maximum stroke,
+   click into Designation and out again. Expected: the three filled from
+   the designation. Change Stroke in use to one not offered by typing in
+   the strokes box first. Expected: the picker offers only the strokes
+   listed.
+8. Change Unit sheave and watch **Expected speed** under Belt size.
+   Cancel.
+9. Choose **Take off**, tick **Start a new unit from this one's motor
+   and drive**, and **Take off**. Expected: the Add dialog opens set on
+   the next day, with the motor and belts filled and the unit itself
+   empty. Type a maker and save. Expected: the new unit stands, and the
+   old one is under **Earlier units**, where **Open** shows its cards and
+   inspections.
+10. Add a unit whose Set on is before the old one was taken off.
+    Expected: refused, naming the unit that stood then.
+11. Open a well that has no unit. Expected: "No pumping unit is recorded
+    on this completion." and **Add a pumping unit**. A unit can be saved
+    with nothing but its Set on date.
+12. Open **Setup**, **Pumping units**. Change the interval to 6 and save.
+    Back on a well, expected: its Due date six months after its last
+    inspection. Put it back to 12.
+13. Open **Reports**, **Pumping units due**. Expected: the most overdue
+    first, and units never inspected marked so.
+14. Open **Pumping unit inspections**, set From month two years back,
+    and choose **Only those with a Poor part**. Expected: only those.
+15. Sign in as a pumper (Field entry, not Edit wells). Expected on the
+    Pumping unit tab: **Add an inspection** and Edit on each inspection,
+    and no Edit unit, Take off or delete.
+16. Sign in as a user limited to one route. Expected: wells of other
+    routes are not found, and their units are in no report.
+
+Four things to know:
+
+- The unit and the visit are two records. The nameplate is typed once on
+  the unit; an inspection holds only what was measured and seen.
+- A completion has one unit at a time. Taking a unit off keeps it and its
+  inspections; deleting it removes both.
+- A grade is what a person saw. Not checked is not Good, and nothing is
+  graded by the program.
+- Nothing here touches production, status or allocation.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

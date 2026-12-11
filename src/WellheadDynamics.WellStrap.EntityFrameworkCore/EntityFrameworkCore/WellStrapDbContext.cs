@@ -17,6 +17,7 @@ using WellheadDynamics.WellStrap.Tenants;
 using WellheadDynamics.WellStrap.Access;
 using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.PumpingUnits;
 using WellheadDynamics.WellStrap.Regulatory;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Production;
@@ -40,6 +41,8 @@ public class WellStrapDbContext :
     // Lists
     public DbSet<ListItem> ListItems { get; set; }
     public DbSet<DispositionCode> DispositionCodes { get; set; }
+    public DbSet<PumpingUnit> PumpingUnits { get; set; }
+    public DbSet<PumpingUnitInspection> PumpingUnitInspections { get; set; }
     public DbSet<CompletionStatus> CompletionStatuses { get; set; }
     public DbSet<CompletionClass> CompletionClasses { get; set; }
     public DbSet<LiftType> LiftTypes { get; set; }
@@ -177,6 +180,74 @@ public class WellStrapDbContext :
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Name }).IsUnique();
             b.HasOne<DispositionCode>().WithMany().HasForeignKey(x => x.OilDispositionCodeId).OnDelete(DeleteBehavior.Restrict);
             b.HasOne<DispositionCode>().WithMany().HasForeignKey(x => x.GasDispositionCodeId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PumpingUnit>(b =>
+        {
+            b.ToTable("WsPumpingUnits", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Ignore(x => x.Strokes);
+            b.Ignore(x => x.Counterweights);
+            b.Ignore(x => x.ExpectedSpm);
+            foreach (var text in new[] { nameof(PumpingUnit.Maker), nameof(PumpingUnit.Type), nameof(PumpingUnit.MotorMaker) })
+            {
+                b.Property<string?>(text).HasMaxLength(PumpingUnitConsts.MaxNameLength);
+            }
+
+            foreach (var text in new[]
+                     {
+                         nameof(PumpingUnit.SerialNumber), nameof(PumpingUnit.GearboxSerial), nameof(PumpingUnit.MotorFrame), nameof(PumpingUnit.MotorSerial),
+                         nameof(PumpingUnit.BeltSize)
+                     })
+            {
+                b.Property<string?>(text).HasMaxLength(PumpingUnitConsts.MaxSerialLength);
+            }
+
+            b.Property(x => x.Designation).HasMaxLength(PumpingUnitConsts.MaxDesignationLength);
+            b.Property(x => x.StrokesText).IsRequired().HasMaxLength(80);
+            b.Property(x => x.Comments).HasMaxLength(PumpingUnitConsts.MaxCommentsLength);
+            foreach (var figure in new[]
+                     {
+                         nameof(PumpingUnit.PeakTorque), nameof(PumpingUnit.StructureRating), nameof(PumpingUnit.MaxStroke), nameof(PumpingUnit.StrokeInUse),
+                         nameof(PumpingUnit.Horsepower), nameof(PumpingUnit.MotorRpm), nameof(PumpingUnit.MotorSheave), nameof(PumpingUnit.UnitSheave)
+                     })
+            {
+                b.Property<decimal?>(figure).HasPrecision(9, 2);
+            }
+
+            b.Property(x => x.GearRatio).HasPrecision(7, 3);
+            void Weight(Microsoft.EntityFrameworkCore.Metadata.Builders.OwnedNavigationBuilder<PumpingUnit, Counterweight> w)
+            {
+                w.Property(x => x.Main).HasMaxLength(PumpingUnitConsts.MaxWeightLength);
+                w.Property(x => x.Auxiliary).HasMaxLength(PumpingUnitConsts.MaxWeightLength);
+                w.Property(x => x.FromEnd).HasPrecision(9, 2);
+            }
+
+            b.OwnsOne(x => x.LeadLeft, Weight);
+            b.OwnsOne(x => x.LeadRight, Weight);
+            b.OwnsOne(x => x.LagLeft, Weight);
+            b.OwnsOne(x => x.LagRight, Weight);
+            b.HasIndex(x => new { x.TenantId, x.CompletionId, x.SetOn });
+            b.HasIndex(x => x.WellId);
+            b.HasOne<Well>().WithMany().HasForeignKey(x => x.WellId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<Completion>().WithMany().HasForeignKey(x => x.CompletionId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<PumpingUnitInspection>(b =>
+        {
+            b.ToTable("WsPumpingUnitInspections", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Ignore(x => x.Grades);
+            b.Property(x => x.InspectedBy).HasMaxLength(PumpingUnitConsts.MaxNameLength);
+            b.Property(x => x.Company).HasMaxLength(PumpingUnitConsts.MaxNameLength);
+            b.Property(x => x.GradesText).IsRequired().HasMaxLength(PumpingUnitConsts.PartCount);
+            b.Property(x => x.Comments).HasMaxLength(PumpingUnitConsts.MaxCommentsLength);
+            b.Property(x => x.StrokesPerMinute).HasPrecision(5, 2);
+            b.Property(x => x.StrokeLength).HasPrecision(9, 2);
+            b.Property(x => x.RunTimePercent).HasPrecision(5, 2);
+            b.HasIndex(x => new { x.TenantId, x.UnitId, x.Date }).IsUnique();
+            b.HasIndex(x => x.WellId);
+            b.HasOne<PumpingUnit>().WithMany().HasForeignKey(x => x.UnitId).OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<DispositionCode>(b =>

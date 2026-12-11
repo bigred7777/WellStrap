@@ -21,6 +21,8 @@ import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
 import { DispositionCodesPage } from '@/features/setup/DispositionCodesPage'
+import { PumpingUnitsSettingsPage } from '@/features/setup/PumpingUnitsSettingsPage'
+import { PumpingUnitTab } from '@/features/wells/pumping-unit/PumpingUnitTab'
 import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
 import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
@@ -117,6 +119,7 @@ const wellPerforationsRoute = createRoute({ getParentRoute: () => wellRoute, pat
 const wellPlugsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'plugs', component: PlugsTab })
 const wellFormationsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'formations', component: FormationsTab })
 const wellFluidLevelsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'fluid-levels', component: FluidLevelsTab })
+const wellPumpingUnitRoute = createRoute({ getParentRoute: () => wellRoute, path: 'pumping-unit', component: PumpingUnitTab })
 const wellTestsRoute = createRoute({ getParentRoute: () => wellRoute, path: 'tests', component: TestsTab })
 const wellInjectionRoute = createRoute({ getParentRoute: () => wellRoute, path: 'injection', component: InjectionTab })
 const wellProductionRoute = createRoute({
@@ -139,7 +142,7 @@ const wellRoutes = [
   wellPerforationsRoute,
   wellPlugsRoute,
   wellFormationsRoute,
-  wellFluidLevelsRoute,
+  wellFluidLevelsRoute, wellPumpingUnitRoute,
   wellTestsRoute,
   wellInjectionRoute,
   wellProductionRoute,
@@ -227,7 +230,8 @@ const expenseItemsRoute = createRoute({ getParentRoute: () => setupRoute, path: 
 const serviceCompaniesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/service-companies', component: ServiceCompaniesPage })
 const drillingOperationsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/drilling-operations', component: DrillingOperationsPage })
 const dispositionCodesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/disposition-codes', component: DispositionCodesPage })
-const setupRoutes = [drillingOperationsRoute, dispositionCodesRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const pumpingUnitsSettingsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/pumping-units', component: PumpingUnitsSettingsPage })
+const setupRoutes = [drillingOperationsRoute, dispositionCodesRoute, pumpingUnitsSettingsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,

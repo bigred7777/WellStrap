@@ -142,6 +142,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **11 Net production, partners and targets** | A well's production read gross or net from the interests on its completion, the partners in a well, daily targets for a completion and production set against them, and six reports. Detailed in `2026-12-10-wellstrap-stage-11-net-partners-targets-design.md` |
 | **12 Daily drilling reports** | A drilling job as a well event with a report for each day: depth, mud check, a time log whose hours work themselves out, a bit record, costs by drilling class, a depth against days chart, a printable day page and three reports. Detailed in `2026-12-10-wellstrap-stage-12-drilling-reports-design.md` |
 | **13 Monthly regulatory statement** | For a month, what each regulatory ID made and where it went: the tenant's own disposition codes given to meter types and run ticket dispositions, a statement by ID and battery that balances, a page that says what is not ready, three reports and a plain file. Worked out from stored production, never stored. Detailed in `2026-12-10-wellstrap-stage-13-regulatory-report-design.md` |
+| **14 Pumping units** | The pumping unit and motor standing over a completion, dated, with the earlier ones kept; dated inspections with twelve graded parts; an expected speed and a due date worked out, never stored; a Pumping unit tab on the well and three reports. Detailed in `2026-12-11-wellstrap-stage-14-pumping-units-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -311,11 +312,20 @@ provides.
   filed month, amended statements, purchaser and transporter on the
   statement, water and injection statements, and a flag saying whether a
   line is an oil lease or a gas well.
+- Stage 14 is built: pumping units and their inspections (fifty reports
+  in all). Left out of it: manufacturers' catalogues, billing for an
+  inspection, torque and rod-load arithmetic, amp and volt readings, and
+  a unit tracked as an asset that moves between wells.
+- After stage 14 nothing of weight is left in the research data. Still
+  unbuilt from it, all small there: pipe tally (joint by joint lengths on
+  a string), compressors and surface pumps with their readings,
+  user-defined job sheets, and run time (cycle timers and pump-off
+  controllers).
 - Left for later: a currency, invoices and vendor tickets, approval and
   supplements of an AFE, an AFE broken down by expense item, costs that
   are not part of a well event (lease-level expenses), and export to an
   accounting system.
-- Not built: run time (cycle timers), pumping unit inspections, a lease's
+- Not built: run time (cycle timers), a lease's
   "maximum days down" limit, and downtime for batteries, compressors or
   surface pumps.
 - Event times carry no time zone and are compared with the server's clock.

@@ -22,6 +22,8 @@ public class WellDetailCleaner : DomainService
     private readonly IRepository<Plug, Guid> _plugs;
     private readonly IRepository<FormationTop, Guid> _formationTops;
     private readonly IRepository<FluidLevel, Guid> _fluidLevels;
+    private readonly IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnit, Guid> _pumpingUnits;
+    private readonly IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitInspection, Guid> _unitInspections;
     private readonly IRepository<WellEvent, Guid> _events;
     private readonly WellheadDynamics.WellStrap.Drilling.DrillingRecords _drilling;
     private readonly IRepository<WellheadDynamics.WellStrap.JobCosts.EventCost, Guid> _eventCosts;
@@ -42,6 +44,8 @@ public class WellDetailCleaner : DomainService
         IRepository<Plug, Guid> plugs,
         IRepository<FormationTop, Guid> formationTops,
         IRepository<FluidLevel, Guid> fluidLevels,
+        IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnit, Guid> pumpingUnits,
+        IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitInspection, Guid> unitInspections,
         IRepository<CompletionAssignment, Guid> assignments,
         IRepository<WellTest, Guid> tests,
         IRepository<InjectionReading, Guid> injectionReadings,
@@ -62,6 +66,8 @@ public class WellDetailCleaner : DomainService
         _plugs = plugs;
         _formationTops = formationTops;
         _fluidLevels = fluidLevels;
+        _pumpingUnits = pumpingUnits;
+        _unitInspections = unitInspections;
         _assignments = assignments;
         _tests = tests;
         _injectionReadings = injectionReadings;
@@ -84,6 +90,8 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _unitInspections.DeleteAsync(x => x.WellId == wellId, autoSave: true);
+        await _pumpingUnits.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _wellPartners.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _targets.DeleteAsync(x => x.WellId == wellId, autoSave: true);
         await _drilling.RemoveWellAsync(wellId);
@@ -103,6 +111,7 @@ public class WellDetailCleaner : DomainService
         await _plugs.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
         await _formationTops.DeleteAsync(x => x.WellboreId == wellboreId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
+        await DeletePumpingUnitsAsync(ids);
         await _targets.DeleteAsync(x => ids.Contains(x.CompletionId), autoSave: true);
         await DeleteSurveysAsync(await _surveys.GetListAsync(x => x.WellboreId == wellboreId));
         await DeleteDrillingJobsAsync(wellboreId);
@@ -114,6 +123,7 @@ public class WellDetailCleaner : DomainService
         await _strings.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
         await _perforations.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
         await _fluidLevels.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
+        await DeletePumpingUnitsAsync(new List<Guid> { completionId });
         await _targets.DeleteAsync(x => x.CompletionId == completionId, autoSave: true);
         await DeleteAssignmentsAsync(new[] { completionId });
     }
@@ -134,6 +144,19 @@ public class WellDetailCleaner : DomainService
         await _eventCosts.DeleteAsync(x => eventIds.Contains(x.WellEventId), autoSave: true);
         await _drilling.RemoveEventsAsync(eventIds);
         await _events.DeleteAsync(x => eventIds.Contains(x.Id), autoSave: true);
+    }
+
+    /// <summary>A completion's pumping units go with it, and their inspections first.</summary>
+    private async Task DeletePumpingUnitsAsync(List<Guid> completionIds)
+    {
+        var unitIds = (await _pumpingUnits.GetListAsync(x => completionIds.Contains(x.CompletionId))).Select(x => x.Id).ToList();
+        if (unitIds.Count == 0)
+        {
+            return;
+        }
+
+        await _unitInspections.DeleteAsync(x => unitIds.Contains(x.UnitId), autoSave: true);
+        await _pumpingUnits.DeleteAsync(x => unitIds.Contains(x.Id), autoSave: true);
     }
 
     private async Task DeleteAssignmentsAsync(IEnumerable<Guid> completionIds)

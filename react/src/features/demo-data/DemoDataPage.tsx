@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoDrilling, useAddDemoRegulatory, useAddDemoPartners,
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoDrilling, useAddDemoPumpingUnits, useAddDemoRegulatory, useAddDemoPartners,
   useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
@@ -35,6 +35,9 @@ export function DemoDataPage() {
   const addDrilling = useAddDemoDrilling()
   // Offered to a tenant whose demo wells were loaded before wells had drilling jobs.
   const canAddDrilling = !load.isSuccess && !addDrilling.isSuccess && status.data?.canAddDrilling === true
+  const addUnits = useAddDemoPumpingUnits()
+  // Offered to a tenant whose demo wells were loaded before pumping units existed.
+  const canAddUnits = !load.isSuccess && !addUnits.isSuccess && status.data?.canAddPumpingUnits === true
   const addRegulatory = useAddDemoRegulatory()
   // Offered to a tenant whose demo wells were loaded before the monthly regulatory statement existed.
   const canAddRegulatory = !load.isSuccess && !addRegulatory.isSuccess && status.data?.canAddRegulatory === true
@@ -53,7 +56,7 @@ export function DemoDataPage() {
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addDrilling.error ?? addRegulatory.error ?? addSurveys.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addDrilling.error ?? addRegulatory.error ?? addUnits.error ?? addSurveys.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -206,6 +209,30 @@ export function DemoDataPage() {
               Adding drilling jobs to two demo wells. This can take up to a minute; stay on this page.
             </p>
           )}
+        </div>
+      )}
+
+      {addUnits.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">
+            Every third demo well now has a pumping unit and motor, most with one to three inspections. A few have a part found Fair or Poor, and a few are
+            due.
+          </p>
+          <Link to="/reports/$key" params={{ key: 'pumping-units' }} className="font-medium underline">
+            Open the pumping units report
+          </Link>
+        </div>
+      )}
+
+      {canAddUnits && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo wells were loaded before pumping units. You can add them now: a made-up unit and motor on every third demo well, with up to three
+            inspections each. Makers and sizes are invented.
+          </p>
+          <Button onClick={() => addUnits.mutate()} disabled={addUnits.isPending}>
+            {addUnits.isPending ? 'Adding demo pumping units…' : 'Add demo pumping units'}
+          </Button>
         </div>
       )}
 

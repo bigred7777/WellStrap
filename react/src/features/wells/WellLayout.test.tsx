@@ -42,7 +42,7 @@ describe('WellLayout', () => {
     renderWithProviders(<WellLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Gauging': true }, route: '/wells/well-1/tests' })
 
     const links = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
-    expect(links.map((x) => x.textContent).slice(7)).toEqual(['Fluid levels', 'Surveys', 'Events', 'Tests'])
+    expect(links.map((x) => x.textContent).slice(7)).toEqual(['Fluid levels', 'Pumping unit', 'Surveys', 'Events', 'Tests'])
     expect(links.at(-1)).toHaveAttribute('href', '/wells/well-1/tests')
     expect(links.at(-1)).toHaveAttribute('aria-current', 'page')
   })
@@ -50,7 +50,7 @@ describe('WellLayout', () => {
   it('adds the Injection tab on a well that injects, or has readings from when it did', async () => {
     const gauging = { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Gauging': true }, route: '/wells/well-1' }
     const lastTabs = async () =>
-      within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link').map((x) => x.textContent).slice(10)
+      within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link').map((x) => x.textContent).slice(11)
 
     wellReturns(overview())
     answerWellDetail(wellDetail({ warnings: [] }))
@@ -74,7 +74,7 @@ describe('WellLayout', () => {
     renderWithProviders(<WellLayout />, { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Production': true }, route: '/wells/well-1/production' })
 
     const links = within(await screen.findByRole('navigation', { name: 'Well' })).getAllByRole('link')
-    await waitFor(() => expect(within(screen.getByRole('navigation', { name: 'Well' })).getAllByRole('link')).toHaveLength(11))
+    await waitFor(() => expect(within(screen.getByRole('navigation', { name: 'Well' })).getAllByRole('link')).toHaveLength(12))
     const last = within(screen.getByRole('navigation', { name: 'Well' })).getAllByRole('link').at(-1)!
     expect(last).toHaveTextContent('Production')
     expect(last).toHaveAttribute('href', '/wells/well-1/production')
@@ -82,7 +82,7 @@ describe('WellLayout', () => {
     expect(links.length).toBeGreaterThanOrEqual(8)
   })
 
-  it('shows the ten tabs and marks the current one', async () => {
+  it('shows the eleven tabs and marks the current one', async () => {
     wellReturns(overview())
     answerWellDetail(wellDetail({ warnings: [] }))
     const view = renderWithProviders(<WellLayout />, { ...viewOnly, route: '/wells/well-1/strings' })
@@ -90,11 +90,11 @@ describe('WellLayout', () => {
     const nav = await screen.findByRole('navigation', { name: 'Well' })
     const links = within(nav).getAllByRole('link')
     expect(links.map((x) => x.textContent)).toEqual([
-      'Overview', 'Schematic', 'Strings', 'Hole and cement', 'Perforations', 'Plugs and junk', 'Formations', 'Fluid levels', 'Surveys', 'Events',
+      'Overview', 'Schematic', 'Strings', 'Hole and cement', 'Perforations', 'Plugs and junk', 'Formations', 'Fluid levels', 'Pumping unit', 'Surveys', 'Events',
     ])
     expect(links.map((x) => x.getAttribute('href'))).toEqual([
       '/wells/well-1', '/wells/well-1/schematic', '/wells/well-1/strings', '/wells/well-1/hole', '/wells/well-1/perforations', '/wells/well-1/plugs',
-      '/wells/well-1/formations', '/wells/well-1/fluid-levels', '/wells/well-1/surveys', '/wells/well-1/events',
+      '/wells/well-1/formations', '/wells/well-1/fluid-levels', '/wells/well-1/pumping-unit', '/wells/well-1/surveys', '/wells/well-1/events',
     ])
     expect(links.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.textContent)).toEqual(['Strings'])
     view.unmount()

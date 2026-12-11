@@ -16,6 +16,9 @@ public static class WellStrapSettings
     /// <summary>"true" once a tenant has been given its starting drilling operations.</summary>
     public const string DrillingOperationsOffered = Prefix + ".DrillingOperationsOffered";
 
+    /// <summary>How many months a pumping unit may go between inspections before it is due.</summary>
+    public const string PumpingUnitIntervalMonths = Prefix + ".PumpingUnitIntervalMonths";
+
     /// <summary>The tenant has been given the starting disposition codes; they are its own from then on.</summary>
     public const string DispositionCodesOffered = Prefix + ".DispositionCodesOffered";
 }

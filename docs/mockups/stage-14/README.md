@@ -26,3 +26,19 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+## What was built differently
+
+- Cards leave out a fact nobody typed, so a unit with little recorded
+  shows short cards.
+- Each inspection row has Edit in place of Open; delete is inside the
+  dialog, for those who may.
+- An earlier unit has Open, which shows its cards and inspections under
+  the table, and Edit.
+- The Due badge turns red and says "Overdue since" once the day has
+  passed.
+- The grade choices are coloured when chosen: green, amber, red, grey.
+- Pumping unit inspections asks for a from-month and a to-month.
+- Pumping units due shows "Never inspected" under Last worst.
+- Starting a new unit from the old one does not carry the unit sheave.
+

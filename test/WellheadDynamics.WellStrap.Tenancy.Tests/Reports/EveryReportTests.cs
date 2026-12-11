@@ -37,11 +37,11 @@ public class EveryReportTests : ReportTestBase
         GetRequiredService<ReportRunner>().RowsAsync(world.InputFor(report));
 
     [Fact]
-    public void There_are_forty_seven_reports_each_with_its_own_key()
+    public void There_are_fifty_reports_each_with_its_own_key()
     {
-        All.Select(x => x.Key).Distinct().Count().ShouldBe(47);
-        All.Count().ShouldBe(47);
-        All.Select(x => x.Title).Distinct().Count().ShouldBe(47);
+        All.Select(x => x.Key).Distinct().Count().ShouldBe(50);
+        All.Count().ShouldBe(50);
+        All.Select(x => x.Title).Distinct().Count().ShouldBe(50);
     }
 
     [Fact]

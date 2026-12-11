@@ -11,6 +11,7 @@ const pages = [
   { label: 'Service companies', to: '/setup/service-companies' },
   { label: 'Drilling operations', to: '/setup/drilling-operations' },
   { label: 'Disposition codes', to: '/setup/disposition-codes' },
+  { label: 'Pumping units', to: '/setup/pumping-units' },
 ] as const
 
 /** The frame around the setup screens: one row of links to move between them. */
