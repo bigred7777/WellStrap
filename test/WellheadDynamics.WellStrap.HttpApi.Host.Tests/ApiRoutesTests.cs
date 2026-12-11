@@ -93,6 +93,10 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/drilling-operations", "POST /api/app/drilling-operations", "PUT /api/app/drilling-operations/{id}", "DELETE /api/app/drilling-operations/{id}",
             "GET /api/app/disposition-codes", "POST /api/app/disposition-codes", "PUT /api/app/disposition-codes/{id}", "DELETE /api/app/disposition-codes/{id}",
             "GET /api/app/regulatory/month", "GET /api/app/regulatory/file",
+            "GET /api/app/pumping-units/{id}/for-well", "POST /api/app/pumping-units/{id}", "PUT /api/app/pumping-units/{id}", "DELETE /api/app/pumping-units/{id}",
+            "POST /api/app/pumping-units/{id}/take-off", "POST /api/app/pumping-units/{id}/inspection", "PUT /api/app/pumping-units/{id}/inspection",
+            "DELETE /api/app/pumping-units/{id}/inspection", "GET /api/app/pumping-units/suggestions", "GET /api/app/pumping-units/settings",
+            "PUT /api/app/pumping-units/settings",
             // After "line" and "run" the id is the day's on POST and the line's or run's on PUT and DELETE.
             "GET /api/app/drilling/{id}", "GET /api/app/drilling/{id}/day/{dayId}", "PUT /api/app/drilling/{id}/day/{dayId}",
             "POST /api/app/drilling/{id}/line/{dayId}", "PUT /api/app/drilling/{id}/line/{lineId}", "DELETE /api/app/drilling/{id}/line/{lineId}",

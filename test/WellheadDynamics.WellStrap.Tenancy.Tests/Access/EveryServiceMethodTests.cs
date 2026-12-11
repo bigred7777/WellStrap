@@ -47,6 +47,9 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IPartnersAppService.DeleteAsync"] = "The tenant's list: Setup. In use on any well refuses.",
         ["IDrillingOperationsAppService.*"] = "Drilling operations: names for pickers, and Setup to change.",
         ["IRegulatoryAppService.*"] = "Takes a month, not a record's id. Held to the user's wells and batteries by RegulatoryMonthTests and RegulatoryFileTests.",
+        ["IPumpingUnitsAppService.GetSuggestionsAsync"] = "Names typed on units and inspections; held to the user's wells by PumpingUnitsAccessTests.",
+        ["IPumpingUnitsAppService.GetSettingsAsync"] = "The tenant's inspection interval: a number.",
+        ["IPumpingUnitsAppService.UpdateSettingsAsync"] = "The tenant's inspection interval; needs Setup.",
         ["IDispositionCodesAppService.*"] = "Disposition codes: the tenant's list, for pickers, and Setup to change.",
         ["IJobCostListsAppService.*"] = "Expense items and service companies: names for pickers, and Setup to change.",
         ["IReportsAppService.*"] = "Takes a report's key, not a record's id. Every report is held to the user's access by EveryReportTests, and the list of choices by ReportsAppServiceTests.",
@@ -73,7 +76,11 @@ public class EveryServiceMethodTests : AccessTestBase
         ["ITargetsAppService.AddToCompletionAsync"] = "completion",
         ["IPartnersAppService.AddToWellAsync"] = "well",
         ["IPartnersAppService.UpdateInWellAsync"] = "well",
-        ["IPartnersAppService.RemoveFromWellAsync"] = "well"
+        ["IPartnersAppService.RemoveFromWellAsync"] = "well",
+        ["IPumpingUnitsAppService.GetForWellAsync"] = "well",
+        ["IPumpingUnitsAppService.CreateAsync"] = "well",
+        ["IPumpingUnitsAppService.UpdateInspectionAsync"] = "inspection",
+        ["IPumpingUnitsAppService.DeleteInspectionAsync"] = "inspection"
     };
 
     private static readonly Dictionary<string, string> IdOfService = new()
@@ -81,7 +88,8 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IWellsAppService"] = "well", ["IWellDetailAppService"] = "well", ["IGaugingAppService"] = "battery",
         ["IBatteryEquipmentAppService"] = "battery", ["IWellTestsAppService"] = "battery", ["IProductionAppService"] = "battery",
         ["ILeasesAppService"] = "lease", ["IBatteriesAppService"] = "battery", ["IWellEventsAppService"] = "event",
-        ["IJobCostsAppService"] = "event", ["IDrillingAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target"
+        ["IJobCostsAppService"] = "event", ["IDrillingAppService"] = "event", ["IPartnersAppService"] = "well", ["ITargetsAppService"] = "target",
+        ["IPumpingUnitsAppService"] = "pumpingUnit"
     };
 
     private static IEnumerable<(Type Service, MethodInfo Method)> Methods() =>
@@ -105,9 +113,20 @@ public class EveryServiceMethodTests : AccessTestBase
             var marked = await GetRequiredService<WellEventManager>().MarkDownAsync(well, DateTime.Now.AddHours(-30), null, null);
             var target = await GetRequiredService<WellheadDynamics.WellStrap.Production.TargetManager>()
                 .AddAsync(completion, new WellheadDynamics.WellStrap.Production.TargetValues(Day(30), null, 5, null, null));
+            var units = GetRequiredService<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitManager>();
+            var unit = await units.CreateAsync(well, completion.Id, new WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitValues(
+                Day(60), null, null, null, null, null, null, null, Array.Empty<decimal>(), null, null, null, null, null, null, null,
+                Enumerable.Repeat(new WellheadDynamics.WellStrap.PumpingUnits.CounterweightValues(null, null, null), 4).ToList(),
+                null, null, null, null, null, null, null, null, null, null, null));
+            await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnit, Guid>>().InsertAsync(unit, autoSave: true);
+            var inspection = await units.AddInspectionAsync(unit, new WellheadDynamics.WellStrap.PumpingUnits.InspectionValues(
+                Day(2), null, null, null, null, null, null, Enumerable.Repeat(WellheadDynamics.WellStrap.PumpingUnits.PartGrade.Good, 12).ToList(), false, null));
+            await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitInspection, Guid>>().InsertAsync(inspection, autoSave: true);
             var ids = new Dictionary<string, (Guid Id, Type Type, Guid FoundId)>
             {
                 ["target"] = (target.Id, typeof(Well), well.Id),
+                ["pumpingUnit"] = (unit.Id, typeof(Well), well.Id),
+                ["inspection"] = (inspection.Id, typeof(Well), well.Id),
                 ["event"] = (marked.Id, typeof(WellEvent), marked.Id),
                 ["well"] = (well.Id, typeof(Well), well.Id),
                 ["completion"] = (completion.Id, typeof(Well), well.Id),

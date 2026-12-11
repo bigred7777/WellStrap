@@ -80,3 +80,28 @@ public abstract class PumpingUnitTestBase : AccessTestBase
         return refusal;
     }
 }
+
+/// <summary>The same, through the service: what a browser sends and gets.</summary>
+public abstract class PumpingUnitServiceTestBase : PumpingUnitTestBase
+{
+    protected IPumpingUnitsAppService Service => GetRequiredService<IPumpingUnitsAppService>();
+
+    protected static List<CounterweightDto> NoWeights => Enumerable.Range(0, 4).Select(_ => new CounterweightDto()).ToList();
+
+    protected static SavePumpingUnitDto Save(Guid completionId, DateOnly setOn, DateOnly? takenOff = null) =>
+        new() { CompletionId = completionId, SetOn = setOn, TakenOff = takenOff, Counterweights = NoWeights };
+
+    /// <summary>The mockup's unit: expected speed 8.4.</summary>
+    protected static SavePumpingUnitDto SaveFull(Guid completionId, DateOnly setOn) => new()
+    {
+        CompletionId = completionId, SetOn = setOn, Maker = "Halvorsen", Type = "Conventional", Designation = "C-228D-213-86", Strokes = new List<decimal> { 54, 64, 74, 86 },
+        StrokeInUse = 86, GearRatio = 28.9m, Rotation = UnitRotation.Clockwise, Counterbalance = Counterbalance.Crank, SerialNumber = "HV-40711", YearBuilt = 2011,
+        MotorKind = MotorKind.Electric, MotorMaker = "Ridgeline", Horsepower = 30, MotorRpm = 1170, MotorFrame = "326T", MotorSheave = 7.5m, UnitSheave = 36,
+        BeltCount = 4, BeltSize = "C-158", Counterweights = NoWeights
+    };
+
+    protected static SaveInspectionDto Visit(DateOnly date, PartGrade all = PartGrade.Good, params (PumpingUnitPart Part, PartGrade Grade)[] set) =>
+        new() { Date = date, Grades = Grades(all, set).ToList() };
+
+    protected static PumpingUnitDto Current(WellPumpingUnitsDto well, Guid completionId) => well.Completions.Single(x => x.CompletionId == completionId).Current!;
+}
