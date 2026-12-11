@@ -36,6 +36,8 @@ export interface Lease {
   name: string
   officialName: string | null
   regulatoryId: string | null
+  /** The regulator's district the lease is in, as the monthly statement groups leases. */
+  regulatoryDistrict?: string | null
   companyLeaseId: string | null
   comments: string | null
   wellCount: number
@@ -53,6 +55,8 @@ export interface Battery {
   closedThrough: string | null
   latitude: number | null
   longitude: number | null
+  /** The permit under which production of more than one lease is commingled here. */
+  comminglePermit?: string | null
   comments: string | null
 }
 
@@ -81,6 +85,10 @@ export interface ListItem {
   name: string
   isActive: boolean
   sortOrder: number
+  /** The disposition code oil is reported under: a meter type's oil meters, or a run ticket disposition's tickets. */
+  oilDispositionCodeId?: string | null
+  /** The disposition code a meter type's gas meters are reported under. */
+  gasDispositionCodeId?: string | null
 }
 
 export interface CodedEntry {

@@ -151,6 +151,8 @@ public class DispositionCodesTests : AccessTestBase
             var battery = await batteries.GetAsync(b.BatteryId);
             var kept = await batteries.UpdateAsync(battery.Id, new SaveBatteryDto { OperatorId = battery.OperatorId, Name = battery.Name, IsActive = true, RouteId = battery.RouteId, ComminglePermit = " 00417 " });
             kept.ComminglePermit.ShouldBe("00417");
+            // The battery's own page edits it too, so it carries the permit.
+            (await GetRequiredService<WellheadDynamics.WellStrap.Gauging.IBatteryEquipmentAppService>().GetAsync(battery.Id)).ComminglePermit.ShouldBe("00417");
             (await batteries.UpdateAsync(battery.Id, new SaveBatteryDto { OperatorId = battery.OperatorId, Name = battery.Name, IsActive = true, RouteId = battery.RouteId, ComminglePermit = " " }))
                 .ComminglePermit.ShouldBeNull();
         });

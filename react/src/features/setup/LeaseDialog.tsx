@@ -20,6 +20,7 @@ export function LeaseDialog({ lease, operators, defaultOperatorId, onClose }: Pr
   const [name, setName] = useState(lease?.name ?? '')
   const [officialName, setOfficialName] = useState(lease?.officialName ?? '')
   const [regulatoryId, setRegulatoryId] = useState(lease?.regulatoryId ?? '')
+  const [regulatoryDistrict, setRegulatoryDistrict] = useState(lease?.regulatoryDistrict ?? '')
   const [companyLeaseId, setCompanyLeaseId] = useState(lease?.companyLeaseId ?? '')
   const [comments, setComments] = useState(lease?.comments ?? '')
   const save = useSaveLease()
@@ -35,6 +36,7 @@ export function LeaseDialog({ lease, operators, defaultOperatorId, onClose }: Pr
         name: name.trim(),
         officialName: officialName.trim() || null,
         regulatoryId: regulatoryId.trim() || null,
+        regulatoryDistrict: regulatoryDistrict.trim() || null,
         companyLeaseId: companyLeaseId.trim() || null,
         comments: comments.trim() || null,
       },
@@ -72,6 +74,11 @@ export function LeaseDialog({ lease, operators, defaultOperatorId, onClose }: Pr
           <div>
             <Label htmlFor="lease-regulatory">Regulatory ID</Label>
             <Input id="lease-regulatory" maxLength={32} value={regulatoryId} onChange={(e) => setRegulatoryId(e.target.value)} />
+          </div>
+          <div>
+            <Label htmlFor="lease-district">Regulatory district</Label>
+            <Input id="lease-district" maxLength={10} className="w-32" value={regulatoryDistrict} onChange={(e) => setRegulatoryDistrict(e.target.value)} />
+            <p className="mt-1 text-xs text-slate-500">Shown on the monthly regulatory statement.</p>
           </div>
           <div>
             <Label htmlFor="lease-company-id">{chosenOperator?.leaseIdLabel ?? 'Company lease ID'}</Label>

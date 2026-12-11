@@ -311,7 +311,8 @@ describe('BatteryEquipmentPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(put).toEqual([
-      { operatorId: 'op-1', name: 'Mesa Verde Central', isActive: true, routeId: 'item-6-2', latitude: null, longitude: null, comments: null },
+      // The permit it already has goes back with the rest: the save keeps what it is sent.
+      { operatorId: 'op-1', name: 'Mesa Verde Central', isActive: true, routeId: 'item-6-2', latitude: null, longitude: null, comminglePermit: '00417', comments: null },
     ])
   })
 

@@ -81,6 +81,7 @@ export interface BatteryEquipment {
   closedThrough: string | null
   latitude: number | null
   longitude: number | null
+  comminglePermit: string | null
   comments: string | null
   tanks: Tank[]
   meters: Meter[]

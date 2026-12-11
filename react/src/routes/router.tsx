@@ -12,12 +12,15 @@ import { TestBatteriesPage } from '@/features/gauging/TestBatteriesPage'
 import { TestSheetPage } from '@/features/gauging/TestSheetPage'
 import { ReportPage } from '@/features/reports/ReportPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
+import { parseRegulatorySearch } from '@/features/reports/regulatory/api'
+import { RegulatoryMonthPage } from '@/features/reports/regulatory/RegulatoryMonthPage'
 import { EventsPage } from '@/features/events/EventsPage'
 import { parseEventsSearch, toEventsSearch } from '@/features/events/search'
 import { parseReportSearch } from '@/features/reports/search'
 import { RolesPage } from '@/features/roles/RolesPage'
 import { BatteriesPage } from '@/features/setup/BatteriesPage'
 import { BatteryEquipmentPage } from '@/features/setup/BatteryEquipmentPage'
+import { DispositionCodesPage } from '@/features/setup/DispositionCodesPage'
 import { DrillingOperationsPage } from '@/features/setup/DrillingOperationsPage'
 import { ExpenseItemsPage } from '@/features/setup/ExpenseItemsPage'
 import { LeasesPage } from '@/features/setup/LeasesPage'
@@ -180,6 +183,13 @@ const eventsRoute = createRoute({
   validateSearch: (raw: Record<string, unknown>) => toEventsSearch(parseEventsSearch(raw)),
 })
 const reportsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/reports', component: ReportsPage })
+const regulatoryMonthRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/reports/regulatory',
+  component: RegulatoryMonthPage,
+  // The month and the operator live in the address, so a month can be bookmarked or sent to someone.
+  validateSearch: parseRegulatorySearch,
+})
 const reportRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/reports/$key',
@@ -216,7 +226,8 @@ const partnersRoute = createRoute({ getParentRoute: () => setupRoute, path: '/se
 const expenseItemsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/expense-items', component: ExpenseItemsPage })
 const serviceCompaniesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/service-companies', component: ServiceCompaniesPage })
 const drillingOperationsRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/drilling-operations', component: DrillingOperationsPage })
-const setupRoutes = [drillingOperationsRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
+const dispositionCodesRoute = createRoute({ getParentRoute: () => setupRoute, path: '/setup/disposition-codes', component: DispositionCodesPage })
+const setupRoutes = [drillingOperationsRoute, dispositionCodesRoute, operatorsRoute, leasesRoute, batteriesRoute, batteryEquipmentRoute, listsRoute, partnersRoute, expenseItemsRoute, serviceCompaniesRoute, demoDataRoute]
 
 const routeTree = rootRoute.addChildren([
   authCallbackRoute,
@@ -234,6 +245,7 @@ const routeTree = rootRoute.addChildren([
     batteryMonthRoute,
     eventsRoute,
     reportsRoute,
+    regulatoryMonthRoute,
     reportRoute,
     injectionSheetRoute,
     testSheetRoute,

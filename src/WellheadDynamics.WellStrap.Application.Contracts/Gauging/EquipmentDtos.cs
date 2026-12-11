@@ -17,6 +17,7 @@ public class BatteryEquipmentDto : EntityDto<Guid>
     public DateOnly? ClosedThrough { get; set; }
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
+    public string? ComminglePermit { get; set; }
     public string? Comments { get; set; }
     public List<TankDto> Tanks { get; set; } = new();
     public List<MeterDto> Meters { get; set; } = new();

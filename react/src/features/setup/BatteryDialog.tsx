@@ -9,7 +9,7 @@ import { numberOrNull } from '@/features/wells/format'
 import { listKinds, offered, useListItems, useSaveBattery, type Battery, type Operator } from './api'
 
 /** What the dialog needs of a battery; the list and the equipment page both have it. */
-type EditedBattery = Pick<Battery, 'id' | 'operatorId' | 'name' | 'isActive' | 'routeId' | 'latitude' | 'longitude' | 'comments'>
+type EditedBattery = Pick<Battery, 'id' | 'operatorId' | 'name' | 'isActive' | 'routeId' | 'latitude' | 'longitude' | 'comminglePermit' | 'comments'>
 
 interface Props {
   battery?: EditedBattery
@@ -24,6 +24,7 @@ export function BatteryDialog({ battery, operators, onClose }: Props) {
   const [routeId, setRouteId] = useState(battery?.routeId ?? '')
   const [latitude, setLatitude] = useState(battery?.latitude?.toString() ?? '')
   const [longitude, setLongitude] = useState(battery?.longitude?.toString() ?? '')
+  const [comminglePermit, setComminglePermit] = useState(battery?.comminglePermit ?? '')
   const [comments, setComments] = useState(battery?.comments ?? '')
   const routes = useListItems(listKinds.route)
   const save = useSaveBattery()
@@ -39,6 +40,7 @@ export function BatteryDialog({ battery, operators, onClose }: Props) {
         routeId: routeId || null,
         latitude: numberOrNull(latitude),
         longitude: numberOrNull(longitude),
+        comminglePermit: comminglePermit.trim() || null,
         comments: comments.trim() || null,
       },
       { onSuccess: onClose },
@@ -90,6 +92,11 @@ export function BatteryDialog({ battery, operators, onClose }: Props) {
               <Label htmlFor="battery-longitude">Longitude</Label>
               <Input id="battery-longitude" inputMode="decimal" value={longitude} onChange={(e) => setLongitude(e.target.value)} />
             </div>
+          </div>
+          <div>
+            <Label htmlFor="battery-permit">Commingle permit</Label>
+            <Input id="battery-permit" maxLength={20} className="w-48" value={comminglePermit} onChange={(e) => setComminglePermit(e.target.value)} />
+            <p className="mt-1 text-xs text-slate-500">For a battery that takes more than one lease. Shown on the monthly regulatory statement.</p>
           </div>
           <div>
             <Label htmlFor="battery-comments">Comments</Label>

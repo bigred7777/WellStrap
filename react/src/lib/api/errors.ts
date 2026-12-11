@@ -11,6 +11,7 @@ const fieldByCode: Record<string, string> = {
   'WellStrap:JobCosts:DuplicateName': 'name',
   'WellStrap:Partners:DuplicateName': 'name',
   'WellStrap:Drilling:DuplicateOperationName': 'name',
+  'WellStrap:Regulatory:DuplicateCode': 'code',
   'WellStrap:Leases:DuplicateName': 'name',
   'WellStrap:Batteries:DuplicateName': 'name',
   'WellStrap:Wells:InvalidApiNumber': 'apiNumber',

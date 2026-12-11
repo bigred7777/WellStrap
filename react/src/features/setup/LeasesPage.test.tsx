@@ -65,11 +65,12 @@ describe('LeasesPage', () => {
     const dialog = await screen.findByRole('dialog')
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Bluff Unit')
     await userEvent.type(within(dialog).getByLabelText('Property no.'), 'P-77')
+    await userEvent.type(within(dialog).getByLabelText('Regulatory district'), ' 08 ')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     await screen.findByText('No leases yet.')
     expect(saved).toEqual([
-      { operatorId: 'op-2', name: 'Bluff Unit', officialName: null, regulatoryId: null, companyLeaseId: 'P-77', comments: null },
+      { operatorId: 'op-2', name: 'Bluff Unit', officialName: null, regulatoryId: null, regulatoryDistrict: '08', companyLeaseId: 'P-77', comments: null },
     ])
   })
 })
