@@ -36,6 +36,9 @@ public class DemoDataStatusDto
 
     /// <summary>True when there are demo wells and none of them has a drilling job.</summary>
     public bool CanAddDrilling { get; set; }
+
+    /// <summary>True when there are demo wells and a lease of theirs has no regulatory district yet.</summary>
+    public bool CanAddRegulatory { get; set; }
 }
 
 public interface IDemoDataAppService : IApplicationService
@@ -87,4 +90,11 @@ public interface IDemoDataAppService : IApplicationService
     /// items, costs and an AFE. Refused when a demo well already has a drilling job.
     /// </summary>
     Task AddDrillingAsync();
+
+    /// <summary>
+    /// Makes the demo wells ready for the monthly regulatory statement: disposition codes on the demo
+    /// meter types and the run ticket dispositions, and a made-up district, regulatory ID and commingle
+    /// permit where a demo lease or battery has none. Fills only what is empty, so it may be pressed again.
+    /// </summary>
+    Task AddRegulatoryAsync();
 }

@@ -449,6 +449,29 @@ describe('DemoDataPage', () => {
     expect(calls).toBe(2)
   })
 
+  it('offers "Add demo regulatory setup" while a demo lease has no district, then links to the regulatory month', async () => {
+    server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddRegulatory: true })))
+    let calls = 0
+    server.use(
+      http.post('*/api/app/demo-data/regulatory', async () => {
+        calls++
+        await delay(200)
+        statusReturns(false, 300)
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderWithProviders(<DemoDataPage />, granted)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add demo regulatory setup' }))
+    expect(screen.getByText(/Nothing you have set yourself is changed/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Adding demo regulatory setup…' })).toBeDisabled()
+
+    expect(await screen.findByText(/The demo wells are ready for the monthly regulatory statement/)).toHaveTextContent('disposition codes')
+    expect(screen.getByRole('link', { name: 'Open the regulatory month' })).toHaveAttribute('href', '/reports/regulatory')
+    expect(screen.queryByRole('button', { name: /demo regulatory/ })).not.toBeInTheDocument()
+    expect(calls).toBe(1)
+  })
+
   it('offers "Add demo job costs" once the events are there, and then says where to look', async () => {
     server.use(http.get('*/api/app/demo-data/status', () => HttpResponse.json({ canLoad: false, wellCount: 300, canAddCosts: true })))
     let calls = 0

@@ -57,7 +57,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             CanAddEvents = demoWells.Count > 0 && !await EventLoader.AnyEventsAsync(demoWells),
             CanAddCosts = demoWells.Count > 0 && !await CostLoader.AnyCostsAsync(demoWells) && (await CostLoader.ReadJobsAsync(demoWells)).Count > 0,
             CanAddPartners = demoWells.Count > 0 && !await PartnerLoader.AnyAsync(demoWells),
-            CanAddDrilling = demoWells.Count > 0 && !await DrillingLoader.AnyAsync(demoWells)
+            CanAddDrilling = demoWells.Count > 0 && !await DrillingLoader.AnyAsync(demoWells),
+            CanAddRegulatory = demoWells.Count > 0 && await RegulatoryLoader.AnyToSetAsync(demoWells)
         };
     }
 
@@ -89,6 +90,8 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
         await AddCostsToDemoJobsAsync(await _detailLoader.GetDemoWellIdsAsync());
         await AddPartnersToDemoWellsAsync(await _detailLoader.GetDemoWellIdsAsync());
         await AddDrillingToDemoWellsAsync(await _detailLoader.GetDemoWellIdsAsync());
+        await CurrentUnitOfWork!.SaveChangesAsync();
+        await RegulatoryLoader.SetUpAsync(await _detailLoader.GetDemoWellIdsAsync());
     }
 
     public async Task AddAllocationsAsync()
@@ -263,6 +266,25 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     {
         await CurrentUnitOfWork!.SaveChangesAsync();
         await DrillingLoader.LoadAsync(DemoDrillingPlanBuilder.Build(await DrillingLoader.ReadWellsAsync(demoWells)));
+    }
+
+    private DemoRegulatoryLoader RegulatoryLoader => LazyServiceProvider.GetRequiredService<DemoRegulatoryLoader>();
+
+    public async Task AddRegulatoryAsync()
+    {
+        await using var handle = await _lock.TryAcquireAsync($"DemoData:{CurrentTenant.Id}");
+        if (handle == null)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.AlreadyRunning);
+        }
+
+        var demoWells = await _detailLoader.GetDemoWellIdsAsync();
+        if (demoWells.Count == 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.DemoData.NoDemoWells);
+        }
+
+        await RegulatoryLoader.SetUpAsync(demoWells);
     }
 
     private DemoCostLoader CostLoader => LazyServiceProvider.GetRequiredService<DemoCostLoader>();

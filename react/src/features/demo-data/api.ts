@@ -33,6 +33,8 @@ export interface DemoDataStatus {
   canAddPartners?: boolean
   /** There are demo wells and none of them has a drilling job. */
   canAddDrilling?: boolean
+  /** There are demo wells and a lease of theirs has no regulatory district yet. */
+  canAddRegulatory?: boolean
 }
 
 const statusKey = ['demo-data', 'status'] as const
@@ -144,6 +146,15 @@ export function useAddDemoDrilling() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => apiFetch('/api/app/demo-data/drilling', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+/** Gives the demo meter types, ticket dispositions, leases and batteries what the monthly regulatory statement needs. Fills only what is empty. */
+export function useAddDemoRegulatory() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch('/api/app/demo-data/regulatory', { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }
