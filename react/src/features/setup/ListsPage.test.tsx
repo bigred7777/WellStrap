@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { ListsPage } from './ListsPage'
-import { answerLists, setupGranted } from './testData'
+import { dispositionCodes } from './dispositionCodes.testData'
+import { answerLists, itemsByKind, setupGranted } from './testData'
 
 describe('ListsPage', () => {
   it('switches between the twenty lists', async () => {
@@ -56,7 +57,7 @@ describe('ListsPage', () => {
     const dialog = await screen.findByRole('dialog')
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Skim')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(posted).toEqual([{ name: 'Skim', isActive: true, sortOrder: 0, kind: 11 }]))
+    await waitFor(() => expect(posted).toEqual([{ name: 'Skim', isActive: true, sortOrder: 0, kind: 11, oilDispositionCodeId: null }]))
   })
 
   it('shows the flag columns only for statuses and classes', async () => {
@@ -295,5 +296,92 @@ describe('ListsPage', () => {
     await userEvent.selectOptions(screen.getByLabelText('List'), 'Cement top methods')
     await userEvent.click(await screen.findByRole('button', { name: 'New cement top method' }))
     expect(within(await screen.findByRole('dialog')).queryByLabelText('Drawn as')).not.toBeInTheDocument()
+  })
+
+  /** Meter types and ticket dispositions with codes on some, and the codes themselves. */
+  function answerCodedLists() {
+    answerLists()
+    server.use(
+      http.get('*/api/app/disposition-codes', () => HttpResponse.json({ items: dispositionCodes })),
+      http.get('*/api/app/lists/items', ({ request }) => {
+        const kind = Number(new URL(request.url).searchParams.get('kind'))
+        const coded: Record<string, object> = {
+          'item-9-1': { oilDispositionCodeId: 'oil-0', gasDispositionCodeId: 'gas-2' },
+          'item-9-2': { oilDispositionCodeId: null, gasDispositionCodeId: null },
+          'item-11-1': { oilDispositionCodeId: 'oil-8', gasDispositionCodeId: null },
+          'item-11-2': { oilDispositionCodeId: null, gasDispositionCodeId: null },
+        }
+        return HttpResponse.json({ items: (itemsByKind[kind] ?? []).map((x) => ({ ...x, ...coded[(x as { id: string }).id] })) })
+      }),
+    )
+  }
+
+  it('shows a meter type with its oil and gas codes and saves them', async () => {
+    answerCodedLists()
+    const put: unknown[] = []
+    server.use(
+      http.put('*/api/app/lists/item-9-2/item', async ({ request }) => {
+        put.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    renderWithProviders(<ListsPage />, setupGranted)
+    await userEvent.selectOptions(await screen.findByLabelText('List'), 'Meter types')
+
+    const orifice = await screen.findByRole('row', { name: /Orifice/ })
+    expect(screen.getAllByRole('columnheader').map((x) => x.textContent)).toEqual(['Name', 'Oil code', 'Gas code', 'State', 'Actions'])
+    await within(orifice).findByText('0 Pipeline')
+    expect(within(orifice).getAllByRole('cell').slice(0, 3).map((x) => x.textContent)).toEqual(['Orifice', '0 Pipeline', '2 Transmission line'])
+    expect(within(screen.getByRole('row', { name: /Turbine/ })).getAllByRole('cell').slice(1, 3).map((x) => x.textContent)).toEqual(['none', 'none'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Turbine' }))
+    const dialog = await screen.findByRole('dialog')
+    const oil = within(dialog).getByLabelText('Oil disposition code')
+    // Only active codes of the product are offered.
+    expect(within(oil).getAllByRole('option').map((x) => x.textContent)).toEqual(['None', '0 Pipeline', '1 Truck'])
+    expect(within(within(dialog).getByLabelText('Gas disposition code')).getAllByRole('option').map((x) => x.textContent)).toEqual(['None', '2 Transmission line', '3 Processing plant'])
+    await userEvent.selectOptions(oil, '1 Truck')
+    await userEvent.selectOptions(within(dialog).getByLabelText('Gas disposition code'), '3 Processing plant')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(put).toEqual([{ name: 'Turbine', isActive: true, sortOrder: 20, kind: 9, oilDispositionCodeId: 'oil-1', gasDispositionCodeId: 'gas-3' }]),
+    )
+  })
+
+  it('shows a run ticket disposition with its one code, keeping an inactive code it already has', async () => {
+    answerCodedLists()
+    const put: unknown[] = []
+    server.use(
+      http.put('*/api/app/lists/item-11-1/item', async ({ request }) => {
+        put.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    renderWithProviders(<ListsPage />, setupGranted)
+    await userEvent.selectOptions(await screen.findByLabelText('List'), 'Run ticket dispositions')
+
+    const sale = await screen.findByRole('row', { name: /Sale/ })
+    expect(screen.getAllByRole('columnheader').map((x) => x.textContent)).toEqual(['Name', 'Code', 'State', 'Actions'])
+    await within(sale).findByText('8 Skim')
+    expect(within(screen.getByRole('row', { name: /Disposal/ })).getAllByRole('cell')[1]).toHaveTextContent('none')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Sale' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByLabelText('Gas disposition code')).not.toBeInTheDocument()
+    const code = within(dialog).getByLabelText('Disposition code')
+    expect(within(code).getAllByRole('option').map((x) => x.textContent)).toEqual(['None', '0 Pipeline', '1 Truck', '8 Skim (inactive)'])
+    expect(code).toHaveValue('oil-8')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(put).toEqual([{ name: 'Sale', isActive: true, sortOrder: 10, kind: 11, oilDispositionCodeId: 'oil-8' }]))
+  })
+
+  it('keeps disposition codes off every other list', async () => {
+    answerCodedLists()
+    renderWithProviders(<ListsPage />, setupGranted)
+    await userEvent.selectOptions(await screen.findByLabelText('List'), 'Foremen')
+    await screen.findByRole('row', { name: /Dana Ortiz/ })
+    expect(screen.getAllByRole('columnheader').map((x) => x.textContent)).toEqual(['Name', 'State', 'Actions'])
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Dana Ortiz' }))
+    expect(within(await screen.findByRole('dialog')).queryByLabelText(/isposition code/)).not.toBeInTheDocument()
   })
 })

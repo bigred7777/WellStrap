@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { ErrorMessage } from '@/components/ui/error-message'
-import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoDrilling, useAddDemoPartners,
+import { showcase, useAddDemoAllocations, useAddDemoDetail, useAddDemoGauging, useAddDemoEvents, useAddDemoCosts, useAddDemoDrilling, useAddDemoRegulatory, useAddDemoPartners,
   useAddDemoSurveys, useAddDemoTests, useDemoDataStatus, useLoadDemoData, useShowcaseWell } from './api'
 
 /** Fills an empty tenant with a fictional operator's wells, for showing and trying the product. */
@@ -35,6 +35,9 @@ export function DemoDataPage() {
   const addDrilling = useAddDemoDrilling()
   // Offered to a tenant whose demo wells were loaded before wells had drilling jobs.
   const canAddDrilling = !load.isSuccess && !addDrilling.isSuccess && status.data?.canAddDrilling === true
+  const addRegulatory = useAddDemoRegulatory()
+  // Offered to a tenant whose demo wells were loaded before the monthly regulatory statement existed.
+  const canAddRegulatory = !load.isSuccess && !addRegulatory.isSuccess && status.data?.canAddRegulatory === true
   const addCosts = useAddDemoCosts()
   // Offered to a tenant whose demo events were loaded before jobs had costs. The server offers it only once there are rig jobs.
   const canAddCosts = !load.isSuccess && !addCosts.isSuccess && !addEvents.isPending && status.data?.canAddCosts === true
@@ -50,7 +53,7 @@ export function DemoDataPage() {
         describes a real well.
       </p>
 
-      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addDrilling.error ?? addSurveys.error} />
+      <ErrorMessage error={status.error ?? load.error ?? addDetail.error ?? addGauging.error ?? addTests.error ?? addAllocations.error ?? addEvents.error ?? addCosts.error ?? addPartners.error ?? addDrilling.error ?? addRegulatory.error ?? addSurveys.error} />
       {status.isPending && <p role="status" className="text-sm text-slate-500">Checking…</p>}
 
       {load.isSuccess && (
@@ -203,6 +206,31 @@ export function DemoDataPage() {
               Adding drilling jobs to two demo wells. This can take up to a minute; stay on this page.
             </p>
           )}
+        </div>
+      )}
+
+      {addRegulatory.isSuccess && (
+        <div className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p role="status">
+            The demo wells are ready for the monthly regulatory statement: the demo meter types and run ticket dispositions have disposition codes,
+            and the demo leases a made-up district and regulatory ID.
+          </p>
+          <Link to="/reports/regulatory" className="font-medium underline">
+            Open the regulatory month
+          </Link>
+        </div>
+      )}
+
+      {canAddRegulatory && (
+        <div className="mb-6 space-y-3 rounded-md border border-slate-200 bg-white px-4 py-4">
+          <p className="text-sm text-slate-700">
+            These demo wells were loaded before the monthly regulatory statement. You can make them ready for it now: disposition codes on the demo meter
+            types and run ticket dispositions, and a made-up district, regulatory ID and commingle permit where a demo lease or battery has none. Nothing
+            you have set yourself is changed.
+          </p>
+          <Button onClick={() => addRegulatory.mutate()} disabled={addRegulatory.isPending}>
+            {addRegulatory.isPending ? 'Adding demo regulatory setup…' : 'Add demo regulatory setup'}
+          </Button>
         </div>
       )}
 

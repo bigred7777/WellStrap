@@ -68,7 +68,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/well-detail/{id}/formation-top", "PUT /api/app/well-detail/{id}/formation-top/{formationTopId}", "DELETE /api/app/well-detail/{id}/formation-top/{formationTopId}",
             "POST /api/app/well-detail/{id}/fluid-level", "PUT /api/app/well-detail/{id}/fluid-level/{fluidLevelId}", "DELETE /api/app/well-detail/{id}/fluid-level/{fluidLevelId}",
             "GET /api/app/demo-data/status", "POST /api/app/demo-data/load", "POST /api/app/demo-data/detail",
-            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests", "POST /api/app/demo-data/allocations", "POST /api/app/demo-data/surveys", "POST /api/app/demo-data/events", "POST /api/app/demo-data/costs", "POST /api/app/demo-data/partners", "POST /api/app/demo-data/drilling",
+            "POST /api/app/demo-data/gauging", "POST /api/app/demo-data/tests", "POST /api/app/demo-data/allocations", "POST /api/app/demo-data/surveys", "POST /api/app/demo-data/events", "POST /api/app/demo-data/costs", "POST /api/app/demo-data/partners", "POST /api/app/demo-data/drilling", "POST /api/app/demo-data/regulatory",
             "GET /api/app/battery-equipment/{id}",
             "POST /api/app/battery-equipment/{id}/tank", "PUT /api/app/battery-equipment/{id}/tank/{tankId}",
             "DELETE /api/app/battery-equipment/{id}/tank/{tankId}",
@@ -91,6 +91,8 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/job-cost-lists/service-companies", "POST /api/app/job-cost-lists/service-company", "PUT /api/app/job-cost-lists/{id}/service-company",
             "DELETE /api/app/job-cost-lists/{id}/service-company",
             "GET /api/app/drilling-operations", "POST /api/app/drilling-operations", "PUT /api/app/drilling-operations/{id}", "DELETE /api/app/drilling-operations/{id}",
+            "GET /api/app/disposition-codes", "POST /api/app/disposition-codes", "PUT /api/app/disposition-codes/{id}", "DELETE /api/app/disposition-codes/{id}",
+            "GET /api/app/regulatory/month", "GET /api/app/regulatory/file",
             // After "line" and "run" the id is the day's on POST and the line's or run's on PUT and DELETE.
             "GET /api/app/drilling/{id}", "GET /api/app/drilling/{id}/day/{dayId}", "PUT /api/app/drilling/{id}/day/{dayId}",
             "POST /api/app/drilling/{id}/line/{dayId}", "PUT /api/app/drilling/{id}/line/{lineId}", "DELETE /api/app/drilling/{id}/line/{lineId}",

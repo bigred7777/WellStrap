@@ -176,6 +176,7 @@ public class BatteryEquipmentAppService : WellStrapAppService, IBatteryEquipment
             ClosedThrough = battery.ClosedThrough,
             Latitude = battery.Latitude,
             Longitude = battery.Longitude,
+            ComminglePermit = battery.ComminglePermit,
             Comments = battery.Comments,
             Tanks = tanks.OrderBy(x => x.SortOrder).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Select(x => new TankDto
             {

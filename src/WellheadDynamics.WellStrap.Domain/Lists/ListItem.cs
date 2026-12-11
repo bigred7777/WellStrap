@@ -18,6 +18,12 @@ public class ListItem : AuditedAggregateRoot<Guid>, IMultiTenant
 
     public int SortOrder { get; set; }
 
+    /// <summary>The disposition code oil is reported under: for a meter type's oil meters, or a run ticket disposition's tickets.</summary>
+    public Guid? OilDispositionCodeId { get; set; }
+
+    /// <summary>The disposition code a meter type's gas meters are reported under.</summary>
+    public Guid? GasDispositionCodeId { get; set; }
+
     protected ListItem()
     {
     }

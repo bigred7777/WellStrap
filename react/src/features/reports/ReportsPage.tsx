@@ -11,6 +11,7 @@ export const groupOrder: { group: ReportGroupValue; name: string }[] = [
   { group: reportGroups.batteryProduction, name: 'Battery production' },
   { group: reportGroups.wellProduction, name: 'Well production' },
   { group: reportGroups.injection, name: 'Injection' },
+  { group: reportGroups.regulatory, name: 'Regulatory' },
   { group: reportGroups.wells, name: 'Wells' },
   { group: reportGroups.jobCosts, name: 'Job costs' },
   { group: reportGroups.drilling, name: 'Drilling' },
@@ -58,6 +59,14 @@ export function ReportsPage() {
           return (
             <section key={group} aria-label={name} className="rounded-xl border border-slate-200 bg-white p-5">
               <h2 className="mb-2 text-lg font-semibold">{name}</h2>
+              {group === reportGroups.regulatory && (
+                <p className="mb-2 text-sm text-slate-600">
+                  <Link to="/reports/regulatory" className="font-medium text-brand-700 underline">
+                    Regulatory month
+                  </Link>
+                  . What is not ready for the month, the statement by regulatory ID, and the file.
+                </p>
+              )}
               <ul className="divide-y divide-slate-100">
                 {reports.map((report) => (
                   <li key={report.key} className="py-2">

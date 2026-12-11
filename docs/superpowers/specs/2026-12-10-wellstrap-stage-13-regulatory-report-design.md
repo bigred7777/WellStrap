@@ -302,3 +302,59 @@ existing changes value.
 - The month page's layout for long lists.
 - Whether the file is produced by the report service or its own.
 - The demo button's choice of codes.
+
+## 15. As built
+
+Where the build differs from the sections above, this section and the
+tests are right.
+
+- **Closing stock** of a line is its opening stock plus its production
+  less everything that left. When the stored days agree with each other
+  this is the same figure as opening stock plus shared stock changes. When
+  they do not, the difference is on the battery's "Not allocated" line and
+  every other line still balances exactly.
+- **"Not allocated"** also takes the last fraction of rounded shares, and
+  is left out when nothing in it would show as a whole unit. Its closing
+  stock can be negative: opening stock is shared by allocated oil, so the
+  unallocated days start from nothing.
+- **Opening stock** of a battery is what its first stored day of the month
+  started from. Only a month with no stored day opens from the stock the
+  last earlier day ended with. A tank's first gauge is not in that day's
+  stock, so the wording of section 7 would have opened a tank first gauged
+  on the eve of the month at zero.
+- **Codes on the page and in the file** are the active codes and any
+  inactive code the month used, so an inactive code's volume still has a
+  column.
+- **A no-code volume says why:** the meter has no type, the type has no
+  code, the ticket has no disposition, the disposition has no code, or no
+  code takes direct entry. The page links each to where it is put right.
+- **Days not closed** counts only batteries with something stored in the
+  month, and stops at today.
+- **Access.** Every battery of the operator is read, seen or not, because
+  a well a user can see may flow to a battery they cannot. Lines are held
+  to the completions the user can see. What is said of a battery as a
+  whole (its days, its no-code volumes, its "Not allocated" line) is said
+  only for batteries they can see.
+- **A line's label** is the lease when the ID is the lease's own, the well
+  when one well carries it, the lease when several wells of one lease
+  share it, and otherwise "Several leases". Class is the completions'
+  class on the last day of the month.
+- **The reports** take a range of months and give a statement for each
+  under the month's name, since the report engine has no one-month date.
+  They take the operator filter only. Stock columns are not totalled,
+  because a total would add levels of different months and batteries.
+  A line with no oil figure is left out of the oil statement and one with
+  no gas figure out of the gas statement. Their rows name no single well,
+  so they are checked for access by their own test.
+- **The month page** has one card for oil and gas with no code, opens on
+  last month, and applies the pickers on Show.
+- **Saving a list entry keeps what it is sent:** a meter type saved with
+  no codes loses them. The battery's own page carries the commingle
+  permit so that an edit there does not clear it.
+- **Demo data.** The demo meter types name how a meter measures, so each
+  gets Pipeline for oil and Transmission line for gas. Sale and Transfer
+  are Truck, Skim is Skim, Disposal is Tank cleaning, Other has no code.
+  The set-up fills only what is empty and has no "already loaded"
+  refusal. The demo month shows a real "Not allocated" line, because the
+  demo leaves ten days of one battery unallocated.
+

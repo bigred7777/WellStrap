@@ -49,6 +49,7 @@ export const equipment = (overrides: Partial<BatteryEquipment> = {}): BatteryEqu
   closedThrough: null,
   latitude: null,
   longitude: null,
+  comminglePermit: '00417',
   comments: null,
   tanks: [
     tank('1', {

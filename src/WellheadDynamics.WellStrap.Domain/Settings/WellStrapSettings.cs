@@ -15,4 +15,7 @@ public static class WellStrapSettings
 
     /// <summary>"true" once a tenant has been given its starting drilling operations.</summary>
     public const string DrillingOperationsOffered = Prefix + ".DrillingOperationsOffered";
+
+    /// <summary>The tenant has been given the starting disposition codes; they are its own from then on.</summary>
+    public const string DispositionCodesOffered = Prefix + ".DispositionCodesOffered";
 }

@@ -17,6 +17,9 @@ public class Lease : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public string? RegulatoryId { get; set; }
 
+    /// <summary>The regulator's district the lease is in, as the monthly statement groups leases.</summary>
+    public string? RegulatoryDistrict { get; set; }
+
     public string? CompanyLeaseId { get; set; }
 
     public string? Comments { get; set; }

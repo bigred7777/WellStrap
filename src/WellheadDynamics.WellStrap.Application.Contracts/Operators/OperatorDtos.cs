@@ -42,6 +42,7 @@ public class LeaseDto : EntityDto<Guid>
     public string Name { get; set; } = null!;
     public string? OfficialName { get; set; }
     public string? RegulatoryId { get; set; }
+    public string? RegulatoryDistrict { get; set; }
     public string? CompanyLeaseId { get; set; }
     public string? Comments { get; set; }
     public int WellCount { get; set; }
@@ -62,6 +63,9 @@ public class SaveLeaseDto
     [StringLength(OperatorConsts.MaxRegulatoryIdLength)]
     public string? RegulatoryId { get; set; }
 
+    [StringLength(WellheadDynamics.WellStrap.Regulatory.RegulatoryConsts.MaxDistrictLength)]
+    public string? RegulatoryDistrict { get; set; }
+
     [StringLength(OperatorConsts.MaxCompanyIdLength)]
     public string? CompanyLeaseId { get; set; }
 
@@ -80,6 +84,7 @@ public class BatteryDto : EntityDto<Guid>
     public DateOnly? ClosedThrough { get; set; }
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
+    public string? ComminglePermit { get; set; }
     public string? Comments { get; set; }
 }
 
@@ -100,6 +105,9 @@ public class SaveBatteryDto
     public decimal? Latitude { get; set; }
 
     public decimal? Longitude { get; set; }
+
+    [StringLength(WellheadDynamics.WellStrap.Regulatory.RegulatoryConsts.MaxPermitLength)]
+    public string? ComminglePermit { get; set; }
 
     [StringLength(OperatorConsts.MaxCommentsLength)]
     public string? Comments { get; set; }

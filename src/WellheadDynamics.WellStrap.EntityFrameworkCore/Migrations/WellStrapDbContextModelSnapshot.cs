@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210185952_AddDrillingDays";
+    public override string LastMigrationId => "20261211022317_AddDispositionCodes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3944,6 +3944,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("ExtraProperties");
 
+                b.Property<Guid?>("GasDispositionCodeId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<bool>("IsActive")
                     .HasColumnType("bit");
 
@@ -3963,6 +3966,9 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("nvarchar(64)");
 
+                b.Property<Guid?>("OilDispositionCodeId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<int>("SortOrder")
                     .HasColumnType("int");
 
@@ -3971,6 +3977,10 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("TenantId");
 
                 b.HasKey("Id");
+
+                b.HasIndex("GasDispositionCodeId");
+
+                b.HasIndex("OilDispositionCodeId");
 
                 b.HasIndex("TenantId", "Kind", "Name")
                     .IsUnique()
@@ -4115,6 +4125,10 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Comments")
                     .HasMaxLength(2000)
                     .HasColumnType("nvarchar(2000)");
+
+                b.Property<string>("ComminglePermit")
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
@@ -4263,6 +4277,10 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("OperatorId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("RegulatoryDistrict")
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
 
                 b.Property<string>("RegulatoryId")
                     .HasMaxLength(32)
@@ -4710,6 +4728,74 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("WsWellDailyAllocations");
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Regulatory.DispositionCode", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("nvarchar(4)");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("ConcurrencyStamp");
+
+                b.Property<DateTime>("CreationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("CreationTime");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("CreatorId");
+
+                b.Property<string>("ExtraProperties")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("ExtraProperties");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime?>("LastModificationTime")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("LastModificationTime");
+
+                b.Property<Guid?>("LastModifierId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("LastModifierId");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)");
+
+                b.Property<int>("Product")
+                    .HasColumnType("int");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("int");
+
+                b.Property<bool>("TakesDirectEntry")
+                    .HasColumnType("bit");
+
+                b.Property<Guid?>("TenantId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("TenantId");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId", "Product", "Code")
+                    .IsUnique()
+                    .HasFilter("[TenantId] IS NOT NULL");
+
+                b.ToTable("WsDispositionCodes");
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Tenants.TenantProfile", b =>
@@ -6597,6 +6683,19 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("WellId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("WellheadDynamics.WellStrap.Lists.ListItem", b =>
+            {
+                b.HasOne("WellheadDynamics.WellStrap.Regulatory.DispositionCode", null)
+                    .WithMany()
+                    .HasForeignKey("GasDispositionCodeId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("WellheadDynamics.WellStrap.Regulatory.DispositionCode", null)
+                    .WithMany()
+                    .HasForeignKey("OilDispositionCodeId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("WellheadDynamics.WellStrap.Operators.Battery", b =>

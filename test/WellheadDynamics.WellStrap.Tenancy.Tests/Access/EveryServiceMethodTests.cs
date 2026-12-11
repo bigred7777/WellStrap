@@ -46,6 +46,8 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IPartnersAppService.UpdateAsync"] = "The tenant's list: Setup.",
         ["IPartnersAppService.DeleteAsync"] = "The tenant's list: Setup. In use on any well refuses.",
         ["IDrillingOperationsAppService.*"] = "Drilling operations: names for pickers, and Setup to change.",
+        ["IRegulatoryAppService.*"] = "Takes a month, not a record's id. Held to the user's wells and batteries by RegulatoryMonthTests and RegulatoryFileTests.",
+        ["IDispositionCodesAppService.*"] = "Disposition codes: the tenant's list, for pickers, and Setup to change.",
         ["IJobCostListsAppService.*"] = "Expense items and service companies: names for pickers, and Setup to change.",
         ["IReportsAppService.*"] = "Takes a report's key, not a record's id. Every report is held to the user's access by EveryReportTests, and the list of choices by ReportsAppServiceTests.",
         ["IWellsAppService.CreateAsync"] = "Creates; refused outside one's access by its own rule (WellsAccessTests)."

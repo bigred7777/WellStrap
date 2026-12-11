@@ -20,10 +20,12 @@ import {
   type PlugSymbol,
   type StringKind,
 } from './api'
+import { codeLabel, dispositionProducts, useDispositionCodes, type DispositionCode, type DispositionProduct } from './dispositionCodes'
+import { listKinds } from './api'
 import type { ListDefinition } from './lists'
 
 export type ListEntry = Partial<CompletionStatus & CompletionClass> &
-  Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder'> & { kind?: StringKind; isMainPipe?: boolean; symbol?: number }
+  Pick<ListItem, 'id' | 'name' | 'isActive' | 'sortOrder' | 'oilDispositionCodeId' | 'gasDispositionCodeId'> & { kind?: StringKind; isMainPipe?: boolean; symbol?: number }
 
 const allStringKinds: StringKind[] = [stringKinds.casing, stringKinds.liner, stringKinds.tubing, stringKinds.rods]
 
@@ -47,6 +49,37 @@ function Flag({ label, checked, onChange }: { label: string; checked: boolean; o
   )
 }
 
+/** Picks one of a product's disposition codes: the active ones, and the one already chosen even if it no longer is. */
+function CodePicker({
+  id, label, hint, product, codes, value, onChange,
+}: {
+  id: string
+  label: string
+  hint: string
+  product: DispositionProduct
+  codes: DispositionCode[]
+  value: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">None</option>
+        {codes
+          .filter((x) => x.product === product && (x.isActive || x.id === value))
+          .map((x) => (
+            <option key={x.id} value={x.id}>
+              {codeLabel(x)}
+              {x.isActive ? '' : ' (inactive)'}
+            </option>
+          ))}
+      </Select>
+      <p className="mt-1 text-xs text-slate-500">{hint}</p>
+    </div>
+  )
+}
+
 export function ListEntryDialog({ list, entry, onClose }: Props) {
   const [code, setCode] = useState(entry?.code ?? '')
   const [name, setName] = useState(entry?.name ?? '')
@@ -59,6 +92,11 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
   const [kind, setKind] = useState(String(entry?.kind ?? stringKinds.casing))
   const [isMainPipe, setIsMainPipe] = useState(entry?.isMainPipe ?? false)
   const [symbol, setSymbol] = useState(String(entry?.symbol ?? 0))
+  const [oilCode, setOilCode] = useState(entry?.oilDispositionCodeId ?? '')
+  const [gasCode, setGasCode] = useState(entry?.gasDispositionCodeId ?? '')
+  const isMeterType = list.kind === listKinds.meterType
+  const isDisposition = list.kind === listKinds.runTicketDisposition
+  const codes = useDispositionCodes(isMeterType || isDisposition).data ?? []
   const symbolLabels: Record<number, string> | null =
     list.detail === 'component-type' ? componentSymbolLabels : list.detail === 'plug-type' ? plugSymbolLabels : null
 
@@ -75,7 +113,13 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
     const options = { onSuccess: onClose }
 
     if (list.kind !== undefined) {
-      saveItem.mutate({ ...common, kind: list.kind }, options)
+      // What is sent is what is kept, so the codes go with every save of a list that has them.
+      const coded = isMeterType
+        ? { oilDispositionCodeId: oilCode || null, gasDispositionCodeId: gasCode || null }
+        : isDisposition
+          ? { oilDispositionCodeId: oilCode || null }
+          : {}
+      saveItem.mutate({ ...common, kind: list.kind, ...coded }, options)
     } else if (list.coded === 'status') {
       saveCoded.mutate({ ...common, code: code.trim(), isProducing, includeInAllocation, injectionReportingRequired }, options)
     } else if (list.coded === 'class') {
@@ -137,6 +181,39 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
               </Select>
               <p className="mt-1 text-xs text-slate-500">How the schematic draws it.</p>
             </div>
+          )}
+          {isMeterType && (
+            <>
+              <CodePicker
+                id="entry-oil-code"
+                label="Oil disposition code"
+                hint="What oil through a meter of this type is reported as."
+                product={dispositionProducts.oil}
+                codes={codes}
+                value={oilCode}
+                onChange={setOilCode}
+              />
+              <CodePicker
+                id="entry-gas-code"
+                label="Gas disposition code"
+                hint="A type can be on oil meters and on gas meters, so it has a code for each."
+                product={dispositionProducts.gas}
+                codes={codes}
+                value={gasCode}
+                onChange={setGasCode}
+              />
+            </>
+          )}
+          {isDisposition && (
+            <CodePicker
+              id="entry-oil-code"
+              label="Disposition code"
+              hint="What a run ticket with this disposition is reported as. With none, its barrels are under No code."
+              product={dispositionProducts.oil}
+              codes={codes}
+              value={oilCode}
+              onChange={setOilCode}
+            />
           )}
           <div>
             <Label htmlFor="entry-sort">Sort order</Label>

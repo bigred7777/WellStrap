@@ -10,6 +10,8 @@ public class ListItemDto : EntityDto<Guid>
     public string Name { get; set; } = null!;
     public bool IsActive { get; set; }
     public int SortOrder { get; set; }
+    public Guid? OilDispositionCodeId { get; set; }
+    public Guid? GasDispositionCodeId { get; set; }
 }
 
 public class SaveListItemDto
@@ -25,6 +27,12 @@ public class SaveListItemDto
     public bool IsActive { get; set; } = true;
 
     public int SortOrder { get; set; }
+
+    /// <summary>Meter types and run ticket dispositions only.</summary>
+    public Guid? OilDispositionCodeId { get; set; }
+
+    /// <summary>Meter types only.</summary>
+    public Guid? GasDispositionCodeId { get; set; }
 }
 
 public abstract class CodedEntryDto : EntityDto<Guid>

@@ -26,6 +26,7 @@ import {
   type PlugSymbol,
 } from './api'
 import { ListEntryDialog, type ListEntry } from './ListEntryDialog'
+import { codeLabel, useDispositionCodes } from './dispositionCodes'
 import { listDefinitions } from './lists'
 
 function yesNo(value: boolean | undefined) {
@@ -73,6 +74,14 @@ export function ListsPage() {
   const isComponentType = list.detail === 'component-type'
   const hasSymbol = isComponentType || list.detail === 'plug-type'
   const hasCode = list.coded !== undefined || isStringType
+  const isMeterType = list.kind === listKinds.meterType
+  const isDisposition = list.kind === listKinds.runTicketDisposition
+  const codes = useDispositionCodes(isMeterType || isDisposition)
+  /** A disposition code as a row shows it: "1 Truck", or "none". */
+  const codeOf = (id: string | null | undefined) => {
+    const code = id ? codes.data?.find((x) => x.id === id) : undefined
+    return code ? codeLabel(code) : <span className="text-slate-400">none</span>
+  }
   const entries = ((query.data ?? []) as ListEntry[])
     .filter((x) => showInactive || x.isActive)
     .filter((x) => !isComponentType || kindFilter === '' || String(x.kind) === kindFilter)
@@ -129,6 +138,9 @@ export function ListsPage() {
             <TableRow>
               {hasCode && <TableHead>Code</TableHead>}
               <TableHead>Name</TableHead>
+              {isMeterType && <TableHead>Oil code</TableHead>}
+              {isMeterType && <TableHead>Gas code</TableHead>}
+              {isDisposition && <TableHead>Code</TableHead>}
               {(isStringType || isComponentType) && <TableHead>Kind</TableHead>}
               {isComponentType && <TableHead>Main pipe</TableHead>}
               {hasSymbol && <TableHead>Drawn as</TableHead>}
@@ -145,6 +157,8 @@ export function ListsPage() {
               <TableRow key={entry.id}>
                 {hasCode && <TableCell className="font-mono text-xs">{entry.code}</TableCell>}
                 <TableCell className="font-medium">{entry.name}</TableCell>
+                {(isMeterType || isDisposition) && <TableCell>{codeOf(entry.oilDispositionCodeId)}</TableCell>}
+                {isMeterType && <TableCell>{codeOf(entry.gasDispositionCodeId)}</TableCell>}
                 {(isStringType || isComponentType) && <TableCell>{entry.kind ? stringKindLabels[entry.kind] : ''}</TableCell>}
                 {isComponentType && <TableCell>{yesNo(entry.isMainPipe)}</TableCell>}
                 {hasSymbol && (

@@ -10,6 +10,7 @@ const pages = [
   { label: 'Expense items', to: '/setup/expense-items' },
   { label: 'Service companies', to: '/setup/service-companies' },
   { label: 'Drilling operations', to: '/setup/drilling-operations' },
+  { label: 'Disposition codes', to: '/setup/disposition-codes' },
 ] as const
 
 /** The frame around the setup screens: one row of links to move between them. */

@@ -26,6 +26,9 @@ public class Battery : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public decimal? Longitude { get; private set; }
 
+    /// <summary>The permit under which production of more than one lease is commingled here.</summary>
+    public string? ComminglePermit { get; set; }
+
     public string? Comments { get; set; }
 
     protected Battery()

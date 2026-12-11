@@ -17,6 +17,7 @@ using WellheadDynamics.WellStrap.Tenants;
 using WellheadDynamics.WellStrap.Access;
 using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Regulatory;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
@@ -38,6 +39,7 @@ public class WellStrapDbContext :
 
     // Lists
     public DbSet<ListItem> ListItems { get; set; }
+    public DbSet<DispositionCode> DispositionCodes { get; set; }
     public DbSet<CompletionStatus> CompletionStatuses { get; set; }
     public DbSet<CompletionClass> CompletionClasses { get; set; }
     public DbSet<LiftType> LiftTypes { get; set; }
@@ -173,6 +175,17 @@ public class WellStrapDbContext :
             b.ConfigureByConvention();
             b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Name }).IsUnique();
+            b.HasOne<DispositionCode>().WithMany().HasForeignKey(x => x.OilDispositionCodeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne<DispositionCode>().WithMany().HasForeignKey(x => x.GasDispositionCodeId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<DispositionCode>(b =>
+        {
+            b.ToTable("WsDispositionCodes", WellStrapConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.Code).IsRequired().HasMaxLength(RegulatoryConsts.MaxCodeLength);
+            b.Property(x => x.Name).IsRequired().HasMaxLength(RegulatoryConsts.MaxCodeNameLength);
+            b.HasIndex(x => new { x.TenantId, x.Product, x.Code }).IsUnique();
         });
 
         builder.Entity<CompletionStatus>(b =>
@@ -254,6 +267,7 @@ builder.Entity<StringType>(b =>
             b.Property(x => x.Name).IsRequired().HasMaxLength(OperatorConsts.MaxNameLength);
             b.Property(x => x.OfficialName).HasMaxLength(OperatorConsts.MaxOfficialNameLength);
             b.Property(x => x.RegulatoryId).HasMaxLength(OperatorConsts.MaxRegulatoryIdLength);
+            b.Property(x => x.RegulatoryDistrict).HasMaxLength(RegulatoryConsts.MaxDistrictLength);
             b.Property(x => x.CompanyLeaseId).HasMaxLength(OperatorConsts.MaxCompanyIdLength);
             b.Property(x => x.Comments).HasMaxLength(OperatorConsts.MaxCommentsLength);
             b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
@@ -268,6 +282,7 @@ builder.Entity<StringType>(b =>
             b.HasOne<Operator>().WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
             b.Property(x => x.Latitude).HasPrecision(9, 6);
             b.Property(x => x.Longitude).HasPrecision(9, 6);
+            b.Property(x => x.ComminglePermit).HasMaxLength(RegulatoryConsts.MaxPermitLength);
             b.Property(x => x.Comments).HasMaxLength(OperatorConsts.MaxCommentsLength);
             b.HasOne<ListItem>().WithMany().HasForeignKey(x => x.RouteId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter(NotDeleted);

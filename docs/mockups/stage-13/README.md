@@ -24,3 +24,23 @@ What they are meant to settle:
 
 Where a built screen differs from its mockup, the built screen and its tests
 are right and the mockup is history.
+
+## What was built differently
+
+- The month page has one card, "Oil and gas with no code", showing barrels
+  and MCF side by side, where the mockup has "Oil with no code".
+- A card that has nothing to report is white and cannot be opened. One
+  list is open at a time, under the cards.
+- A "Not allocated" line is grey and italic, with zeros where it has
+  nothing. The No code columns are empty when zero.
+- The reports take a from-month and a to-month and head each month's
+  statement with its name. Stock columns have no total.
+- The oil and gas statements leave out a line that has no figure for that
+  product.
+- Disposition codes: the Oil and Gas tables sit side by side on a wide
+  screen and one above the other on a narrow one. Delete is offered only
+  for a code no meter type or ticket disposition has. The dialog offers
+  Product only for a new code.
+- The file's columns are the active codes and any inactive code the month
+  used.
+

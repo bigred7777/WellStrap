@@ -79,7 +79,7 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
     '/gauging/tests', '/gauging/tests/$batteryId/$date', '/gauging/injection',
     '/production', '/production/$batteryId/$month', '/wells/$wellId/production', '/wells/$wellId/surveys',
     '/reports', '/reports/$key',
-    '/wells/$wellId/events', '/wells/$wellId/events/$eventId', '/wells/$wellId/events/$eventId/days/$dayId', '/events', '/setup/drilling-operations',
+    '/wells/$wellId/events', '/wells/$wellId/events/$eventId', '/wells/$wellId/events/$eventId/days/$dayId', '/events', '/setup/drilling-operations', '/setup/disposition-codes', '/reports/regulatory',
   ]
   const routeTree = rootRoute.addChildren(
     paths.map((path) => createRoute({ getParentRoute: () => rootRoute, path, component: () => null })),
