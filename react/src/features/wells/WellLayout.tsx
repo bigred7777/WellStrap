@@ -27,6 +27,7 @@ const tabs: Tab[] = [
   { label: 'Plugs and junk', to: '/wells/$wellId/plugs', warnings: 'plugs' },
   { label: 'Formations', to: '/wells/$wellId/formations' },
   { label: 'Fluid levels', to: '/wells/$wellId/fluid-levels' },
+  { label: 'Pumping unit', to: '/wells/$wellId/pumping-unit' },
   { label: 'Surveys', to: '/wells/$wellId/surveys', warnings: 'surveys' },
   { label: 'Events', to: '/wells/$wellId/events' },
 ]
