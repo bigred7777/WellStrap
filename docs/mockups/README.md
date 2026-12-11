@@ -21,6 +21,7 @@ picture of each in the stage's `images/` folder.
 - [Stage 12: daily drilling reports](stage-12/README.md)
 - [Stage 13: the monthly regulatory production report](stage-13/README.md)
 - [Stage 14: pumping units and their inspections](stage-14/README.md)
+- [Stage 15: the screens that had none](stage-15/README.md), with a table of every screen and where its mockup is
 
 The mockups for stages 1A to 2B were drawn after those stages were built,
-from the built screens; the rest were drawn before building.
+from the built screens, as were the stage 15 ones; the rest were drawn before building.

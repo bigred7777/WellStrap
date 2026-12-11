@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Well dialogs</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 15, drawn from the built screen. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <div class="bar"><div><h1>Dialogs on a well's overview</h1></div></div>
+  <p class="sub">Drawn side by side. Each opens over the well's Overview tab.</p>
+  <div class="dialogs">
+   <div class="dialog"><h3>Edit identification</h3><p class="desc">The names and numbers the well goes by.</p><div class="row2"><div class="field "><label class="req">Lease</label><select><option>Mesa Verde Unit</option></select></div><div class="field "><label class="req">Well number</label><input value="7" placeholder=""></div><div class="field "><label>API number</label><input value="30-015-41297" placeholder=""></div><div class="field "><label>Official well number</label><input value="MVU 7" placeholder=""></div><div class="field "><label>State</label><input value="NM" placeholder=""></div><div class="field "><label>County</label><input value="Eddy" placeholder=""></div><div class="field "><label>Company well ID</label><input value="CR-0007" placeholder=""></div><div class="field "><label>Regulatory ID</label><input value="" placeholder=""></div><div class="field "><label>Well group</label><select><option>Core</option></select></div></div><div class="field "><label>Comments</label><input value="" placeholder=""></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div class="dialog"><h3>Location · Wellbore 1</h3><p class="desc">How to find the well. Everything else about the wellbore is changed by someone who may edit wells.</p><div class="field "><label>General location</label><input value="4 mi NE of Loco Hills" placeholder=""></div>
+    <div class="field"><label>Driving directions</label><textarea rows="4">From Loco Hills go north on CR 217 for 3.1 miles. Turn east at the cattle guard with the green tank. Second location on the left.</textarea></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    <p class="caption">What a pumper with field entry can change about a wellbore.</p></div>
+   <div class="dialog"><h3>Add a wellbore</h3><p class="desc">Add a wellbore for a sidetrack or a re-drill. The original hole keeps its own record.</p>
+    <div class="field "><label>Sidetracked from</label><select><option>Wellbore 1 · Original hole</option></select><div class=hint>With the kick-off point, this lets the schematic show the parent's casing above the sidetrack.</div></div>
+    <div class="row2"><div class="field "><label>Wellbore name</label><input value="Sidetrack 1" placeholder=""></div><div class="field "><label>Kick-off point (ft)</label><input value="4,850" placeholder=""></div><div class="field "><label>Total depth (ft)</label><input value="6,420" placeholder=""></div><div class="field "><label>Plug-back depth (ft)</label><input value="" placeholder=""></div><div class="field "><label>Spud date</label><input value="03/02/2024" placeholder=""></div><div class="field "><label>Reached TD on</label><input value="03/19/2024" placeholder=""></div></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div class="dialog"><h3>Add a completion</h3><p class="desc">A second zone in the same wellbore, with its own status and history.</p>
+    <div class="row2"><div class="field "><label>Wellbore</label><select><option>Wellbore 1 · Original hole</option></select></div><div class="field "><label>Completion name</label><input value="Grayburg" placeholder=""></div><div class="field "><label>Field</label><select><option>Loco Hills</option></select></div><div class="field "><label>Working interest (0 to 1)</label><input value="0.75" placeholder=""></div></div>
+    <p style="font-weight:600;margin:10px 0 8px">Status and assignment</p>
+    <div class="row2"><div class="field "><label class="req">Effective date</label><input value="12/11/2026" placeholder=""></div><div class="field "><label class="req">Status</label><select><option>Active</option></select></div><div class="field "><label>Class</label><select><option>Oil</option></select></div><div class="field "><label>Battery</label><select><option>Mesa Verde Central</option></select></div></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div class="dialog"><h3>Delete Mesa Verde Unit # 7?</h3><p class="desc">This deletes the well with its wellbores, completions and their history. It cannot be undone from this screen.</p>
+    <div class="field "><label>Type the well's name to confirm</label><input value="" placeholder="Mesa Verde Unit # 7"></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn danger" disabled>Delete well</button></div>
+    <p class="caption">The button wakes when the name matches. A well with gauging, tests or production behind it is refused, with the reason.</p></div>
+   <div class="dialog"><h3>The well will leave your access</h3><p class="desc">After this change Mesa Verde Unit # 7 will no longer be in your access. You will no longer see it. Save anyway?</p>
+    <div class="actions"><button class="btn">Go back</button><button class="btn primary">Save and leave</button></div>
+    <p class="caption">Shown to a limited user before a change that would put the well outside what they can see.</p></div>
+  </div>
+
+</main></body></html>

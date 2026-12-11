@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Gauging: well tests by battery</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 15, drawn from the built screen. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a class="on" href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <h1>Gauging</h1>
+  <nav class="views" style="margin:14px 0 4px"><a href="#">Batteries</a> <a class="on" href="#">Well tests</a> <a href="#">Injection</a></nav>
+  <p class="sub" style="margin:12px 0 16px;font-size:14px">Well tests by battery. Open a battery to enter the tests of its wells for a day. A well counts as tested recently when it has a test in the last 35 days.</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>Battery</th><th class="r">Producing wells</th><th>Tested recently</th><th>Latest test</th></tr></thead><tbody>
+   <tr><td colspan="4" class="group">North Loop</td></tr>
+   <tr><td><a href="#">Mesa Verde Central</a></td><td class="r">7</td><td><span class="badge done">7 of 7</span></td><td>Dec 9, 2026</td></tr>
+   <tr><td><a href="#">Mesa Verde North</a></td><td class="r">5</td><td><span class="badge partial">3 of 5</span></td><td>Dec 2, 2026</td></tr>
+   <tr><td><a href="#">Cottonwood North</a></td><td class="r">4</td><td><span class="badge done">4 of 4</span></td><td>Dec 8, 2026</td></tr>
+   <tr><td colspan="4" class="group">South Loop</td></tr>
+   <tr><td><a href="#">Juniper Tank Farm</a></td><td class="r">9</td><td><span class="badge partial">6 of 9</span></td><td>Nov 30, 2026</td></tr>
+   <tr><td><a href="#">Sand Draw</a></td><td class="r">3</td><td><span class="badge partial">0 of 3</span></td><td>Oct 14, 2026</td></tr>
+   <tr><td colspan="4" class="group">No route</td></tr>
+   <tr><td><a href="#">Old Corral</a></td><td class="r">1</td><td><span class="badge partial">0 of 1</span></td><td><span class="muted">never</span></td></tr>
+  </tbody></table></div>
+  <p class="caption">A battery whose wells have gone without a test is the one whose production cannot be shared out. This list is where a foreman sees that before the month closes.</p>
+
+</main></body></html>
