@@ -111,6 +111,7 @@ public class LeasesAppService : WellStrapAppService, ILeasesAppService
     {
         entity.OfficialName = Clean(input.OfficialName);
         entity.RegulatoryId = Clean(input.RegulatoryId);
+        entity.RegulatoryDistrict = Clean(input.RegulatoryDistrict);
         entity.CompanyLeaseId = Clean(input.CompanyLeaseId);
         entity.Comments = Clean(input.Comments);
     }
@@ -131,6 +132,7 @@ public class LeasesAppService : WellStrapAppService, ILeasesAppService
             Name = x.Name,
             OfficialName = x.OfficialName,
             RegulatoryId = x.RegulatoryId,
+            RegulatoryDistrict = x.RegulatoryDistrict,
             CompanyLeaseId = x.CompanyLeaseId,
             Comments = x.Comments,
             WellCount = counts.GetValueOrDefault(x.Id)

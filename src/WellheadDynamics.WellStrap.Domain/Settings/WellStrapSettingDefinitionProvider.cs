@@ -11,5 +11,6 @@ public class WellStrapSettingDefinitionProvider : SettingDefinitionProvider
         context.Add(new SettingDefinition(WellStrapSettings.EventListsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.ExpenseItemsOffered, "false", isVisibleToClients: false, isInherited: false));
         context.Add(new SettingDefinition(WellStrapSettings.DrillingOperationsOffered, "false", isVisibleToClients: false, isInherited: false));
+        context.Add(new SettingDefinition(WellStrapSettings.DispositionCodesOffered, "false", isVisibleToClients: false, isInherited: false));
     }
 }

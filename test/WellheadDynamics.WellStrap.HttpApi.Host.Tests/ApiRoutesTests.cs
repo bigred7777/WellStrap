@@ -91,6 +91,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/job-cost-lists/service-companies", "POST /api/app/job-cost-lists/service-company", "PUT /api/app/job-cost-lists/{id}/service-company",
             "DELETE /api/app/job-cost-lists/{id}/service-company",
             "GET /api/app/drilling-operations", "POST /api/app/drilling-operations", "PUT /api/app/drilling-operations/{id}", "DELETE /api/app/drilling-operations/{id}",
+            "GET /api/app/disposition-codes", "POST /api/app/disposition-codes", "PUT /api/app/disposition-codes/{id}", "DELETE /api/app/disposition-codes/{id}",
             // After "line" and "run" the id is the day's on POST and the line's or run's on PUT and DELETE.
             "GET /api/app/drilling/{id}", "GET /api/app/drilling/{id}/day/{dayId}", "PUT /api/app/drilling/{id}/day/{dayId}",
             "POST /api/app/drilling/{id}/line/{dayId}", "PUT /api/app/drilling/{id}/line/{lineId}", "DELETE /api/app/drilling/{id}/line/{lineId}",

@@ -9,6 +9,7 @@ using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Production;
+using WellheadDynamics.WellStrap.Regulatory;
 
 namespace WellheadDynamics.WellStrap.Lists;
 
@@ -53,6 +54,7 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
             IsActive = input.IsActive,
             SortOrder = input.SortOrder
         };
+        await SetDispositionCodesAsync(item, input);
         await _items.InsertAsync(item);
         return Map(item);
     }
@@ -65,6 +67,7 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         item.SetName(input.Name);
         item.IsActive = input.IsActive;
         item.SortOrder = input.SortOrder;
+        await SetDispositionCodesAsync(item, input);
         await _items.UpdateAsync(item);
         return Map(item);
     }
@@ -87,6 +90,40 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         if (kind != null)
         {
             await LazyServiceProvider.GetRequiredService<AccessCleaner>().RemoveAsync(kind.Value, id);
+        }
+    }
+
+    /// <summary>
+    /// A meter type keeps an oil and a gas disposition code, a run ticket disposition an oil one.
+    /// What is sent is what is kept: no code sent takes the code off.
+    /// </summary>
+    private async Task SetDispositionCodesAsync(ListItem item, SaveListItemDto input)
+    {
+        var oilAllowed = item.Kind is ListKind.MeterType or ListKind.RunTicketDisposition;
+        var gasAllowed = item.Kind == ListKind.MeterType;
+        if ((input.OilDispositionCodeId != null && !oilAllowed) || (input.GasDispositionCodeId != null && !gasAllowed))
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Regulatory.CodeNotAllowedHere);
+        }
+
+        await CheckDispositionCodeAsync(input.OilDispositionCodeId, DispositionProduct.Oil);
+        await CheckDispositionCodeAsync(input.GasDispositionCodeId, DispositionProduct.Gas);
+        item.OilDispositionCodeId = input.OilDispositionCodeId;
+        item.GasDispositionCodeId = input.GasDispositionCodeId;
+    }
+
+    private async Task CheckDispositionCodeAsync(Guid? id, DispositionProduct product)
+    {
+        if (id == null)
+        {
+            return;
+        }
+
+        var code = await LazyServiceProvider.GetRequiredService<IRepository<DispositionCode, Guid>>().FindAsync(id.Value)
+            ?? throw new BusinessException(WellStrapDomainErrorCodes.Regulatory.UnknownCode);
+        if (code.Product != product)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.Regulatory.WrongProduct);
         }
     }
 
@@ -285,7 +322,8 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
 
     private static ListItemDto Map(ListItem x) => new()
     {
-        Id = x.Id, Kind = x.Kind, Name = x.Name, IsActive = x.IsActive, SortOrder = x.SortOrder
+        Id = x.Id, Kind = x.Kind, Name = x.Name, IsActive = x.IsActive, SortOrder = x.SortOrder,
+        OilDispositionCodeId = x.OilDispositionCodeId, GasDispositionCodeId = x.GasDispositionCodeId
     };
 
     private static CompletionStatusDto Map(CompletionStatus x) => new()

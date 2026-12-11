@@ -110,6 +110,7 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
         await _equipment.CheckItemAsync(input.RouteId, ListKind.Route, "route", entity.RouteId);
         entity.RouteId = input.RouteId;
         entity.SetLocation(input.Latitude, input.Longitude);
+        entity.ComminglePermit = input.ComminglePermit.IsNullOrWhiteSpace() ? null : input.ComminglePermit!.Trim();
         entity.Comments = input.Comments.IsNullOrWhiteSpace() ? null : input.Comments!.Trim();
     }
 
@@ -141,6 +142,7 @@ public class BatteriesAppService : WellStrapAppService, IBatteriesAppService
             ClosedThrough = x.ClosedThrough,
             Latitude = x.Latitude,
             Longitude = x.Longitude,
+            ComminglePermit = x.ComminglePermit,
             Comments = x.Comments
         }).ToList();
     }

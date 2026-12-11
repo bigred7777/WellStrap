@@ -259,6 +259,15 @@ public static class WellStrapDomainErrorCodes
         public const string EventHasCosts = "WellStrap:JobCosts:EventHasCosts";
     }
 
+    public static class Regulatory
+    {
+        public const string DuplicateCode = "WellStrap:Regulatory:DuplicateCode";
+        public const string CodeInUse = "WellStrap:Regulatory:CodeInUse";
+        public const string UnknownCode = "WellStrap:Regulatory:UnknownCode";
+        public const string WrongProduct = "WellStrap:Regulatory:WrongProduct";
+        public const string CodeNotAllowedHere = "WellStrap:Regulatory:CodeNotAllowedHere";
+    }
+
     public static class Drilling
     {
         public const string WellboreRequired = "WellStrap:Drilling:WellboreRequired";

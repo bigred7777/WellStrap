@@ -9,6 +9,7 @@ using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.SettingManagement;
 using WellheadDynamics.WellStrap.JobCosts;
+using WellheadDynamics.WellStrap.Regulatory;
 using WellheadDynamics.WellStrap.Settings;
 using WellheadDynamics.WellStrap.Wells;
 
@@ -33,6 +34,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
     private readonly ISettingManager _settings;
     private readonly IRepository<ExpenseItem, Guid> _expenseItems;
     private readonly IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> _drillingOperations;
+    private readonly IRepository<DispositionCode, Guid> _dispositionCodes;
 
     public DefaultListsDataSeedContributor(
         IRepository<CompletionStatus, Guid> statuses,
@@ -47,8 +49,10 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         ICurrentTenant currentTenant,
         ISettingManager settings,
         IRepository<ExpenseItem, Guid> expenseItems,
-        IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> drillingOperations)
+        IRepository<WellheadDynamics.WellStrap.Drilling.DrillingOperation, Guid> drillingOperations,
+        IRepository<DispositionCode, Guid> dispositionCodes)
     {
+        _dispositionCodes = dispositionCodes;
         _drillingOperations = drillingOperations;
         _expenseItems = expenseItems;
         _settings = settings;
@@ -154,6 +158,7 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
             await SeedEventListsAsync(context.TenantId.Value);
             await SeedExpenseItemsAsync(context.TenantId.Value);
             await SeedDrillingOperationsAsync(context.TenantId.Value);
+            await SeedDispositionCodesAsync(context.TenantId.Value);
         }
     }
 
@@ -248,6 +253,45 @@ public class DefaultListsDataSeedContributor : IDataSeedContributor, ITransientD
         "Running casing", "Cementing", "Waiting on cement", "Nipple up BOP", "Testing BOP", "Logging", "Coring", "Fishing", "Well control",
         "Waiting on orders", "Waiting on weather", "Other"
     };
+
+    /// <summary>Where oil and gas go, as a monthly statement names it. The marked one of each product takes direct entry.</summary>
+    public static readonly (DispositionProduct Product, string Code, string Name, bool TakesDirectEntry)[] DefaultDispositionCodes =
+    {
+        (DispositionProduct.Oil, "0", "Pipeline", false), (DispositionProduct.Oil, "1", "Truck", true),
+        (DispositionProduct.Oil, "3", "Tank cleaning", false), (DispositionProduct.Oil, "4", "Circulating", false),
+        (DispositionProduct.Oil, "5", "Lost", false), (DispositionProduct.Oil, "6", "Sedimentation", false),
+        (DispositionProduct.Oil, "71", "Operator change", false), (DispositionProduct.Oil, "72", "Road oil", false),
+        (DispositionProduct.Oil, "73", "Lease use", false), (DispositionProduct.Oil, "74", "Lost to formation", false),
+        (DispositionProduct.Oil, "75", "Other", false), (DispositionProduct.Oil, "8", "Skim", false),
+        (DispositionProduct.Gas, "1", "Lease or field fuel", false), (DispositionProduct.Gas, "2", "Transmission line", false),
+        (DispositionProduct.Gas, "3", "Processing plant", true), (DispositionProduct.Gas, "5", "Gas lift", false),
+        (DispositionProduct.Gas, "6", "Pressure maintenance", false), (DispositionProduct.Gas, "7", "Carbon black", false),
+        (DispositionProduct.Gas, "8", "Underground storage", false), (DispositionProduct.Gas, "10", "Flared", false),
+        (DispositionProduct.Gas, "11", "Vented", false)
+    };
+
+    /// <summary>A tenant is given the disposition codes once; they are its own afterwards.</summary>
+    private async Task SeedDispositionCodesAsync(Guid tenantId)
+    {
+        if (await _settings.GetOrNullForTenantAsync(WellStrapSettings.DispositionCodesOffered, tenantId, fallback: false) == "true")
+        {
+            return;
+        }
+
+        var existing = (await _dispositionCodes.GetListAsync()).Select(x => (x.Product, x.Code.ToUpperInvariant())).ToHashSet();
+        var order = 0;
+        foreach (var (product, code, name, direct) in DefaultDispositionCodes)
+        {
+            order += 10;
+            if (!existing.Contains((product, code.ToUpperInvariant())))
+            {
+                await _dispositionCodes.InsertAsync(
+                    new DispositionCode(_guids.Create(), product, code, name, tenantId) { SortOrder = order, TakesDirectEntry = direct });
+            }
+        }
+
+        await _settings.SetForTenantAsync(tenantId, WellStrapSettings.DispositionCodesOffered, "true");
+    }
 
     /// <summary>A tenant is given the drilling operations once; they are its own afterwards.</summary>
     private async Task SeedDrillingOperationsAsync(Guid tenantId)
