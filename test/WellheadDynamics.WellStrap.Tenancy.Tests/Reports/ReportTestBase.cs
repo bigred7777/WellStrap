@@ -214,9 +214,27 @@ public abstract class ReportTestBase : AccessTestBase
         var (other, otherCompletion) = await AddWellAsync(b, "1", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
 
         // A well on each route whose status and foreman change today, the one day sure to be in any report's default dates.
-        var (_, changed) = await AddWellAsync(b, "2");
+        var (changedWell, changed) = await AddWellAsync(b, "2");
         await ChangeOnAsync(changed, Today, On(b, b.ShutIn) with { ForemanId = b.Foreman2Id });
-        var (_, changedElsewhere) = await AddWellAsync(b, "2", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
+        var (changedElsewhereWell, changedElsewhere) = await AddWellAsync(b, "2", On(b, b.Active, place: 2), leaseId: b.Lease2Id);
+
+        // A pumping unit on a well of each route inspected today, and one on another well of each route never inspected, so due.
+        var units = GetRequiredService<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitManager>();
+        WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitValues UnitValues() => new(
+            new DateOnly(2015, 1, 1), null, "Halvorsen", null, "C-228D-213-86", null, null, null, Array.Empty<decimal>(), null, null, null, null, null, null, null,
+            Enumerable.Repeat(new WellheadDynamics.WellStrap.PumpingUnits.CounterweightValues(null, null, null), 4).ToList(),
+            null, null, null, null, null, null, null, null, null, null, null);
+        foreach (var (unitWell, unitCompletion, inspected) in new[] { (well, completion, true), (other, otherCompletion, true), (changedWell, changed, false), (changedElsewhereWell, changedElsewhere, false) })
+        {
+            var unit = await units.CreateAsync(unitWell, unitCompletion.Id, UnitValues());
+            await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnit, Guid>>().InsertAsync(unit, autoSave: true);
+            if (inspected)
+            {
+                var visit = await units.AddInspectionAsync(unit, new WellheadDynamics.WellStrap.PumpingUnits.InspectionValues(
+                    Today, null, null, null, null, null, null, Enumerable.Repeat(WellheadDynamics.WellStrap.PumpingUnits.PartGrade.Good, 12).ToList(), false, null));
+                await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<WellheadDynamics.WellStrap.PumpingUnits.PumpingUnitInspection, Guid>>().InsertAsync(visit, autoSave: true);
+            }
+        }
         await ChangeOnAsync(changedElsewhere, Today, On(b, b.ShutIn, place: 2) with { ForemanId = b.ForemanId });
 
         var downhole = await SeedDownholeAsync(well, completion);
