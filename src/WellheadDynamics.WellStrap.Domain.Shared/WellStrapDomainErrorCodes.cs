@@ -259,6 +259,27 @@ public static class WellStrapDomainErrorCodes
         public const string EventHasCosts = "WellStrap:JobCosts:EventHasCosts";
     }
 
+    public static class PumpingUnit
+    {
+        public const string CompletionNotOfWell = "WellStrap:PumpingUnit:CompletionNotOfWell";
+        public const string TakenOffBeforeSetOn = "WellStrap:PumpingUnit:TakenOffBeforeSetOn";
+        public const string AnotherUnitStands = "WellStrap:PumpingUnit:AnotherUnitStands";
+        public const string TooManyStrokes = "WellStrap:PumpingUnit:TooManyStrokes";
+        public const string StrokeOutOfRange = "WellStrap:PumpingUnit:StrokeOutOfRange";
+        public const string StrokeNotOffered = "WellStrap:PumpingUnit:StrokeNotOffered";
+        public const string NegativeFigure = "WellStrap:PumpingUnit:NegativeFigure";
+        public const string FigureTooLarge = "WellStrap:PumpingUnit:FigureTooLarge";
+        public const string YearOutOfRange = "WellStrap:PumpingUnit:YearOutOfRange";
+        public const string WrongWeightCount = "WellStrap:PumpingUnit:WrongWeightCount";
+        public const string InspectionOutsideUnit = "WellStrap:PumpingUnit:InspectionOutsideUnit";
+        public const string InspectionInFuture = "WellStrap:PumpingUnit:InspectionInFuture";
+        public const string InspectionDateTaken = "WellStrap:PumpingUnit:InspectionDateTaken";
+        public const string PercentOutOfRange = "WellStrap:PumpingUnit:PercentOutOfRange";
+        public const string WrongGradeCount = "WellStrap:PumpingUnit:WrongGradeCount";
+        public const string InspectionsOutside = "WellStrap:PumpingUnit:InspectionsOutside";
+        public const string IntervalOutOfRange = "WellStrap:PumpingUnit:IntervalOutOfRange";
+    }
+
     public static class Regulatory
     {
         public const string DuplicateCode = "WellStrap:Regulatory:DuplicateCode";
