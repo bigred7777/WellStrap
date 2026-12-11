@@ -30,6 +30,35 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
         return tenant.Id;
     }
 
+    /// <summary>
+    /// A tenant that has had a full demo load, in this test's own host database.
+    /// The load is run once per test run; later tests start from a copy of it.
+    /// Tests of the load itself run their own.
+    /// </summary>
+    protected async Task<Guid> LoadedDemoTenantAsync()
+    {
+        var today = DateOnly.FromDateTime(GetRequiredService<Volo.Abp.Timing.IClock>().Now);
+
+        await SharedDemoLoad.Gate.WaitAsync();
+        try
+        {
+            if (!SharedDemoLoad.IsReadyFor(today))
+            {
+                var tenant = await NewTenantAsync("demo-shared");
+                await InTenantAsync(tenant, () => GetRequiredService<global::WellheadDynamics.WellStrap.DemoData.IDemoDataAppService>().LoadAsync());
+                SharedDemoLoad.Keep(Databases.HostConnectionString, tenant, today);
+                return tenant;
+            }
+        }
+        finally
+        {
+            SharedDemoLoad.Gate.Release();
+        }
+
+        SharedDemoLoad.CopyInto(Databases.HostConnectionString);
+        return SharedDemoLoad.TenantId;
+    }
+
     protected async Task InTenantAsync(Guid tenantId, Func<Task> action)
     {
         using (CurrentTenant.Change(tenantId))

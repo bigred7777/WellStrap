@@ -10,6 +10,7 @@ using Volo.Abp.EntityFrameworkCore.Sqlite;
 using Volo.Abp.FeatureManagement;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement;
+using Volo.Abp.SettingManagement;
 using Volo.Abp.Uow;
 using WellheadDynamics.WellStrap.Data;
 using WellheadDynamics.WellStrap.EntityFrameworkCore;
@@ -38,6 +39,13 @@ public class WellStrapTenancyTestModule : AbpModule
         {
             options.SaveStaticPermissionsToDatabase = false;
             options.IsDynamicPermissionStoreEnabled = false;
+        });
+        // Otherwise ABP saves its setting definitions on a background task at start-up,
+        // writing to the host database while the test is using it.
+        Configure<SettingManagementOptions>(options =>
+        {
+            options.SaveStaticSettingsToDatabase = false;
+            options.IsDynamicSettingStoreEnabled = false;
         });
         context.Services.AddAlwaysDisableUnitOfWorkTransaction();
 

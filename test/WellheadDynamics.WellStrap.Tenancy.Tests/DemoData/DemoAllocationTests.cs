@@ -15,6 +15,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoAllocationTests : ProductionTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -24,8 +25,7 @@ public class DemoAllocationTests : ProductionTestBase
     [Fact]
     public async Task A_demo_load_ends_with_every_gauged_day_allocated_and_the_named_cases_in_place()
     {
-        var tenant = await NewTenantAsync("demo-alloc");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         await InTenantAsync(tenant, async () =>
         {
             (await Demo.GetStatusAsync()).CanAddAllocations.ShouldBeFalse();

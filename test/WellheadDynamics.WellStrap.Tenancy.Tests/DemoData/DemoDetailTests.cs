@@ -11,6 +11,7 @@ using Xunit;
 
 namespace WellheadDynamics.WellStrap.Tenancy.DemoData;
 
+[Collection(SharedDemoLoad.Collection)]
 public class DemoDetailTests : WellsTestBase
 {
     private IDemoDataAppService Demo => GetRequiredService<IDemoDataAppService>();
@@ -34,8 +35,7 @@ public class DemoDetailTests : WellsTestBase
     [Fact]
     public async Task Load_fills_wells_and_detail_and_the_named_cases_read_back()
     {
-        var tenant = await NewTenantAsync("detail-load");
-        await InTenantAsync(tenant, () => Demo.LoadAsync());
+        var tenant = await LoadedDemoTenantAsync();
         await InTenantAsync(tenant, async () =>
         {
             var status = await Demo.GetStatusAsync();

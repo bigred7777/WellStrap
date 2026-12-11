@@ -73,25 +73,42 @@ Entity Framework 3 of 3, Host 37 of 37, Tenancy 620 of 620.
 
 - **Product code.** The product runs on SQL Server inside unit-of-work
   transactions. Nothing here applies to it.
-- **The background save of setting definitions in tests.** With the lock wait
-  in place it is harmless. Turning it off in the test module (as the harness
-  already does for permissions and features) would remove the one known
-  concurrent reader; it was not needed for the fix.
 - **`DemoDataAppServiceTests.Second_load_while_the_first_runs_is_refused_and_leaves_300_wells`**
   failed once in stage 4. It runs two loads at the same moment on one file, so
   the same cause is likely, but that was not shown here.
 
 ## The demo-load tests
 
-Looked at, not changed. Thirteen tests each run a full demo load of five to six
-minutes; together they are about 73 of the 99 test-minutes in a full run.
+Thirteen tests each ran a full demo load of five to six minutes; together they
+were about 73 of the 99 test-minutes in a full run.
 
 - Three test the load itself (an empty tenant, a dedicated tenant, two loads at
-  once) and have to keep their own.
+  once). They keep their own load.
 - Ten only need a tenant that has had a full load. They read it, and some then
-  press one more button. These could each start from a copy of one loaded
-  database file made once per run. Each test would still have its own private
-  database, so nothing they check gets weaker; what changes is that the load
-  those ten read was made by one run of the loader, not ten.
+  press one more button. These now call `LoadedDemoTenantAsync()`.
 
-That would take a full run from about 50 minutes to roughly 25.
+`LoadedDemoTenantAsync()` runs the load once per test run, through the same
+application service as before, and keeps the host database as a file
+(`SharedDemoLoad`). Every later test copies that file into its own host
+database with SQLite's backup and gets the same tenant. Each test still has a
+private database, so what one changes no other sees, and each still checks a
+load the real loader made. What changed is that the ten read one run of the
+loader, not ten runs. The demo data is dated from the day it is loaded, so a
+run that crosses midnight makes a new file.
+
+`SharedDemoLoadTests` has two tests that each ask for the loaded tenant, find
+300 wells, add an operator and must not find the other's.
+
+Tests that use the shared load all get the same tenant ID, and the product's
+"a load is already running" lock is held per tenant ID for the whole process.
+Two such tests running side by side would refuse each other, so their classes
+are in one xUnit collection and run one after another.
+
+The copy must not meet another writer, so the test module now also turns off
+ABP's background save of setting definitions, as it already does for
+permissions and features. `HarnessTests.Nothing_writes_to_the_host_database_behind_a_test`
+failed before that (39 rows had been written) and passes after.
+
+A full run after this change, run alone: Domain 316 of 316, Entity Framework
+3 of 3, Host 37 of 37, Tenancy 623 of 623. The Tenancy tests took 25 minutes;
+before, 49.
