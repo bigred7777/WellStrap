@@ -54,6 +54,9 @@ public class ReportContext
 
     public Guid? RecordId => _filters.RecordId;
 
+    /// <summary>The operator asked for, for a report that reads further than the batteries the user can see and holds itself to their wells.</summary>
+    public Guid? OperatorId => _filters.OperatorId;
+
     /// <summary>Set by a report about one record to say which, in words, beside the well's name.</summary>
     public string? About { get; set; }
 

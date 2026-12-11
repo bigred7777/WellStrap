@@ -25,7 +25,10 @@ public class EveryReportTests : ReportTestBase
     {
         ["active-wells-by-month"] = "WellsReportsTests.Active_wells_by_month_counts_only_what_the_user_can_see",
         ["costs-by-expense-item"] = "JobCostReportsTests.Costs_by_expense_item_add_up_only_what_the_user_can_see",
-        ["drilling-time-by-operation"] = "DrillingReportsTests.A_limited_user_sees_only_their_wells_jobs_in_every_drilling_report"
+        ["drilling-time-by-operation"] = "DrillingReportsTests.A_limited_user_sees_only_their_wells_jobs_in_every_drilling_report",
+        ["regulatory-oil"] = "RegulatoryReportsTests.A_limited_user_sees_only_their_lines_in_every_regulatory_report",
+        ["regulatory-gas"] = "RegulatoryReportsTests.A_limited_user_sees_only_their_lines_in_every_regulatory_report",
+        ["regulatory-dispositions"] = "RegulatoryReportsTests.A_limited_user_sees_only_their_lines_in_every_regulatory_report"
     };
 
     private IEnumerable<Report> All => GetRequiredService<IEnumerable<Report>>();
@@ -34,11 +37,11 @@ public class EveryReportTests : ReportTestBase
         GetRequiredService<ReportRunner>().RowsAsync(world.InputFor(report));
 
     [Fact]
-    public void There_are_forty_four_reports_each_with_its_own_key()
+    public void There_are_forty_seven_reports_each_with_its_own_key()
     {
-        All.Select(x => x.Key).Distinct().Count().ShouldBe(44);
-        All.Count().ShouldBe(44);
-        All.Select(x => x.Title).Distinct().Count().ShouldBe(44);
+        All.Select(x => x.Key).Distinct().Count().ShouldBe(47);
+        All.Count().ShouldBe(47);
+        All.Select(x => x.Title).Distinct().Count().ShouldBe(47);
     }
 
     [Fact]
