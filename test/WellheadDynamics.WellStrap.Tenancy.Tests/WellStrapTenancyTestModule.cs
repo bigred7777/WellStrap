@@ -27,11 +27,6 @@ public class WellStrapTenancyTestModule : AbpModule
 {
     private TestDatabases? _databases;
 
-    public override void PreConfigureServices(ServiceConfigurationContext context)
-    {
-        PreConfigure<AbpSqliteOptions>(x => x.BusyTimeout = null);
-    }
-
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         Configure<FeatureManagementOptions>(options =>
