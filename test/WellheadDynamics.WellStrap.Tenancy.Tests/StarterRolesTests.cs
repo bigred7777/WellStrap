@@ -17,7 +17,7 @@ namespace WellheadDynamics.WellStrap.Tenancy;
 /// <summary>The roles a tenant starts with besides its administrator, and that an upgrade never disturbs a tenant's own.</summary>
 public class StarterRolesTests : WellsTestBase
 {
-    private static readonly string[] Names = { "Pumper", "Engineer", "Production clerk", "Read only" };
+    private static readonly string[] Names = { "Pumper", "Foreman", "Engineer", "Production clerk", "Read only" };
 
     private IIdentityRoleRepository Roles => GetRequiredService<IIdentityRoleRepository>();
     private IdentityRoleManager RoleManager => GetRequiredService<IdentityRoleManager>();
@@ -39,12 +39,17 @@ public class StarterRolesTests : WellsTestBase
     [Theory]
     [InlineData(TenantTier.Shared)]
     [InlineData(TenantTier.Dedicated)]
-    public async Task A_new_tenant_has_the_four_starter_roles_with_their_permissions(TenantTier tier)
+    public async Task A_new_tenant_has_the_starter_roles_with_their_permissions(TenantTier tier)
     {
         var tenant = await NewTenantAsync($"sr-new-{tier}".ToLowerInvariant(), tier);
         await InTenantAsync(tenant, async () =>
         {
-            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Production clerk", "Pumper", "Read only" }, ignoreOrder: true);
+            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Foreman", "Production clerk", "Pumper", "Read only" }, ignoreOrder: true);
+
+            // A foreman is a pumper who may also change a well's status.
+            (await GrantedAsync("Foreman")).ShouldBe(
+                (await GrantedAsync("Pumper")).Append(WellStrapPermissions.Wells.Status), ignoreOrder: true);
+            (await GrantedAsync("Pumper")).ShouldNotContain(WellStrapPermissions.Wells.Status);
 
             (await GrantedAsync("Pumper")).ShouldBe(new[]
             {
@@ -54,8 +59,8 @@ public class StarterRolesTests : WellsTestBase
             (await GrantedAsync("Engineer")).ShouldBe(new[]
             {
                 WellStrapPermissions.Gauging.Default, WellStrapPermissions.Production.Default, WellStrapPermissions.Wells.Default,
-                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Reports,
-                WellStrapPermissions.JobCosts.Default, WellStrapPermissions.JobCosts.Edit
+                WellStrapPermissions.Wells.Delete, WellStrapPermissions.Wells.Edit, WellStrapPermissions.Wells.FieldEntry, WellStrapPermissions.Wells.Status,
+                WellStrapPermissions.Reports, WellStrapPermissions.JobCosts.Default, WellStrapPermissions.JobCosts.Edit
             }, ignoreOrder: true);
             (await GrantedAsync("Production clerk")).ShouldBe(new[]
             {
@@ -88,7 +93,7 @@ public class StarterRolesTests : WellsTestBase
         var tenant = await NewTenantAsync("sr-again");
         await SeedAgainAsync(tenant);
         await SeedAgainAsync(tenant);
-        await InTenantAsync(tenant, async () => (await NamesAsync()).Length.ShouldBe(5));
+        await InTenantAsync(tenant, async () => (await NamesAsync()).Length.ShouldBe(6));
     }
 
     [Fact]
@@ -112,8 +117,63 @@ public class StarterRolesTests : WellsTestBase
 
         await InTenantAsync(tenant, async () =>
         {
-            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Production clerk", "pumper", "Read only" }, ignoreOrder: true);
+            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Foreman", "Production clerk", "pumper", "Read only" }, ignoreOrder: true);
             (await GrantedAsync("pumper")).ShouldBe(new[] { WellStrapPermissions.Wells.Default });
+        });
+    }
+
+    /// <summary>A tenant as it was before the Foreman role existed: the first four roles, offered and recorded the old way.</summary>
+    private async Task<Guid> OlderTenantAsync(string name)
+    {
+        var tenant = await NewTenantAsync(name);
+        await InTenantAsync(tenant, async () =>
+        {
+            await DeleteAsync("Foreman");
+            await Grants.SetForRoleAsync("Engineer", WellStrapPermissions.Wells.Status, false);
+            await GetRequiredService<ISettingManager>().SetForTenantAsync(tenant, WellStrapSettings.StarterRolesOffered, "true");
+        });
+        return tenant;
+    }
+
+    [Fact]
+    public async Task A_tenant_offered_the_first_four_gains_foreman_once()
+    {
+        var tenant = await OlderTenantAsync("sr-older");
+        await InTenantAsync(tenant, () => DeleteAsync("Read only"));
+
+        await SeedAgainAsync(tenant);
+
+        await InTenantAsync(tenant, async () =>
+        {
+            // Foreman comes; the role it deleted long ago does not come back; the roles it has are not touched.
+            (await NamesAsync()).ShouldBe(new[] { "admin", "Engineer", "Foreman", "Production clerk", "Pumper" }, ignoreOrder: true);
+            (await GrantedAsync("Foreman")).ShouldContain(WellStrapPermissions.Wells.Status);
+            (await GrantedAsync("Engineer")).ShouldNotContain(WellStrapPermissions.Wells.Status);
+            await DeleteAsync("Foreman");
+        });
+
+        // Deleted after it was offered, it stays deleted.
+        await SeedAgainAsync(tenant);
+        await InTenantAsync(tenant, async () => (await NamesAsync()).ShouldNotContain("Foreman"));
+    }
+
+    [Fact]
+    public async Task A_role_already_named_foreman_is_left_alone()
+    {
+        var tenant = await OlderTenantAsync("sr-own-foreman");
+        await InTenantAsync(tenant, async () =>
+        {
+            (await RoleManager.CreateAsync(new IdentityRole(Guid.NewGuid(), "FOREMAN", tenant))).Succeeded.ShouldBeTrue();
+            await Grants.SetForRoleAsync("FOREMAN", WellStrapPermissions.Wells.Default, true);
+        });
+
+        await SeedAgainAsync(tenant);
+        await SeedAgainAsync(tenant);
+
+        await InTenantAsync(tenant, async () =>
+        {
+            (await NamesAsync()).Count(x => x.Equals("foreman", StringComparison.OrdinalIgnoreCase)).ShouldBe(1);
+            (await GrantedAsync("FOREMAN")).ShouldBe(new[] { WellStrapPermissions.Wells.Default });
         });
     }
 

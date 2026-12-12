@@ -17,7 +17,7 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211093506_AddPumpingUnits";
+    public override string LastMigrationId => "20261212141519_AddStatusOnlyMaySet";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3777,6 +3777,11 @@ partial class WellStrapDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("SortOrder")
                     .HasColumnType("int");
+
+                b.Property<bool>("StatusOnlyMaySet")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bit")
+                    .HasDefaultValue(true);
 
                 b.Property<Guid?>("TenantId")
                     .HasColumnType("uniqueidentifier")

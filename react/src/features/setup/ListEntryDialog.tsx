@@ -88,6 +88,7 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
   const [isProducing, setIsProducing] = useState(entry?.isProducing ?? false)
   const [includeInAllocation, setIncludeInAllocation] = useState(entry?.includeInAllocation ?? false)
   const [injectionReportingRequired, setInjectionReportingRequired] = useState(entry?.injectionReportingRequired ?? false)
+  const [statusOnlyMaySet, setStatusOnlyMaySet] = useState(entry?.statusOnlyMaySet ?? true)
   const [isInjection, setIsInjection] = useState(entry?.isInjection ?? false)
   const [kind, setKind] = useState(String(entry?.kind ?? stringKinds.casing))
   const [isMainPipe, setIsMainPipe] = useState(entry?.isMainPipe ?? false)
@@ -121,7 +122,7 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
           : {}
       saveItem.mutate({ ...common, kind: list.kind, ...coded }, options)
     } else if (list.coded === 'status') {
-      saveCoded.mutate({ ...common, code: code.trim(), isProducing, includeInAllocation, injectionReportingRequired }, options)
+      saveCoded.mutate({ ...common, code: code.trim(), isProducing, includeInAllocation, injectionReportingRequired, statusOnlyMaySet }, options)
     } else if (list.coded === 'class') {
       saveCoded.mutate({ ...common, code: code.trim(), isProducing, isInjection }, options)
     } else if (list.detail === 'string-type') {
@@ -230,6 +231,7 @@ export function ListEntryDialog({ list, entry, onClose }: Props) {
                 checked={injectionReportingRequired}
                 onChange={setInjectionReportingRequired}
               />
+              <Flag label="May be set by someone who can only change status" checked={statusOnlyMaySet} onChange={setStatusOnlyMaySet} />
             </>
           )}
           {list.coded === 'class' && <Flag label="Injection" checked={isInjection} onChange={setIsInjection} />}

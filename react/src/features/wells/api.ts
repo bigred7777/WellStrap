@@ -346,6 +346,19 @@ export function useRecordChange(wellId: string, completionId: string) {
   )
 }
 
+/** A new status and nothing else: the server carries the rest over from the entry in force on the date. */
+export interface ChangeStatusInput {
+  effectiveDate: string
+  statusId: string
+  comments: string | null
+}
+
+export function useChangeStatus(wellId: string, completionId: string) {
+  return useWellMutation((input: ChangeStatusInput) =>
+    apiFetch<WellOverview>(`${base}/${wellId}/change-status/${completionId}`, { method: 'POST', body: input }),
+  )
+}
+
 export function useCorrectAssignment(wellId: string, completionId: string) {
   return useWellMutation(({ assignmentId, ...input }: AssignmentInput & { assignmentId: string }, confirm) =>
     apiFetch<WellOverview>(

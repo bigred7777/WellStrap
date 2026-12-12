@@ -219,6 +219,26 @@ public class AllocationTriggerTests : ProductionTestBase
     }
 
     [Fact]
+    public async Task Changing_only_the_status_recalculates_as_a_full_change_does()
+    {
+        var tenant = await NewTenantAsync("trig-status-only");
+        await InTenantAsync(tenant, async () =>
+        {
+            var s = await SeedSiteAsync();
+
+            // The same shut-in as the test above, made by someone who may only change status: the same shares.
+            using (Permissions.Deny(WellheadDynamics.WellStrap.Permissions.WellStrapPermissions.Wells.Edit))
+            {
+                await Wells.ChangeStatusAsync(s.One.WellId, s.One.Id, new ChangeStatusDto { EffectiveDate = Assign(s, 4).EffectiveDate, StatusId = s.B.ShutIn });
+            }
+
+            (await OilAsync(5, s.One))[0].ShouldBe(4.20m);
+            (await OilAsync(4, s.One, s.Two, s.Three)).ShouldBe(new decimal?[] { 0m, 3.71m, 21.99m });
+            await EverythingMatchesAsync(s);
+        });
+    }
+
+    [Fact]
     public async Task Deleting_a_well_recalculates_its_battery()
     {
         var tenant = await NewTenantAsync("trig-delete");

@@ -1,6 +1,6 @@
 # WellStrap stage 19: a permission to change well status only
 
-Date: 2026-12-12. Status: design, for approval.
+Date: 2026-12-12. Status: built; see section 13.
 Mockups: `docs/mockups/stage-19/`.
 
 ## 1. Intent
@@ -142,3 +142,42 @@ A step in `docs/operations/first-run.md`: give a user the Foreman role,
 change a well's status as them, see that the battery and route did not
 move and that no other button is offered; untick a status in Setup and see
 it leave their list.
+
+## 13. As built
+
+Built as designed, with these differences and additions.
+
+- **The call** is `POST /api/app/wells/{id}/change-status/{completionId}`
+  with a date, a status and a comment. Its input has no other field, so a
+  request cannot carry a battery or a route at all.
+- **Which row is carried.** A status change may be dated wherever a full
+  change may: today or any earlier date not already used. It carries the
+  values of the row in force on that date, which is not always the latest
+  row.
+- **Before the first record.** A date earlier than the completion's first
+  record is refused ("A status can be changed only from a date on or after
+  the completion's first record"), because there is nothing to carry.
+  Someone with "Edit wells" can still record a full change there.
+- **The dates rule in the mockup** ("must be dated after the one in
+  force") does not exist in the product. The real refusals are the full
+  change's: a date in the future, and a date that already has an entry.
+- **The tick** is `StatusOnlyMaySet` on a status, on by default. The
+  migration `AddStatusOnlyMaySet` adds the column with every existing
+  status ticked. A save that does not send the field leaves it ticked.
+- **The Setup column** shows "Yes" or nothing, like the list's other
+  yes-or-no columns, where the mockup showed "No".
+- **The dialog** starts with no status chosen. It offers the active
+  statuses other than the one the completion is in; for someone without
+  "Edit wells", only those that are ticked.
+- **Starter roles.** Foreman is a pumper's permissions and "Change well
+  status". Engineer holds the permission in new tenants. A tenant's record
+  of the roles it was offered is now the list of their names, so an
+  existing tenant is offered Foreman once and only Foreman: a role it
+  deleted earlier does not come back, a role it already has named Foreman
+  is left as it is, and its Engineer role is not changed.
+- **Access.** The call answers "not found" for a well outside the caller's
+  access, like every well call. A status change cannot move a well out of
+  anyone's access, so there is no "leaves your access" question.
+
+Not built: a list of statuses per user; a status-only way to correct or
+delete a history entry.

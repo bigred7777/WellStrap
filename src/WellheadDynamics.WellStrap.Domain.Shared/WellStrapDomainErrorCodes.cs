@@ -98,6 +98,8 @@ public static class WellStrapDomainErrorCodes
         public const string PlugBackBelowTotalDepth = "WellStrap:Wells:PlugBackBelowTotalDepth";
         public const string UnknownSortField = "WellStrap:Wells:UnknownSortField";
         public const string UnknownWellGroup = "WellStrap:Wells:UnknownWellGroup";
+        public const string StatusNotAllowed = "WellStrap:Wells:StatusNotAllowed";
+        public const string StatusBeforeFirstRecord = "WellStrap:Wells:StatusBeforeFirstRecord";
     }
 
     public static class Completions

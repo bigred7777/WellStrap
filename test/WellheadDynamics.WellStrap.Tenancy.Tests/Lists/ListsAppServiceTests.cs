@@ -86,6 +86,39 @@ public class ListsAppServiceTests : WellsTestBase
     }
 
     [Fact]
+    public async Task A_status_may_be_set_by_status_only_users_unless_unticked()
+    {
+        var tenant = await NewTenantAsync("lists-status-only");
+        await InTenantAsync(tenant, async () =>
+        {
+            // The usual statuses start ticked.
+            (await Lists.GetStatusesAsync()).Items.ShouldAllBe(x => x.StatusOnlyMaySet);
+
+            // So does a new one, unless it is made without the tick.
+            var open = await Lists.CreateStatusAsync(new SaveCompletionStatusDto { Code = "WO", Name = "Waiting on workover" });
+            open.StatusOnlyMaySet.ShouldBeTrue();
+            var closed = await Lists.CreateStatusAsync(new SaveCompletionStatusDto { Code = "DR", Name = "Drilling", StatusOnlyMaySet = false });
+            closed.StatusOnlyMaySet.ShouldBeFalse();
+
+            // The tick can be taken off and put back.
+            var changed = await Lists.UpdateStatusAsync(open.Id, new SaveCompletionStatusDto { Code = "WO", Name = "Waiting on workover", StatusOnlyMaySet = false });
+            changed.StatusOnlyMaySet.ShouldBeFalse();
+            var listed = (await Lists.GetStatusesAsync()).Items;
+            listed.Single(x => x.Id == open.Id).StatusOnlyMaySet.ShouldBeFalse();
+            listed.Single(x => x.Code == "A").StatusOnlyMaySet.ShouldBeTrue();
+        });
+
+        // Read back from the database in a new unit of work: an unticked status was stored unticked.
+        await InTenantAsync(tenant, async () =>
+        {
+            var stored = (await Lists.GetStatusesAsync()).Items;
+            stored.Single(x => x.Code == "DR").StatusOnlyMaySet.ShouldBeFalse();
+            stored.Single(x => x.Code == "WO").StatusOnlyMaySet.ShouldBeFalse();
+            stored.Single(x => x.Code == "A").StatusOnlyMaySet.ShouldBeTrue();
+        });
+    }
+
+    [Fact]
     public async Task Inactive_entries_are_left_out_unless_asked_for()
     {
         var tenant = await NewTenantAsync("lists-inactive");

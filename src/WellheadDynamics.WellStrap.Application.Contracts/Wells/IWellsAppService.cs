@@ -36,6 +36,12 @@ public interface IWellsAppService : IApplicationService
     /// <summary>Adds an entry to the completion's history with a new effective date.</summary>
     Task<WellOverviewDto> RecordChangeAsync(Guid id, Guid completionId, SaveAssignmentDto input);
 
+    /// <summary>
+    /// Records a new status for a completion from a date. Everything else about the completion stays
+    /// as it stood on that date. For someone who may change status but not edit the well.
+    /// </summary>
+    Task<WellOverviewDto> ChangeStatusAsync(Guid id, Guid completionId, ChangeStatusDto input);
+
     /// <summary>Changes an existing entry of the completion's history.</summary>
     Task<WellOverviewDto> CorrectAssignmentAsync(Guid id, Guid completionId, Guid assignmentId, SaveAssignmentDto input);
 

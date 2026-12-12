@@ -147,6 +147,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **16 Graphs** | A well's production history by day or month on a linear or log scale with its target, its tests and its fluid level over time, and a battery's month, all from one set of SVG chart parts that print and carry their figures as a table. Detailed in `2026-12-11-wellstrap-stage-16-graphs-design.md` |
 | **17 Time zones** | One time zone per tenant, chosen when the tenant is created and changed in Setup. Today, now and hours down are the tenant's, through clock changes; the browser works from the tenant's zone, not the device's; system stamps are kept in UTC and shown in the tenant's zone. Nothing stored is rewritten. | Detailed in `2026-12-12-wellstrap-stage-17-time-zones-design.md` |
 | **18 Faster access checks** | No change in what anyone sees. A limited user's scope is asked of the database with their assignments in the question, so it reads what bears on them and not the whole tenant, and is worked out once per request. | Detailed in `2026-12-12-wellstrap-stage-18-access-scope-design.md` |
+| **19 Status-only permission** | A permission to record a new status for a completion and nothing else, a tick on each status saying whether that permission may set it, and a Foreman starter role that holds it. | Detailed in `2026-12-12-wellstrap-stage-19-status-permission-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -280,9 +281,10 @@ provides.
 - Stage 7 is built: a permission for field entry on wells (fluid levels,
   and a wellbore's location and directions) and four starter roles per
   tenant. It came from a study of the research data's roles.
-- Recording a status change still needs "Edit wells". The research data has
-  roles that may change status and nothing else, one of them limited to
-  certain statuses; WellStrap has no such split yet.
+- Stage 19 is built: "Change well status" lets its holder record a new
+  status and nothing else, limited to the statuses a tenant leaves ticked.
+  The limit is one list for the tenant, not one per user as the research
+  data had.
 - Run times, downtime (marking wells down and on) and pumping unit
   inspections are entered by pumpers in the research data and are not built.
 - Stage 8 is built: thirty reports, each on screen, printed or downloaded
@@ -293,8 +295,7 @@ provides.
   user defines. (Graphs came in stage 16.)
 - Stage 9 is built: well events with a daily log, marking a well down and
   back on with the field entry permission, and allocation by the part of
-  the day a well was up. Recording a status change still needs "Edit
-  wells".
+  the day a well was up. (A status-only permission came in stage 19.)
 - Stage 10 is built: job costs against the days of an event's log, an AFE
   on the event, expense items and service companies, and three reports
   (thirty-five in all). Amounts are seen only with the Job costs

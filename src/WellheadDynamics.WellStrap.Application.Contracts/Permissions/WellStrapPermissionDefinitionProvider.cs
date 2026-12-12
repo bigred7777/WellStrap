@@ -29,6 +29,10 @@ public class WellStrapPermissionDefinitionProvider : PermissionDefinitionProvide
             L("Permission:Wells.FieldEntry"),
             multiTenancySide: MultiTenancySides.Tenant);
         wells.AddChild(
+            WellStrapPermissions.Wells.Status,
+            L("Permission:Wells.Status"),
+            multiTenancySide: MultiTenancySides.Tenant);
+        wells.AddChild(
             WellStrapPermissions.Wells.Edit,
             L("Permission:Wells.Edit"),
             multiTenancySide: MultiTenancySides.Tenant);

@@ -1425,6 +1425,38 @@ Needs the host administrator, and a tenant user who holds Setup.
 9. On a tenant with no zone set, open **Setup**, **Time zone**.
    Expected: **not set: using the server's**, and **Set the time zone**.
 
+## 27. Changing well status only (stage 19)
+
+Needs demo data (step 9), a tenant administrator, and a second user.
+
+1. As the administrator choose **Roles**. Expected: a **Foreman** role
+   beside the others. Open its permissions. Expected: under Wells,
+   **Change well status** is ticked and **Edit wells** is not. (A tenant
+   created before this stage gains Foreman the next time the application
+   starts or its data is seeded, unless it already has a role of that
+   name.)
+2. Give the second user the Foreman role and sign in as them. Open a
+   producing demo well. Expected: on the completion, one button, **Change
+   status**. No **Record a change**, **Edit**, **Correct** or **Delete**.
+3. Choose **Change status**. Expected: a dialog with **From** (today),
+   **Status** and **Comments**, and nothing about the battery, the route
+   or the people. The status the well is in is not offered.
+4. Choose a shut-in status, type a comment and save. Expected: the status
+   changes; a new line heads the history with the same class, lift,
+   battery, route and foreman as the line under it.
+5. Change the status again with the same date. Expected: a refusal saying
+   there is already an entry with that date, shown in the dialog.
+6. As the administrator choose **Setup**, **Lists**, **Statuses**.
+   Expected: a column **Status-only users may set**, Yes on every line.
+   Edit the plugged status and untick **May be set by someone who can only
+   change status**.
+7. As the foreman open **Change status** again. Expected: the plugged
+   status is no longer offered. As the administrator, **Record a change**
+   on the same well still offers it.
+8. Open **Production** for the well's battery and month. Expected: from
+   the date of the shut-in the well takes no share, exactly as when the
+   change is made with **Record a change**.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

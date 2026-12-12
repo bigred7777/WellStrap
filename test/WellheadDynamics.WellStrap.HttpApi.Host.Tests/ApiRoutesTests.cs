@@ -43,6 +43,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/wells/{id}/completion/{wellboreId}",
             "PUT /api/app/wells/{id}/completion/{completionId}", "DELETE /api/app/wells/{id}/completion/{completionId}",
             "POST /api/app/wells/{id}/record-change/{completionId}",
+            "POST /api/app/wells/{id}/change-status/{completionId}",
             "POST /api/app/wells/{id}/correct-assignment", "DELETE /api/app/wells/{id}/assignment",
             "GET /api/app/lists/string-types", "POST /api/app/lists/string-type", "PUT /api/app/lists/{id}/string-type", "DELETE /api/app/lists/{id}/string-type",
             "GET /api/app/lists/component-types", "POST /api/app/lists/component-type", "PUT /api/app/lists/{id}/component-type", "DELETE /api/app/lists/{id}/component-type",
