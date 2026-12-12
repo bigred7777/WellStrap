@@ -1,3 +1,6 @@
+using System.Threading.Tasks;
+using System.Threading;
+using System.Linq;
 ﻿using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
@@ -146,6 +149,38 @@ public class WellStrapDbContext :
         : base(options)
     {
 
+    }
+
+    /// <summary>
+    /// Before saving a change to anything a user's scope is worked out from, what this unit of work has
+    /// kept of anyone's scope is dropped, so the next ask in the same request sees the change.
+    /// </summary>
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        ForgetScopeIfItChanges();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ForgetScopeIfItChanges();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    private void ForgetScopeIfItChanges()
+    {
+        // Nothing kept, nothing to drop: seeding and most saves stop here.
+        var unitOfWork = UnitOfWorkManager?.Current;
+        if (!ScopeMemo.Has(unitOfWork))
+        {
+            return;
+        }
+
+        if (ChangeTracker.Entries().Any(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
+                && ScopeMemo.DependsOn.Contains(x.Metadata.ClrType)))
+        {
+            ScopeMemo.Forget(unitOfWork);
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder builder)

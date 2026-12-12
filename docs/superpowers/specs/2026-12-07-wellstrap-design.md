@@ -146,6 +146,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **15 Test harness** | No product change. The test that failed about once a full run (a save lost on the shared SQLite test files) is fixed, and the demo load is run once and shared. Recorded in `2026-12-11-wellstrap-stage-15-seeding-failure.md` |
 | **16 Graphs** | A well's production history by day or month on a linear or log scale with its target, its tests and its fluid level over time, and a battery's month, all from one set of SVG chart parts that print and carry their figures as a table. Detailed in `2026-12-11-wellstrap-stage-16-graphs-design.md` |
 | **17 Time zones** | One time zone per tenant, chosen when the tenant is created and changed in Setup. Today, now and hours down are the tenant's, through clock changes; the browser works from the tenant's zone, not the device's; system stamps are kept in UTC and shown in the tenant's zone. Nothing stored is rewritten. | Detailed in `2026-12-12-wellstrap-stage-17-time-zones-design.md` |
+| **18 Faster access checks** | No change in what anyone sees. A limited user's scope is asked of the database with their assignments in the question, so it reads what bears on them and not the whole tenant, and is worked out once per request. | Detailed in `2026-12-12-wellstrap-stage-18-access-scope-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -257,10 +258,13 @@ provides.
   to operators, leases, routes, batteries, foremen or superintendents; every
   application service asks one scope service, and a test fails for any
   service method that has not been decided as scoped or open.
-- A limited user's scope is worked out on each request from every
-  completion's current history row. That is a tenant-wide read; it wants a
-  cache or a stored "current assignment" before tenants with tens of
-  thousands of wells.
+- Stage 18 is built: a limited user's scope is asked of the database with
+  their assignments in the question and worked out once per request.
+  Still open: queries are handed the list of well ids a user sees, which
+  is slow for a user limited to nearly all of a very large tenant (measured
+  in the stage 18 design); the history table has no index by route,
+  battery, foreman or superintendent; and the tenant's profile row is read
+  from the host database several times in a request.
 - Area office, engineer, well group, status and single-well assignments were
   left out of stage 5.
 - Stage 6 is built. A wellbore has directional surveys, one of them
