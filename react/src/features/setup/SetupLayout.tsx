@@ -12,6 +12,7 @@ const pages = [
   { label: 'Drilling operations', to: '/setup/drilling-operations' },
   { label: 'Disposition codes', to: '/setup/disposition-codes' },
   { label: 'Pumping units', to: '/setup/pumping-units' },
+  { label: 'Time zone', to: '/setup/time-zone' },
 ] as const
 
 /** The frame around the setup screens: one row of links to move between them. */

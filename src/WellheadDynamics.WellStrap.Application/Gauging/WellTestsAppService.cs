@@ -16,6 +16,7 @@ using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Gauging;
 
@@ -60,7 +61,7 @@ public class WellTestsAppService : WellStrapAppService, IWellTestsAppService
         _permissions = permissions;
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     /// <summary>A test is what a well's share of its battery rests on: saving one has the days it touches allocated again.</summary>
     private AllocationTriggers Triggers => LazyServiceProvider.GetRequiredService<AllocationTriggers>();

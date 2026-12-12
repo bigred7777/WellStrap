@@ -13,6 +13,7 @@ using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Production;
 
@@ -57,7 +58,7 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         _permissions = permissions;
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     public async Task<ProductionMonthDto> GetMonthAsync(GetMonthInput input)
     {

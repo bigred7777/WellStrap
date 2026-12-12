@@ -27,7 +27,7 @@ public class ReportWorkbookTests : ReportTestBase
                 Key = "daily-production", Title = "Daily production", GroupLabel = groupLabel,
                 Columns = Columns.Select(x => new ReportColumnDto { Key = x.Key, Label = x.Label, Type = x.Type, Decimals = x.Decimals, Total = x.Total }).ToList()
             },
-            RanAt = new DateTime(2026, 12, 9, 17, 44, 0), FiltersText = "Dec 1 to Dec 3, 2026 · Route: North Loop",
+            RanAt = new DateTime(2026, 12, 9, 23, 44, 0, DateTimeKind.Utc), RanAtText = "Dec 9, 2026 5:44 PM CST", FiltersText = "Dec 1 to Dec 3, 2026 · Route: North Loop",
             Dates = ReportDates.Range, From = new DateOnly(2026, 12, 1), To = new DateOnly(2026, 12, 3)
         };
         ReportTable.Fill(result, Columns, rows, cap);
@@ -53,7 +53,7 @@ public class ReportWorkbookTests : ReportTestBase
         sheet.Name.ShouldBe("Daily production");
         sheet.Cell(1, 1).GetString().ShouldBe("Daily production");
         sheet.Cell(2, 1).GetString().ShouldBe("Caprock Ridge Energy · Dec 1 to Dec 3, 2026 · Route: North Loop");
-        sheet.Cell(3, 1).GetString().ShouldBe("Run Dec 9, 2026 5:44 PM by admin");
+        sheet.Cell(3, 1).GetString().ShouldBe("Run Dec 9, 2026 5:44 PM CST by admin");
         sheet.Cell(4, 1).IsEmpty().ShouldBeTrue();
         sheet.Row(5).CellsUsed().Select(x => x.GetString()).ShouldBe(new[] { "Battery", "Date", "Oil (bbl)", "Days", "Month", "Comments", "Note" });
         sheet.SheetView.SplitRow.ShouldBe(5);

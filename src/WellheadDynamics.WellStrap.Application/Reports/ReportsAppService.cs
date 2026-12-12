@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Content;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Reports;
 
@@ -31,7 +32,7 @@ public class ReportsAppService : WellStrapAppService, IReportsAppService
         await _world.LoadAsync(wells, batteries);
 
         var limited = wells != null;
-        var today = DateOnly.FromDateTime(Clock.Now);
+        var today = TenantClock.Today;
         var current = _world.Completions.Values.Select(x => x.On(today)).Where(x => x != null).ToList();
 
         // Someone who is limited is offered what their wells and batteries are under today, and no more.

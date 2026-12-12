@@ -1,3 +1,5 @@
+import { tenantNow } from '@/lib/tenantTime'
+
 /** An API number as people write it: 42-501-12345, with -00 pairs for the wellbore and completion digits. */
 export function formatApiNumber(digits: string | null | undefined): string {
   if (!digits) {
@@ -23,12 +25,9 @@ export function formatDate(isoDate: string): string {
   return dateFormat.format(new Date(`${isoDate}T00:00:00Z`))
 }
 
-/** Today's calendar date where the user is, as YYYY-MM-DD. */
+/** Today's calendar date in the organization's time zone, as YYYY-MM-DD. */
 export function todayIso(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
+  return tenantNow().date
 }
 
 export function wellName(leaseName: string, wellNumber: string): string {

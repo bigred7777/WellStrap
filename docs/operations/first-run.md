@@ -1391,6 +1391,40 @@ Needs demo data (step 9) and a user who may see production and gauging.
 9. Narrow the window to a phone's width on the well's Production tab.
    Expected: the graph keeps its size and scrolls sideways.
 
+## 26. Time zones (stage 17)
+
+Needs the host administrator, and a tenant user who holds Setup.
+
+1. Signed in on the host side, choose **Tenants**, then **New tenant**.
+   Expected: a required **Time zone** field standing on the server's
+   zone, with seven named zones and **Other…**.
+2. Choose a zone several hours away from the server's and create the
+   tenant. Expected: the list shows the zone by name in the **Time
+   zone** column. A tenant made before this stage shows **Not set: the
+   server's** and the server's zone.
+3. Sign in to the new tenant and choose **Setup**, then **Time zone**.
+   Expected: the zone, the time there now with the zone's short name,
+   and today's date there. Compare them with a clock for that zone.
+4. Load the demo data (step 9), then open **Gauging** at an hour when
+   the tenant's date and the server's differ. Expected: the page opens
+   on the tenant's day, and the next day cannot be chosen.
+5. On a producing well choose **Mark down**. Expected: the date and
+   time are the tenant's now, and the zone is named under **Time**.
+   Type a time an hour ahead and save. Expected: "That time has not come
+   yet. It is" followed by the tenant's time and zone.
+6. Mark the well down from two hours ago. Expected: about 2.0 hours
+   down on the Events tab, whatever zone the server or the device is in.
+7. In **Setup**, **Time zone**, choose **Change**. Expected: a note
+   that dates and times already entered keep their values. Choose
+   another zone and save. Expected: the time there now moves; the
+   event's **Down from** on the well reads exactly as before, and its
+   hours down have changed by the difference between the zones.
+8. Run any report. Expected: "Run", the tenant's date and time, and the
+   zone's short name, on screen, on the printed page and in the first
+   rows of the Excel file.
+9. On a tenant with no zone set, open **Setup**, **Time zone**.
+   Expected: **not set: using the server's**, and **Set the time zone**.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is

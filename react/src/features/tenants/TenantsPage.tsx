@@ -41,6 +41,7 @@ export function TenantsPage() {
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Tier</TableHead>
+              <TableHead>Time zone</TableHead>
               <TableHead>State</TableHead>
               <TableHead>Connection string</TableHead>
               {canManage && <TableHead className="text-right">Actions</TableHead>}
@@ -54,6 +55,13 @@ export function TenantsPage() {
                   <Badge variant={tenant.tier === TenantTier.Dedicated ? 'info' : 'neutral'}>
                     {tierLabel[tenant.tier]}
                   </Badge>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {tenant.timeZone ? (
+                    (tenant.timeZoneDisplay ?? tenant.timeZone)
+                  ) : (
+                    <span className="text-slate-500">Not set: the server's{tenant.serverTimeZone ? `, ${tenant.serverTimeZone}` : ''}</span>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Badge variant={tenant.isActive ? 'success' : 'muted'}>

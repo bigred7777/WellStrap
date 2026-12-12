@@ -97,6 +97,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "POST /api/app/pumping-units/{id}/take-off", "POST /api/app/pumping-units/{id}/inspection", "PUT /api/app/pumping-units/{id}/inspection",
             "DELETE /api/app/pumping-units/{id}/inspection", "GET /api/app/pumping-units/suggestions", "GET /api/app/pumping-units/settings",
             "PUT /api/app/pumping-units/settings",
+            "GET /api/app/time-zone", "GET /api/app/time-zone/choices", "PUT /api/app/time-zone",
             // After "line" and "run" the id is the day's on POST and the line's or run's on PUT and DELETE.
             "GET /api/app/drilling/{id}", "GET /api/app/drilling/{id}/day/{dayId}", "PUT /api/app/drilling/{id}/day/{dayId}",
             "POST /api/app/drilling/{id}/line/{dayId}", "PUT /api/app/drilling/{id}/line/{lineId}", "DELETE /api/app/drilling/{id}/line/{lineId}",

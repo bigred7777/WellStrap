@@ -5,6 +5,7 @@ using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -15,6 +16,9 @@ namespace WellheadDynamics.WellStrap.Wells;
 /// </summary>
 public class StringManager : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<TubularString, Guid> _strings;
     private readonly IRepository<StringType, Guid> _stringTypes;
     private readonly IRepository<ComponentType, Guid> _componentTypes;
@@ -32,7 +36,7 @@ public class StringManager : DomainService
         _completions = completions;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    public DateOnly Today => TenantClock.Today;
 
     /// <summary>Builds a string, optionally with a copy of another string's components. The caller inserts it.</summary>
     public async Task<TubularString> RunAsync(

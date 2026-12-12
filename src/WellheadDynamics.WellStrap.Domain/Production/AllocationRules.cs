@@ -13,15 +13,17 @@ namespace WellheadDynamics.WellStrap.Production;
 /// <param name="WasJustShutIn">It is not producing, its status changed that day, and it was producing the day before.</param>
 /// <param name="BasisRate">The daily rate of the test it shares by; null when it has none.</param>
 /// <param name="BasisIsFullDayTestToday">That test is dated this day and ran exactly 24 hours.</param>
-/// <param name="HoursDown">How much of the day its well was down, from the well's events: 0 to 24.</param>
+/// <param name="HoursDown">How much of the day its well was down, from the well's events: 0 to the day's length.</param>
+/// <param name="DayHours">The day's length: 24, or 23 or 25 on a day the tenant's clocks change.</param>
 public record Participant(
-    Guid CompletionId, string Name, bool IsProducing, bool WasJustShutIn, decimal? BasisRate, bool BasisIsFullDayTestToday, decimal HoursDown = 0)
+    Guid CompletionId, string Name, bool IsProducing, bool WasJustShutIn, decimal? BasisRate, bool BasisIsFullDayTestToday, decimal HoursDown = 0,
+    decimal DayHours = 24)
 {
     /// <summary>
     /// The share of the day the well was up. A well tested for the whole of the day was up for the whole
     /// of it, whatever its events say: the test is the better evidence.
     /// </summary>
-    public decimal UpShare => BasisIsFullDayTestToday ? 1 : (24 - Math.Clamp(HoursDown, 0, 24)) / 24;
+    public decimal UpShare => BasisIsFullDayTestToday ? 1 : (DayHours - Math.Clamp(HoursDown, 0, DayHours)) / DayHours;
 }
 
 /// <summary>What one product's allocation came to for a battery and day.</summary>

@@ -6,6 +6,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -15,6 +16,9 @@ namespace WellheadDynamics.WellStrap.Wells;
 /// </summary>
 public class CompletionManager : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<Completion, Guid> _completions;
     private readonly IRepository<ListItem, Guid> _items;
     private readonly IRepository<CompletionStatus, Guid> _statuses;
@@ -38,7 +42,7 @@ public class CompletionManager : DomainService
         _batteries = batteries;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    public DateOnly Today => TenantClock.Today;
 
     /// <summary>Builds a completion with its first assignment. The caller inserts it.</summary>
     public async Task<Completion> CreateAsync(

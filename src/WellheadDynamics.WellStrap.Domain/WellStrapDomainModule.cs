@@ -18,6 +18,7 @@ using Volo.Abp.Emailing;
 using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
 using Volo.Abp.TenantManagement;
+using Volo.Abp.Timing;
 
 namespace WellheadDynamics.WellStrap;
 
@@ -42,6 +43,13 @@ public class WellStrapDomainModule : AbpModule
         Configure<AbpMultiTenancyOptions>(options =>
         {
             options.IsEnabled = MultiTenancyConsts.IsEnabled;
+        });
+
+        // The times the system writes are kept in UTC and shown in a tenant's zone. The times people type
+        // are wall-clock values and are marked [DisableDateTimeNormalization] so this never touches them.
+        Configure<AbpClockOptions>(options =>
+        {
+            options.Kind = DateTimeKind.Utc;
         });
 
 

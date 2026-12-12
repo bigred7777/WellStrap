@@ -23,6 +23,8 @@ export interface TestOptions {
   auth?: { isAuthenticated: boolean; isLoading?: boolean; signIn?: () => void; signOut?: () => void }
   /** The address the app starts at. Default: "/". */
   route?: string
+  /** The tenant's time zone, as the server names it. Default: none, so today is the device's. */
+  timeZone?: string
 }
 
 export function buildAppConfig(options: TestOptions = {}): AppConfig {
@@ -32,6 +34,7 @@ export function buildAppConfig(options: TestOptions = {}): AppConfig {
       ? { id: '11111111-1111-1111-1111-111111111111', ...options.tenant }
       : { id: null, name: null, isAvailable: false },
     auth: { grantedPolicies: options.grantedPolicies ?? {} },
+    extraProperties: options.timeZone ? { timeZone: options.timeZone } : {},
   }
 }
 
@@ -72,7 +75,7 @@ export function renderWithProviders(ui: ReactElement, options: TestOptions = {})
     '/', '/tenants', '/users', '/roles', '/auth/callback',
     '/wells', '/wells/new', '/wells/$wellId',
     '/wells/$wellId/schematic', '/wells/$wellId/strings', '/wells/$wellId/hole', '/wells/$wellId/perforations', '/wells/$wellId/plugs',
-    '/wells/$wellId/formations', '/wells/$wellId/fluid-levels', '/wells/$wellId/pumping-unit', '/setup/pumping-units',
+    '/wells/$wellId/formations', '/wells/$wellId/fluid-levels', '/wells/$wellId/pumping-unit', '/setup/pumping-units', '/setup/time-zone',
     '/wells/$wellId/tests', '/wells/$wellId/injection',
     '/setup/operators', '/setup/leases', '/setup/batteries', '/setup/batteries/$batteryId', '/setup/lists', '/setup/demo-data', '/setup/expense-items', '/setup/partners', '/setup/service-companies',
     '/gauging', '/gauging/$batteryId/$date',

@@ -7,6 +7,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Gauging;
 
@@ -21,6 +22,9 @@ namespace WellheadDynamics.WellStrap.Gauging;
 /// </summary>
 public class EntryManager : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<TankGauge, Guid> _gauges;
     private readonly IRepository<MeterReading, Guid> _readings;
     private readonly IRepository<RunTicket, Guid> _tickets;
@@ -44,7 +48,7 @@ public class EntryManager : DomainService
         _equipment = equipment;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    public DateOnly Today => TenantClock.Today;
 
     // Tank gauges
 

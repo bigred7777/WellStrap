@@ -1,4 +1,5 @@
 using System;
+using Volo.Abp.Timing;
 using System.Collections.Generic;
 using System.Linq;
 using Volo.Abp;
@@ -36,9 +37,11 @@ public class WellEvent : AuditedAggregateRoot<Guid>, IMultiTenant
     public string Summary { get; private set; } = null!;
 
     /// <summary>When production stopped. Not every event stops the well.</summary>
+    [DisableDateTimeNormalization]
     public DateTime? DownFrom { get; private set; }
 
     /// <summary>When production was restored. Without it, a well that went down is still down.</summary>
+    [DisableDateTimeNormalization]
     public DateTime? BackOn { get; private set; }
 
     public DateOnly? WorkStarted { get; private set; }

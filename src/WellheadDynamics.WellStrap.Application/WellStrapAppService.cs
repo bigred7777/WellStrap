@@ -1,4 +1,5 @@
 ﻿using WellheadDynamics.WellStrap.Localization;
+using WellheadDynamics.WellStrap.Timing;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Authorization;
@@ -22,6 +23,9 @@ public abstract class WellStrapAppService : ApplicationService
     /// limited user gets "not found" outside their access.
     /// </summary>
     protected AccessScope Scope => LazyServiceProvider.GetRequiredService<AccessScope>();
+
+    /// <summary>The time in the tenant's zone. Nothing here reads the server's clock for today or now.</summary>
+    protected TenantClock TenantClock => LazyServiceProvider.GetRequiredService<TenantClock>();
 
     /// <summary>
     /// Passes when the caller holds any one of the permissions, and refuses otherwise as an [Authorize]

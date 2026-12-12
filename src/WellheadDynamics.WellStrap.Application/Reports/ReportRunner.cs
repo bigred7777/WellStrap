@@ -11,6 +11,7 @@ using Volo.Abp.Timing;
 using WellheadDynamics.WellStrap.Access;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Reports;
 
@@ -35,15 +36,15 @@ public class ReportRunner : ITransientDependency
     private readonly IPermissionChecker _permissions;
     private readonly AccessScope _scope;
     private readonly ReportWorld _world;
-    private readonly IClock _clock;
+    private readonly TenantClock _tenantClock;
 
-    public ReportRunner(IEnumerable<Report> reports, IPermissionChecker permissions, AccessScope scope, ReportWorld world, IClock clock)
+    public ReportRunner(IEnumerable<Report> reports, IPermissionChecker permissions, AccessScope scope, ReportWorld world, TenantClock tenantClock)
     {
         _reports = reports;
         _permissions = permissions;
         _scope = scope;
         _world = world;
-        _clock = clock;
+        _tenantClock = tenantClock;
     }
 
     public static ReportInfoDto Describe(Report report) => new()
@@ -86,9 +87,12 @@ public class ReportRunner : ITransientDependency
     public async Task<ReportResultDto> RunAsync(RunReportDto input, int cap)
     {
         var run = await RowsAsync(input);
+        var moment = await _tenantClock.NowAsync();
         var result = new ReportResultDto
         {
-            Info = Describe(run.Report), RanAt = _clock.Now, FiltersText = run.FiltersText, Dates = run.Dates,
+            Info = Describe(run.Report), RanAt = moment.Utc, Zone = moment.ZoneName,
+            RanAtText = $"{moment.Now.ToString("MMM d, yyyy h:mm tt", System.Globalization.CultureInfo.InvariantCulture)} {moment.ShortName}",
+            FiltersText = run.FiltersText, Dates = run.Dates,
             From = run.Dates == ReportDates.None ? null : run.From, To = run.Dates == ReportDates.None ? null : run.To,
             Sheet = run.Sheet, Notes = run.Notes?.ToList() ?? new List<string>()
         };
@@ -119,7 +123,7 @@ public class ReportRunner : ITransientDependency
             throw new BusinessException(UnknownOption);
         }
 
-        var today = DateOnly.FromDateTime(_clock.Now);
+        var today = _tenantClock.Today;
         var dates = report.DatesFor(option);
         var (from, to) = ReportDatesRule.Resolve(dates, input.From, input.To, today);
 

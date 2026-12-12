@@ -50,6 +50,8 @@ public class WellEventReportsTests : ReportTestBase
     public async Task Downtime_adds_up_each_wells_hours_inside_the_range_counting_overlaps_once()
     {
         var tenant = await NewTenantAsync("rwe-downtime");
+        // The ten days are whole days of 24 hours whatever zone this machine is in.
+        await SetZoneAsync(tenant, "UTC");
         await InTenantAsync(tenant, async () =>
         {
             var f = await SeedFieldAsync();

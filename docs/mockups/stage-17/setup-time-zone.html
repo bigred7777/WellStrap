@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Setup: time zone</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 17. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a class="on" href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+<nav class="setup tabs"><a href="#">Operators</a> <a href="#">Leases</a> <a href="#">Batteries</a> <a href="#">Lists</a> <a href="#">Partners</a> <a href="#">Expense items</a> <a href="#">Service companies</a> <a href="#">Drilling operations</a> <a href="#">Disposition codes</a> <a href="#">Pumping units</a> <a class="on" href="#">Time zone</a> <a href="#">Demo data</a></nav>
+  <h1 style="margin-bottom:16px">Time zone</h1>
+  <div class="card"><table style="max-width:560px"><tbody>
+    <tr><th style="width:200px">Time zone</th><td>Central (Chicago)</td></tr>
+    <tr><th>The time there now</th><td>Friday, December 11, 2026, 9:12 PM CST</td></tr>
+    <tr><th>Today</th><td>December 11, 2026</td></tr></tbody></table>
+   <div style="margin-top:14px"><button class="btn">Change</button></div></div>
+  <p class="caption">This clock decides what counts as today and now for everyone in the organization, whatever their own device says. Here the server is on UTC, where it is already Saturday; the organization's day is still Friday.</p>
+  <p class="sec">An organization made before this stage</p>
+  <div class="card"><table style="max-width:560px"><tbody>
+    <tr><th style="width:200px">Time zone</th><td>UTC <span class="badge partial">not set: using the server's</span></td></tr>
+    <tr><th>The time there now</th><td>Saturday, December 12, 2026, 3:12 AM UTC</td></tr></tbody></table>
+   <div style="margin-top:14px"><button class="btn primary">Set the time zone</button></div></div>
+  <p class="sec">Changing it</p>
+  <div class="dialogs"><div class="dialog"><h3>Change the time zone</h3>
+    <div class="field"><label class="req">Time zone</label><select><option>Central (Chicago)</option><option>Eastern (New York)</option><option>Mountain (Denver)</option><option>Mountain, no daylight saving (Phoenix)</option><option>Pacific (Los Angeles)</option><option>Alaska (Anchorage)</option><option>Hawaii (Honolulu)</option><option>Other…</option></select></div>
+    <div class="warn" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#78350f;margin-bottom:12px">Dates and times already entered keep their values. A well marked down at 6:30 AM stays at 6:30 AM. What changes is which moment counts as "now" and which day counts as "today".</div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div class="dialog"><h3>Change the time zone</h3>
+    <div class="field"><label class="req">Zone</label><input value="America/Chicgo"><div class="error" style="color:#b91c1c;font-size:12px;margin-top:4px">"America/Chicgo" is not a time zone the server knows.</div></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+    <p class="caption">A name that is not a zone is refused, in words.</p></div></div>
+
+</main></body></html>

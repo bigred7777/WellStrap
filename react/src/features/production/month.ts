@@ -1,8 +1,10 @@
+import { tenantNow } from '@/lib/tenantTime'
+
 /* Months as the production views pass them around: "2026-12". */
 
-/** The month it is now, by the same calendar as today's date elsewhere in the app. */
+/** The month it is now in the organization's time zone: the month today's date falls in. */
 export function thisMonth(): string {
-  return new Date().toISOString().slice(0, 7)
+  return tenantNow().date.slice(0, 7)
 }
 
 /** True for a real month written YYYY-MM. */

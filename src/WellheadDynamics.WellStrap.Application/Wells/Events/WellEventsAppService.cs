@@ -11,6 +11,7 @@ using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Production;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -53,7 +54,7 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         _downtime = downtime;
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     public async Task<WellEventListDto> GetListAsync(WellEventListInput input)
     {
@@ -315,7 +316,9 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         dto.BackOn = e.BackOn;
         dto.IsDown = e.IsDown;
         dto.IsOpen = e.IsOpen;
-        dto.HoursDown = e.DownFrom == null ? null : Math.Round((decimal)((e.BackOn ?? Clock.Now) - e.DownFrom.Value).TotalHours, 2);
+        var now = TenantClock.Now;
+        // A well still down is counted to the tenant's now, in real hours: a night the clocks change is an hour short or long.
+        dto.HoursDown = e.DownFrom == null ? null : Math.Round(now.Hours(e.DownFrom.Value, e.BackOn ?? now.Now), 2);
         dto.RouteName = names.Routes.GetValueOrDefault(e.WellId);
         dto.IsFieldOnly = e.IsFieldOnly && !names.WithCosts.Contains(e.Id);
         return dto;
@@ -343,9 +346,10 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         var batteryIds = stored.Select(x => x.BatteryId).Distinct().ToList();
         var closedThrough = (await _batteries.GetListAsync(x => batteryIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.ClosedThrough);
         var intervals = (await _downtime.IntervalsAsync(new[] { e.WellId }, touched.From, touched.To)).GetValueOrDefault(e.WellId) ?? new List<DownInterval>();
+        var zone = TenantClock.Now.Zone;
         return stored
             .Where(x => closedThrough.GetValueOrDefault(x.BatteryId) is { } closed && x.Date <= closed
-                        && x.HoursDown != Math.Round(Downtime.HoursDown(intervals, x.Date), 2))
+                        && x.HoursDown != Math.Round(Downtime.HoursDown(intervals, x.Date, zone), 2))
             .Select(x => x.Date).Distinct().OrderBy(x => x).ToList();
     }
 }

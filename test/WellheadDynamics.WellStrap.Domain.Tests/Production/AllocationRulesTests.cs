@@ -240,4 +240,17 @@ public class AllocationRulesTests
         result.Status.ShouldBe(AllocationStatus.NoTest);
         result.LackingTest.ShouldBe(1);
     }
+
+    [Fact]
+    public void A_wells_share_of_the_day_up_is_out_of_the_days_real_length()
+    {
+        new Participant(A, "a", true, false, 10, false, 6).UpShare.ShouldBe(0.75m);
+        // The day the clocks go forward has 23 hours, the day they go back 25.
+        new Participant(A, "a", true, false, 10, false, 11.5m, DayHours: 23).UpShare.ShouldBe(0.5m);
+        new Participant(A, "a", true, false, 10, false, 23, DayHours: 23).UpShare.ShouldBe(0);
+        new Participant(A, "a", true, false, 10, false, 25, DayHours: 25).UpShare.ShouldBe(0);
+        new Participant(A, "a", true, false, 10, false, 5, DayHours: 25).UpShare.ShouldBe(0.8m);
+        new Participant(A, "a", true, false, 10, false, 30, DayHours: 23).UpShare.ShouldBe(0);
+        new Participant(A, "a", true, false, 10, true, 12, DayHours: 23).UpShare.ShouldBe(1);
+    }
 }

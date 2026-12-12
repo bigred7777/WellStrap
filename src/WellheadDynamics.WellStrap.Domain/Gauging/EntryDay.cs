@@ -6,6 +6,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Gauging;
 
@@ -15,6 +16,9 @@ namespace WellheadDynamics.WellStrap.Gauging;
 /// </summary>
 public class EntryDay : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<Battery, Guid> _batteries;
 
     public EntryDay(IRepository<Battery, Guid> batteries)
@@ -22,7 +26,7 @@ public class EntryDay : DomainService
         _batteries = batteries;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    public DateOnly Today => TenantClock.Today;
 
     /// <summary>How the completion stood on a date: its status, class and battery then. Null before its first assignment.</summary>
     public static CompletionAssignment? AssignmentOn(Completion completion, DateOnly date) =>

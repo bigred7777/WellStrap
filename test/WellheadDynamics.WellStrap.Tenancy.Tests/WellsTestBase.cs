@@ -37,7 +37,7 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
     /// </summary>
     protected async Task<Guid> LoadedDemoTenantAsync()
     {
-        var today = DateOnly.FromDateTime(GetRequiredService<Volo.Abp.Timing.IClock>().Now);
+        var today = GetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>().Today;
 
         await SharedDemoLoad.Gate.WaitAsync();
         try
@@ -58,6 +58,14 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
         SharedDemoLoad.CopyInto(Databases.HostConnectionString);
         return SharedDemoLoad.TenantId;
     }
+
+    /// <summary>
+    /// Gives a tenant a time zone. Without one a tenant runs on this machine's zone, so a test whose
+    /// answer depends on the zone, such as hours across a night the clocks change, sets one.
+    /// </summary>
+    protected Task SetZoneAsync(Guid tenantId, string zone) =>
+        Volo.Abp.SettingManagement.TenantSettingManagerExtensions.SetForTenantAsync(
+            GetRequiredService<Volo.Abp.SettingManagement.ISettingManager>(), tenantId, Volo.Abp.Timing.TimingSettingNames.TimeZone, zone);
 
     protected async Task InTenantAsync(Guid tenantId, Func<Task> action)
     {

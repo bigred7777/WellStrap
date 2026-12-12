@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { zoneChoices } from '@/features/setup/testData'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { CreateTenantDialog } from './CreateTenantDialog'
@@ -15,6 +16,8 @@ async function fillBasics() {
 }
 
 describe('CreateTenantDialog', () => {
+  beforeEach(() => server.use(http.get('*/api/app/time-zone/choices', () => HttpResponse.json(zoneChoices))))
+
   it('requires a connection string only for the dedicated tier', async () => {
     renderWithProviders(<CreateTenantDialog open onOpenChange={() => {}} />, manage)
 
@@ -47,7 +50,30 @@ describe('CreateTenantDialog', () => {
       adminEmailAddress: 'admin@acme.test',
       adminPassword: '1q2w3E*',
       connectionString: null,
+      // The field stands on the server's zone until another is chosen.
+      timeZone: 'America/Chicago',
     })
+  })
+
+  it('sends the zone that was chosen', async () => {
+    let body: { timeZone?: string } = {}
+    server.use(
+      http.post('*/api/app/tenant-admin', async ({ request }) => {
+        body = (await request.json()) as typeof body
+        return HttpResponse.json({ id: '9', name: 'acme', tier: 0, isActive: true, maskedConnectionString: '' })
+      }),
+    )
+    renderWithProviders(<CreateTenantDialog open onOpenChange={() => {}} />, manage)
+
+    await fillBasics()
+    const zone = screen.getByLabelText('Time zone')
+    await waitFor(() => expect(zone).toHaveValue('America/Chicago'))
+    expect(zone).toBeRequired()
+    expect(zone).toHaveAccessibleDescription(/decides what counts as today and now for everyone in the tenant/)
+    await userEvent.selectOptions(zone, 'Mountain (Denver)')
+    await userEvent.click(screen.getByRole('button', { name: 'Create tenant' }))
+
+    await waitFor(() => expect(body.timeZone).toBe('America/Denver'))
   })
 
   it('sends the connection string for a dedicated tenant', async () => {

@@ -10,6 +10,7 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.TenantManagement;
 using Volo.Abp.Uow;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Tenants;
 
@@ -45,10 +46,19 @@ public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
         {
             var tenants = await _tenantRepository.GetListAsync(includeDetails: true);
             var profiles = (await _profiles.GetListAsync()).ToDictionary(p => p.Id);
+            var zones = new Dictionary<Guid, string?>();
+            foreach (var tenant in tenants)
+            {
+                using (CurrentTenant.Change(tenant.Id))
+                {
+                    var name = await TenantClock.SetZoneNameAsync();
+                    zones[tenant.Id] = TenantClock.Find(name) == null ? null : name;
+                }
+            }
 
             return new ListResultDto<TenantAdminDto>(tenants
                 .OrderBy(t => t.Name)
-                .Select(t => ToDto(t, profiles.GetValueOrDefault(t.Id)))
+                .Select(t => ToDto(t, profiles.GetValueOrDefault(t.Id), zones[t.Id]))
                 .ToList());
         }
     }
@@ -74,6 +84,9 @@ public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
         {
             throw new BusinessException(WellStrapDomainErrorCodes.Tenant.ConnectionStringNotAllowed);
         }
+
+        // A zone the server does not know is refused before anything is made.
+        var zone = string.IsNullOrWhiteSpace(input.TimeZone) ? null : TimeZoneAppService.Known(input.TimeZone);
 
         if (input.Tier == TenantTier.Dedicated)
         {
@@ -109,7 +122,15 @@ public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
             throw new BusinessException(WellStrapDomainErrorCodes.Tenant.ProvisioningFailed);
         }
 
-        return ToDto(tenant, profile);
+        if (zone != null)
+        {
+            using (CurrentTenant.Change(tenant.Id))
+            {
+                await TenantClock.SetZoneAsync(zone);
+            }
+        }
+
+        return ToDto(tenant, profile, zone);
     }
 
     [Authorize(WellStrapPermissions.Tenants.Manage)]
@@ -212,7 +233,7 @@ public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
                ?? (tenant.FindDefaultConnectionString() == null ? TenantTier.Shared : TenantTier.Dedicated);
     }
 
-    private TenantAdminDto ToDto(Tenant tenant, TenantProfile? profile)
+    private TenantAdminDto ToDto(Tenant tenant, TenantProfile? profile, string? zone = null)
     {
         var stored = tenant.FindDefaultConnectionString();
 
@@ -222,6 +243,9 @@ public class TenantAdminAppService : WellStrapAppService, ITenantAdminAppService
             Name = tenant.Name,
             Tier = TierOf(tenant, profile),
             IsActive = profile?.IsActive ?? true,
+            TimeZone = zone,
+            TimeZoneDisplay = zone == null ? null : ZoneRules.DisplayName(zone),
+            ServerTimeZone = TenantClock.ServerZoneName,
             MaskedConnectionString = stored == null
                 ? ""
                 : ConnectionStringMasker.Mask(_protector.Unprotect(stored))
