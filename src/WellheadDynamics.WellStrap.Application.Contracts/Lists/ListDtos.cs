@@ -63,6 +63,9 @@ public class CompletionStatusDto : CodedEntryDto
     public bool IsProducing { get; set; }
     public bool IncludeInAllocation { get; set; }
     public bool InjectionReportingRequired { get; set; }
+
+    /// <summary>Whether someone who may only change status may put a well in this status.</summary>
+    public bool StatusOnlyMaySet { get; set; }
 }
 
 public class SaveCompletionStatusDto : SaveCodedEntryDto
@@ -70,6 +73,9 @@ public class SaveCompletionStatusDto : SaveCodedEntryDto
     public bool IsProducing { get; set; }
     public bool IncludeInAllocation { get; set; }
     public bool InjectionReportingRequired { get; set; }
+
+    /// <summary>On unless it is sent as off, so a caller that does not know of it changes nothing.</summary>
+    public bool StatusOnlyMaySet { get; set; } = true;
 }
 
 public class CompletionClassDto : CodedEntryDto

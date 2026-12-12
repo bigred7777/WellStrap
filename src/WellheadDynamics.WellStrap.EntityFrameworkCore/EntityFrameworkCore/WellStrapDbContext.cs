@@ -300,6 +300,8 @@ public class WellStrapDbContext :
             b.ConfigureByConvention();
             b.Property(x => x.Code).IsRequired().HasMaxLength(ListConsts.MaxCodeLength);
             b.Property(x => x.Name).IsRequired().HasMaxLength(ListConsts.MaxNameLength);
+            // Statuses that were there before the column are open to status-only users, as new ones are.
+            b.Property(x => x.StatusOnlyMaySet).HasDefaultValue(true);
             b.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
         });
 

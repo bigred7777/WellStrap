@@ -308,6 +308,7 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
         entity.IsProducing = input.IsProducing;
         entity.IncludeInAllocation = input.IncludeInAllocation;
         entity.InjectionReportingRequired = input.InjectionReportingRequired;
+        entity.StatusOnlyMaySet = input.StatusOnlyMaySet;
         entity.IsActive = input.IsActive;
         entity.SortOrder = input.SortOrder;
     }
@@ -330,7 +331,7 @@ public partial class ListsAppService : WellStrapAppService, IListsAppService
     {
         Id = x.Id, Code = x.Code, Name = x.Name, IsActive = x.IsActive, SortOrder = x.SortOrder,
         IsProducing = x.IsProducing, IncludeInAllocation = x.IncludeInAllocation,
-        InjectionReportingRequired = x.InjectionReportingRequired
+        InjectionReportingRequired = x.InjectionReportingRequired, StatusOnlyMaySet = x.StatusOnlyMaySet
     };
 
     private static CompletionClassDto Map(CompletionClass x) => new()

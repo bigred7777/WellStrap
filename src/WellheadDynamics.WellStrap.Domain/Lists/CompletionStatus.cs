@@ -21,6 +21,12 @@ public class CompletionStatus : AuditedAggregateRoot<Guid>, IMultiTenant
 
     public bool InjectionReportingRequired { get; set; }
 
+    /// <summary>
+    /// Whether someone who may only change a well's status, and not edit the well, may put a well in
+    /// this status. On unless an administrator turns it off.
+    /// </summary>
+    public bool StatusOnlyMaySet { get; set; } = true;
+
     public bool IsActive { get; set; }
 
     public int SortOrder { get; set; }
