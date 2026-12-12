@@ -9,7 +9,7 @@ import { addMonths, thisMonth } from '@/features/production/month'
 import { formatDate, todayIso } from '@/features/wells/format'
 import { useAppConfig } from '@/lib/api/appConfig'
 import { downloadReport, reportDates, useReportChoices, useReportRun, useReports, type FilterName, type ReportChoices, type ReportDatesValue, type ReportInfo, type ReportInput } from './api'
-import { count, ranAt } from './format'
+import { count } from './format'
 import { StringPicker, WellPicker } from './ReportPickers'
 import { PrePullSheet } from './PrePullSheet'
 import { ReportTable } from './ReportTable'
@@ -175,7 +175,9 @@ function OpenReport({ info }: { info: ReportInfo }) {
         <p className="text-xs">{tenant}</p>
         <p className="text-lg font-semibold">{info.title}</p>
         <p className="text-sm">{result?.filtersText}</p>
-        <p className="text-xs">Printed {formatDate(todayIso())}</p>
+        <p className="text-xs">
+          {result && `Run ${result.ranAtText} · `}Printed {formatDate(todayIso())}
+        </p>
       </div>
 
       <div className="flex flex-wrap items-end gap-4 print:hidden">
@@ -271,7 +273,7 @@ function OpenReport({ info }: { info: ReportInfo }) {
       {result && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 print:border-0 print:p-0">
           <p data-testid="report-summary" className="mb-3 text-sm text-slate-600 print:hidden">
-            {[result.filtersText, `${count(result.rowCount)} ${result.rowCount === 1 ? 'row' : 'rows'}`, `Run ${ranAt(result.ranAt)}`].filter(Boolean).join(' · ')}
+            {[result.filtersText, `${count(result.rowCount)} ${result.rowCount === 1 ? 'row' : 'rows'}`, `Run ${result.ranAtText}`].filter(Boolean).join(' · ')}
           </p>
           {result.sheet ? (
             <PrePullSheet result={result} />

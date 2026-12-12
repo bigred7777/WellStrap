@@ -131,6 +131,15 @@ describe('A drilling day', () => {
     expect(sent[1]).toEqual({ method: 'DELETE', path: 'ev-9/line/line-2', body: undefined })
   })
 
+  it('says which zone the day\'s start time is in', async () => {
+    answerDrilling()
+    renderWithProviders(<DrillingDayPage />, { ...canAll, ...at, timeZone: 'America/Denver' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/Lines keep their clock times when it moves\. Mountain time \(Denver\)\./)).toBeInTheDocument()
+  })
+
   it('saves the day\'s figures and mud check', async () => {
     const { sent } = answerDrilling()
     renderWithProviders(<DrillingDayPage />, { ...canAll, ...at })

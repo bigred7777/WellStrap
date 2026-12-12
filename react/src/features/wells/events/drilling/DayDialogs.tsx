@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SelectField, TextField } from '@/components/ui/form-fields'
 import { useDrillingOperations } from '@/features/setup/drillingOperations'
+import { tenantZone, zoneLabel } from '@/lib/tenantTime'
 import { numeric, RecordDialog } from '../../detail/RecordDialog'
 import { numberOrNull, textOrNull } from '../../format'
 import { useSaveDayFigures, useSaveLine, useSaveRun, type BitRun, type DrillingDayPage, type TimeLine } from './api'
@@ -10,6 +11,7 @@ const textarea = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm sh
 
 /** The day's figures and its mud check. The date, hours and summary are the event day's, changed on the job's page. */
 export function DrillingDayDialog({ day, onClose }: { day: DrillingDayPage; onClose: () => void }) {
+  const zone = zoneLabel(tenantZone())
   const [startTime, setStartTime] = useState(toField(day.startTime))
   const [depth, setDepth] = useState(typed(day.depth))
   const [tvd, setTvd] = useState(typed(day.trueVerticalDepth))
@@ -49,7 +51,7 @@ export function DrillingDayDialog({ day, onClose }: { day: DrillingDayPage; onCl
       <div className="grid grid-cols-3 gap-4">
         <TextField
           id="drilling-start" label="Day starts" type="time" step={900} required value={startTime} onChange={setStartTime}
-          help="The time log counts from here. Lines keep their clock times when it moves."
+          help={['The time log counts from here. Lines keep their clock times when it moves.', zone && `${zone}.`].filter(Boolean).join(' ')}
         />
         <TextField id="drilling-depth" label="Depth (ft)" {...numeric} value={depth} onChange={setDepth} />
         <TextField id="drilling-tvd" label="True vertical depth (ft)" {...numeric} value={tvd} onChange={setTvd} />

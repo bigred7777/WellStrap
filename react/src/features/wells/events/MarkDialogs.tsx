@@ -4,6 +4,7 @@ import { listKinds, useListItems } from '@/features/setup/api'
 import { RecordDialog } from '../detail/RecordDialog'
 import { textOrNull } from '../format'
 import { useMarkBackOn, useMarkDown, type WellEvent } from './api'
+import { tenantZone, zoneLabel } from '@/lib/tenantTime'
 import { formatTime, joinTime, nowLocal } from './format'
 
 /**
@@ -22,7 +23,7 @@ export function useReasonOptions(current?: string | null) {
     ))
 }
 
-/** A date and a time side by side: one moment, with no time zone. */
+/** A date and a time side by side: one moment by the organization's clock, whose zone is named under the time. */
 export function TimeFields({
   id, label, date, time, onDate, onTime, required,
 }: {
@@ -37,7 +38,10 @@ export function TimeFields({
   return (
     <div className="grid grid-cols-2 gap-4">
       <TextField id={`${id}-date`} label={label} type="date" required={required} max={nowLocal().date} value={date} onChange={onDate} />
-      <TextField id={`${id}-time`} label="Time" type="time" required={required} value={time} onChange={onTime} aria-label={`${label}, time`} />
+      <TextField
+        id={`${id}-time`} label="Time" type="time" required={required} value={time} onChange={onTime} aria-label={`${label}, time`}
+        help={zoneLabel(tenantZone()) || undefined}
+      />
     </div>
   )
 }

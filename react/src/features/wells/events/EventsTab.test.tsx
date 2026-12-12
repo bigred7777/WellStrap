@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { refusal } from '@/features/setup/testData'
 import { renderWithProviders } from '@/test/render'
 import { canAll, canEdit, fieldEntry, viewOnly } from '../testData'
@@ -61,6 +61,35 @@ describe('EventsTab', () => {
     await waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0]).toEqual({ method: 'POST', path: 'well-1/mark-down', body: { downFrom: `${now.date}T06:45:00`, reasonId: 'item-12-3', comments: 'Breaker out.' } })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('opens on the organization\'s day and time and says which zone the time is in', async () => {
+    // The device is already in Saturday (UTC); in Chicago it is still Friday evening.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-12T03:12:00Z'))
+    try {
+      answerEvents(upEvents())
+      renderWithProviders(<EventsTab />, { ...fieldEntry, ...at, timeZone: 'America/Chicago' })
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Mark down' }))
+      const dialog = await screen.findByRole('dialog')
+      const date = within(dialog).getByLabelText('Down from')
+      expect(date).toHaveValue('2026-12-11')
+      expect(date).toHaveAttribute('max', '2026-12-11')
+      expect(within(dialog).getByLabelText('Time')).toHaveValue('21:12')
+      expect(within(dialog).getByLabelText('Time')).toHaveAccessibleDescription('Central time (Chicago)')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says nothing about a zone when none is known', async () => {
+    answerEvents(upEvents())
+    renderWithProviders(<EventsTab />, { ...fieldEntry, ...at })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark down' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Time')).not.toHaveAccessibleDescription()
   })
 
   it('offers Back on for a well that is down, and sends the time and comments', async () => {

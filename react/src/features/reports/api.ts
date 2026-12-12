@@ -56,7 +56,10 @@ export interface ReportGroupRows {
 
 export interface ReportResult {
   info: ReportInfo
+  /** The moment it was run, in UTC. */
   ranAt: string
+  /** That moment in the organization's zone, with the zone's short name: "Dec 9, 2026 5:44 PM CST". */
+  ranAtText: string
   dates: ReportDatesValue
   from: string | null
   to: string | null

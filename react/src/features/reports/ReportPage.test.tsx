@@ -85,7 +85,7 @@ describe('ReportPage', () => {
       ['Total', '91.62', '1,303', ''],
     ])
     expect(within(table).getAllByRole('cell', { name: '25.72' })[0]).toHaveClass('text-right')
-    expect(screen.getByTestId('report-summary')).toHaveTextContent('Dec 1 to Dec 3, 2026 · Route: North Loop · 3 rows · Run Dec 9, 2026 5:44 PM')
+    expect(screen.getByTestId('report-summary')).toHaveTextContent('Dec 1 to Dec 3, 2026 · Route: North Loop · 3 rows · Run Dec 9, 2026 5:44 PM CST')
     expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled()
   })
 
@@ -149,6 +149,8 @@ describe('ReportPage', () => {
     // On paper the report carries who it is for and what it covers.
     expect(screen.getByTestId('print-header')).toHaveTextContent('Caprock Ridge Energy')
     expect(screen.getByTestId('print-header')).toHaveTextContent('Dec 1 to Dec 3, 2026 · Route: North Loop')
+    // When it was run is the organization's time, with its zone, as the server wrote it.
+    expect(screen.getByTestId('print-header')).toHaveTextContent('Run Dec 9, 2026 5:44 PM CST')
 
     await userEvent.click(screen.getByRole('button', { name: 'Download Excel' }))
     await waitFor(() => expect(saved).toHaveLength(1))

@@ -61,7 +61,8 @@ export const choices = (): ReportChoices => ({
 
 export const result = (overrides: Partial<ReportResult> = {}): ReportResult => ({
   info: info('daily-production'),
-  ranAt: '2026-12-09T17:44:00',
+  ranAt: '2026-12-09T23:44:00Z',
+  ranAtText: 'Dec 9, 2026 5:44 PM CST',
   dates: reportDates.range,
   from: '2026-12-01',
   to: '2026-12-03',

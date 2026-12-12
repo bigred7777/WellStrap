@@ -1,3 +1,5 @@
+import { tenantNow } from '@/lib/tenantTime'
+
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /**
@@ -26,11 +28,9 @@ export function joinTime(date: string, time: string): string | null {
   return date && time ? `${date}T${time}:00` : null
 }
 
-/** Now, where the user is, as the two inputs hold it. */
+/** Now in the organization's time zone, as the two inputs hold it. */
 export function nowLocal(): { date: string; time: string } {
-  const now = new Date()
-  const two = (n: number) => String(n).padStart(2, '0')
-  return { date: `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`, time: `${two(now.getHours())}:${two(now.getMinutes())}` }
+  return tenantNow()
 }
 
 export function formatHours(hours: number | null | undefined): string {

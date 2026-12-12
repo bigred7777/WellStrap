@@ -3,7 +3,6 @@ import { columnTypes, type Cell, type ReportColumn } from './api'
 
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-const moment = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 export const count = (value: number) => whole.format(value)
 
@@ -34,6 +33,3 @@ export function cellText(column: ReportColumn, value: Cell | undefined): string 
 }
 
 export const isNumeric = (column: ReportColumn) => column.type === columnTypes.integer || column.type === columnTypes.number
-
-/** When a report was run, by the reader's clock: "Dec 9, 2026 5:44 PM". */
-export const ranAt = (iso: string) => moment.format(new Date(iso)).replace(/, (\d+:\d+)/, ' $1')
