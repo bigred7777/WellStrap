@@ -22,9 +22,6 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
     /// <summary>How far back a well's months go.</summary>
     public const int MaxWellMonths = 36;
 
-    /// <summary>The days of a well's chart.</summary>
-    public const int RecentDays = 90;
-
     private readonly IRepository<Battery, Guid> _batteries;
     private readonly IRepository<BatteryDailyProduction, Guid> _production;
     private readonly IRepository<BatteryAllocationDay, Guid> _batteryDays;
@@ -115,7 +112,6 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
         var rows = await _wellDays.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date >= since);
         var batteries = await BatteryNamesAsync(rows.Select(x => x.BatteryId));
 
-        var recentFrom = Today.AddDays(1 - RecentDays);
         var interests = completions.ToDictionary(x => x.Id, InterestsOf);
         var targets = await TargetReader.OfCompletionsAsync(ids);
         return new WellProductionDto
@@ -140,9 +136,91 @@ public class ProductionAppService : WellStrapAppService, IProductionAppService
                     Days = x.Count(),
                     DaysAllocated = x.Count(r => r.Oil != null && r.Water != null && r.Gas != null),
                     DaysProducing = x.Count(r => r.IsProducing)
-                }, x, interests[x.Key.CompletionId], targets[x.Key.CompletionId])).ToList(),
-            Recent = rows.Where(x => x.Date >= recentFrom).OrderBy(x => x.Date).ThenBy(x => order[x.CompletionId])
-                .Select(x => WithNet(Volumes(x), interests[x.CompletionId])).ToList()
+                }, x, interests[x.Key.CompletionId], targets[x.Key.CompletionId])).ToList()
+        };
+    }
+
+    [Authorize(WellStrapPermissions.Wells.Default)]
+    public async Task<WellHistoryDto> GetWellHistoryAsync(Guid id, GetWellHistoryInput input)
+    {
+        await Scope.WellAsync(id);
+        var completions = await _completions.OfWellAsync(id);
+        var names = await _completions.NamesAsync(completions);
+        var ids = completions.Select(x => x.Id).ToList();
+        var order = completions.ToDictionary(x => x.Id, x => x.Number);
+        var interests = completions.ToDictionary(x => x.Id, InterestsOf);
+        var targets = await TargetReader.OfCompletionsAsync(ids);
+
+        var monthly = input.Range is WellHistoryRange.Years3 or WellHistoryRange.All;
+        var thisMonth = new DateOnly(Today.Year, Today.Month, 1);
+        DateOnly from;
+        List<WellDailyAllocation> rows;
+        if (input.Range == WellHistoryRange.All)
+        {
+            rows = await _wellDays.GetListAsync(x => ids.Contains(x.CompletionId));
+            from = rows.Count == 0 ? thisMonth : FirstOfMonth(rows.Min(x => x.Date));
+        }
+        else
+        {
+            from = input.Range switch
+            {
+                WellHistoryRange.Days90 => Today.AddDays(-89),
+                WellHistoryRange.Year1 => Today.AddYears(-1).AddDays(1),
+                _ => thisMonth.AddMonths(-35)
+            };
+            rows = await _wellDays.GetListAsync(x => ids.Contains(x.CompletionId) && x.Date >= from);
+        }
+
+        var points = monthly
+            ? rows.GroupBy(x => (Month: FirstOfMonth(x.Date), x.CompletionId))
+                .Select(x => MonthPoint(x.Key.Month, x.Key.CompletionId, x.Select(r => WithNet(Volumes(r), interests[x.Key.CompletionId])).ToList()))
+            : rows.Select(x => DayPoint(WithNet(Volumes(x), interests[x.CompletionId])));
+
+        return new WellHistoryDto
+        {
+            Range = input.Range,
+            Monthly = monthly,
+            From = from,
+            To = Today,
+            Completions = completions.OrderBy(x => x.Number)
+                .Select(x => new WellProductionCompletionDto
+                {
+                    CompletionId = x.Id, Name = names[x.Id], WorkingInterest = x.WorkingInterest, NetOilInterest = x.NetOilInterest,
+                    NetGasInterest = x.NetGasInterest, MissingInterests = NetRules.MissingInterests(interests[x.Id]), HasTargets = targets[x.Id].Any()
+                }).ToList(),
+            Points = points.OrderBy(x => x.Date).ThenBy(x => order[x.CompletionId]).ToList(),
+            Targets = completions.OrderBy(x => x.Number)
+                .SelectMany(x => targets[x.Id].Where(t => t.From <= Today && (t.To == null || t.To >= from)).OrderBy(t => t.From))
+                .Select(x => new TargetDto
+                {
+                    Id = x.Id, CompletionId = x.CompletionId, CompletionName = names[x.CompletionId], From = x.From, To = x.To,
+                    Oil = x.Figures.Oil, Water = x.Figures.Water, Gas = x.Figures.Gas, Comment = x.Comment
+                }).ToList()
+        };
+    }
+
+    private static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
+
+    private static WellHistoryPointDto DayPoint(WellVolumesDto x) => new()
+    {
+        Date = x.Date, CompletionId = x.CompletionId, Oil = x.Oil, Water = x.Water, Gas = x.Gas,
+        NetOil = x.NetOil, NetWater = x.NetWater, NetGas = x.NetGas,
+        OilDays = x.Oil == null ? 0 : 1, WaterDays = x.Water == null ? 0 : 1, GasDays = x.Gas == null ? 0 : 1, Days = 1
+    };
+
+    /// <summary>A month as a rate: what was allocated over the days it was allocated on. A product allocated on no day has no figure.</summary>
+    private static WellHistoryPointDto MonthPoint(DateOnly month, Guid completionId, IReadOnlyCollection<WellVolumesDto> days)
+    {
+        static decimal? Rate(IEnumerable<decimal?> values, int over) => over == 0 ? null : NetRules.Round2(values.Sum(x => x ?? 0) / over);
+
+        var (oil, water, gas) = (days.Count(x => x.Oil != null), days.Count(x => x.Water != null), days.Count(x => x.Gas != null));
+        return new WellHistoryPointDto
+        {
+            Date = month, CompletionId = completionId, Days = days.Count, OilDays = oil, WaterDays = water, GasDays = gas,
+            Oil = Rate(days.Select(x => x.Oil), oil), Water = Rate(days.Select(x => x.Water), water), Gas = Rate(days.Select(x => x.Gas), gas),
+            NetOil = days.Any(x => x.NetOil != null) ? Rate(days.Select(x => x.NetOil), oil) : null,
+            NetWater = days.Any(x => x.NetWater != null) ? Rate(days.Select(x => x.NetWater), water) : null,
+            NetGas = days.Any(x => x.NetGas != null) ? Rate(days.Select(x => x.NetGas), gas) : null
         };
     }
 

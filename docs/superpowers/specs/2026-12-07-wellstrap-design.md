@@ -143,6 +143,8 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **12 Daily drilling reports** | A drilling job as a well event with a report for each day: depth, mud check, a time log whose hours work themselves out, a bit record, costs by drilling class, a depth against days chart, a printable day page and three reports. Detailed in `2026-12-10-wellstrap-stage-12-drilling-reports-design.md` |
 | **13 Monthly regulatory statement** | For a month, what each regulatory ID made and where it went: the tenant's own disposition codes given to meter types and run ticket dispositions, a statement by ID and battery that balances, a page that says what is not ready, three reports and a plain file. Worked out from stored production, never stored. Detailed in `2026-12-10-wellstrap-stage-13-regulatory-report-design.md` |
 | **14 Pumping units** | The pumping unit and motor standing over a completion, dated, with the earlier ones kept; dated inspections with twelve graded parts; an expected speed and a due date worked out, never stored; a Pumping unit tab on the well and three reports. Detailed in `2026-12-11-wellstrap-stage-14-pumping-units-design.md` |
+| **15 Test harness** | No product change. The test that failed about once a full run (a save lost on the shared SQLite test files) is fixed, and the demo load is run once and shared. Recorded in `2026-12-11-wellstrap-stage-15-seeding-failure.md` |
+| **16 Graphs** | A well's production history by day or month on a linear or log scale with its target, its tests and its fluid level over time, and a battery's month, all from one set of SVG chart parts that print and carry their figures as a table. Detailed in `2026-12-11-wellstrap-stage-16-graphs-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -282,8 +284,8 @@ provides.
   as a workbook, each showing a user only the wells and batteries they may
   see. Left for later stages: net and target reports (interests and
   targets are not modelled), the regulatory monthly report, well
-  performance over time, an alternate production month, exports a user
-  defines, and graphs.
+  performance over time, an alternate production month, and exports a
+  user defines. (Graphs came in stage 16.)
 - Stage 9 is built: well events with a daily log, marking a well down and
   back on with the field entry permission, and allocation by the part of
   the day a well was up. Recording a status change still needs "Edit
@@ -321,6 +323,9 @@ provides.
   a string), compressors and surface pumps with their readings,
   user-defined job sheets, and run time (cycle timers and pump-off
   controllers).
+- Stage 16 is built: four graphs. Left out of it: graphs of injection and
+  on the report pages, zooming and hovering for a value, a fitted decline,
+  and perforation tops and pump depth on the fluid level graph.
 - Left for later: a currency, invoices and vendor tickets, approval and
   supplements of an AFE, an AFE broken down by expense item, costs that
   are not part of a well event (lease-level expenses), and export to an

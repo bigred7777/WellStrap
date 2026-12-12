@@ -43,7 +43,6 @@ public class NetProductionTests : NetTestBase
             days.Single(x => x.Date == LastMonth(7)).ShouldSatisfyAllConditions(x => (x.Oil, x.NetOil).ShouldBe((0m, 0m)));
             NetRules.Round2(days.Sum(x => x.NetOil)).ShouldBe(month.NetOil);
             NetRules.Round2(days.Sum(x => x.NetGas)).ShouldBe(month.NetGas);
-            production.Recent.Where(x => x.Date == LastMonth(1)).ShouldAllBe(x => x.NetOil == 4.455m);
         });
     }
 

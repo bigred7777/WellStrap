@@ -30,7 +30,7 @@ describe('TestsTab', () => {
     answerWellTests(readOnly())
     renderWithProviders(<TestsTab />, { ...wellAndGaugingViewOnly, ...at })
 
-    const rows = await screen.findAllByRole('row')
+    const rows = within(await screen.findByRole('region', { name: 'Tests' })).getAllByRole('row')
     expect(within(rows[0]).getAllByRole('columnheader').map((x) => x.textContent)).toEqual([
       'Date', 'Oil (bbl/d)', 'Water (bbl/d)', 'Gas (MCF/d)', 'From', 'Tbg', 'Csg', 'Line', 'Choke', 'Allocation', 'Comments',
     ])
@@ -41,6 +41,16 @@ describe('TestsTab', () => {
     expect(cells(rows[3])).toEqual([
       'Oct 14, 2026', '9.10', '2.20', '31.00', 'Rates as typed', '180', '640', '58', '24/64', 'Not used', 'Lift gas was down half the day',
     ])
+  })
+
+  it('has the tests as a graph above the table', async () => {
+    answerWellTests(readOnly())
+    renderWithProviders(<TestsTab />, { ...wellAndGaugingViewOnly, ...at })
+
+    const table = await screen.findByRole('region', { name: 'Tests' })
+    const graph = screen.getByRole('region', { name: 'Tests over time' })
+    expect(within(graph).getByRole('img', { name: /^Tests over time, Oct 14, 2026 to Dec 8, 2026/ })).toBeInTheDocument()
+    expect(graph.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('names the completion when the well has more than one', async () => {
@@ -55,7 +65,7 @@ describe('TestsTab', () => {
     )
     renderWithProviders(<TestsTab />, { ...wellAndGauging, ...at })
 
-    const rows = await screen.findAllByRole('row')
+    const rows = within(await screen.findByRole('region', { name: 'Tests' })).getAllByRole('row')
     expect(within(rows[0]).getAllByRole('columnheader')[1]).toHaveTextContent('Completion')
     expect(cells(rows[1]).slice(0, 2)).toEqual(['Dec 1, 2026', 'Upper zone'])
     expect(cells(rows[2]).slice(0, 2)).toEqual(['Nov 20, 2026', 'Lower zone'])
@@ -195,8 +205,9 @@ describe('TestsTab', () => {
   it('hides every action when the server says this user cannot enter', async () => {
     answerWellTests(readOnly())
     renderWithProviders(<TestsTab />, { ...wellAndGaugingViewOnly, ...at })
-    await screen.findAllByRole('row')
-    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    const table = await screen.findByRole('region', { name: 'Tests' })
+    // The graph's choices are not actions on the tests.
+    expect(within(table).queryAllByRole('button')).toHaveLength(0)
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument()
   })
 })

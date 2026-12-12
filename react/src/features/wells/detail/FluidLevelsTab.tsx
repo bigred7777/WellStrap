@@ -6,6 +6,7 @@ import { usePermission } from '@/lib/permissions'
 import { terms } from '@/lib/terms'
 import { formatDate } from '../format'
 import { useWellDetail, type CompletionDetail, type FluidLevel } from './api'
+import { FluidLevelChart } from './FluidLevelChart'
 import { FluidLevelDialog, fluidLevelLabels } from './FluidLevelDialog'
 import { num, ownerTitle } from './format'
 import { DeleteRecordDialog, RowActions } from './RecordDialog'
@@ -35,6 +36,7 @@ export function FluidLevelsTab() {
 
   return (
     <div className="space-y-6">
+      <FluidLevelChart completions={completions.map((x) => ({ id: x.id, label: completionTitle(x) }))} levels={completions.flatMap((x) => x.fluidLevels)} />
       {completions.every((x) => x.fluidLevels.length === 0) && (
         <p className="text-sm text-slate-600">No fluid levels are recorded for this well yet.</p>
       )}

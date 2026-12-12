@@ -161,10 +161,11 @@ public class ProductionAppServiceTests : ProductionTestBase
             var now = well.Months[0];
             (now.Oil, now.Water, now.Gas, now.Days, now.BatteryNames.Single()).ShouldBe((7.50m, 2m, 3m, 1, "Bluff North"));
 
-            // The last ninety days, oldest first, for the chart.
-            well.Recent.Select(x => x.Date).ShouldBe(well.Recent.Select(x => x.Date).OrderBy(x => x));
-            (well.Recent.Last().Date, well.Recent.Last().Oil, well.Recent.Last().CompletionId).ShouldBe((Today, 7.50m, s.Three.Id));
-            well.Recent.Count.ShouldBe(6);
+            // The last ninety days, oldest first, for the graph.
+            var recent = (await Production.GetWellHistoryAsync(s.Three.WellId, new GetWellHistoryInput { Range = WellHistoryRange.Days90 })).Points;
+            recent.Select(x => x.Date).ShouldBe(recent.Select(x => x.Date).OrderBy(x => x));
+            (recent.Last().Date, recent.Last().Oil, recent.Last().CompletionId).ShouldBe((Today, 7.50m, s.Three.Id));
+            recent.Count.ShouldBe(6);
 
             var days = (await Production.GetWellMonthAsync(s.Three.WellId, In())).Items;
             days.Select(x => x.Date).ShouldBe(new[] { 14, 13, 12, 11, 10 }.Select(LastMonth));
@@ -202,7 +203,7 @@ public class ProductionAppServiceTests : ProductionTestBase
             // A well never on a gauged battery has nothing to show.
             var injector = await AddInjectorAsync(s.B, "9");
             var nothing = await Production.GetForWellAsync(injector.WellId);
-            (nothing.Months.Count, nothing.Recent.Count, nothing.Completions.Count).ShouldBe((0, 0, 1));
+            (nothing.Months.Count, nothing.Completions.Count).ShouldBe((0, 1));
         });
     }
 

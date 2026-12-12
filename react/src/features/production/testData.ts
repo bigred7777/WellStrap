@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/server'
-import type { BatteryDay, BatteryMonth, BatteryMonthSummary, BatteryMonthWell, ProductionMonth, WellDay, WellMonth, WellProduction } from './api'
+import type { BatteryDay, BatteryMonth, BatteryMonthSummary, BatteryMonthWell, ProductionMonth, WellDay, WellMonth, WellHistory, WellHistoryPoint, WellProduction } from './api'
 
 export const productionOnly = { grantedPolicies: { 'WellStrap.Production': true } }
 export const productionAndMore = {
@@ -157,11 +157,38 @@ export const wellProduction = (overrides: Partial<WellProduction> = {}): WellPro
     wellMonth('2026-10', { oil: 127.44, water: 390.02, gas: 258, days: 31, daysAllocated: 31, daysProducing: 24 }),
     wellMonth('2026-09', { batteryNames: ['Cottonwood North', 'Mesa Verde Central'], oil: 161.9, water: 502.77, gas: 331, days: 21, daysAllocated: 21, daysProducing: 21 }),
   ],
-  recent: [
-    { date: '2026-12-05', completionId: 'comp-1', oil: 5.44, water: 16.8, gas: 11, hoursDown: 0 },
-    { date: '2026-12-06', completionId: 'comp-1', oil: null, water: null, gas: null, hoursDown: 0 },
-    { date: '2026-12-07', completionId: 'comp-1', oil: 5.38, water: 16.62, gas: 11, hoursDown: 0 },
-    { date: '2026-12-08', completionId: 'comp-1', oil: 5.21, water: 16.1, gas: 11, hoursDown: 0 },
+  ...overrides,
+})
+
+export const historyPoint = (date: string, overrides: Partial<WellHistoryPoint> = {}): WellHistoryPoint => ({
+  date,
+  completionId: 'comp-1',
+  oil: 5.4,
+  water: 16.6,
+  gas: 11,
+  netOil: 4.455,
+  netWater: 16.6,
+  netGas: 9.075,
+  oilDays: 1,
+  waterDays: 1,
+  gasDays: 1,
+  days: 1,
+  ...overrides,
+})
+
+/** Four days, the second not allocated. */
+export const wellHistory = (overrides: Partial<WellHistory> = {}): WellHistory => ({
+  range: 0,
+  monthly: false,
+  from: '2026-09-10',
+  to: '2026-12-08',
+  completions: [{ completionId: 'comp-1', name: 'Mesa Verde Unit # 5' }],
+  points: [
+    historyPoint('2026-12-05', { oil: 5.44, water: 16.8 }),
+    historyPoint('2026-12-06', { oil: null, water: null, gas: null, netOil: null, netWater: null, netGas: null, oilDays: 0, waterDays: 0, gasDays: 0 }),
+    historyPoint('2026-12-07', { oil: 5.38, water: 16.62 }),
+    historyPoint('2026-12-08', { oil: 5.21, water: 16.1 }),
   ],
+  targets: [],
   ...overrides,
 })

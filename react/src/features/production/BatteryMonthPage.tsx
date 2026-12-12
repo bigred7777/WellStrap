@@ -9,6 +9,7 @@ import { daysBetween } from '@/features/gauging/math'
 import { formatDate, todayIso } from '@/features/wells/format'
 import { usePermission } from '@/lib/permissions'
 import { allocationStatus, useBatteryMonth, useRecalculateMonth, type BatteryDay, type BatteryMonth, type BatteryMonthWell } from './api'
+import { BatteryMonthChart } from './BatteryMonthChart'
 import { addMonths, isMonth, monthLabel, thisMonth } from './month'
 import { Badge, dayReason, isAllocated, productLabels, products, type Product } from './status'
 
@@ -132,6 +133,7 @@ function MonthFor({ batteryId, month }: { batteryId: string; month: string }) {
               {notAllocated} {notAllocated === 1 ? 'day was' : 'days were'} not allocated. Each says why below; totals by well leave those days out.
             </p>
           )}
+          <BatteryMonthChart month={month} days={data.batteryDays} />
           <DaysTable data={data} month={month} now={now} />
           <WellGrid data={data} product={product} onProduct={setProduct} />
           <TestsInUse wells={data.wells} />

@@ -55,6 +55,18 @@ describe('BatteryMonthPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('1 day was not allocated.')
   })
 
+  it('has the month as a graph above the days', async () => {
+    answer()
+    renderWithProviders(<BatteryMonthPage />, at())
+
+    const days = await screen.findByRole('region', { name: 'Days' })
+    const graph = screen.getByRole('region', { name: 'The month as a graph' })
+    expect(within(graph).getByRole('img', { name: /^December 2026, Dec 1, 2026 to Dec 31, 2026/ })).toBeInTheDocument()
+    // December 3 was not allocated.
+    expect(graph.querySelectorAll('[data-shaded]')).toHaveLength(1)
+    expect(graph.compareDocumentPosition(days) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('links a reason to where it is fixed, for those who may go there', async () => {
     answer(batteryMonth({
       batteryDays: [

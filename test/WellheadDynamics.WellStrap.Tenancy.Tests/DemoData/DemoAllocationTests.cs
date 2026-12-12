@@ -93,7 +93,7 @@ public class DemoAllocationTests : ProductionTestBase
             month.Batteries.Count.ShouldBe(12);
             month.Batteries.Where(x => x.DaysGauged > 0).ShouldAllBe(x => x.Oil > 0 && x.Wells > 0);
             var well = await Production.GetForWellAsync(wells[DemoDataPlanBuilder.MovedCase].Id);
-            well.Recent.Count.ShouldBeGreaterThan(80);
+            well.Months.Sum(x => x.Days).ShouldBeGreaterThan(80);
             well.Months.SelectMany(x => x.BatteryNames).Distinct().OrderBy(x => x).ShouldBe(new[] { "Cottonwood North", "Mesa Verde Central" });
         });
     }

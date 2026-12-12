@@ -67,6 +67,7 @@ public class EveryServiceMethodTests : AccessTestBase
         ["IInjectionAppService.DeleteAsync"] = "completion",
         ["IProductionAppService.GetForWellAsync"] = "well",
         ["IProductionAppService.GetWellMonthAsync"] = "well",
+        ["IProductionAppService.GetWellHistoryAsync"] = "well",
         ["IWellEventsAppService.GetForWellAsync"] = "well",
         ["IWellEventsAppService.CreateAsync"] = "well",
         ["IWellEventsAppService.MarkDownAsync"] = "well",
