@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Collections.Generic;
 using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
@@ -14,13 +16,15 @@ using WellheadDynamics.WellStrap.Settings;
 namespace WellheadDynamics.WellStrap.Identity;
 
 /// <summary>
-/// Gives a tenant its starter roles, once. A role the tenant already has under the same name, however
-/// it is capitalised, is left exactly as it is; and once a tenant has been offered the roles they are
-/// never added again, so one it deletes stays deleted.
+/// Gives a tenant its starter roles, each of them once. A role the tenant already has under the same
+/// name, however it is capitalised, is left exactly as it is; and once a tenant has been offered a
+/// role it is never added again, so one it deletes stays deleted. The tenant's record of the offer is
+/// the names it was offered, so a starter role added to the product later reaches older tenants once.
 /// </summary>
 public class StarterRolesDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
-    private const string Offered = "true";
+    /// <summary>How the offer was recorded before it listed names: it stood for <see cref="StarterRoles.FirstOffered"/>.</summary>
+    private const string OfferedTheFirst = "true";
 
     private readonly IdentityRoleManager _roleManager;
     private readonly IIdentityRoleRepository _roles;
@@ -59,13 +63,21 @@ public class StarterRolesDataSeedContributor : IDataSeedContributor, ITransientD
 
         using (_currentTenant.Change(tenantId))
         {
-            if (await _settings.GetOrNullForTenantAsync(WellStrapSettings.StarterRolesOffered, tenantId, fallback: false) == Offered)
+            var recorded = await _settings.GetOrNullForTenantAsync(WellStrapSettings.StarterRolesOffered, tenantId, fallback: false);
+            var offered = new HashSet<string>(
+                recorded == OfferedTheFirst
+                    ? StarterRoles.FirstOffered
+                    : (recorded ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                StringComparer.OrdinalIgnoreCase);
+            var due = StarterRoles.All.Where(x => !offered.Contains(x.Name)).ToList();
+            if (due.Count == 0)
             {
                 return;
             }
 
-            foreach (var starter in StarterRoles.All)
+            foreach (var starter in due)
             {
+                offered.Add(starter.Name);
                 if (await _roles.FindByNormalizedNameAsync(_normalizer.NormalizeName(starter.Name)) != null)
                 {
                     continue;
@@ -79,7 +91,7 @@ public class StarterRolesDataSeedContributor : IDataSeedContributor, ITransientD
                 }
             }
 
-            await _settings.SetForTenantAsync(tenantId, WellStrapSettings.StarterRolesOffered, Offered);
+            await _settings.SetForTenantAsync(tenantId, WellStrapSettings.StarterRolesOffered, string.Join('|', offered.OrderBy(x => x, StringComparer.Ordinal)));
         }
     }
 }

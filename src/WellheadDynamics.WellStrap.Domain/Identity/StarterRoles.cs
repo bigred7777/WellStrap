@@ -17,6 +17,7 @@ public static class StarterRoles
 {
     private const string Wells = "WellStrap.Wells";
     private const string FieldEntry = "WellStrap.Wells.FieldEntry";
+    private const string ChangeStatus = "WellStrap.Wells.Status";
     private const string EditWells = "WellStrap.Wells.Edit";
     private const string DeleteWells = "WellStrap.Wells.Delete";
     private const string Gauging = "WellStrap.Gauging";
@@ -31,10 +32,18 @@ public static class StarterRoles
     {
         // Enters what is measured in the field and sees the rest.
         new StarterRole("Pumper", new[] { Wells, FieldEntry, Gauging, Enter, Production, Reports }),
+        // A pumper who also decides a well's status: shut in, back to active. Cannot move or edit the well.
+        new StarterRole("Foreman", new[] { Wells, FieldEntry, ChangeStatus, Gauging, Enter, Production, Reports }),
         // Keeps the wells' records; sees gauging and production.
-        new StarterRole("Engineer", new[] { Wells, FieldEntry, EditWells, DeleteWells, Gauging, Production, Reports, JobCosts, EditJobCosts }),
+        new StarterRole("Engineer", new[] { Wells, FieldEntry, ChangeStatus, EditWells, DeleteWells, Gauging, Production, Reports, JobCosts, EditJobCosts }),
         // Enters and corrects gauging, and closes the month.
         new StarterRole("Production clerk", new[] { Wells, Gauging, Enter, Close, Production, Reports, JobCosts }),
         new StarterRole("Read only", new[] { Wells, Gauging, Production, Reports })
     };
+
+    /// <summary>
+    /// The roles there were when a tenant's offer was recorded as a plain yes. A tenant marked that way
+    /// was offered these and no others.
+    /// </summary>
+    public static readonly IReadOnlyList<string> FirstOffered = new[] { "Pumper", "Engineer", "Production clerk", "Read only" };
 }
