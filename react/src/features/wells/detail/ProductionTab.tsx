@@ -4,11 +4,11 @@ import { ErrorMessage } from '@/components/ui/error-message'
 import { barrels, dayText, plain } from '@/features/gauging/format'
 import { allocationStatus, useWellMonth, useWellProduction, type WellDay, type WellMonth, type WellProductionCompletion } from '@/features/production/api'
 import { monthLabel } from '@/features/production/month'
-import { dayReason, productLabels, products, type Product } from '@/features/production/status'
+import { dayReason } from '@/features/production/status'
 import { completionPart } from '@/features/gauging/testsApi'
 import { percent } from '@/features/setup/partners'
 import { TargetsCard } from './TargetsCard'
-import { ProductionChart } from './ProductionChart'
+import { ProductionHistory } from './ProductionHistory'
 import { Section, TabState } from './Section'
 
 const th = 'px-3 py-2 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase'
@@ -16,10 +16,9 @@ const td = 'px-3 py-2'
 const right = 'text-right tabular-nums'
 const dash = <span className="text-slate-400">—</span>
 
-/** What the well was allocated of its batteries' production: the last ninety days as a chart, and month by month. */
+/** What the well was allocated of its batteries' production: its history as a graph, and month by month. */
 export function ProductionTab() {
   const { wellId } = useParams({ strict: false }) as { wellId: string }
-  const [product, setProduct] = useState<Product>('oil')
   const [open, setOpen] = useState<string | null>(null)
   const query = useWellProduction(wellId)
   const days = useWellMonth(wellId, open)
@@ -33,7 +32,7 @@ export function ProductionTab() {
     return <TabState isPending={query.isPending} error={query.error} />
   }
 
-  const { completions, months, recent } = query.data
+  const { completions, months } = query.data
   const several = completions.length > 1
   const names = new Map(completions.map((x) => [x.completionId, completionPart(x.name)]))
   const withTargets = months.some((x) => x.oilTarget != null)
@@ -85,34 +84,7 @@ export function ProductionTab() {
         )}
       </div>
 
-      <Section
-        title="Last 90 days"
-        actions={
-          <div className="inline-flex overflow-hidden rounded-md border border-slate-300">
-            {products.map((x) => (
-              <button
-                key={x}
-                type="button"
-                aria-pressed={x === product}
-                onClick={() => setProduct(x)}
-                className={`px-3 py-1 text-sm ${x === product ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
-              >
-                {productLabels[x]}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        {recent.length === 0 ? (
-          <p className="text-sm text-slate-600">Nothing was allocated to this well in the last ninety days.</p>
-        ) : (
-          recent.map(shown).every((x) => x[product] === null) ? (
-          <p className="text-sm text-slate-600">There is nothing to draw: the net figure is blank on every day.</p>
-        ) : (
-          <ProductionChart rows={recent.map(shown)} product={product} />
-        )
-        )}
-      </Section>
+      <ProductionHistory wellId={wellId} net={net} />
 
       <section aria-label="By month" className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="mb-2 text-base font-semibold">By month</h2>

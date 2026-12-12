@@ -143,8 +143,52 @@ export interface WellProduction {
   completions: WellProductionCompletion[]
   /** Newest first, then by completion. */
   months: WellMonth[]
-  /** The last ninety days, oldest first. */
-  recent: WellVolumes[]
+}
+
+/** How far back the history graph reaches. The first two are by day, the others by month. */
+export type WellHistoryRange = 'days90' | 'year1' | 'years3' | 'all'
+
+/** As the service numbers them. */
+export const wellHistoryRanges: WellHistoryRange[] = ['days90', 'year1', 'years3', 'all']
+
+/** What a completion made per day, on a day or on average over a month. */
+export interface WellHistoryPoint {
+  /** The day, or the first of the month. */
+  date: string
+  completionId: string
+  oil: number | null
+  water: number | null
+  gas: number | null
+  netOil?: number | null
+  netWater?: number | null
+  netGas?: number | null
+  /** The days each figure rests on. */
+  oilDays: number
+  waterDays: number
+  gasDays: number
+  /** The days the completion took part in a battery's allocation in the period. */
+  days: number
+}
+
+export interface WellHistoryTarget {
+  id: string
+  completionId: string
+  from: string
+  to: string | null
+  oil: number | null
+  water: number | null
+  gas: number | null
+}
+
+export interface WellHistory {
+  range: number
+  monthly: boolean
+  from: string
+  to: string
+  completions: WellProductionCompletion[]
+  /** Oldest first, then by completion. */
+  points: WellHistoryPoint[]
+  targets: WellHistoryTarget[]
 }
 
 export interface WellDay extends WellVolumes {
@@ -183,6 +227,13 @@ export function useWellProduction(wellId: string) {
   return useQuery({
     queryKey: [...productionKey, 'well', wellId],
     queryFn: () => apiFetch<WellProduction>(`/api/app/production/${wellId}/for-well`),
+  })
+}
+
+export function useWellHistory(wellId: string, range: WellHistoryRange) {
+  return useQuery({
+    queryKey: [...productionKey, 'well', wellId, 'history', range],
+    queryFn: () => apiFetch<WellHistory>(`/api/app/production/${wellId}/well-history?Range=${wellHistoryRanges.indexOf(range)}`),
   })
 }
 

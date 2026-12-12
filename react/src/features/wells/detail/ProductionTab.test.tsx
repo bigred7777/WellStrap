@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { WellDay, WellProduction } from '@/features/production/api'
-import { wellDay, wellMonth, wellProduction } from '@/features/production/testData'
+import type { WellDay, WellHistory, WellProduction } from '@/features/production/api'
+import { historyPoint, wellDay, wellHistory, wellMonth, wellProduction } from '@/features/production/testData'
 import { renderWithProviders } from '@/test/render'
 import { server } from '@/test/server'
 import { ProductionTab } from './ProductionTab'
@@ -11,10 +11,11 @@ import { ProductionTab } from './ProductionTab'
 const granted = { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Production': true }, route: '/wells/well-1/production' }
 const cells = (row: HTMLElement) => within(row).getAllByRole('cell').map((x) => x.textContent)
 
-function answer(data: WellProduction = wellProduction(), days: WellDay[] = []) {
+function answer(data: WellProduction = wellProduction(), days: WellDay[] = [], history: WellHistory = wellHistory()) {
   const asked: string[] = []
   server.use(
     http.get('*/api/app/production/well-1/for-well', () => HttpResponse.json(data)),
+    http.get('*/api/app/production/well-1/well-history', () => HttpResponse.json(history)),
     http.get('*/api/app/production/well-1/well-month', ({ request }) => {
       asked.push(new URL(request.url).searchParams.get('Month')!)
       return HttpResponse.json({ items: days })
@@ -84,12 +85,9 @@ describe('ProductionTab', () => {
           { completionId: 'comp-2', name: 'Mesa Verde Unit # 1 · Upper zone' },
         ],
         months: [wellMonth('2026-12', { oil: 30, water: 10, gas: 5 }), wellMonth('2026-12', { completionId: 'comp-2', oil: 12.5, water: 1, gas: 2, days: 8, daysAllocated: 8, daysProducing: 8 })],
-        recent: [
-          { date: '2026-12-08', completionId: 'comp-1', oil: 4, water: 1, gas: 1, hoursDown: 0 },
-          { date: '2026-12-08', completionId: 'comp-2', oil: 2.5, water: 1, gas: 1, hoursDown: 0 },
-        ],
       }),
       [wellDay('2026-12-08'), wellDay('2026-12-08', { completionId: 'comp-2', oil: 2.5 })],
+      wellHistory({ points: [historyPoint('2026-12-08', { oil: 4 }), historyPoint('2026-12-08', { completionId: 'comp-2', oil: 2.5 })] }),
     )
     renderWithProviders(<ProductionTab />, granted)
 
@@ -97,8 +95,8 @@ describe('ProductionTab', () => {
     expect(within(rows[0]).getAllByRole('columnheader').map((x) => x.textContent).slice(0, 3)).toEqual(['Month', 'Completion', 'Battery'])
     expect(cells(rows[1]).slice(0, 4)).toEqual(['December 2026', 'Lower zone', 'Mesa Verde Central', '30.00'])
     expect(cells(rows[2]).slice(0, 4)).toEqual(['', 'Upper zone', 'Mesa Verde Central', '12.50'])
-    // The chart adds the completions up: the well made 6.5 that day.
-    expect(screen.getByRole('img', { name: /Dec 8: 6\.50/ })).toBeInTheDocument()
+    // The graph adds the completions up: the well made 6.5 that day.
+    expect(await screen.findByRole('img', { name: /Oil, bbl\/d: latest 6\.5 on Dec 8, 2026/ })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'December 2026' }))
     const days = within(await screen.findByRole('table', { name: 'Days of December 2026' })).getAllByRole('row')
@@ -106,25 +104,17 @@ describe('ProductionTab', () => {
     expect(cells(days[2]).slice(0, 3)).toEqual(['', 'Upper zone', 'Mesa Verde Central'])
   })
 
-  it('draws the last ninety days, leaving a gap where a day was not allocated, a product at a time', async () => {
+  it('has the production history above the months', async () => {
     answer()
     renderWithProviders(<ProductionTab />, granted)
 
-    const chart = await screen.findByRole('img', { name: /Allocated oil per day/ })
-    // The text alternative carries the figures: from, to, highest, and the days left out.
-    expect(chart).toHaveAccessibleName('Allocated oil per day, Dec 5 to Dec 8. Highest 5.44 bbl on Dec 5. Dec 8: 5.21 bbl. 1 day not allocated.')
-    expect(chart.querySelectorAll('[data-point]')).toHaveLength(3)
-    expect(chart.querySelectorAll('[data-gap]')).toHaveLength(1)
-
-    await userEvent.click(screen.getByRole('button', { name: 'Gas' }))
-    expect(screen.getByRole('img', { name: /Allocated gas per day/ })).toHaveAccessibleName(
-      'Allocated gas per day, Dec 5 to Dec 8. Highest 11 MCF on Dec 5. Dec 8: 11 MCF. 1 day not allocated.',
-    )
-    expect(screen.getByRole('button', { name: 'Gas' })).toHaveAttribute('aria-pressed', 'true')
+    const history = await screen.findByRole('region', { name: 'Production history' })
+    expect(await within(history).findByRole('img', { name: /^Production history, Sep 10, 2026 to Dec 8, 2026/ })).toBeInTheDocument()
+    expect(history.compareDocumentPosition(screen.getByRole('region', { name: 'By month' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('says when the well has no production yet', async () => {
-    answer(wellProduction({ months: [], recent: [] }))
+    answer(wellProduction({ months: [] }))
     renderWithProviders(<ProductionTab />, granted)
     expect(await screen.findByText(/Nothing has been allocated to this well yet\./)).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
@@ -148,7 +138,6 @@ describe('ProductionTab', () => {
           wellMonth('2026-09', { oil: 171.6, water: 511.9, gas: 352, netOil: 141.57, netWater: 511.9, netGas: 290.4, oilTarget: 165, netOilTarget: 136.13, oilDifference: 6.6, oilPercent: 104, netOilDifference: 5.44, netOilPercent: 104, daysWithoutTarget: 3 }),
           wellMonth('2026-08', { oil: 168.5, water: 520.44, gas: 345, netOil: 139.01, netWater: 520.44, netGas: 284.63, oilTarget: null, netOilTarget: null, oilDifference: null, oilPercent: null, netOilDifference: null, netOilPercent: null }),
         ],
-        recent: [{ date: '2026-12-07', completionId: 'comp-1', oil: 5.4, water: 16.6, gas: 11, hoursDown: 0, netOil: 4.455, netWater: 16.6, netGas: 9.075 }],
         ...overrides,
       })
     const targets = () => server.use(http.get('*/api/app/targets/well-1/for-well', () => HttpResponse.json({ items: [] })))
@@ -177,8 +166,8 @@ describe('ProductionTab', () => {
       expect(cells(rows[2]).slice(7)).toEqual(['136.13', '+5.44 · 104.0%3 days had no target'])
       expect(within(rows[2]).getByText('+5.44 · 104.0%')).toHaveClass('text-emerald-700')
       expect(cells(rows[3]).slice(7)).toEqual(['', ''])
-      // The chart follows the switch.
-      expect(screen.getByRole('img', { name: /4\.46 bbl/ })).toBeInTheDocument()
+      // The graph follows the switch.
+      expect(screen.getByRole('img', { name: /^Net production history.*Net oil, bbl\/d: latest 4\.4/ })).toBeInTheDocument()
 
       await userEvent.click(screen.getByRole('button', { name: 'Gross' }))
       expect(router.state.location.search).toEqual({})
@@ -199,7 +188,6 @@ describe('ProductionTab', () => {
       answer(withNet({
         completions: [{ completionId: 'comp-1', name: 'Mesa Verde Unit # 5', workingInterest: 1, netOilInterest: null, netGasInterest: null, missingInterests: 'net oil and net gas', hasTargets: false }],
         months: [wellMonth('2026-11', { oil: 162.4, water: 498.6, gas: 338, netOil: null, netWater: 498.6, netGas: null })],
-        recent: [{ date: '2026-12-07', completionId: 'comp-1', oil: 5.4, water: 16.6, gas: 11, hoursDown: 0, netOil: null, netWater: 16.6, netGas: null }],
       }))
       targets()
       renderWithProviders(<ProductionTab />, { ...granted, route: '/wells/well-1/production?view=net' })
