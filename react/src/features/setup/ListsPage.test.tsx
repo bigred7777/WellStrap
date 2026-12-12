@@ -106,6 +106,10 @@ describe('ListsPage', () => {
     await userEvent.type(within(dialog).getByLabelText('Code'), 'DRL')
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Drilling')
     await userEvent.click(within(dialog).getByLabelText('Producing'))
+    // A new status is open to people who may only change status, until the tick is taken off.
+    const open = within(dialog).getByLabelText('May be set by someone who can only change status')
+    expect(open).toBeChecked()
+    await userEvent.click(open)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     await screen.findByRole('row', { name: /Shut-in/ })
 
@@ -120,10 +124,32 @@ describe('ListsPage', () => {
     expect(posts).toEqual([
       {
         path: 'status',
-        body: { name: 'Drilling', isActive: true, sortOrder: 0, code: 'DRL', isProducing: true, includeInAllocation: false, injectionReportingRequired: false },
+        body: { name: 'Drilling', isActive: true, sortOrder: 0, code: 'DRL', isProducing: true, includeInAllocation: false, injectionReportingRequired: false, statusOnlyMaySet: false },
       },
       { path: 'item', body: { name: 'Route C', isActive: true, sortOrder: 0, kind: 6 } },
     ])
+  })
+
+  it('shows which statuses a status-only user may set, and opens the dialog on what is stored', async () => {
+    answerLists()
+    renderWithProviders(<ListsPage />, setupGranted)
+
+    const active = await screen.findByRole('row', { name: /^A Active/ })
+    const shutIn = screen.getByRole('row', { name: /^SI Shut-in/ })
+    const column = screen.getAllByRole('columnheader').findIndex((x) => x.textContent === 'Status-only users may set')
+    expect(column).toBeGreaterThan(-1)
+    expect(within(active).getAllByRole('cell')[column]).toHaveTextContent('Yes')
+    // As in the other yes-or-no columns of this list, a no is left blank.
+    expect(within(shutIn).getAllByRole('cell')[column]).not.toHaveTextContent('Yes')
+
+    await userEvent.click(within(shutIn).getByRole('button', { name: /Edit/ }))
+    expect(within(await screen.findByRole('dialog')).getByLabelText('May be set by someone who can only change status')).not.toBeChecked()
+
+    // Other lists have no such column.
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await userEvent.selectOptions(screen.getByLabelText('List'), 'Routes')
+    await screen.findByRole('row', { name: /Route A/ })
+    expect(screen.queryByRole('columnheader', { name: 'Status-only users may set' })).not.toBeInTheDocument()
   })
 
   it('offers the five new lists', async () => {

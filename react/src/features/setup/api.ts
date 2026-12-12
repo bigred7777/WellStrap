@@ -103,6 +103,8 @@ export interface CompletionStatus extends CodedEntry {
   isProducing: boolean
   includeInAllocation: boolean
   injectionReportingRequired: boolean
+  /** Whether someone who may only change a well's status may put a well in this status. */
+  statusOnlyMaySet: boolean
 }
 
 export interface CompletionClass extends CodedEntry {

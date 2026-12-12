@@ -147,6 +147,7 @@ export function ListsPage() {
               {(isStatus || isClass) && <TableHead>Producing</TableHead>}
               {isStatus && <TableHead>In allocation</TableHead>}
               {isStatus && <TableHead>Injection reporting</TableHead>}
+              {isStatus && <TableHead>Status-only users may set</TableHead>}
               {isClass && <TableHead>Injection</TableHead>}
               <TableHead>State</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -171,6 +172,7 @@ export function ListsPage() {
                 {(isStatus || isClass) && <TableCell>{yesNo(entry.isProducing)}</TableCell>}
                 {isStatus && <TableCell>{yesNo(entry.includeInAllocation)}</TableCell>}
                 {isStatus && <TableCell>{yesNo(entry.injectionReportingRequired)}</TableCell>}
+                {isStatus && <TableCell>{yesNo(entry.statusOnlyMaySet)}</TableCell>}
                 {isClass && <TableCell>{yesNo(entry.isInjection)}</TableCell>}
                 <TableCell>
                   <Badge variant={entry.isActive ? 'success' : 'muted'}>{entry.isActive ? 'Active' : 'Inactive'}</Badge>

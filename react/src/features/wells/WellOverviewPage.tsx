@@ -18,6 +18,7 @@ import {
   type WellOverview,
 } from './api'
 import { AssignmentDialog } from './AssignmentDialog'
+import { ChangeStatusDialog } from './ChangeStatusDialog'
 import { CompletionDialog } from './CompletionDialog'
 import { DeleteWellDialog } from './DeleteWellDialog'
 import { formatApiNumber, formatDate, wellName } from './format'
@@ -67,6 +68,7 @@ type Open =
   | { kind: 'location'; wellbore: Wellbore }
   | { kind: 'completion'; wellboreId: string; completion?: Completion }
   | { kind: 'record'; completion: Completion }
+  | { kind: 'status'; completion: Completion }
   | { kind: 'correct'; completion: Completion; entry: Assignment }
   | { kind: 'delete-well' }
   | { kind: 'delete-wellbore'; wellbore: Wellbore }
@@ -78,6 +80,7 @@ function CompletionCard({
   wellbore,
   completion,
   canEdit,
+  canChangeStatus,
   canDelete,
   onOpen,
 }: {
@@ -85,6 +88,8 @@ function CompletionCard({
   wellbore: Wellbore
   completion: Completion
   canEdit: boolean
+  /** May change the status and nothing else. Someone who may edit has the full dialog instead. */
+  canChangeStatus: boolean
   canDelete: boolean
   onOpen: (open: Open) => void
 }) {
@@ -112,6 +117,11 @@ function CompletionCard({
                 Edit
               </Button>
             </>
+          )}
+          {canChangeStatus && !canEdit && (
+            <Button size="sm" onClick={() => onOpen({ kind: 'status', completion })}>
+              Change status
+            </Button>
           )}
           {canDelete && wellbore.completions.length > 1 && (
             <Button variant="outline" size="sm" onClick={() => onOpen({ kind: 'delete-completion', completion })}>
@@ -219,6 +229,7 @@ export function WellOverviewPage() {
   const navigate = useNavigate()
   const canEdit = usePermission('WellStrap.Wells.Edit')
   const canDelete = usePermission('WellStrap.Wells.Delete')
+  const canChangeStatus = usePermission('WellStrap.Wells.Status')
   // Someone who enters field readings may correct how a wellbore is found, and nothing else about it.
   const canLocate = usePermission('WellStrap.Wells.FieldEntry') && !canEdit
   const [open, setOpen] = useState<Open | null>(null)
@@ -370,6 +381,7 @@ export function WellOverviewPage() {
             wellbore={wellbore}
             completion={completion}
             canEdit={canEdit}
+            canChangeStatus={canChangeStatus}
             canDelete={canDelete}
             onOpen={setOpen}
           />
@@ -398,6 +410,7 @@ export function WellOverviewPage() {
         <CompletionDialog wellId={well.id} wellboreId={open.wellboreId} completion={open.completion} onClose={close} />
       )}
       {open?.kind === 'record' && <AssignmentDialog wellId={well.id} wellName={name} completion={open.completion} mode="record" onClose={close} />}
+      {open?.kind === 'status' && <ChangeStatusDialog wellId={well.id} wellName={name} completion={open.completion} onClose={close} />}
       {open?.kind === 'correct' && (
         <AssignmentDialog wellId={well.id} wellName={name} completion={open.completion} mode="correct" entry={open.entry} onClose={close} />
       )}

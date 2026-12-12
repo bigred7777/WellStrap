@@ -5,6 +5,8 @@ import { server } from '@/test/server'
 export const viewOnly = { grantedPolicies: { 'WellStrap.Wells': true } }
 /** A pumper: sees wells and may enter field readings, and may not edit them. */
 export const fieldEntry = { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Wells.FieldEntry': true } }
+/** A foreman: may change a well's status and may not edit the well. */
+export const statusOnly = { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Wells.Status': true } }
 export const canEdit = { grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Wells.Edit': true } }
 export const canAll = {
   grantedPolicies: { 'WellStrap.Wells': true, 'WellStrap.Wells.Edit': true, 'WellStrap.Wells.Delete': true },

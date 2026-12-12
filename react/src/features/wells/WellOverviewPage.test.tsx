@@ -7,7 +7,7 @@ import { server } from '@/test/server'
 import { terms } from '@/lib/terms'
 import { answerWellDetail, wellDetailWith } from './detail/testData'
 import { wellPath } from './surveys/testData'
-import { answerFormData, canAll, canEdit, completion, entry, fieldEntry, overview, viewOnly, wellbore } from './testData'
+import { answerFormData, canAll, canEdit, completion, entry, fieldEntry, overview, statusOnly, viewOnly, wellbore } from './testData'
 import { WellOverviewPage } from './WellOverviewPage'
 
 function wellReturns(well: object) {
@@ -111,6 +111,40 @@ describe('WellOverviewPage', () => {
     renderWithProviders(<WellOverviewPage />, { ...canAll, ...at })
     expect(await screen.findByRole('button', { name: 'Delete well' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Delete the entry/ })).toHaveLength(2)
+  })
+
+  it('gives someone who may only change status one button, Change status', async () => {
+    wellReturns(overview())
+    const view = renderWithProviders(<WellOverviewPage />, { ...statusOnly, ...at })
+    expect(await screen.findByRole('button', { name: 'Change status' })).toBeInTheDocument()
+    for (const name of ['Edit identification', 'Record a change', 'Add a wellbore', 'Delete well', 'Edit']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    }
+    expect(screen.queryByRole('button', { name: /Correct the entry/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Delete the entry/ })).not.toBeInTheDocument()
+    view.unmount()
+
+    // Someone who may edit wells has the full dialog and no second button, even holding both permissions.
+    wellReturns(overview())
+    const both = { grantedPolicies: { ...canEdit.grantedPolicies, 'WellStrap.Wells.Status': true } }
+    const edit = renderWithProviders(<WellOverviewPage />, { ...both, ...at })
+    expect(await screen.findByRole('button', { name: 'Record a change' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Change status' })).not.toBeInTheDocument()
+    edit.unmount()
+
+    // Field entry alone gives neither.
+    wellReturns(overview())
+    renderWithProviders(<WellOverviewPage />, { ...fieldEntry, ...at })
+    await screen.findByRole('region', { name: 'Identification' })
+    expect(screen.queryByRole('button', { name: 'Change status' })).not.toBeInTheDocument()
+  })
+
+  it('opens the Change status dialog for the completion', async () => {
+    wellReturns(overview())
+    server.use(http.get('*/api/app/lists/statuses', () => HttpResponse.json({ items: [] })))
+    renderWithProviders(<WellOverviewPage />, { ...statusOnly, ...at })
+    await userEvent.click(await screen.findByRole('button', { name: 'Change status' }))
+    expect(await screen.findByRole('dialog', { name: /^Change status · / })).toBeInTheDocument()
   })
 
   it('gives someone who enters field readings a Location button on the wellbore and nothing else to change', async () => {

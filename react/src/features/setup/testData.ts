@@ -43,9 +43,9 @@ export const battery = (n: number, overrides: object = {}) => ({
 })
 
 export const statuses = [
-  { id: 'st-a', code: 'A', name: 'Active', isActive: true, sortOrder: 10, isProducing: true, includeInAllocation: true, injectionReportingRequired: false },
-  { id: 'st-si', code: 'SI', name: 'Shut-in', isActive: true, sortOrder: 20, isProducing: false, includeInAllocation: false, injectionReportingRequired: false },
-  { id: 'st-old', code: 'OLD', name: 'Retired status', isActive: false, sortOrder: 30, isProducing: false, includeInAllocation: false, injectionReportingRequired: false },
+  { id: 'st-a', code: 'A', name: 'Active', isActive: true, sortOrder: 10, isProducing: true, includeInAllocation: true, injectionReportingRequired: false, statusOnlyMaySet: true },
+  { id: 'st-si', code: 'SI', name: 'Shut-in', isActive: true, sortOrder: 20, isProducing: false, includeInAllocation: false, injectionReportingRequired: false, statusOnlyMaySet: false },
+  { id: 'st-old', code: 'OLD', name: 'Retired status', isActive: false, sortOrder: 30, isProducing: false, includeInAllocation: false, injectionReportingRequired: false, statusOnlyMaySet: true },
 ]
 
 export const classes = [
