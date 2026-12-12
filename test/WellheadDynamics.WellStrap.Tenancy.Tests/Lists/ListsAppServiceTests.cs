@@ -107,6 +107,15 @@ public class ListsAppServiceTests : WellsTestBase
             listed.Single(x => x.Id == open.Id).StatusOnlyMaySet.ShouldBeFalse();
             listed.Single(x => x.Code == "A").StatusOnlyMaySet.ShouldBeTrue();
         });
+
+        // Read back from the database in a new unit of work: an unticked status was stored unticked.
+        await InTenantAsync(tenant, async () =>
+        {
+            var stored = (await Lists.GetStatusesAsync()).Items;
+            stored.Single(x => x.Code == "DR").StatusOnlyMaySet.ShouldBeFalse();
+            stored.Single(x => x.Code == "WO").StatusOnlyMaySet.ShouldBeFalse();
+            stored.Single(x => x.Code == "A").StatusOnlyMaySet.ShouldBeTrue();
+        });
     }
 
     [Fact]

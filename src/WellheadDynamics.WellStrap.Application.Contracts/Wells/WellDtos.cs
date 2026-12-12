@@ -164,6 +164,17 @@ public class CompletionFieldsDto
     public string? Comments { get; set; }
 }
 
+/// <summary>A new status for a completion. It carries nothing else, so nothing else can be changed with it.</summary>
+public class ChangeStatusDto
+{
+    public DateOnly EffectiveDate { get; set; }
+
+    public Guid StatusId { get; set; }
+
+    [StringLength(WellConsts.MaxCommentsLength)]
+    public string? Comments { get; set; }
+}
+
 public class SaveAssignmentDto
 {
     [Required]

@@ -224,6 +224,37 @@ public partial class WellsAppService : WellStrapAppService, IWellsAppService
         return await BuildAsync(well);
     }
 
+    /// <summary>
+    /// A new status and nothing else: the row in force on the date is copied and only its status and
+    /// comment are replaced, so the well's battery, route and people are out of the caller's reach.
+    /// The change itself is the full change, with its rules about dates and its effect on allocation.
+    /// </summary>
+    public async Task<WellOverviewDto> ChangeStatusAsync(Guid id, Guid completionId, ChangeStatusDto input)
+    {
+        await CheckAnyAsync(WellStrapPermissions.Wells.Status, WellStrapPermissions.Wells.Edit);
+        var (well, completion) = await GetPairAsync(id, completionId);
+
+        var inForce = completion.Assignments.Where(x => x.EffectiveDate <= input.EffectiveDate).OrderByDescending(x => x.EffectiveDate).FirstOrDefault()
+            ?? throw new BusinessException(WellStrapDomainErrorCodes.Wells.StatusBeforeFirstRecord);
+
+        // Someone who may edit wells may set any status; someone who may only change status, those left open to them.
+        if (!await LazyServiceProvider.GetRequiredService<Volo.Abp.Authorization.Permissions.IPermissionChecker>().IsGrantedAsync(WellStrapPermissions.Wells.Edit))
+        {
+            var status = await _statuses.FindAsync(input.StatusId);
+            if (status is { StatusOnlyMaySet: false })
+            {
+                throw new BusinessException(WellStrapDomainErrorCodes.Wells.StatusNotAllowed).WithData("Status", status.Name);
+            }
+        }
+
+        var batteries = BatteriesOf(completion);
+        await _completionManager.RecordChangeAsync(
+            completion, input.EffectiveDate, inForce.ToValues() with { StatusId = input.StatusId, Comments = input.Comments });
+        await _completions.UpdateAsync(completion, autoSave: true);
+        await Allocation.AssignmentsChangedAsync(completionId, input.EffectiveDate, batteries);
+        return await BuildAsync(well);
+    }
+
     [Authorize(WellStrapPermissions.Wells.Edit)]
     public async Task<WellOverviewDto> CorrectAssignmentAsync(
         Guid id, Guid completionId, Guid assignmentId, SaveAssignmentDto input)
