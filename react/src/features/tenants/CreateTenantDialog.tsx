@@ -5,6 +5,8 @@ import { ErrorMessage } from '@/components/ui/error-message'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
+import { useTimeZoneChoices } from '@/features/setup/timeZone'
+import { ZoneField } from '@/features/setup/ZoneField'
 import { TenantTier, tierLabel, useCreateTenant } from './api'
 import { ConnectionTest } from './ConnectionTest'
 
@@ -13,11 +15,14 @@ interface Props {
   onOpenChange: (open: boolean) => void
 }
 
-const emptyForm = { name: '', tier: TenantTier.Shared as TenantTier, email: '', password: '', connectionString: '' }
+const emptyForm = { name: '', tier: TenantTier.Shared as TenantTier, email: '', password: '', connectionString: '', timeZone: '' }
 
 export function CreateTenantDialog({ open, onOpenChange }: Props) {
   const [form, setForm] = useState(emptyForm)
   const create = useCreateTenant()
+  const zones = useTimeZoneChoices()
+  // Until one is chosen the field stands on the server's zone.
+  const timeZone = form.timeZone || zones.data?.server || ''
   const isDedicated = form.tier === TenantTier.Dedicated
 
   function close() {
@@ -35,6 +40,7 @@ export function CreateTenantDialog({ open, onOpenChange }: Props) {
         adminEmailAddress: form.email.trim(),
         adminPassword: form.password,
         connectionString: isDedicated ? form.connectionString.trim() : null,
+        timeZone,
       },
       { onSuccess: close },
     )
@@ -99,6 +105,14 @@ export function CreateTenantDialog({ open, onOpenChange }: Props) {
             </div>
           )}
 
+          <ZoneField
+            id="tenant-time-zone"
+            value={timeZone}
+            onChange={(zone) => setForm({ ...form, timeZone: zone })}
+            choices={zones.data}
+            hint="This zone's clock decides what counts as today and now for everyone in the tenant. It can be changed later in Setup."
+          />
+
           <div>
             <Label htmlFor="tenant-admin-email">Administrator email</Label>
             <Input
@@ -130,7 +144,7 @@ export function CreateTenantDialog({ open, onOpenChange }: Props) {
             <Button variant="outline" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" disabled={create.isPending || !zones.data}>
               {create.isPending ? 'Creating…' : 'Create tenant'}
             </Button>
           </DialogFooter>

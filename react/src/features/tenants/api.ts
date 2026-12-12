@@ -25,6 +25,11 @@ export interface Tenant {
   isActive: boolean
   /** A dedicated tenant's connection string with its password hidden. Empty for shared tenants. */
   maskedConnectionString: string
+  /** The tenant's zone by IANA name; null when it has set none and runs on the server's. */
+  timeZone?: string | null
+  /** "Central (Chicago)" for a usual zone, otherwise the name. */
+  timeZoneDisplay?: string | null
+  serverTimeZone?: string
 }
 
 export interface CreateTenantInput {
@@ -33,6 +38,7 @@ export interface CreateTenantInput {
   adminEmailAddress: string
   adminPassword: string
   connectionString: string | null
+  timeZone: string
 }
 
 export interface ConnectionTestResult {

@@ -9,8 +9,8 @@ import { TenantsPage } from './TenantsPage'
 const view = { grantedPolicies: { 'WellStrap.Tenants': true } }
 const manage = { grantedPolicies: { 'WellStrap.Tenants': true, 'WellStrap.Tenants.Manage': true } }
 
-const acme = { id: '1', name: 'acme', tier: 1, isActive: true, maskedConnectionString: 'Server=db1;Password=****' }
-const beta = { id: '2', name: 'beta', tier: 0, isActive: false, maskedConnectionString: '' }
+const acme = { id: '1', name: 'acme', tier: 1, isActive: true, maskedConnectionString: 'Server=db1;Password=****', timeZone: 'America/Denver', timeZoneDisplay: 'Mountain (Denver)', serverTimeZone: 'UTC' }
+const beta = { id: '2', name: 'beta', tier: 0, isActive: false, maskedConnectionString: '', timeZone: null, timeZoneDisplay: null, serverTimeZone: 'UTC' }
 
 function listReturns(...items: object[]) {
   server.use(http.get('*/api/app/tenant-admin', () => HttpResponse.json({ items })))
@@ -29,6 +29,15 @@ describe('TenantsPage', () => {
     const betaRow = screen.getByRole('row', { name: /beta/ })
     expect(within(betaRow).getByText('Shared')).toBeInTheDocument()
     expect(within(betaRow).getByText('Inactive')).toBeInTheDocument()
+  })
+
+  it('shows each tenant\'s time zone, and says when one has none', async () => {
+    listReturns(acme, beta)
+    renderWithProviders(<TenantsPage />, view)
+
+    expect(within(await screen.findByRole('row', { name: /acme/ })).getByText('Mountain (Denver)')).toBeInTheDocument()
+    expect(within(screen.getByRole('row', { name: /beta/ })).getByText("Not set: the server's, UTC")).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Time zone' })).toBeInTheDocument()
   })
 
   it('says so when there are no tenants yet', async () => {

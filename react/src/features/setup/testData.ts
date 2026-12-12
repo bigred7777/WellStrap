@@ -131,3 +131,27 @@ export function answerLists() {
 export function refusal(code: string, message: string) {
   return HttpResponse.json({ error: { code, message } }, { status: 403 })
 }
+
+export const zoneChoices = {
+  usual: [
+    { name: 'America/New_York', display: 'Eastern (New York)' },
+    { name: 'America/Chicago', display: 'Central (Chicago)' },
+    { name: 'America/Denver', display: 'Mountain (Denver)' },
+    { name: 'America/Phoenix', display: 'Mountain, no daylight saving (Phoenix)' },
+    { name: 'America/Los_Angeles', display: 'Pacific (Los Angeles)' },
+    { name: 'America/Anchorage', display: 'Alaska (Anchorage)' },
+    { name: 'Pacific/Honolulu', display: 'Hawaii (Honolulu)' },
+  ],
+  all: ['America/Chicago', 'America/Denver', 'America/Edmonton', 'America/Halifax', 'America/New_York', 'Pacific/Auckland', 'UTC'],
+  server: 'America/Chicago',
+}
+
+export const timeZone = (overrides: object = {}) => ({
+  zone: 'America/Chicago',
+  display: 'Central (Chicago)',
+  isSet: true,
+  now: '2026-12-11T21:12:00',
+  today: '2026-12-11',
+  shortName: 'CST',
+  ...overrides,
+})
