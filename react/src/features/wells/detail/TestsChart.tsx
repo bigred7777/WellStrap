@@ -24,7 +24,7 @@ export function rangeStart(range: YearsRange): string | null {
 }
 
 /** A choice of completion for a graph that draws one at a time. Nothing when the well has one. */
-export function CompletionChoice({ id, completions, value, onChange }: { id: string; completions: { completionId: string; name: string }[]; value: string; onChange(value: string): void }) {
+export function CompletionChoice({ id, completions, value, onChange }: { id: string; completions: { id: string; label: string }[]; value: string; onChange(value: string): void }) {
   if (completions.length < 2) {
     return null
   }
@@ -34,8 +34,8 @@ export function CompletionChoice({ id, completions, value, onChange }: { id: str
       Completion
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900">
         {completions.map((x) => (
-          <option key={x.completionId} value={x.completionId}>
-            {completionPart(x.name)}
+          <option key={x.id} value={x.id}>
+            {x.label}
           </option>
         ))}
       </select>
@@ -76,9 +76,14 @@ export function TestsChart({ completions, tests }: { completions: EntryCompletio
       title="Tests over time"
       actions={
         <>
-          <CompletionChoice id="tests-chart-completion" completions={tested} value={completionId} onChange={setPicked} />
-          <Choice label="Range" value={range} onChange={setRange} options={yearsRangeOptions} />
-          <Choice
+          <CompletionChoice
+            id="tests-chart-completion"
+            completions={tested.map((x) => ({ id: x.completionId, label: completionPart(x.name) }))}
+            value={completionId}
+            onChange={setPicked}
+          />
+          <Choice<YearsRange> label="Range" value={range} onChange={setRange} options={yearsRangeOptions} />
+          <Choice<'linear' | 'log'>
             label="Scale"
             value={scale}
             onChange={setScale}

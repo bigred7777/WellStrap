@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { canAll, canEdit, fieldEntry, viewOnly } from '../testData'
 import { todayIso } from '../format'
@@ -23,12 +23,26 @@ describe('FluidLevelsTab', () => {
     answerWellDetail()
     renderWithProviders(<FluidLevelsTab />, { ...viewOnly, ...at })
 
-    const rows = await screen.findAllByRole('row')
+    const rows = within(await screen.findByRole('region', { name: 'Completion 1 · San Andres' })).getAllByRole('row')
     expect(within(rows[0]).getAllByRole('columnheader').map((x) => x.textContent)).toEqual([
       'Date', 'Depth to fluid (ft)', 'Kind', 'Stable', 'Comments',
     ])
     expect(cells(rows[1])).toEqual(['Oct 1, 2026', '6,200', 'Producing', 'Yes', ''])
     expect(cells(rows[2])).toEqual(['Sep 15, 2025', '6,050', 'Static', 'No', 'After a 48 hour shut-in.'])
+  })
+
+  it('has the levels as a graph above the records', async () => {
+    // The graph reaches back three years from today.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-08T15:00:00Z'))
+    answerWellDetail()
+    renderWithProviders(<FluidLevelsTab />, { ...viewOnly, ...at })
+
+    const records = await screen.findByRole('region', { name: 'Completion 1 · San Andres' })
+    const graph = screen.getByRole('region', { name: 'Fluid level over time' })
+    expect(within(graph).getByRole('img', { name: /^Fluid level over time, Sep 15, 2025 to Oct 1, 2026/ })).toBeInTheDocument()
+    expect(graph.compareDocumentPosition(records) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    vi.useRealTimers()
   })
 
   it('lists levels newest first per completion', async () => {
@@ -100,8 +114,9 @@ describe('FluidLevelsTab', () => {
   it('hides actions without the edit permission', async () => {
     answerWellDetail()
     renderWithProviders(<FluidLevelsTab />, { ...viewOnly, ...at })
-    await screen.findAllByRole('row')
-    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    const records = await screen.findByRole('region', { name: 'Completion 1 · San Andres' })
+    // The graph's choices are not actions on the records.
+    expect(within(records).queryAllByRole('button')).toHaveLength(0)
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument()
   })
 
