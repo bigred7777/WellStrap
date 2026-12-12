@@ -119,4 +119,43 @@ public class ScopeIsProportionalTests : AccessTestBase
             (await RowsRead.Count(async () => (await Scope.VisibleWellIdsAsync(Limited()))!.ShouldBeEmpty())).ShouldBe(0);
         });
     }
+
+    /// <summary>
+    /// A measurement more than a test. A user who sees nearly the whole tenant still gets a list of
+    /// every well id they see, and each query that uses it is handed that list. The figures are
+    /// written to the test's output folder and recorded in the stage 18 design; the bounds only stop
+    /// the cost from growing unnoticed.
+    /// </summary>
+    [Fact]
+    public async Task A_user_who_sees_most_of_the_tenant()
+    {
+        var tenant = await NewTenantAsync("big-most");
+        await InTenantAsync(tenant, async () =>
+        {
+            var big = await GrowAsync();
+            var user = Guid.NewGuid();
+            await LimitAsync(user, (AccessKind.Lease, big.B.Lease2Id));
+            var seen = Wells - OnLease + 1;
+            var lines = new List<string>();
+
+            async Task MeasureAsync(string what, Func<Task> work, long atMost)
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var read = await RowsRead.Count(() => AsUserAsync(user, work));
+                lines.Add($"{what}: {read:N0} reads, {clock.ElapsedMilliseconds:N0} ms");
+                read.ShouldBeLessThanOrEqualTo(atMost, what);
+            }
+
+            await MeasureAsync("scope alone", async () => (await Scope.VisibleWellIdsAsync())!.Count.ShouldBe(seen), seen + 50);
+            await MeasureAsync("scope again", async () => (await Scope.VisibleWellIdsAsync())!.Count.ShouldBe(seen), 0);
+            await MeasureAsync(
+                "well list, first page",
+                async () => (await GetRequiredService<IWellsAppService>().GetListAsync(new WellListInput())).TotalCount.ShouldBe(seen),
+                2_000);
+            // The well list report was measured once the same way (60,104 reads, 145 seconds on this test
+            // database) and is left out here: it would add two and a half minutes to every run.
+
+            await System.IO.File.WriteAllLinesAsync(System.IO.Path.Combine(AppContext.BaseDirectory, "stage-18-measure.txt"), lines);
+        });
+    }
 }

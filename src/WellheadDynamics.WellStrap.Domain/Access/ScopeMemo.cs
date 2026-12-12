@@ -57,6 +57,9 @@ public sealed class ScopeMemo
         return entry;
     }
 
+    /// <summary>Whether the unit of work has kept anything.</summary>
+    public static bool Has(IUnitOfWork? unitOfWork) => unitOfWork != null && unitOfWork.Items.ContainsKey(Key);
+
     /// <summary>Drops everything kept in the unit of work.</summary>
     public static void Forget(IUnitOfWork? unitOfWork) => unitOfWork?.Items.Remove(Key);
 }

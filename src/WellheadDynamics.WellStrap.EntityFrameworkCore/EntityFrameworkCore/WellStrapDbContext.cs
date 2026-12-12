@@ -169,10 +169,17 @@ public class WellStrapDbContext :
 
     private void ForgetScopeIfItChanges()
     {
+        // Nothing kept, nothing to drop: seeding and most saves stop here.
+        var unitOfWork = UnitOfWorkManager?.Current;
+        if (!ScopeMemo.Has(unitOfWork))
+        {
+            return;
+        }
+
         if (ChangeTracker.Entries().Any(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
                 && ScopeMemo.DependsOn.Contains(x.Metadata.ClrType)))
         {
-            ScopeMemo.Forget(UnitOfWorkManager?.Current);
+            ScopeMemo.Forget(unitOfWork);
         }
     }
 

@@ -1,6 +1,6 @@
 # WellStrap stage 18: faster access checks for limited users
 
-Date: 2026-12-12. Status: design, for approval.
+Date: 2026-12-12. Status: built; see section 11.
 
 ## 1. Intent
 
@@ -130,3 +130,65 @@ what it finds in "As built" and in the parent design's open items.
 
 No new step. Step 15 (limiting a user) already exercises this and must
 read exactly as before.
+
+## 11. As built
+
+Built as designed, with these differences and additions.
+
+- **The query.** The rows in force today are picked out by the database
+  (a row dated today or earlier with no later such row for the same
+  completion) and filtered by what the user is assigned in the same
+  question. Wells through a lease, wells through an assignment, a user's
+  own batteries and the batteries fed by seen wells are four small
+  questions. A limited user with nothing assigned asks none.
+- **What it reads.** On a generated tenant of 30,000 wells and 90,000
+  history rows, a user with one route of 40 wells went from 240,022 reads
+  to under 400, and a user with one lease of 25 wells to under 250. A test
+  holds both.
+- **Once per request.** The current user's selection and reach are kept in
+  the unit of work. The database context empties what is kept just before
+  it saves a change to a user's access or assignments, a well, a lease, a
+  battery, a completion or a completion's history. Each ask is handed its
+  own copy of the sets. A selection handed in (an administrator previewing
+  someone's access) is never kept.
+- **A separate unit of work.** A save made in its own, separate unit of
+  work does not empty the outer one's memo.
+- **Leases.** The leases a user may pick from are still found from the
+  wells they see; that was already proportional.
+- **No index was added.** The database still scans the history table to
+  answer; only the matching rows leave it. Indexes on the history's route,
+  battery, foreman and superintendent are the next step if a tenant's
+  history grows large enough to notice. That would be a migration.
+- **Proof of sameness.** The earlier method is kept in the test project as
+  `ReferenceReach`. The scope equals it for eighteen selections on a
+  hand-built tenant on both tiers, at three different "todays", and for
+  each kind alone and twenty-four mixtures on the demo tenant.
+- **Counting.** `RowsRead.Count` counts the reads a piece of a test makes
+  (rows, plus one per command for finding the end).
+
+### Measured: a user who sees most of a large tenant
+
+The non-goal in section 2 was measured, on the test database (SQLite), for
+a user limited to a lease holding 29,976 of 30,001 wells.
+
+| | Reads | Time |
+|---|---|---|
+| The scope itself | 29,994 | 0.6 s |
+| The scope, asked again in the request | 0 | under 0.01 s |
+| The well list, first page | 56 | 9.2 s |
+| The well list report | 60,104 | 145 s |
+
+The scope is no longer the cost. The cost is the list of 29,976 well ids
+handed into each query that follows: the test database checks every row
+against that list one id at a time. SQL Server is expected to handle such
+a list far better, but that has not been measured. A limited user normally
+sees a small part of a tenant, where the list is short; a user limited to
+nearly everything is the bad case. The remedy is to hand queries the
+user's limits themselves (a filter the database applies) and not a list of
+ids, which touches about a hundred call sites and is a stage of its own.
+
+### Also found
+
+Opening a table reads the tenant's own profile row from the host database
+each time, several times in one request. It is one row by its key, but it
+is not kept. It predates this stage and was left alone.
