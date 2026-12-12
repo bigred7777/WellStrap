@@ -30,7 +30,7 @@ public static class ReportWorkbook
 
         Text(sheet.Cell(1, 1), result.Info.Title).Style.Font.SetBold().Font.SetFontSize(14);
         Text(sheet.Cell(2, 1), string.Join(" · ", new[] { tenantName, result.FiltersText }.Where(x => !x.IsNullOrWhiteSpace())));
-        Text(sheet.Cell(3, 1), $"Run {result.RanAt.ToString("MMM d, yyyy h:mm tt", Plain)}{(userName.IsNullOrWhiteSpace() ? "" : $" by {userName}")}");
+        Text(sheet.Cell(3, 1), $"Run {result.RanAtText}{(userName.IsNullOrWhiteSpace() ? "" : $" by {userName}")}");
         if (result.CutOff)
         {
             Text(sheet.Cell(4, 1), $"Only the first {result.ShownCount.ToString("#,##0", Plain)} of {result.RowCount.ToString("#,##0", Plain)} rows are in this workbook.")

@@ -12,6 +12,15 @@ public class TenantAdminDto
 
     /// <summary>The dedicated tenant's connection string with its password hidden. Empty for shared tenants.</summary>
     public string MaskedConnectionString { get; set; } = "";
+
+    /// <summary>The tenant's time zone by IANA name; null when it has set none and runs on the server's.</summary>
+    public string? TimeZone { get; set; }
+
+    /// <summary>"Central (Chicago)" for a usual zone, otherwise the name; null with <see cref="TimeZone"/>.</summary>
+    public string? TimeZoneDisplay { get; set; }
+
+    /// <summary>The server's zone, which a tenant with none set runs on.</summary>
+    public string ServerTimeZone { get; set; } = "";
 }
 
 public class CreateTenantDto
@@ -36,6 +45,10 @@ public class CreateTenantDto
 
     [StringLength(1024)]
     public string? ConnectionString { get; set; }
+
+    /// <summary>The tenant's time zone by IANA name. Left out, the tenant runs on the server's until one is set.</summary>
+    [StringLength(64)]
+    public string? TimeZone { get; set; }
 }
 
 public class TestConnectionDto

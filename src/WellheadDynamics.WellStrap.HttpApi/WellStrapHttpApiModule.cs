@@ -7,6 +7,8 @@ using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement.HttpApi;
 using Volo.Abp.Localization;
+using Volo.Abp.AspNetCore.Mvc.ApplicationConfigurations;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap;
 
@@ -22,6 +24,11 @@ public class WellStrapHttpApiModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        Configure<AbpApplicationConfigurationOptions>(options =>
+        {
+            options.Contributors.Add(new TimeZoneConfigurationContributor());
+        });
+
         ConfigureLocalization();
     }
 

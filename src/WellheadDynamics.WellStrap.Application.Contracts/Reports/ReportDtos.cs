@@ -194,7 +194,14 @@ public class ReportSheetDto
 public class ReportResultDto
 {
     public ReportInfoDto Info { get; set; } = null!;
+    /// <summary>The moment the report ran, in UTC.</summary>
     public DateTime RanAt { get; set; }
+
+    /// <summary>That moment in the tenant's zone, in words: "Dec 11, 2026 9:12 PM CST".</summary>
+    public string RanAtText { get; set; } = "";
+
+    /// <summary>The tenant's zone by IANA name.</summary>
+    public string Zone { get; set; } = "";
 
     /// <summary>The dates the report asked for under the choices made, and the days it covered; null when it takes no dates.</summary>
     public ReportDates Dates { get; set; }

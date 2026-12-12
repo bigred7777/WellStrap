@@ -327,4 +327,10 @@ public static class WellStrapDomainErrorCodes
         public const string UnknownReference = "WellStrap:WellEvents:UnknownReference";
         public const string InactiveReference = "WellStrap:WellEvents:InactiveReference";
     }
+
+    public static class TimeZone
+    {
+        public const string Unknown = "WellStrap:TimeZone:Unknown";
+        public const string HostHasNone = "WellStrap:TimeZone:HostHasNone";
+    }
 }

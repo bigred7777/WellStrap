@@ -87,9 +87,12 @@ public class ReportRunner : ITransientDependency
     public async Task<ReportResultDto> RunAsync(RunReportDto input, int cap)
     {
         var run = await RowsAsync(input);
+        var moment = await _tenantClock.NowAsync();
         var result = new ReportResultDto
         {
-            Info = Describe(run.Report), RanAt = _tenantClock.Now.Utc, FiltersText = run.FiltersText, Dates = run.Dates,
+            Info = Describe(run.Report), RanAt = moment.Utc, Zone = moment.ZoneName,
+            RanAtText = $"{moment.Now.ToString("MMM d, yyyy h:mm tt", System.Globalization.CultureInfo.InvariantCulture)} {moment.ShortName}",
+            FiltersText = run.FiltersText, Dates = run.Dates,
             From = run.Dates == ReportDates.None ? null : run.From, To = run.Dates == ReportDates.None ? null : run.To,
             Sheet = run.Sheet, Notes = run.Notes?.ToList() ?? new List<string>()
         };
