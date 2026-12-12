@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Changing a well's status</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 19, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <div class="bar"><div><h1>Mesa Verde Unit # 5</h1><p class="sub">Overview</p></div></div>
+  <p class="sec" style="margin-top:0">Someone who holds "Change well status" and not "Edit wells"</p>
+  <div class="card"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">Completion 1 · Status and assignment</h2><span><button class="btn small">Change status</button></span></div>
+<div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Status</span><span><span class="badge done">Active</span> since Mar 2, 2024</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Class</span><span>Oil</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Lift type</span><span>Rod pump</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Battery</span><span>Mesa Verde Central</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Route</span><span>North Loop</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Foreman</span><span>Dana Ortiz</span></div></div>
+  <p class="caption">One button, Change status. The history below it is shown as before, with no Correct or Delete on its rows.</p>
+  <p class="sec">Someone who holds "Edit wells"</p>
+  <div class="card"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">Completion 1 · Status and assignment</h2><span><button class="btn small">Record a change</button></span></div>
+<div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Status</span><span><span class="badge done">Active</span> since Mar 2, 2024</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Class</span><span>Oil</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Lift type</span><span>Rod pump</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Battery</span><span>Mesa Verde Central</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Route</span><span>North Loop</span></div><div style="display:grid;grid-template-columns:150px 1fr;font-size:13px;padding:3px 0"><span class="muted">Foreman</span><span>Dana Ortiz</span></div></div>
+  <p class="caption">Unchanged: the full dialog, which can move the well to another battery, route or foreman as well. They see no second button.</p>
+  <p class="sec">The dialog</p>
+  <div class="dialogs">
+   <div class="dialog"><h3>Change status · Mesa Verde Unit # 5</h3><p class="desc">The well keeps its battery, route and people. Only its status changes, from the date you give.</p>
+    <div class="field "><label class="req">From</label><input value="12/12/2026" placeholder=""></div><div class="field "><label class="req">Status</label><select><option>Shut in</option></select><div class=hint>Offered: Active, Shut in, Temporarily abandoned.</div></div>
+    <div class="field"><label>Comments</label><textarea rows="2">Waiting on a pulling unit.</textarea></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Change status</button></div></div>
+   <div class="dialog"><h3>Change status · Mesa Verde Unit # 5</h3><p class="desc">The well keeps its battery, route and people. Only its status changes, from the date you give.</p>
+    <div class="alert">A change must be dated after the one in force, which is dated Dec 10, 2026.</div>
+    <div class="field "><label class="req">From</label><input value="12/01/2026" placeholder=""></div><div class="field "><label class="req">Status</label><select><option>Shut in</option></select></div>
+    <div class="field"><label>Comments</label><textarea rows="2"></textarea></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Change status</button></div></div>
+  </div>
+  <p class="caption">Left: the three fields. The list offers only the statuses ticked in Setup, so "Plugged and abandoned" and "Drilling" are not there. Right: a refusal reads as it does in the full dialog; the rules about dates are the same.</p>
+  <div class="alert" style="max-width:560px">"Plugged and abandoned" cannot be set with the Change well status permission.</div>
+  <p class="caption">What the server answers if a status that is not ticked is sent anyway. A well that is already in such a status can still be moved out of it to one that is ticked.</p>
+
+</main></body></html>

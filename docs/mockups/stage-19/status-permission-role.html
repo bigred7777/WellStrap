@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: The Change well status permission</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 19, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a> <a href="#">Users</a> <a class="on" href="#">Roles</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+<style>.tick{color:#047857;font-weight:700}.none{color:#cbd5e1}td.c,th.c{text-align:center}.new{background:#ecfdf5}.perm{font-size:13px;line-height:1.9}.perm label{display:block;font-weight:400}.perm .child{margin-left:22px}.perm input{width:auto;margin-right:6px}.hl{background:#fef9c3;border-radius:4px;padding:0 4px}</style>
+
+  <div class="bar"><h1>Roles</h1><button class="btn primary" style="margin-left:auto">New role</button></div>
+  <div class="card" style="padding:8px 12px"><table>
+   <thead><tr><th>Role</th><th class="c">View wells</th><th class="c">Field entry</th><th class="c">Change status</th><th class="c">Edit wells</th><th class="c">Delete wells</th><th class="c">View gauging</th><th class="c">Enter</th><th class="c">Close periods</th><th class="c">Production</th></tr></thead><tbody>
+   <tr><td><b>admin</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td></tr><tr><td><b>Pumper</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c tick">✓</td></tr><tr class="new"><td><b>Foreman</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c tick">✓</td></tr><tr><td><b>Engineer</b></td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td></tr><tr><td><b>Production clerk</b></td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td><td class="c tick">✓</td></tr><tr><td><b>Read only</b></td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td><td class="c none">–</td><td class="c none">–</td><td class="c tick">✓</td></tr></tbody></table></div>
+  <p class="caption">The real Roles page lists names only; the columns are drawn here to show what each role holds. Foreman is a new starter role: a pumper's permissions and Change status. A new organization gets it; an existing one gains it once if the name is free, as with the other starter roles. Roles that already exist are not changed.</p>
+  <div class="dialogs" style="margin-top:24px">
+   <div class="dialog"><h3>Permissions · Foreman</h3>
+    <div class="perm">
+     <label><input type="checkbox" checked>Wells</label>
+     <label class="child"><input type="checkbox" checked>Enter field readings on wells</label>
+     <label class="child"><span class="hl"><input type="checkbox" checked>Change well status</span></label>
+     <label class="child"><input type="checkbox">Edit wells</label>
+     <label class="child"><input type="checkbox">Delete wells</label>
+     <label><input type="checkbox" checked>Gauging</label>
+     <label class="child"><input type="checkbox" checked>Enter gauges, readings and run tickets</label>
+     <label class="child"><input type="checkbox">Close periods and change closed days</label>
+     <label><input type="checkbox" checked>Production and allocation</label>
+     <label><input type="checkbox" checked>Reports</label>
+    </div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Save</button></div></div>
+   <div></div>
+  </div>
+  <p class="caption">The new permission sits under Wells, between field entry and Edit wells. "Edit wells" still covers everything it covers today, status included.</p>
+
+</main></body></html>

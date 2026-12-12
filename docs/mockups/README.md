@@ -24,6 +24,7 @@ picture of each in the stage's `images/` folder.
 - [Stage 15: the screens that had none](stage-15/README.md), with a table of every screen and where its mockup is
 - [Stage 16: graphs](stage-16/README.md)
 - [Stage 17: time zones](stage-17/README.md)
+- [Stage 19: changing well status only](stage-19/README.md) (stage 18 changed no screen)
 
 The mockups for stages 1A to 2B were drawn after those stages were built,
 from the built screens, as were the stage 15 ones; the rest were drawn before building.
