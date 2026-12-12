@@ -72,7 +72,12 @@ public class WellStrapTenancyTestModule : AbpModule
         });
         Configure<AbpDbContextOptions>(options =>
         {
-            options.Configure(c => c.UseSqlite());
+            options.Configure(c =>
+            {
+                c.UseSqlite();
+                // Lets a test count the rows a piece of work reads; it counts nothing unless a test asks.
+                c.DbContextOptions.AddInterceptors(new RowsRead());
+            });
         });
 
         // The host tables must exist before WellStrapTestBaseModule seeds on startup.

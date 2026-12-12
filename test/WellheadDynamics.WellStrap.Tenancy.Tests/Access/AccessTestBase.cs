@@ -1,4 +1,5 @@
 using System;
+using Shouldly;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -58,4 +59,27 @@ public abstract class AccessTestBase : ProductionTestBase
         await call();
         return true;
     });
+
+    /// <summary>The selection reaches the same wells and batteries by the product's method as by the plain one.</summary>
+    protected async Task ShouldMatchReferenceAsync(AccessSelection selection, string because)
+    {
+        var today = GetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>().Today;
+        var (wells, batteries, _) = await ReferenceReach.ReachAsync(ServiceProvider, selection, today);
+        ((await Scope.VisibleWellIdsAsync(selection)) ?? throw new InvalidOperationException("limited")).OrderBy(x => x)
+            .ShouldBe(wells.OrderBy(x => x), because + ": wells");
+        ((await Scope.VisibleBatteryIdsAsync(selection)) ?? throw new InvalidOperationException("limited")).OrderBy(x => x)
+            .ShouldBe(batteries.OrderBy(x => x), because + ": batteries");
+    }
+
+    /// <summary>A limited user's leases are the same by the product's method as by the plain one.</summary>
+    protected async Task LeasesShouldMatchReferenceAsync(Guid userId, string because)
+    {
+        var today = GetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>().Today;
+        var selection = await Scope.OfUserAsync(userId);
+        var (_, _, leases) = await ReferenceReach.ReachAsync(ServiceProvider, selection, today);
+        ((await AsUserAsync(userId, () => Scope.VisibleLeaseIdsAsync())) ?? throw new InvalidOperationException("limited")).OrderBy(x => x)
+            .ShouldBe(leases.OrderBy(x => x), because + ": leases");
+    }
+
+    protected static AccessSelection Limited(params (AccessKind Kind, Guid Id)[] assigned) => new(true, AccessScope.Group(assigned));
 }
