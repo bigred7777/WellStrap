@@ -145,6 +145,7 @@ Each stage ends with working, testable software. Each gets its own plan.
 | **14 Pumping units** | The pumping unit and motor standing over a completion, dated, with the earlier ones kept; dated inspections with twelve graded parts; an expected speed and a due date worked out, never stored; a Pumping unit tab on the well and three reports. Detailed in `2026-12-11-wellstrap-stage-14-pumping-units-design.md` |
 | **15 Test harness** | No product change. The test that failed about once a full run (a save lost on the shared SQLite test files) is fixed, and the demo load is run once and shared. Recorded in `2026-12-11-wellstrap-stage-15-seeding-failure.md` |
 | **16 Graphs** | A well's production history by day or month on a linear or log scale with its target, its tests and its fluid level over time, and a battery's month, all from one set of SVG chart parts that print and carry their figures as a table. Detailed in `2026-12-11-wellstrap-stage-16-graphs-design.md` |
+| **17 Time zones** | One time zone per tenant, chosen when the tenant is created and changed in Setup. Today, now and hours down are the tenant's, through clock changes; the browser works from the tenant's zone, not the device's; system stamps are kept in UTC and shown in the tenant's zone. Nothing stored is rewritten. | Detailed in `2026-12-12-wellstrap-stage-17-time-zones-design.md` |
 
 ## 7. Stage 1A requirements
 
@@ -333,6 +334,8 @@ provides.
 - Not built: run time (cycle timers), a lease's
   "maximum days down" limit, and downtime for batteries, compressors or
   surface pumps.
-- Event times carry no time zone and are compared with the server's clock.
-  A tenant whose people are in another zone than the server needs that
-  settled before it matters.
+- Stage 17 is built: each tenant has one time zone, and today, now and
+  hours down are worked out in it. Event times are still stored as typed,
+  with no zone of their own, and are read in the tenant's. Left out: a
+  zone per user, lease or well, and showing a time in the reader's own
+  zone.

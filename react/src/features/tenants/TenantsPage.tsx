@@ -56,7 +56,7 @@ export function TenantsPage() {
                     {tierLabel[tenant.tier]}
                   </Badge>
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   {tenant.timeZone ? (
                     (tenant.timeZoneDisplay ?? tenant.timeZone)
                   ) : (

@@ -232,3 +232,54 @@ A step in `docs/operations/first-run.md`: create a tenant in another zone
 than the server's, see its today on the gauging page late in the evening,
 mark a well down and read its hours, change the zone in Setup and see that
 the event's time did not move.
+
+## 15. As built
+
+Built as designed, with these differences and additions.
+
+- **One reader of the clock.** `TenantClock` is the only code that reads
+  the clock; a test scans the source and fails on any other read. It
+  answers "now" and "today" for the current tenant, and the server's for
+  the host side.
+- **The zone is remembered for a minute.** A server keeps each tenant's
+  zone in memory for one minute. The server that saves a change forgets it
+  at once; another server can go on using the old zone for up to a minute.
+- **A tenant with no zone** uses the server's. ABP's own default for the
+  setting ("UTC") is not read, so "not set" can be told from "set to UTC".
+- **The setting** is ABP's own time zone setting, held per tenant. No table
+  and no migration were added.
+- **The repeated hour.** A time in the hour the clocks repeat in autumn is
+  read as the first of the two. A time in the hour skipped in spring is
+  read as if the clocks had not yet moved.
+- **Back on.** A back-on time is refused when the real hours since the well
+  went down are zero or less, which the clock times alone cannot show on
+  the night the clocks go back.
+- **Too far ahead.** The refusal names the tenant's time and zone: "That
+  time has not come yet. It is 9:12 PM CST."
+- **The downtime report** takes its "% of range down" from the real hours
+  in the range, so a range across a clock change is not out by an hour.
+- **Reports.** The result carries the run moment in UTC and as text in the
+  tenant's zone ("Dec 11, 2026 9:12 PM CST"). The screen, the printed
+  header and the Excel file show the text. The wording stays "Run", not
+  the mockup's "Ran".
+- **The browser** learns the zone from the application configuration
+  (`extraProperties.timeZone`) and works out today, this month and now in
+  it. With no zone, or a name the browser does not know, it uses the
+  device's clock as before. This also ends the old fault where "this
+  month" was the UTC month.
+- **Under a time field** the zone is the field's own help line ("Central
+  time (Chicago)"), tied to the field for screen readers. The drilling
+  day's start time says it at the end of its help.
+- **Choosing a zone.** "Other…" lands on the first zone that is not one of
+  the seven. The tenant dialog cannot be saved until the list of zones has
+  loaded.
+- **The tenant list** also carries the server's zone, to say what a tenant
+  with none set is running on.
+- **Existing tenants** are not given a zone by an upgrade: they show as not
+  set and use the server's, which is what they used before. The Setup page
+  offers **Set the time zone**.
+- **Tests stop the clock** with `TestClock.At(utc)` and set a tenant's zone
+  with `SetZoneAsync`.
+
+Not built: a zone per user, lease or well; converting dates already
+entered; showing a time in the reader's own zone beside the tenant's.

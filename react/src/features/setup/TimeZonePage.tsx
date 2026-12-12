@@ -23,12 +23,12 @@ export function TimeZonePage() {
       <ErrorMessage error={zone.error} />
       {zone.data && (
         <div className="mt-6 max-w-xl rounded-xl border border-slate-200 bg-white p-5">
-          <dl className="grid grid-cols-[11rem_1fr] gap-y-2 text-sm">
+          <dl className="grid grid-cols-1 gap-y-1 text-sm sm:grid-cols-[11rem_1fr] sm:gap-y-2 [&>dd]:mb-2 sm:[&>dd]:mb-0">
             <dt className="font-medium text-slate-600">Time zone</dt>
             <dd>
               {zone.data.display}
               {!zone.data.isSet && (
-                <Badge className="ml-2 bg-amber-100 text-amber-900">
+                <Badge className="ml-2 bg-amber-100 whitespace-nowrap text-amber-900">
                   not set: using the server's
                 </Badge>
               )}
