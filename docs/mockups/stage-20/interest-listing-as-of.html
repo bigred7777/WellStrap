@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Net and working interest listing, as of a date</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 20, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <div class="bar"><div><h1>Net and working interest listing</h1><p class="sub">Reports · Wells</p></div><span style="margin-left:auto"><button class="btn">Print</button> <button class="btn">Excel</button></span></div>
+  <div class="card"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end"><div class="field "><label>As of</label><input value="08/31/2026" placeholder=""></div><div class="field "><label>Operator</label><select><option>All</option></select></div><div class="field "><label>Route</label><select><option>North Loop</option></select></div><div class="field"><button class="btn primary">Run</button></div></div></div>
+  <p class="muted" style="font-size:12px">As of Aug 31, 2026 · Route: North Loop · 4 rows · Run Dec 12, 2026 1:10 PM CST</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>Lease</th><th>Well</th><th>Status</th><th class="r">Working %</th><th class="r">Net oil %</th><th class="r">Net gas %</th><th>Since</th><th class="r">Partners</th></tr></thead><tbody>
+   <tr><td>Mesa Verde Unit</td><td>4</td><td>Active</td><td class="r">100</td><td class="r">82</td><td class="r">82</td><td>Jan 15, 2023</td><td class="r">0</td></tr>
+   <tr><td>Mesa Verde Unit</td><td>5</td><td>Active</td><td class="r">87.5</td><td class="r">71.75</td><td class="r">71.75</td><td>Mar 2, 2024</td><td class="r">2</td></tr>
+   <tr><td>Mesa Verde Unit</td><td>6</td><td>Shut in</td><td class="r">87.5</td><td class="r">71.75</td><td class="r">71.75</td><td>Mar 2, 2024</td><td class="r">2</td></tr>
+   <tr><td>Juniper Draw</td><td>2</td><td>Active</td><td class="r"></td><td class="r"></td><td class="r"></td><td></td><td class="r">0</td></tr></tbody></table></div>
+  <p class="caption">The listing gains an "As of" date, today unless changed, and a "Since" column. Run for Aug 31 it shows Mesa Verde Unit # 5 at 87.5%, the day before its change to 75%. Status is the status on that date too. A completion with no entry on or before the date shows blanks.</p>
+
+</main></body></html>

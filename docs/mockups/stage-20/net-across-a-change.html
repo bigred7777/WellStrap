@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Net production across a change of interest</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 20, drawn before building. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a class="on" href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <div class="bar"><div><h1>Net production by well</h1><p class="sub">Reports · Production</p></div><span style="margin-left:auto"><button class="btn">Print</button> <button class="btn">Excel</button></span></div>
+  <div class="card"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end"><div class="field "><label>From</label><input value="08/01/2026" placeholder=""></div><div class="field "><label>To</label><input value="09/30/2026" placeholder=""></div><div class="field "><label>Lease</label><select><option>Mesa Verde Unit</option></select></div><div class="field"><button class="btn primary">Run</button></div></div></div>
+  <p class="muted" style="font-size:12px">Aug 1 to Sep 30, 2026 · Lease: Mesa Verde Unit · 3 rows · Run Dec 12, 2026 1:12 PM CST</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>Well</th><th class="r">Oil</th><th class="r">Net oil</th><th class="r">Gas</th><th class="r">Net gas</th><th class="r">Water</th><th class="r">Net water</th><th>Interest</th></tr></thead><tbody>
+   <tr><td>Mesa Verde Unit # 4</td><td class="r">610.00</td><td class="r">500.20</td><td class="r">1,220</td><td class="r">1,000</td><td class="r">305.00</td><td class="r">305.00</td><td>82% net oil</td></tr>
+   <tr><td>Mesa Verde Unit # 5</td><td class="r">732.00</td><td class="r">488.31</td><td class="r">1,464</td><td class="r">977</td><td class="r">366.00</td><td class="r">297.75</td><td><span class="badge">changed Sep 1</span></td></tr>
+   <tr><td>Mesa Verde Unit # 6</td><td class="r">0.00</td><td class="r">0.00</td><td class="r">0</td><td class="r">0</td><td class="r">0.00</td><td class="r">0.00</td><td>71.75% net oil</td></tr>
+   <tr style="font-weight:600"><td>Total</td><td class="r">1,342.00</td><td class="r">988.51</td><td class="r">2,684</td><td class="r">1,977</td><td class="r">671.00</td><td class="r">602.75</td><td></td></tr></tbody></table></div>
+  <p class="caption">No change to how the report is run. Mesa Verde Unit # 5 made 12 barrels a day: 31 days of August at 71.75% (266.91) and 30 days of September at 61.5% (221.40) make 488.31, where one interest for the whole range would have given 450.18 or 525.21. Where the interest changed inside the range the last column says so and gives the date; otherwise it shows the interest used.</p>
+  <p class="sec">On the well's Production tab</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>Month</th><th class="r">Oil</th><th class="r">Net oil</th><th class="r">Gas</th><th class="r">Net gas</th><th class="r">Water</th><th class="r">Net water</th></tr></thead><tbody>
+   <tr><td>Sep 2026</td><td class="r">360.00</td><td class="r">221.40</td><td class="r">720</td><td class="r">443</td><td class="r">180.00</td><td class="r">135.00</td></tr>
+   <tr><td>Aug 2026</td><td class="r">372.00</td><td class="r">266.91</td><td class="r">744</td><td class="r">534</td><td class="r">186.00</td><td class="r">162.75</td></tr></tbody></table></div>
+  <p class="caption">The months either side of the change, each at its own interests. Before this stage both would have used today's.</p>
+
+</main></body></html>
