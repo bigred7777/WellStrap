@@ -142,9 +142,76 @@ public class WellProductionDto
 
     /// <summary>Newest first, then by completion. At most the last thirty-six months.</summary>
     public List<WellMonthDto> Months { get; set; } = new();
+}
 
-    /// <summary>Oldest first.</summary>
-    public List<WellVolumesDto> Recent { get; set; } = new();
+/// <summary>How far back a well's history graph reaches. The first two are drawn by day, the others by month.</summary>
+public enum WellHistoryRange
+{
+    Days90 = 0,
+    Year1 = 1,
+    Years3 = 2,
+    All = 3
+}
+
+public class GetWellHistoryInput
+{
+    public WellHistoryRange Range { get; set; }
+}
+
+/// <summary>A well's production as points for a graph.</summary>
+public class WellHistoryDto
+{
+    public WellHistoryRange Range { get; set; }
+
+    /// <summary>True when a point is a month, false when it is a day.</summary>
+    public bool Monthly { get; set; }
+
+    /// <summary>The first day the graph covers.</summary>
+    public DateOnly From { get; set; }
+
+    /// <summary>Today.</summary>
+    public DateOnly To { get; set; }
+
+    public List<WellProductionCompletionDto> Completions { get; set; } = new();
+
+    /// <summary>Oldest first, then by completion.</summary>
+    public List<WellHistoryPointDto> Points { get; set; } = new();
+
+    /// <summary>The targets that cover any day from From to To.</summary>
+    public List<TargetDto> Targets { get; set; } = new();
+}
+
+/// <summary>
+/// What a completion made per day, on a day or on average over a month. A month's figure is the volume
+/// allocated in it over the days that product was allocated, so it sits beside a day's figure and a target.
+/// </summary>
+public class WellHistoryPointDto
+{
+    /// <summary>The day, or the first of the month.</summary>
+    public DateOnly Date { get; set; }
+
+    public Guid CompletionId { get; set; }
+
+    /// <summary>Null when the product was allocated on no day of the period.</summary>
+    public decimal? Oil { get; set; }
+
+    public decimal? Water { get; set; }
+    public decimal? Gas { get; set; }
+
+    /// <summary>Null when the volume or its interest is missing; never the gross figure.</summary>
+    public decimal? NetOil { get; set; }
+
+    public decimal? NetWater { get; set; }
+    public decimal? NetGas { get; set; }
+
+    /// <summary>The days the oil figure rests on.</summary>
+    public int OilDays { get; set; }
+
+    public int WaterDays { get; set; }
+    public int GasDays { get; set; }
+
+    /// <summary>The days the completion took part in a battery's allocation in the period.</summary>
+    public int Days { get; set; }
 }
 
 public class WellProductionCompletionDto
@@ -244,6 +311,9 @@ public interface IProductionAppService : IApplicationService
 
     /// <summary>A well's days in one month, newest first.</summary>
     Task<ListResultDto<WellDayDto>> GetWellMonthAsync(Guid id, GetMonthInput input);
+
+    /// <summary>A well's production as points for a graph: by day for a year or less, by month beyond.</summary>
+    Task<WellHistoryDto> GetWellHistoryAsync(Guid id, GetWellHistoryInput input);
 
     /// <summary>Has a battery's month allocated again, and answers the month as it then is.</summary>
     Task<BatteryMonthDto> RecalculateAsync(Guid id, RecalculateInput input);

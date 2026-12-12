@@ -83,7 +83,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
             "GET /api/app/injection/{id}/for-well", "POST /api/app/injection/{id}/save", "DELETE /api/app/injection/{id}",
             "GET /api/app/injection/sheet", "POST /api/app/injection/save-sheet",
             "GET /api/app/production/month", "GET /api/app/production/{id}/battery-month", "GET /api/app/production/{id}/for-well",
-            "GET /api/app/production/{id}/well-month", "POST /api/app/production/{id}/recalculate",
+            "GET /api/app/production/{id}/well-month", "GET /api/app/production/{id}/well-history", "POST /api/app/production/{id}/recalculate",
             "GET /api/app/user-access", "GET /api/app/user-access/{id}", "PUT /api/app/user-access/{id}",
             "POST /api/app/user-access/preview", "GET /api/app/user-access/mine",
             "GET /api/app/job-cost-lists/expense-items", "POST /api/app/job-cost-lists/expense-item", "PUT /api/app/job-cost-lists/{id}/expense-item",
@@ -143,6 +143,7 @@ public class ApiRoutesTests : WellStrapHostTestBase
         Query("/api/app/production/month").ShouldBe(new[] { "Month" });
         Query("/api/app/production/{id}/battery-month").ShouldBe(new[] { "Month" });
         Query("/api/app/production/{id}/well-month").ShouldBe(new[] { "Month" });
+        Query("/api/app/production/{id}/well-history").ShouldBe(new[] { "Range" });
         Query("/api/app/well-tests/{id}", "delete").ShouldBe(new[] { "Date" });
         Query("/api/app/injection/{id}", "delete").ShouldBe(new[] { "Date", "Product" });
     }
