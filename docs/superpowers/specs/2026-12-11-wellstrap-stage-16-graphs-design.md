@@ -233,3 +233,40 @@ whose access leaves the well out.
 A step in `docs/first-run.md`: open a demo well's Production tab and switch
 range and scale; open its Tests and Fluid levels tabs; open a battery's
 month; print one.
+
+## 15. As built
+
+Built as designed, with these differences and additions.
+
+- **Gaps.** The history read returns a point only where the well has an
+  allocation row. The graph fills in the days, or months, between its first
+  and last point as gaps, so a day the battery was not gauged or a month
+  with nothing allocated breaks the line.
+- **A shut-in day** is allocated nothing, which is a figure. It counts
+  among a month's days, as it does in the months table and against a
+  target, so a month's rate can be lower than its producing-day rate.
+- **Targets of several completions** are added where they overlap, as the
+  points are.
+- **Tests and fluid level graphs** run from the first to the last point
+  drawn, not from the start of the range to today. A well with fewer than
+  two tests or levels in all has no graph section; with two or more, but
+  fewer than two in the range, it has the sentence.
+- **The battery's graph** is headed "The month as a graph". A battery's
+  own figure is drawn on a day that was not shared out; the shading says
+  the sharing is missing.
+- **On paper** the picture and legend are kept on one sheet and printed in
+  grey; the figures table may run on to the next.
+- **On a narrow screen** the picture keeps a width of 640 pixels and
+  scrolls sideways.
+- **A value under the pointer.** Each mark carries its date and value as a
+  title, as the old ninety-day graph's points did. Lines without marks
+  (a daily line of more than sixty points) do not.
+- **The tab's old read** no longer returns ninety days of daily figures.
+- **The mockups' evenly spaced points** are not how the built graphs draw:
+  each point is at its date.
+
+Files: `react/src/components/charts/` (scale, TimeChart, FiguresTable,
+Choice), `ProductionHistory`, `TestsChart` and `FluidLevelChart` in
+`react/src/features/wells/detail/`, `BatteryMonthChart` in
+`react/src/features/production/`, and `GetWellHistoryAsync` on the
+production service.

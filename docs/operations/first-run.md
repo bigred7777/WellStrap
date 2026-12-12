@@ -1360,6 +1360,37 @@ Four things to know:
   graded by the program.
 - Nothing here touches production, status or allocation.
 
+## 25. Graphs (stage 16)
+
+Needs demo data (step 9) and a user who may see production and gauging.
+
+1. Open a demo well that produces and choose **Production**. Expected:
+   **Production history** above the months, with oil as a solid green
+   line, water dashed blue and gas dotted red, and **90 days** and
+   **Linear** pressed.
+2. Choose **3 years**, then **Log**. Expected: one point a month, the
+   axis marked 10, 20, 50, 100, and `range=years3&scale=log` in the
+   address. Reload the page. Expected: the same graph.
+3. Untick **Show Water**. Expected: the water line goes and the axis
+   fits what is left. Untick gas. Expected: the oil switch can no longer
+   be unticked.
+4. On a well with a target (step 21), look at 90 days in **Gross**.
+   Expected: a thin line at the target. Choose **Net**. Expected: the
+   line is gone and the legend says targets are gross.
+5. Choose **Tests**. Expected: **Tests over time** above the table, one
+   mark for each test. A test not used for allocation has an open mark.
+6. Choose **Fluid levels** on a well with two or more. Expected:
+   **Fluid level over time** with depth running downward: a deeper
+   level is lower on the page.
+7. Open **Production**, then a battery. Expected: **The month as a
+   graph** above the days, with the axis running to the end of the
+   month and any day not allocated shaded.
+8. Print the battery's month (Ctrl+P, preview is enough). Expected: the
+   graph in grey with its lines told apart by dash and mark, and under
+   it a table with every day's figures.
+9. Narrow the window to a phone's width on the well's Production tab.
+   Expected: the graph keeps its size and scrolls sideways.
+
 ## If a step does not match
 
 Note the step and what you saw instead. The site's log is
