@@ -198,6 +198,18 @@ public class AccessScope : DomainService
         || (foremanId != null && selection.Of(AccessKind.Foreman).Contains(foremanId.Value))
         || (superintendentId != null && selection.Of(AccessKind.Superintendent).Contains(superintendentId.Value));
 
+    /// <summary>
+    /// The history rows in force on the day: for each completion, its row dated that day or earlier with
+    /// no later such row. The database picks them out, so only rows that count are read.
+    /// </summary>
+    private static IQueryable<CompletionAssignment> InForce(IQueryable<CompletionAssignment> history, DateOnly today) =>
+        history.Where(h => h.EffectiveDate <= today
+            && !history.Any(l => l.CompletionId == h.CompletionId && l.EffectiveDate <= today && l.EffectiveDate > h.EffectiveDate));
+
+    /// <summary>
+    /// What the selection reaches. Every question is put to the database with the selection in it, so
+    /// what is read follows what the user is assigned and not the size of the tenant.
+    /// </summary>
     private async Task<(HashSet<Guid> Wells, HashSet<Guid> Batteries)> ReachAsync(AccessSelection selection)
     {
         var wells = new HashSet<Guid>();
@@ -207,9 +219,13 @@ public class AccessScope : DomainService
             return (wells, batteries);
         }
 
-        var today = Today;
         var operators = selection.Of(AccessKind.Operator);
         var routes = selection.Of(AccessKind.Route);
+        var assignedBatteries = selection.Of(AccessKind.Battery);
+        var foremen = selection.Of(AccessKind.Foreman);
+        var superintendents = selection.Of(AccessKind.Superintendent);
+        var completions = await _completions.GetQueryableAsync();
+        var inForce = InForce(await _history.GetQueryableAsync(), Today);
 
         // Through the lease: leases assigned, and every lease of an assigned operator.
         var leases = new HashSet<Guid>(selection.Of(AccessKind.Lease));
@@ -218,25 +234,26 @@ public class AccessScope : DomainService
             leases.UnionWith((await _leases.GetListAsync(x => operators.Contains(x.OperatorId))).Select(x => x.Id));
         }
 
+        IQueryable<Guid>? throughLease = null;
         if (leases.Count > 0)
         {
-            var query = (await _wells.GetQueryableAsync()).Where(x => leases.Contains(x.LeaseId)).Select(x => x.Id);
-            wells.UnionWith(await AsyncExecuter.ToListAsync(query));
+            var leaseIds = leases.ToList();
+            throughLease = (await _wells.GetQueryableAsync()).Where(x => leaseIds.Contains(x.LeaseId)).Select(x => x.Id);
+            wells.UnionWith(await AsyncExecuter.ToListAsync(throughLease));
         }
 
-        // Through where each completion stands today: its latest history row dated today or earlier.
-        var history = (await _history.GetQueryableAsync()).Where(x => x.EffectiveDate <= today)
-            .Select(x => new { x.CompletionId, x.EffectiveDate, x.RouteId, x.BatteryId, x.ForemanId, x.SuperintendentId });
-        var current = (await AsyncExecuter.ToListAsync(history))
-            .GroupBy(x => x.CompletionId).ToDictionary(x => x.Key, x => x.OrderByDescending(a => a.EffectiveDate).First());
-        var wellOf = (await AsyncExecuter.ToListAsync((await _completions.GetQueryableAsync()).Select(x => new { x.Id, x.WellId })))
-            .ToDictionary(x => x.Id, x => x.WellId);
-        foreach (var (completionId, now) in current)
+        // Through where a completion stands today: its row in force names an assigned route, battery, foreman or superintendent.
+        IQueryable<Guid>? throughAssignment = null;
+        if (routes.Count + assignedBatteries.Count + foremen.Count + superintendents.Count > 0)
         {
-            if (Names(selection, now.RouteId, now.BatteryId, now.ForemanId, now.SuperintendentId) && wellOf.TryGetValue(completionId, out var wellId))
-            {
-                wells.Add(wellId);
-            }
+            throughAssignment = inForce
+                .Where(h => (h.RouteId != null && routes.Contains(h.RouteId.Value))
+                    || (h.BatteryId != null && assignedBatteries.Contains(h.BatteryId.Value))
+                    || (h.ForemanId != null && foremen.Contains(h.ForemanId.Value))
+                    || (h.SuperintendentId != null && superintendents.Contains(h.SuperintendentId.Value)))
+                .Join(completions, h => h.CompletionId, c => c.Id, (h, c) => c.WellId)
+                .Distinct();
+            wells.UnionWith(await AsyncExecuter.ToListAsync(throughAssignment));
         }
 
         // Batteries: assigned, on an assigned route, of an assigned operator, or fed today by a well that is seen.
@@ -247,12 +264,19 @@ public class AccessScope : DomainService
             batteries.UnionWith(await AsyncExecuter.ToListAsync(own));
         }
 
-        foreach (var (completionId, now) in current)
+        // Fed today: the battery of the row in force of any completion of a seen well, that well's other completions included.
+        var flowing = inForce.Where(h => h.BatteryId != null)
+            .Join(completions, h => h.CompletionId, c => c.Id, (h, c) => new { c.WellId, BatteryId = h.BatteryId!.Value });
+        var fed = (throughLease, throughAssignment) switch
         {
-            if (now.BatteryId != null && wellOf.TryGetValue(completionId, out var wellId) && wells.Contains(wellId))
-            {
-                batteries.Add(now.BatteryId.Value);
-            }
+            (not null, not null) => flowing.Where(x => throughLease.Contains(x.WellId) || throughAssignment.Contains(x.WellId)),
+            (not null, null) => flowing.Where(x => throughLease.Contains(x.WellId)),
+            (null, not null) => flowing.Where(x => throughAssignment.Contains(x.WellId)),
+            _ => null
+        };
+        if (fed != null)
+        {
+            batteries.UnionWith(await AsyncExecuter.ToListAsync(fed.Select(x => x.BatteryId).Distinct()));
         }
 
         return (wells, batteries);
