@@ -102,7 +102,21 @@ export function timeScale(from: string, to: string): TimeScale {
     }
   }
 
-  if (days <= 120) {
+  if (days <= 45) {
+    eachMonth((year, month) => {
+      for (const day of [1, 5, 10, 15, 20, 25]) {
+        const date = iso(year, month, day)
+        if (within(date)) {
+          ticks.push({ date, label: `${monthNames[month - 1]} ${day}` })
+        }
+      }
+    })
+    // A range that ends with its month says so.
+    const [, , lastDay] = to.split('-').map(Number)
+    if (lastDay > 25 && lastDay === new Date(Date.UTC(toYear, toMonth, 0)).getUTCDate()) {
+      ticks.push({ date: to, label: `${monthNames[toMonth - 1]} ${lastDay}` })
+    }
+  } else if (days <= 120) {
     eachMonth((year, month) => {
       for (const day of [1, 15]) {
         const date = iso(year, month, day)

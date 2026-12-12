@@ -19,11 +19,16 @@ export function FiguresTable({
 }) {
   const dates = [...new Set(series.flatMap((x) => x.points.map((p) => p.date)))].sort()
   const at = new Map(series.map((x) => [x.key, new Map(x.points.map((p) => [p.date, p]))]))
-  const notes = (date: string) =>
-    series
-      .map((x) => ({ label: x.label.split(',')[0], note: at.get(x.key)!.get(date)?.note }))
-      .filter((x) => x.note)
-      .map((x) => (series.length > 1 ? `${x.label}: ${x.note}` : x.note))
+  const notes = (date: string) => {
+    const all = series.map((x) => ({ label: x.label.split(',')[0], note: at.get(x.key)!.get(date)?.note }))
+    const said = all.filter((x) => x.note)
+    // A note every series shares is about the date, and is said once.
+    if (said.length === series.length && new Set(said.map((x) => x.note)).size === 1) {
+      return [said[0].note!]
+    }
+
+    return said.map((x) => (series.length > 1 ? `${x.label}: ${x.note}` : x.note!))
+  }
   const anyNotes = dates.some((date) => notes(date).length > 0)
   const cell = 'px-2 py-1 text-right tabular-nums'
 
@@ -43,7 +48,7 @@ export function FiguresTable({
         <tbody>
           {dates.map((date) => (
             <tr key={date} className="border-b border-slate-200">
-              <th scope="row" className="px-2 py-1 text-left font-normal">{dateLabel(date)}</th>
+              <th scope="row" className="px-2 py-1 text-left font-normal whitespace-nowrap">{dateLabel(date)}</th>
               {series.map((x) => {
                 const value = at.get(x.key)!.get(date)?.value
                 return (

@@ -43,7 +43,7 @@ export function BatteryMonthChart({ month, days }: { month: string; days: Batter
   const byDate = new Map(days.map((x) => [x.date, x]))
   return (
     <section aria-label="The month as a graph" className="rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="mb-2 text-base font-semibold">The month as a graph</h2>
+      <h2 className="mb-2 text-base font-semibold break-after-avoid">The month as a graph</h2>
       <TimeChart
         title={monthLabel(month)}
         from={all[0]}

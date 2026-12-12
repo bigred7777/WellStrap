@@ -98,6 +98,14 @@ describe('TimeChart', () => {
     expect(all(container, '[data-mark][data-open]')).toHaveLength(3)
   })
 
+  it('shows an unjoined series in the legend by its own mark', () => {
+    const { container } = show([series('producing', 'level', [1, 2, 3]), series('static', 'level', [1, 2, 3], { joined: false })])
+    const swatches = container.querySelectorAll('figcaption svg')
+    expect(swatches[0].querySelector('line')).not.toBeNull()
+    expect(swatches[1].querySelector('line')).toBeNull()
+    expect(swatches[1].querySelector('rect')).not.toBeNull()
+  })
+
   it('draws an open mark and a mark text where a point asks', () => {
     const list = [series('oil', 'oil', [1, 2, 3])]
     list[0].points[1] = { ...list[0].points[1], open: true, mark: '?', note: 'not stable' }
@@ -156,6 +164,21 @@ describe('TimeChart', () => {
     expect(within(rows[2]).getAllByRole('cell')[2]).toHaveTextContent('Oil: rests on 12 of 30 days')
   })
 
+  it('says a note once when every series has the same one', () => {
+    const list = [series('oil', 'oil', [1, 2]), series('water', 'water', [3, 4])]
+    list[0].points[1] = { ...list[0].points[1], note: 'not used for allocation' }
+    list[1].points[1] = { ...list[1].points[1], note: 'not used for allocation' }
+    show(list)
+    const cell = within(within(screen.getByRole('table')).getAllByRole('row')[2]).getAllByRole('cell')[2]
+    expect(cell.textContent).toBe('not used for allocation')
+  })
+
+  it('can be scrolled sideways on a narrow screen instead of shrinking to nothing', () => {
+    const { container } = show([series('oil', 'oil', [1, 2, 3])])
+    expect(container.querySelector('svg')!.parentElement!.className).toContain('overflow-x-auto')
+    expect(container.querySelector('svg')!.getAttribute('class')).toContain('min-w-[640px]')
+  })
+
   it('says what it shows in its name', () => {
     show([series('oil', 'oil', [1, 9, 3]), series('water', 'water', [4, 5, 6])])
     const name = screen.getByRole('img').getAttribute('aria-label')!
@@ -167,7 +190,13 @@ describe('TimeChart', () => {
 
   it('is laid out for paper', () => {
     const { container } = show([series('oil', 'oil', [1, 2, 3]), series('water', 'water', [4, 5, 6])])
-    expect(container.querySelector('figure')!.className).toContain('break-inside-avoid')
+    // The picture and its legend stay on one sheet; the table of figures may run on.
+    const drawing = container.querySelector('[data-drawing]')!
+    expect(drawing.className).toContain('break-inside-avoid')
+    expect(drawing.querySelector('svg')).not.toBeNull()
+    expect(drawing.querySelector('figcaption')).not.toBeNull()
+    expect(drawing.querySelector('table')).toBeNull()
+    expect(drawing.querySelector('figcaption')!.className).toContain('print:grayscale')
     expect(screen.getAllByRole('checkbox')[0].className).toContain('print:hidden')
     expect(screen.getByRole('table').closest('div')!.className).toContain('sr-only')
     expect(screen.getByRole('table').closest('div')!.className).toContain('print:not-sr-only')

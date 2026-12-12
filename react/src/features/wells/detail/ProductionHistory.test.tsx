@@ -167,6 +167,26 @@ describe('historySeries', () => {
     expect(historySeries(two({ netOil: 8 }, { netOil: 2.5 }), true)[0].points[0].value).toBe(10.5)
   })
 
+  it('has a gap for a day between the first and last that has no point', () => {
+    const history = wellHistory({ points: [historyPoint('2026-12-04'), historyPoint('2026-12-07')] })
+    expect(historySeries(history, false)[0].points.map((x) => [x.date, x.value])).toEqual([
+      ['2026-12-04', 5.4],
+      ['2026-12-05', null],
+      ['2026-12-06', null],
+      ['2026-12-07', 5.4],
+    ])
+  })
+
+  it('has a gap for a month between the first and last that has no point', () => {
+    const history = wellHistory({ monthly: true, points: [historyPoint('2025-11-01'), historyPoint('2026-02-01')] })
+    expect(historySeries(history, false)[0].points.map((x) => [x.date, x.value])).toEqual([
+      ['2025-11-01', 5.4],
+      ['2025-12-01', null],
+      ['2026-01-01', null],
+      ['2026-02-01', 5.4],
+    ])
+  })
+
   it('marks a monthly point that rests on fewer days than the completion took part', () => {
     const history = wellHistory({ monthly: true, points: [historyPoint('2026-11-01', { oilDays: 12, waterDays: 30, gasDays: 30, days: 30 })] })
     const [oil, water] = historySeries(history, false)

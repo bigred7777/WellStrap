@@ -85,7 +85,14 @@ function Swatch({ kind, open, thin }: { kind: SeriesKind; open?: boolean; thin?:
   return (
     <svg width={open ? 14 : 34} height="10" aria-hidden="true" className="shrink-0">
       {!open && <line x1="0" x2="34" y1="5" y2="5" stroke={colour} strokeWidth={thin ? 1 : 2} strokeDasharray={thin ? undefined : dash} strokeOpacity={thin ? 0.6 : 1} />}
-      {!thin && (open ? <circle cx="7" cy="5" r="3.5" fill="#fff" stroke={colour} strokeWidth="1.5" /> : null)}
+      {open &&
+        (kind === 'oil' ? (
+          <circle cx="7" cy="5" r="3.5" fill="#fff" stroke={colour} strokeWidth="1.5" />
+        ) : kind === 'gas' ? (
+          <path d="M7 1 L11 8 L3 8 Z" fill="#fff" stroke={colour} strokeWidth="1.5" />
+        ) : (
+          <rect x="4" y="2" width="6" height="6" fill="#fff" stroke={colour} strokeWidth="1.5" />
+        ))}
     </svg>
   )
 }
@@ -133,147 +140,153 @@ export function TimeChart(props: ChartProps) {
       .join(' ')
 
   return (
-    <figure className="m-0 break-inside-avoid">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={name} className="block h-auto w-full print:grayscale">
-        <text x={plot.left} y={plot.top - 9} fontSize="11" fill="#64748b">
-          {unit}
-          {kind === 'log' ? ', log scale' : ''}
-        </text>
-        {shaded.map((span) => (
-          <rect
-            key={span.from}
-            data-shaded
-            x={round(Math.max(plot.left, x(span.from) - dayWidth / 2))}
-            y={plot.top}
-            width={round(Math.min(plot.right, x(span.to) + dayWidth / 2) - Math.max(plot.left, x(span.from) - dayWidth / 2))}
-            height={plot.bottom - plot.top}
-            fill="#fef3c7"
-          />
-        ))}
-        {yScale.minor.map((tick) => (
-          <g key={`minor-${tick}`}>
-            <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} stroke="#f1f5f9" />
-            <text x={plot.left - 6} y={y(tick) + 4} fontSize="10" textAnchor="end" fill="#94a3b8">{valueLabel(tick)}</text>
-          </g>
-        ))}
-        {yScale.ticks.map((tick) => (
-          <g key={tick}>
-            <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} stroke="#e2e8f0" />
-            <text x={plot.left - 6} y={y(tick) + 4} fontSize="11" textAnchor="end" fill="#64748b">{valueLabel(tick)}</text>
-          </g>
-        ))}
-        {xScale.ticks.map((tick) => (
-          <g key={tick.date}>
-            <line x1={x(tick.date)} x2={x(tick.date)} y1={plot.bottom} y2={plot.bottom + 4} stroke="#94a3b8" />
-            <text x={x(tick.date)} y={plot.bottom + 17} fontSize="11" textAnchor="middle" fill="#64748b">{tick.label}</text>
-          </g>
-        ))}
-        <line x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} stroke="#94a3b8" />
-        <line x1={plot.left} x2={plot.left} y1={plot.top} y2={plot.bottom} stroke="#94a3b8" />
-
-        {shownSteps.map((step) => (
-          <g key={step.key}>
-            {step.spans.map((span) => (
-              <line
+    <figure className="m-0">
+      {/* The picture and its legend stay on one sheet of paper; the table of figures may run on. */}
+      <div data-drawing className="break-inside-avoid">
+        {/* On a narrow screen the picture keeps a readable width and scrolls sideways. */}
+        <div className="overflow-x-auto print:overflow-visible">
+          <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={name} className="block h-auto w-full min-w-[640px] print:min-w-0 print:grayscale">
+            <text x={plot.left} y={plot.top - 9} fontSize="11" fill="#64748b">
+              {unit}
+              {kind === 'log' ? ', log scale' : ''}
+            </text>
+            {shaded.map((span) => (
+              <rect
                 key={span.from}
-                data-step
-                x1={x(span.from < from ? from : span.from)}
-                x2={x(span.to > to ? to : span.to)}
-                y1={y(span.value)}
-                y2={y(span.value)}
-                stroke={look[step.kind].colour}
-                strokeOpacity="0.6"
-              >
-                <title>{`${step.label}: ${valueLabel(span.value)}`}</title>
-              </line>
-            ))}
-          </g>
-        ))}
-
-        {shown.map((s) => {
-          const joined = s.joined ?? true
-          const runs: ChartPoint[][] = [[]]
-          for (const point of s.points) {
-            if (point.value === null) {
-              runs.push([])
-            } else {
-              runs[runs.length - 1].push(point)
-            }
-          }
-
-          const known = runs.flat()
-          const everyMark = !joined || known.length <= 60
-          const lone = new Set(runs.filter((run) => run.length === 1).map((run) => run[0].date))
-          return (
-            <g key={s.key} data-series={s.key}>
-              {joined &&
-                runs
-                  .filter((run) => run.length > 1)
-                  .map((run) => (
-                    <path
-                      key={run[0].date}
-                      data-segment
-                      d={`M${run.map((p) => `${x(p.date)} ${y(p.value!)}`).join(' L')}`}
-                      fill="none"
-                      stroke={look[s.kind].colour}
-                      strokeWidth="1.8"
-                      strokeDasharray={look[s.kind].dash}
-                    />
-                  ))}
-              {known.map((p) => {
-                const atZero = kind === 'log' && p.value! <= 0
-                const open = !joined || p.open === true || atZero
-                if (!everyMark && !open && !lone.has(p.date) && !p.mark) {
-                  return null
-                }
-
-                return (
-                  <g key={p.date}>
-                    <Mark kind={s.kind} x={x(p.date)} y={y(p.value!)} open={open} title={`${dateLabel(p.date)}: ${valueLabel(p.value!)}${p.note ? `, ${p.note}` : ''}`} />
-                    {p.mark && (
-                      <text data-mark-text x={x(p.date) + 6} y={y(p.value!) - 6} fontSize="12" fill="#0f172a">{p.mark}</text>
-                    )}
-                  </g>
-                )
-              })}
-            </g>
-          )
-        })}
-      </svg>
-
-      <figcaption className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-        {props.series.map((s) => {
-          const on = !off.includes(s.key)
-          const swatch = <Swatch kind={s.kind} open={s.joined === false} />
-          return props.series.length === 1 ? (
-            <span key={s.key} className="inline-flex items-center gap-1.5">{swatch}{s.label}</span>
-          ) : (
-            <label key={s.key} className="inline-flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                className="print:hidden"
-                aria-label={`Show ${s.label}`}
-                checked={on}
-                disabled={on && shown.length === 1}
-                onChange={() => setOff(on ? [...off, s.key] : off.filter((k) => k !== s.key))}
+                data-shaded
+                x={round(Math.max(plot.left, x(span.from) - dayWidth / 2))}
+                y={plot.top}
+                width={round(Math.min(plot.right, x(span.to) + dayWidth / 2) - Math.max(plot.left, x(span.from) - dayWidth / 2))}
+                height={plot.bottom - plot.top}
+                fill="#fef3c7"
               />
-              {swatch}
-              {s.label}
-            </label>
-          )
-        })}
-        {shownSteps.map((step) => (
-          <span key={step.key} className="inline-flex items-center gap-1.5 text-slate-600">
-            <Swatch kind={step.kind} thin />
-            {step.label}
-          </span>
-        ))}
-        {shaded.length > 0 && props.shadedLabel && <span className="text-slate-600">{props.shadedLabel}</span>}
-        {notes.map((note) => (
-          <span key={note} className="text-slate-600">{note}</span>
-        ))}
-        {zeroOnLog && <span className="text-slate-600">0 shown at the bottom edge</span>}
-      </figcaption>
+            ))}
+            {yScale.minor.map((tick) => (
+              <g key={`minor-${tick}`}>
+                <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} stroke="#f1f5f9" />
+                <text x={plot.left - 6} y={y(tick) + 4} fontSize="10" textAnchor="end" fill="#94a3b8">{valueLabel(tick)}</text>
+              </g>
+            ))}
+            {yScale.ticks.map((tick) => (
+              <g key={tick}>
+                <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} stroke="#e2e8f0" />
+                <text x={plot.left - 6} y={y(tick) + 4} fontSize="11" textAnchor="end" fill="#64748b">{valueLabel(tick)}</text>
+              </g>
+            ))}
+            {xScale.ticks.map((tick) => (
+              <g key={tick.date}>
+                <line x1={x(tick.date)} x2={x(tick.date)} y1={plot.bottom} y2={plot.bottom + 4} stroke="#94a3b8" />
+                <text x={x(tick.date)} y={plot.bottom + 17} fontSize="11" textAnchor="middle" fill="#64748b">{tick.label}</text>
+              </g>
+            ))}
+            <line x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} stroke="#94a3b8" />
+            <line x1={plot.left} x2={plot.left} y1={plot.top} y2={plot.bottom} stroke="#94a3b8" />
+
+            {shownSteps.map((step) => (
+              <g key={step.key}>
+                {step.spans.map((span) => (
+                  <line
+                    key={span.from}
+                    data-step
+                    x1={x(span.from < from ? from : span.from)}
+                    x2={x(span.to > to ? to : span.to)}
+                    y1={y(span.value)}
+                    y2={y(span.value)}
+                    stroke={look[step.kind].colour}
+                    strokeOpacity="0.6"
+                  >
+                    <title>{`${step.label}: ${valueLabel(span.value)}`}</title>
+                  </line>
+                ))}
+              </g>
+            ))}
+
+            {shown.map((s) => {
+              const joined = s.joined ?? true
+              const runs: ChartPoint[][] = [[]]
+              for (const point of s.points) {
+                if (point.value === null) {
+                  runs.push([])
+                } else {
+                  runs[runs.length - 1].push(point)
+                }
+              }
+
+              const known = runs.flat()
+              const everyMark = !joined || known.length <= 60
+              const lone = new Set(runs.filter((run) => run.length === 1).map((run) => run[0].date))
+              return (
+                <g key={s.key} data-series={s.key}>
+                  {joined &&
+                    runs
+                      .filter((run) => run.length > 1)
+                      .map((run) => (
+                        <path
+                          key={run[0].date}
+                          data-segment
+                          d={`M${run.map((p) => `${x(p.date)} ${y(p.value!)}`).join(' L')}`}
+                          fill="none"
+                          stroke={look[s.kind].colour}
+                          strokeWidth="1.8"
+                          strokeDasharray={look[s.kind].dash}
+                        />
+                      ))}
+                  {known.map((p) => {
+                    const atZero = kind === 'log' && p.value! <= 0
+                    const open = !joined || p.open === true || atZero
+                    if (!everyMark && !open && !lone.has(p.date) && !p.mark) {
+                      return null
+                    }
+
+                    return (
+                      <g key={p.date}>
+                        <Mark kind={s.kind} x={x(p.date)} y={y(p.value!)} open={open} title={`${dateLabel(p.date)}: ${valueLabel(p.value!)}${p.note ? `, ${p.note}` : ''}`} />
+                        {p.mark && (
+                          <text data-mark-text x={x(p.date) + 6} y={y(p.value!) - 6} fontSize="12" fill="#0f172a">{p.mark}</text>
+                        )}
+                      </g>
+                    )
+                  })}
+                </g>
+              )
+            })}
+          </svg>
+        </div>
+
+        <figcaption className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm print:grayscale">
+          {props.series.map((s) => {
+            const on = !off.includes(s.key)
+            const swatch = <Swatch kind={s.kind} open={s.joined === false} />
+            return props.series.length === 1 ? (
+              <span key={s.key} className="inline-flex items-center gap-1.5">{swatch}{s.label}</span>
+            ) : (
+              <label key={s.key} className="inline-flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  className="print:hidden"
+                  aria-label={`Show ${s.label}`}
+                  checked={on}
+                  disabled={on && shown.length === 1}
+                  onChange={() => setOff(on ? [...off, s.key] : off.filter((k) => k !== s.key))}
+                />
+                {swatch}
+                {s.label}
+              </label>
+            )
+          })}
+          {shownSteps.map((step) => (
+            <span key={step.key} className="inline-flex items-center gap-1.5 text-slate-600">
+              <Swatch kind={step.kind} thin />
+              {step.label}
+            </span>
+          ))}
+          {shaded.length > 0 && props.shadedLabel && <span className="text-slate-600">{props.shadedLabel}</span>}
+          {notes.map((note) => (
+            <span key={note} className="text-slate-600">{note}</span>
+          ))}
+          {zeroOnLog && <span className="text-slate-600">0 shown at the bottom edge</span>}
+        </figcaption>
+      </div>
 
       <FiguresTable caption={`${title}: the figures`} series={shown} dateLabel={dateLabel} valueLabel={valueLabel} extra={props.extra} />
     </figure>

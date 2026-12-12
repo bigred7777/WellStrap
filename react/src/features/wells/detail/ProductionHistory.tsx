@@ -20,7 +20,7 @@ const round2 = (value: number) => Math.round(value * 100) / 100
  * has no figure has none. In net the net figure is used and never the gross one.
  */
 export function historySeries(history: WellHistory, net: boolean): ChartSeries[] {
-  const dates = [...new Set(history.points.map((x) => x.date))].sort()
+  const dates = everyDate([...new Set(history.points.map((x) => x.date))].sort(), history.monthly)
   const byDate = new Map<string, WellHistoryPoint[]>()
   for (const point of history.points) {
     byDate.set(point.date, [...(byDate.get(point.date) ?? []), point])
@@ -31,7 +31,11 @@ export function historySeries(history: WellHistory, net: boolean): ChartSeries[]
     kind: product.key,
     label: `${net ? `Net ${product.label.toLowerCase()}` : product.label}, ${product.unit}`,
     points: dates.map((date) => {
-      const rows = byDate.get(date)!
+      const rows = byDate.get(date)
+      if (!rows) {
+        return { date, value: null }
+      }
+
       const values = rows.map((x) => (net ? (x[product.net] ?? null) : x[product.key]))
       const value = values.some((x) => x === null) ? null : round2(values.reduce<number>((sum, x) => sum + x!, 0))
       const rests = rows.reduce((sum, x) => sum + x[product.days], 0)
@@ -42,7 +46,34 @@ export function historySeries(history: WellHistory, net: boolean): ChartSeries[]
   }))
 }
 
-const dayBefore = (date: string) => new Date((dayNumber(date) - 1) * 86_400_000).toISOString().slice(0, 10)
+const isoDay = (number: number) => new Date(number * 86_400_000).toISOString().slice(0, 10)
+
+/**
+ * The dates from the first to the last, with those in between that have no point put in, so that a
+ * day the battery was not gauged, or a month with nothing allocated, is a gap and not a line across.
+ */
+function everyDate(dates: string[], monthly: boolean): string[] {
+  if (dates.length < 2) {
+    return dates
+  }
+
+  const all: string[] = []
+  if (monthly) {
+    let [year, month] = dates[0].split('-').map(Number)
+    for (let date = dates[0]; date <= dates[dates.length - 1]; date = `${year}-${String(month).padStart(2, '0')}-01`) {
+      all.push(date)
+      month === 12 ? (year++, (month = 1)) : month++
+    }
+  } else {
+    for (let day = dayNumber(dates[0]); day <= dayNumber(dates[dates.length - 1]); day++) {
+      all.push(isoDay(day))
+    }
+  }
+
+  return all
+}
+
+const dayBefore = (date: string) => isoDay(dayNumber(date) - 1)
 
 /** Each product's target as spans of days inside the range. Where several completions have one, they are added. */
 export function targetSteps(history: WellHistory): ChartStep[] {
@@ -57,7 +88,7 @@ export function targetSteps(history: WellHistory): ChartStep[] {
     }
 
     // Every day on which the set of targets in force changes starts a span.
-    const starts = [...new Set(targets.flatMap((x) => [x.from, ...(x.to < history.to ? [new Date((dayNumber(x.to) + 1) * 86_400_000).toISOString().slice(0, 10)] : [])]))].sort()
+    const starts = [...new Set(targets.flatMap((x) => [x.from, ...(x.to < history.to ? [isoDay(dayNumber(x.to) + 1)] : [])]))].sort()
     const spans = starts
       .map((from, index) => {
         const to = index + 1 < starts.length ? dayBefore(starts[index + 1]) : history.to

@@ -75,6 +75,14 @@ describe('timeScale', () => {
     expect(scale.at('2026-12-11')).toBe(1)
   })
 
+  it('marks every fifth day over a month', () => {
+    const scale = timeScale('2026-12-01', '2026-12-31')
+    expect(scale.ticks.map((x) => x.label)).toEqual(['Dec 1', 'Dec 5', 'Dec 10', 'Dec 15', 'Dec 20', 'Dec 25', 'Dec 31'])
+    expect(timeScale('2028-02-01', '2028-02-29').ticks.map((x) => x.label)).toEqual(['Feb 1', 'Feb 5', 'Feb 10', 'Feb 15', 'Feb 20', 'Feb 25', 'Feb 29'])
+    // A stretch that is not a whole month has no end tick of its own.
+    expect(timeScale('2026-11-20', '2026-12-12').ticks.map((x) => x.label)).toEqual(['Nov 20', 'Nov 25', 'Dec 1', 'Dec 5', 'Dec 10'])
+  })
+
   it('marks each month over a year', () => {
     const scale = timeScale('2025-12-12', '2026-12-11')
     expect(scale.ticks.map((x) => x.date)).toEqual([
