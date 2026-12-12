@@ -266,10 +266,20 @@ public class WellEventManager : DomainService
 
     private async Task CheckFieldAsync(Guid wellId, Guid id, FieldEventValues values, Guid? reasonBefore)
     {
-        var latest = TenantClock.Now.Now + ClockGrace;
+        var now = TenantClock.Now;
+        var latest = now.Now + ClockGrace;
         if (values.DownFrom > latest || values.BackOn > latest)
         {
-            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.TimeInFuture);
+            // The message names the tenant's time, since that, and not the reader's own clock, is what decided.
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.TimeInFuture)
+                .WithData("Now", now.Now.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture))
+                .WithData("Zone", now.ShortName);
+        }
+
+        // On the wall clock 3:15 is after 2:30, but on the night the clocks go forward 2:30 is read as 3:30.
+        if (values.DownFrom != null && values.BackOn != null && now.Hours(values.DownFrom.Value, values.BackOn.Value) <= 0)
+        {
+            throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.BackOnBeforeDown);
         }
 
         if (values.DownFrom != null && values.BackOn == null)

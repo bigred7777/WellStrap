@@ -59,6 +59,14 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
         return SharedDemoLoad.TenantId;
     }
 
+    /// <summary>
+    /// Gives a tenant a time zone. Without one a tenant runs on this machine's zone, so a test whose
+    /// answer depends on the zone, such as hours across a night the clocks change, sets one.
+    /// </summary>
+    protected Task SetZoneAsync(Guid tenantId, string zone) =>
+        Volo.Abp.SettingManagement.TenantSettingManagerExtensions.SetForTenantAsync(
+            GetRequiredService<Volo.Abp.SettingManagement.ISettingManager>(), tenantId, Volo.Abp.Timing.TimingSettingNames.TimeZone, zone);
+
     protected async Task InTenantAsync(Guid tenantId, Func<Task> action)
     {
         using (CurrentTenant.Change(tenantId))

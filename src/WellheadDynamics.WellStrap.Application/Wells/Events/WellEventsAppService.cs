@@ -346,9 +346,10 @@ public class WellEventsAppService : WellStrapAppService, IWellEventsAppService
         var batteryIds = stored.Select(x => x.BatteryId).Distinct().ToList();
         var closedThrough = (await _batteries.GetListAsync(x => batteryIds.Contains(x.Id))).ToDictionary(x => x.Id, x => x.ClosedThrough);
         var intervals = (await _downtime.IntervalsAsync(new[] { e.WellId }, touched.From, touched.To)).GetValueOrDefault(e.WellId) ?? new List<DownInterval>();
+        var zone = TenantClock.Now.Zone;
         return stored
             .Where(x => closedThrough.GetValueOrDefault(x.BatteryId) is { } closed && x.Date <= closed
-                        && x.HoursDown != Math.Round(Downtime.HoursDown(intervals, x.Date), 2))
+                        && x.HoursDown != Math.Round(Downtime.HoursDown(intervals, x.Date, zone), 2))
             .Select(x => x.Date).Distinct().OrderBy(x => x).ToList();
     }
 }

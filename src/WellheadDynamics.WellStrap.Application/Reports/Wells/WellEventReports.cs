@@ -50,20 +50,21 @@ public class DowntimeReport : WellEventsReport
         var ids = context.World.Wells.Keys.ToList();
         var start = context.From.ToDateTime(TimeOnly.MinValue);
         var end = context.To.AddDays(1).ToDateTime(TimeOnly.MinValue);
-        var now = _tenantClock.Now.Now;
+        var moment = _tenantClock.Now;
+        var now = moment.Now;
 
         // The events dated in the range, to count; and every one whose downtime reaches into it, to add up.
         var (from, to) = (context.From, context.To);
         var events = await context.World.ListAsync<WellEvent>(x =>
             ids.Contains(x.WellId) && ((x.Date >= from && x.Date <= to) || (x.DownFrom != null && x.DownFrom < end && (x.BackOn == null || x.BackOn > start))));
 
-        var rows = new List<(WellInfo Well, int Events, decimal Hours, int Days)>();
+        var rows = new List<(WellInfo Well, int Events, decimal Hours, decimal Of)>();
         foreach (var group in events.GroupBy(x => x.WellId))
         {
             var well = context.World.Wells[group.Key];
             var intervals = group.Where(x => x.DownFrom != null).Select(x => new DownInterval(x.DownFrom!.Value, x.BackOn)).ToList();
             decimal hours = 0;
-            var days = 0;
+            decimal of = 0;
             for (var day = context.From; day <= context.To; day = day.AddDays(1))
             {
                 if (!Includes(context, well.Id, day))
@@ -73,18 +74,19 @@ public class DowntimeReport : WellEventsReport
 
                 // A well still down is counted to now, not to the end of a range that has not happened yet.
                 var dayStart = day.ToDateTime(TimeOnly.MinValue);
-                hours += Downtime.HoursDown(intervals, dayStart, dayStart.AddDays(1), now);
-                days++;
+                hours += Downtime.HoursDown(intervals, dayStart, dayStart.AddDays(1), now, moment.Zone);
+                // A day is 24 hours long but for the two the clocks change on.
+                of += moment.HoursIn(day);
             }
 
             if (hours > 0)
             {
-                rows.Add((well, group.Count(x => x.Date >= from && x.Date <= to && Includes(context, well.Id, x.Date)), hours, days));
+                rows.Add((well, group.Count(x => x.Date >= from && x.Date <= to && Includes(context, well.Id, x.Date)), hours, of));
             }
         }
 
         return ByWell(rows, x => x.Well).Select(x => new ReportRow(
-            new object?[] { x.Well.Well.WellNumber, x.Events, Math.Round(x.Hours, 2), Math.Round(x.Hours / (x.Days * 24m) * 100, 2) },
+            new object?[] { x.Well.Well.WellNumber, x.Events, Math.Round(x.Hours, 2), Math.Round(x.Hours / x.Of * 100, 2) },
             WellId: x.Well.Id, Group: x.Well.Lease.Name)).ToList();
     }
 }

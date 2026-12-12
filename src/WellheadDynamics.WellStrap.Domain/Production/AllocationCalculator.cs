@@ -8,6 +8,7 @@ using WellheadDynamics.WellStrap.Gauging;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Production;
 
@@ -183,8 +184,10 @@ public class AllocationCalculator : DomainService
 
         // Every well's downtime over the whole range, read once.
         var down = await _downtime.IntervalsAsync(completions.Select(x => x.WellId).Distinct().ToList(), production.Min(x => x.Date), lastDay);
+        // Hours are real hours in the tenant's zone, so the two days a year the clocks change are 23 and 25 hours long.
+        var zone = LazyServiceProvider.LazyGetRequiredService<TenantClock>().Now.Zone;
         decimal HoursDown(Completion completion, DateOnly day) =>
-            down.TryGetValue(completion.WellId, out var intervals) ? Downtime.HoursDown(intervals, day) : 0;
+            down.TryGetValue(completion.WellId, out var intervals) ? Downtime.HoursDown(intervals, day, zone) : 0;
 
         foreach (var figure in production.OrderBy(x => x.Date))
         {
@@ -214,7 +217,7 @@ public class AllocationCalculator : DomainService
                 battery,
                 taking.Select(x => new Participant(
                     x.Completion.Id, names[x.Completion.Id], x.IsProducing, x.JustShutIn, x.Basis == null ? null : rate(x.Basis),
-                    x.Basis != null && x.Basis.Date == date && x.Basis.TestHours == 24, x.HoursDown)).ToList());
+                    x.Basis != null && x.Basis.Date == date && x.Basis.TestHours == 24, x.HoursDown, ZoneRules.HoursIn(zone, date))).ToList());
 
             var oil = Share(figure.Oil, x => x.OilRate);
             var water = Share(figure.Water, x => x.WaterRate);
