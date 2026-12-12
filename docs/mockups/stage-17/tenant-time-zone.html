@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: A tenant's time zone</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 17. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Tenants</a> <a href="#">Users</a> <a href="#">Roles</a></nav>
+  <span class="who">Host · admin</span></header>
+<main>
+
+  <div class="head"><h1>Tenants</h1><button class="btn primary">New tenant</button></div>
+  <div class="card" style="padding:0"><table><thead><tr><th>Name</th><th>Tier</th><th>Time zone</th><th>State</th><th class="r">Actions</th></tr></thead><tbody>
+   <tr><td>caprock</td><td>Shared</td><td>Central (Chicago)</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button></td></tr>
+   <tr><td>llano</td><td>Dedicated</td><td>Mountain (Denver)</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button></td></tr>
+   <tr><td>mesarim</td><td>Shared</td><td class="muted">Not set: the server's, UTC</td><td><span class="badge done">Active</span></td><td class="acts"><button class="btn small">Edit</button></td></tr></tbody></table></div>
+  <p class="caption">The host's tenant list gains a Time zone column. A tenant made before this stage has none set and runs on the server's clock until someone sets one.</p>
+  <p class="sec">Creating a tenant</p>
+  <div class="dialogs">
+   <div class="dialog"><h3>New tenant</h3><p class="desc">The name is also the tenant's web address.</p><div class="field "><label class="req">Name</label><input value="juniper" placeholder=""></div><div class="field "><label class="req">Tier</label><select><option>Shared database</option></select></div>
+    <div class="field"><label class="req">Time zone</label><select><option>Central (Chicago)</option><option>Eastern (New York)</option><option>Mountain (Denver)</option><option>Mountain, no daylight saving (Phoenix)</option><option>Pacific (Los Angeles)</option><option>Alaska (Anchorage)</option><option>Hawaii (Honolulu)</option><option>Other…</option></select><div class=hint>This zone's clock decides what counts as today and now for everyone in the tenant. It can be changed later in Setup.</div></div>
+    <div class="field "><label class="req">Administrator email</label><input value="admin@juniper.example" placeholder=""></div><div class="field "><label class="req">Administrator password</label><input value="••••••••••" placeholder=""></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Create tenant</button></div></div>
+   <div class="dialog"><h3>New tenant</h3><p class="desc">Choosing "Other…" opens every zone the server knows, by its name.</p>
+    <div class="field"><label class="req">Time zone</label><select><option>Other…</option></select></div>
+    <div class="field"><label class="req">Zone</label><select size="6" style="height:auto"><option>America/Edmonton</option><option>America/Guatemala</option><option selected>America/Halifax</option><option>America/Havana</option><option>America/Hermosillo</option><option>America/Indiana/Knox</option></select><div class="hint">It is 3:12 AM on Saturday there now.</div></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Create tenant</button></div></div>
+  </div>
+
+</main></body></html>

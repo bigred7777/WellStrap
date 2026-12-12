@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: Times in the tenant's zone</title><link rel="stylesheet" href="../mockup.css"><style>.setup{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.sec{margin:28px 0 10px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em}.acts{text-align:right;white-space:nowrap}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.full{grid-column:1/-1}.views a{text-decoration:none;color:#475569;padding:6px 10px;border-radius:6px;font-weight:500}.views a.on{background:#f1f5f9;color:#0f172a}</style></head>
+<body><div class="note">Mockup for stage 17. Fictional demo data. Nothing here saves. <a href="README.md">About these mockups</a></div>
+<header class="app"><span class="brand">WellStrap</span>
+  <nav><a class="on" href="#">Wells</a> <a href="#">Gauging</a> <a href="#">Production</a> <a href="#">Events</a> <a href="#">Reports</a> <a href="#">Setup</a></nav>
+  <span class="who">Caprock Ridge Energy · admin@caprock.example</span></header>
+<main>
+
+  <p class="sec" style="margin-top:0">Where a time is typed</p>
+  <div class="dialogs">
+   <div class="dialog"><h3>Mark Mesa Verde Unit # 5 down</h3><p class="desc">The well stops counting as producing from this time.</p>
+    <div class="row2"><div class="field"><label class="req">Down from</label><input value="12/11/2026, 06:30 PM"><div class="hint">Central time (Chicago)</div></div><div class="field "><label>Reason</label><select><option>Rod part</option></select></div></div><div class="field "><label>Comments</label><input value="" placeholder=""></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Mark down</button></div></div>
+   <div class="dialog"><h3>Mark Mesa Verde Unit # 5 down</h3><p class="desc">A time later than the organization's now is refused, whatever the device's clock says.</p>
+    <div class="row2"><div class="field"><label class="req">Down from</label><input value="12/11/2026, 11:45 PM" style="border-color:#b91c1c"><div class="hint">Central time (Chicago)</div><div style="color:#b91c1c;font-size:12px;margin-top:4px">That time has not come yet. It is 9:12 PM Central time.</div></div><div class="field "><label>Reason</label><select><option>Rod part</option></select></div></div>
+    <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Mark down</button></div></div>
+  </div>
+  <p class="sec">A well still down</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>Event</th><th>Down from</th><th>Back on</th><th class="r">Hours down</th><th>Reason</th></tr></thead><tbody>
+   <tr><td><a href="#">Rod part</a> <span class="badge partial">down</span></td><td>Dec 11, 2026 6:30 PM</td><td class="muted">still down</td><td class="r">2.7</td><td>Rod part</td></tr>
+   <tr><td><a href="#">Pump change</a></td><td>Mar 7, 2026 11:00 PM</td><td>Mar 8, 2026 4:00 AM</td><td class="r">4.0</td><td>Pump failure</td></tr></tbody></table></div>
+  <p class="caption">Hours for a well still down are counted to the organization's now: 6:30 PM to 9:12 PM is 2.7, where the server's UTC clock would have said 8.7. The second line crosses the night the clocks went forward: 11 PM to 4 AM was four hours, not five.</p>
+  <p class="sec">Today on the gauging page</p>
+  <div class="card"><div class="bar" style="margin:0"><div><label>Day</label><input value="12/11/2026" style="width:160px"></div><button class="btn">Today</button><span class="sub">Friday, December 11, 2026</span></div></div>
+  <p class="caption">At 9:12 PM Central the page opens on Friday the 11th, and the 12th cannot be chosen, even on a phone whose own clock is set to another zone or on a server already in Saturday.</p>
+  <p class="sec">A stamp the system writes</p>
+  <div class="card"><h2 style="margin-bottom:4px">Daily production</h2><p class="sub" style="margin:0">Dec 1, 2026 to Dec 11, 2026 · All operators · 77 rows · Ran Dec 11, 2026 9:12 PM CST</p></div>
+  <p class="caption">A report's "ran" time is kept in UTC and shown in the organization's zone with the zone's short name, on screen, on paper and in the Excel file.</p>
+
+</main></body></html>
