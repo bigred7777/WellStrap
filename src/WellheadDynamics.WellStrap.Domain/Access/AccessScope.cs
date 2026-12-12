@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
+using Volo.Abp.Uow;
 using Volo.Abp.Users;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Wells;
@@ -35,6 +36,8 @@ public class AccessScope : DomainService
 {
     /// <summary>The time in the tenant's zone.</summary>
     private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
+    private IUnitOfWorkManager UnitsOfWork => LazyServiceProvider.LazyGetRequiredService<IUnitOfWorkManager>();
 
     private readonly ICurrentUser _currentUser;
     private readonly IRepository<UserAccess, Guid> _users;
@@ -67,6 +70,10 @@ public class AccessScope : DomainService
 
     private DateOnly Today => TenantClock.Today;
 
+    /// <summary>Where this request keeps the current user's scope; null with no user or no unit of work.</summary>
+    private ScopeMemo.Entry? Kept() =>
+        _currentUser.Id == null ? null : ScopeMemo.For(UnitsOfWork.Current, _currentUser.Id.Value, CurrentTenant.Id, Today);
+
     /// <summary>The current user's limit. Not limited when nobody is signed in.</summary>
     public async Task<AccessSelection> CurrentAsync()
     {
@@ -75,8 +82,43 @@ public class AccessScope : DomainService
             return AccessSelection.Unlimited;
         }
 
+        var kept = Kept();
+        if (kept?.Selection != null)
+        {
+            return kept.Selection;
+        }
+
         var selection = await OfUserAsync(_currentUser.Id.Value);
-        return selection.IsLimited ? selection : AccessSelection.Unlimited;
+        selection = selection.IsLimited ? selection : AccessSelection.Unlimited;
+        if (kept != null)
+        {
+            kept.Selection = selection;
+        }
+
+        return selection;
+    }
+
+    /// <summary>
+    /// What the selection reaches. The current user's own is worked out once in a unit of work; a
+    /// selection handed in (someone else's, being previewed) is worked out every time.
+    /// The sets returned are the caller's to change.
+    /// </summary>
+    private async Task<(HashSet<Guid> Wells, HashSet<Guid> Batteries)> ReachOnceAsync(AccessSelection? selection)
+    {
+        if (selection != null)
+        {
+            return await ReachAsync(selection);
+        }
+
+        selection = await CurrentAsync();
+        var kept = Kept();
+        if (kept == null)
+        {
+            return await ReachAsync(selection);
+        }
+
+        kept.Reach ??= await ReachAsync(selection);
+        return (new HashSet<Guid>(kept.Reach.Value.Wells), new HashSet<Guid>(kept.Reach.Value.Batteries));
     }
 
     /// <summary>A user's switch and assignments as stored, kept assignments included when the switch is off.</summary>
@@ -93,15 +135,15 @@ public class AccessScope : DomainService
     /// <summary>The wells the selection reaches; null means every well. Without a selection, the current user's.</summary>
     public async Task<HashSet<Guid>?> VisibleWellIdsAsync(AccessSelection? selection = null)
     {
-        selection ??= await CurrentAsync();
-        return selection.IsLimited ? (await ReachAsync(selection)).Wells : null;
+        var limited = (selection ?? await CurrentAsync()).IsLimited;
+        return limited ? (await ReachOnceAsync(selection)).Wells : null;
     }
 
     /// <summary>The batteries the selection reaches; null means every battery. Without a selection, the current user's.</summary>
     public async Task<HashSet<Guid>?> VisibleBatteryIdsAsync(AccessSelection? selection = null)
     {
-        selection ??= await CurrentAsync();
-        return selection.IsLimited ? (await ReachAsync(selection)).Batteries : null;
+        var limited = (selection ?? await CurrentAsync()).IsLimited;
+        return limited ? (await ReachOnceAsync(selection)).Batteries : null;
     }
 
     /// <summary>
@@ -123,7 +165,7 @@ public class AccessScope : DomainService
             leases.UnionWith((await _leases.GetListAsync(x => operators.Contains(x.OperatorId))).Select(x => x.Id));
         }
 
-        var wells = (await ReachAsync(selection)).Wells;
+        var wells = (await ReachOnceAsync(null)).Wells;
         var query = (await _wells.GetQueryableAsync()).Where(x => wells.Contains(x.Id)).Select(x => x.LeaseId).Distinct();
         leases.UnionWith(await AsyncExecuter.ToListAsync(query));
         return leases;
