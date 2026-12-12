@@ -11,6 +11,7 @@ import { num } from './format'
 import { RowActions } from './RecordDialog'
 import { Section, TabState } from './Section'
 import { TestDialog } from './TestDialog'
+import { TestsChart } from './TestsChart'
 
 type Open = { kind: 'edit'; test?: WellTest } | { kind: 'delete'; test: WellTest }
 
@@ -31,6 +32,7 @@ export function TestsTab() {
 
   return (
     <div className="space-y-6">
+      <TestsChart completions={completions} tests={tests} />
       <Section
         title="Tests"
         actions={
