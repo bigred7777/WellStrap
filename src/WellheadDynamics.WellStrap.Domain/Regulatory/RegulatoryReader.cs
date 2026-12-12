@@ -9,6 +9,7 @@ using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Production;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Regulatory;
 
@@ -30,6 +31,9 @@ public record RegulatoryMonth(
 /// </summary>
 public class RegulatoryReader : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<Battery, Guid> _batteries;
     private readonly IRepository<BatteryDailyProduction, Guid> _days;
     private readonly IRepository<MeterDailyVolume, Guid> _meterDays;
@@ -91,7 +95,7 @@ public class RegulatoryReader : DomainService
         var uncoded = new List<UncodedVolume>();
         var dispositions = await DispositionsAsync(ids, first, last, uncoded);
 
-        var today = DateOnly.FromDateTime(Clock.Now);
+        var today = TenantClock.Today;
         var result = new List<RegulatoryBatteryMonth>();
         var notClosed = new List<(Guid, DateOnly)>();
         var notAllocated = new List<(Guid, DateOnly)>();

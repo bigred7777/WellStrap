@@ -8,6 +8,7 @@ using Volo.Abp.Domain.Services;
 using Volo.Abp.Users;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Access;
 
@@ -32,6 +33,9 @@ public record AccessSelection(bool IsLimited, IReadOnlyDictionary<AccessKind, IR
 /// </summary>
 public class AccessScope : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly ICurrentUser _currentUser;
     private readonly IRepository<UserAccess, Guid> _users;
     private readonly IRepository<UserAccessAssignment, Guid> _assigned;
@@ -61,7 +65,7 @@ public class AccessScope : DomainService
         _history = history;
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     /// <summary>The current user's limit. Not limited when nobody is signed in.</summary>
     public async Task<AccessSelection> CurrentAsync()

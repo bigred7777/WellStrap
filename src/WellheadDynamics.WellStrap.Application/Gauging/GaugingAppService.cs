@@ -13,6 +13,7 @@ using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Operators;
 using WellheadDynamics.WellStrap.Permissions;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Gauging;
 
@@ -287,7 +288,7 @@ public class GaugingAppService : WellStrapAppService, IGaugingAppService
         return new RecalculateResultDto { RowsChanged = await _calculator.RebuildBatteryAsync(id) };
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     private void CheckNotFuture(DateOnly date)
     {

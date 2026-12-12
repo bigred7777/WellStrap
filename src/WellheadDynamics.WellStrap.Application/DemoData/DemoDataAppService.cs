@@ -10,6 +10,7 @@ using Volo.Abp.DistributedLocking;
 using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.DemoData;
 
@@ -77,7 +78,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             throw new BusinessException(WellStrapDomainErrorCodes.DemoData.TenantNotEmpty);
         }
 
-        var today = DateOnly.FromDateTime(Clock.Now);
+        var today = TenantClock.Today;
         await _loader.LoadAsync(DemoDataPlanBuilder.Build(today));
         await CurrentUnitOfWork!.SaveChangesAsync();
         await AddDetailToDemoWellsAsync(today);
@@ -138,7 +139,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             throw new BusinessException(WellStrapDomainErrorCodes.DemoData.TestsAlreadyLoaded);
         }
 
-        await AddTestsToDemoWellsAsync(DateOnly.FromDateTime(Clock.Now));
+        await AddTestsToDemoWellsAsync(TenantClock.Today);
 
         // The loader writes tests in bulk without having each one's days allocated again; once is enough.
         // Closed days too: the demo closed them before there was a test to share them by.
@@ -172,7 +173,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             throw new BusinessException(WellStrapDomainErrorCodes.DemoData.GaugingAlreadyLoaded);
         }
 
-        await AddGaugingToDemoBatteriesAsync(DateOnly.FromDateTime(Clock.Now));
+        await AddGaugingToDemoBatteriesAsync(TenantClock.Today);
     }
 
     /// <summary>Plans the gauging from the batteries and wells as the tenant has them now, as the detail is.</summary>
@@ -237,7 +238,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     private async Task AddPartnersToDemoWellsAsync(System.Collections.Generic.List<Guid> demoWells)
     {
         await CurrentUnitOfWork!.SaveChangesAsync();
-        await PartnerLoader.LoadAsync(DemoPartnerPlanBuilder.Build(await PartnerLoader.ReadWellsAsync(demoWells), DateOnly.FromDateTime(Clock.Now)));
+        await PartnerLoader.LoadAsync(DemoPartnerPlanBuilder.Build(await PartnerLoader.ReadWellsAsync(demoWells), TenantClock.Today));
     }
 
     private DemoDrillingLoader DrillingLoader => LazyServiceProvider.GetRequiredService<DemoDrillingLoader>();
@@ -360,7 +361,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
     {
         await CurrentUnitOfWork!.SaveChangesAsync();
         var wells = await _detailLoader.ReadWellsAsync();
-        await EventLoader.LoadAsync(DemoEventPlanBuilder.Build(wells, Clock.Now), await _detailLoader.GetDemoWellIdsAsync());
+        await EventLoader.LoadAsync(DemoEventPlanBuilder.Build(wells, TenantClock.Now.Now), await _detailLoader.GetDemoWellIdsAsync());
     }
 
     public async Task AddSurveysAsync()
@@ -411,7 +412,7 @@ public class DemoDataAppService : WellStrapAppService, IDemoDataAppService
             throw new BusinessException(WellStrapDomainErrorCodes.DemoData.DetailAlreadyLoaded);
         }
 
-        await AddDetailToDemoWellsAsync(DateOnly.FromDateTime(Clock.Now));
+        await AddDetailToDemoWellsAsync(TenantClock.Today);
     }
 
     /// <summary>

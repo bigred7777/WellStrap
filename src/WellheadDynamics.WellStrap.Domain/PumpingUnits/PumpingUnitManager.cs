@@ -6,6 +6,7 @@ using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.PumpingUnits;
 
@@ -16,6 +17,9 @@ namespace WellheadDynamics.WellStrap.PumpingUnits;
 /// </summary>
 public class PumpingUnitManager : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<PumpingUnit, Guid> _units;
     private readonly IRepository<PumpingUnitInspection, Guid> _inspections;
     private readonly IRepository<Completion, Guid> _completions;
@@ -27,7 +31,7 @@ public class PumpingUnitManager : DomainService
         _completions = completions;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    public DateOnly Today => TenantClock.Today;
 
     public async Task<PumpingUnit> CreateAsync(Well well, Guid completionId, PumpingUnitValues values)
     {

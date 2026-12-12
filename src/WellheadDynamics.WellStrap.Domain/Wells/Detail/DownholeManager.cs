@@ -5,6 +5,7 @@ using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using WellheadDynamics.WellStrap.Lists;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -15,6 +16,9 @@ namespace WellheadDynamics.WellStrap.Wells;
 /// </summary>
 public class DownholeManager : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     private readonly IRepository<HoleSection, Guid> _holeSections;
     private readonly IRepository<TubularString, Guid> _strings;
     private readonly IRepository<Completion, Guid> _completions;
@@ -44,7 +48,7 @@ public class DownholeManager : DomainService
         _fluidLevels = fluidLevels;
     }
 
-    public DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    public DateOnly Today => TenantClock.Today;
 
     // Hole sections
 

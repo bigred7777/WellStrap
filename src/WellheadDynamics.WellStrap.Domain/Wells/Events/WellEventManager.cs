@@ -9,6 +9,7 @@ using WellheadDynamics.WellStrap.Drilling;
 using WellheadDynamics.WellStrap.JobCosts;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Production;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Wells;
 
@@ -18,6 +19,9 @@ namespace WellheadDynamics.WellStrap.Wells;
 /// </summary>
 public class WellEventManager : DomainService
 {
+    /// <summary>The time in the tenant's zone.</summary>
+    private TenantClock TenantClock => LazyServiceProvider.LazyGetRequiredService<TenantClock>();
+
     /// <summary>How far ahead of the server's clock a time may be before it is called the future.</summary>
     private static readonly TimeSpan ClockGrace = TimeSpan.FromMinutes(5);
 
@@ -44,7 +48,7 @@ public class WellEventManager : DomainService
         _wells = wells;
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     public async Task<WellEvent> CreateAsync(Well well, WellEventValues values)
     {
@@ -262,7 +266,7 @@ public class WellEventManager : DomainService
 
     private async Task CheckFieldAsync(Guid wellId, Guid id, FieldEventValues values, Guid? reasonBefore)
     {
-        var latest = Clock.Now + ClockGrace;
+        var latest = TenantClock.Now.Now + ClockGrace;
         if (values.DownFrom > latest || values.BackOn > latest)
         {
             throw new BusinessException(WellStrapDomainErrorCodes.WellEvents.TimeInFuture);

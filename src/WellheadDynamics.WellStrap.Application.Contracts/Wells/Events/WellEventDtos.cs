@@ -1,4 +1,5 @@
 using System;
+using Volo.Abp.Timing;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
@@ -67,8 +68,10 @@ public class WellEventDto : EntityDto<Guid>
     public string? StatusName { get; set; }
 
     /// <summary>Wall-clock time, as typed, with no time zone.</summary>
+    [DisableDateTimeNormalization]
     public DateTime? DownFrom { get; set; }
 
+    [DisableDateTimeNormalization]
     public DateTime? BackOn { get; set; }
     public bool IsDown { get; set; }
     public bool IsOpen { get; set; }
@@ -130,7 +133,9 @@ public class SaveWellEventDto
 
     public Guid? ReasonId { get; set; }
     public Guid? StatusId { get; set; }
+    [DisableDateTimeNormalization]
     public DateTime? DownFrom { get; set; }
+    [DisableDateTimeNormalization]
     public DateTime? BackOn { get; set; }
     public DateOnly? WorkStarted { get; set; }
     public DateOnly? WorkEnded { get; set; }
@@ -158,7 +163,9 @@ public class SaveWellEventDto
 /// <summary>The part of an event entered from the field.</summary>
 public class SaveFieldEventDto
 {
+    [DisableDateTimeNormalization]
     public DateTime? DownFrom { get; set; }
+    [DisableDateTimeNormalization]
     public DateTime? BackOn { get; set; }
     public Guid? ReasonId { get; set; }
 
@@ -168,6 +175,7 @@ public class SaveFieldEventDto
 
 public class MarkDownDto
 {
+    [DisableDateTimeNormalization]
     public DateTime DownFrom { get; set; }
     public Guid? ReasonId { get; set; }
 
@@ -177,6 +185,7 @@ public class MarkDownDto
 
 public class MarkBackOnDto
 {
+    [DisableDateTimeNormalization]
     public DateTime BackOn { get; set; }
 
     [StringLength(WellConsts.MaxCommentsLength)]

@@ -1,4 +1,5 @@
 using System;
+using Volo.Abp.Timing;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -259,6 +260,7 @@ public class WellOverviewDto : WellFieldsDto
     public List<WellboreDto> Wellbores { get; set; } = new();
 
     /// <summary>When the well went down, if an event says it is down now. Wall-clock time with no zone.</summary>
+    [DisableDateTimeNormalization]
     public DateTime? DownSince { get; set; }
 
     public Guid? DownEventId { get; set; }

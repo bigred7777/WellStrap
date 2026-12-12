@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp.Timing;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Reports.Wells;
 
@@ -27,11 +28,11 @@ public abstract class WellEventsReport : WellsReport
 /// <summary>How long each well was down inside the range. A well that was never down is not listed.</summary>
 public class DowntimeReport : WellEventsReport
 {
-    private readonly IClock _clock;
+    private readonly TenantClock _tenantClock;
 
-    public DowntimeReport(IClock clock)
+    public DowntimeReport(TenantClock tenantClock)
     {
-        _clock = clock;
+        _tenantClock = tenantClock;
     }
 
     public override string Key => "downtime";
@@ -49,7 +50,7 @@ public class DowntimeReport : WellEventsReport
         var ids = context.World.Wells.Keys.ToList();
         var start = context.From.ToDateTime(TimeOnly.MinValue);
         var end = context.To.AddDays(1).ToDateTime(TimeOnly.MinValue);
-        var now = _clock.Now;
+        var now = _tenantClock.Now.Now;
 
         // The events dated in the range, to count; and every one whose downtime reaches into it, to add up.
         var (from, to) = (context.From, context.To);

@@ -37,7 +37,7 @@ public abstract class WellsTestBase : WellStrapTenancyTestBase
     /// </summary>
     protected async Task<Guid> LoadedDemoTenantAsync()
     {
-        var today = DateOnly.FromDateTime(GetRequiredService<Volo.Abp.Timing.IClock>().Now);
+        var today = GetRequiredService<WellheadDynamics.WellStrap.Timing.TenantClock>().Today;
 
         await SharedDemoLoad.Gate.WaitAsync();
         try

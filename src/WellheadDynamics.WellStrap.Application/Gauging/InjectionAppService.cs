@@ -12,6 +12,7 @@ using Volo.Abp.Domain.Repositories;
 using WellheadDynamics.WellStrap.Lists;
 using WellheadDynamics.WellStrap.Permissions;
 using WellheadDynamics.WellStrap.Wells;
+using WellheadDynamics.WellStrap.Timing;
 
 namespace WellheadDynamics.WellStrap.Gauging;
 
@@ -56,7 +57,7 @@ public class InjectionAppService : WellStrapAppService, IInjectionAppService
         _permissions = permissions;
     }
 
-    private DateOnly Today => DateOnly.FromDateTime(Clock.Now);
+    private DateOnly Today => TenantClock.Today;
 
     [Authorize(WellStrapPermissions.Wells.Default)]
     public async Task<WellInjectionDto> GetForWellAsync(Guid id)
