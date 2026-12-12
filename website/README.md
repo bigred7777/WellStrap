@@ -1,6 +1,6 @@
-# WellStrap website
+# Wellhead Dynamics website
 
-The public site for WellStrap: two static pages with no build step.
+The public site for Wellhead Dynamics: two static pages with no build step.
 
 ## What is here
 
